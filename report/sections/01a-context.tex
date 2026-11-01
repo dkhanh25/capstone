@@ -1,0 +1,68 @@
+\subsection{Động cơ, mục tiêu và phạm vi dự án}
+\label{sec:problem-scope}
+\subsubsection{Bối cảnh và hình thành đề tài}
+Nhóm định hướng thực hiện một hệ thống phần mềm hoàn chỉnh trong khuôn khổ Đồ án Chuyên ngành và Đồ án Tốt nghiệp. Hai thành viên được nêu trong tài liệu kick-off là Trần Võ Đại Khánh và Phạm Hoàng Nam. Theo các trao đổi ban đầu, nhóm có nền tảng phát triển phần mềm và kinh nghiệm làm việc chung; mong muốn tập trung vào phân tích, thiết kế, xây dựng và đánh giá hệ thống, đồng thời tích hợp AI như một thành phần hỗ trợ. Thông tin cơ quan công tác trong tài liệu gốc phản ánh thời điểm soạn tài liệu, không được xem là xác nhận hiện trạng. \cite{project-kickoff,project-directions}
+
+Ý tưởng ban đầu kết hợp ghi nhận quyết định và ghi nhận thất bại thành một nền tảng phản tỉnh cá nhân. Người dùng dự kiến lưu bối cảnh, mục tiêu, ràng buộc, quyết định, kết quả kỳ vọng, kết quả thực tế và bài học; hệ thống hỗ trợ xem xét lại theo thời gian. Tuy nhiên, ngày 07/08/2026, người dùng thuật lại góp ý của giảng viên rằng phạm vi phản tỉnh chung còn rộng và cần tập trung vào cải tiến một quá trình cụ thể. \cite{project-kickoff,project-directions}
+
+Nhóm sau đó cân nhắc hai hướng: hỗ trợ lập kế hoạch học tập dựa trên chương trình đào tạo và hỗ trợ phát triển năng lực Software Engineering dựa trên mục tiêu nghề nghiệp cùng minh chứng cá nhân. Ngày 25/08/2026, người dùng xác nhận nhóm đã chọn hướng thứ hai, tức \textbf{Option C}, sau khi trao đổi với giảng viên. Vì vậy, lựa chọn A/C không còn là câu hỏi chính của giai đoạn hiện tại; nhiệm vụ tiếp theo là kiểm chứng nhu cầu và cụ thể hóa phạm vi của Option C. Tên đề tài chính thức và tình trạng đăng ký với trường vẫn cần đối chiếu văn bản đăng ký. \cite{project-ideation,project-directions}
+\subsubsection{Động cơ}
+
+Một sinh viên có thể đặt mục tiêu trở thành Backend Engineer nhưng chưa diễn giải được mục tiêu đó thành những năng lực cần phát triển, mức độ cần đạt và loại minh chứng phù hợp. Trong đề xuất ban đầu, dữ liệu phản ánh quá trình phát triển cá nhân có thể phân tán ở bài tập, dự án, thực tập, chứng chỉ, kho mã nguồn, CV và các ghi chép tự đánh giá. Việc có nhiều hoạt động học tập chưa tự động tạo thành một hồ sơ năng lực có cấu trúc. Đây là nhận định định hướng nghiên cứu của nhóm, chưa phải kết luận từ một mẫu khảo sát. \cite{project-ideation} (\S{}\S{}16--20)
+
+Đề tài mong muốn kết nối mục tiêu nghề nghiệp với dữ liệu thực tế của từng người: yêu cầu của vai trò mục tiêu, minh chứng hiện có, những tiêu chí còn thiếu hoặc chưa đủ cơ sở đánh giá, hoạt động phát triển tiếp theo và sự thay đổi sau khi bổ sung minh chứng. Giá trị cần kiểm chứng nằm ở chất lượng hỗ trợ ra quyết định và khả năng theo dõi quá trình phát triển, thay vì chỉ tạo thêm một danh sách khóa học. \cite{project-ideation} (\S{}\S{}20--25)
+
+\subsubsection{Phát biểu vấn đề}
+
+\textbf{Sinh viên định hướng nghề nghiệp Software Engineering cần một cách có cấu trúc để hiểu năng lực cần thiết cho vai trò mục tiêu, đối chiếu kinh nghiệm và minh chứng cá nhân với các năng lực đó, xác định khoảng cách còn tồn tại và điều chỉnh kế hoạch phát triển theo kết quả thực tế.} Nhóm đặt giả thuyết rằng việc thiếu sự kết nối giữa các bước này khiến sinh viên khó trả lời mình đang ở đâu, cần ưu tiên điều gì và đã tiến bộ như thế nào. Mức độ phổ biến và ảnh hưởng của vấn đề sẽ được xác định qua nghiên cứu người dùng. \cite{project-ideation} (\S{}19)
+
+Phạm vi đánh giá cần phân biệt \textbf{chưa có đủ minh chứng} với \textbf{không có năng lực}. Tương tự, việc một công nghệ xuất hiện trong mô tả dự án chưa chứng minh người dùng có thể vận dụng công nghệ đó ở một mức độ nhất định. Hệ thống cần trình bày căn cứ và giới hạn của kết quả để tránh tạo cảm giác chắc chắn vượt quá dữ liệu. Đây là nguyên tắc thiết kế đề xuất trong lần tổng hợp này.
+\subsubsection{Mục tiêu và kết quả mong đợi}
+Hệ thống hướng đến hỗ trợ sinh viên thực hiện một chu trình liên tục: xác định mục tiêu nghề nghiệp, tìm hiểu năng lực đích, bổ sung minh chứng, xem đánh giá và khoảng cách, lựa chọn hoạt động phát triển, ghi nhận kết quả và đánh giá lại. \cite{project-ideation,project-directions} (\S{}\S{}21--22)
+
+Các kết quả sản phẩm dự kiến gồm:
+
+\begin{enumerate}
+\item Hồ sơ cá nhân liên kết mục tiêu với minh chứng có nguồn gốc và bối cảnh.
+\item Bản đối chiếu giữa yêu cầu vai trò và dữ liệu hiện có, giải thích rõ căn cứ và phần chưa chắc chắn.
+\item Kế hoạch phát triển có thể điều chỉnh, gắn hoạt động với khoảng cách cần cải thiện và loại minh chứng kỳ vọng.
+\item Lịch sử kết quả và các lần đánh giá lại để người dùng quan sát thay đổi.
+\item Một hệ thống có thể triển khai, kiểm thử và đánh giá theo các tiêu chí đã thống nhất.
+\end{enumerate}
+
+AI dự kiến hỗ trợ trích xuất thông tin, phân loại, đối sánh ngữ nghĩa và diễn giải từ minh chứng. Khung năng lực, yêu cầu mục tiêu và quy tắc đánh giá phải được xác định có căn cứ. Việc huấn luyện mô hình nền tảng không nằm trong phạm vi MVP đề xuất. Chưa chốt nhà cung cấp AI hoặc công nghệ triển khai. \cite{project-ideation} (\S{}\S{}23--24,29,40)
+\subsubsection{Phạm vi và giới hạn}
+MVP sử dụng một vai trò mục tiêu: \textbf{chuẩn bị thực tập Backend}. Sinh viên có thể bắt đầu từ dự án, coursework, luyện lập trình hoặc ghi chép kỹ thuật; không bắt buộc đã thực tập, thuộc một năm học cụ thể hay có thời hạn cố định. Khả năng cung cấp đủ minh chứng vẫn cần kiểm tra qua nghiên cứu người dùng.
+
+Chu trình sản phẩm là mục tiêu nghề nghiệp $\rightarrow$ tiêu chí vai trò $\rightarrow$ minh chứng $\rightarrow$ đối sánh có rà soát $\rightarrow$ nhận định/khoảng trống $\rightarrow$ hành động $\rightarrow$ kết quả mới $\rightarrow$ review. Cá nhân hóa dựa trên mục tiêu và minh chứng; quỹ thời gian và hạn chót là thông tin tùy chọn.
+
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.230\linewidth-2\tabcolsep\relax}P{\dimexpr 0.770\linewidth-2\tabcolsep\relax}@{}}
+\caption{Phạm vi và giới hạn sản phẩm}\label{tab:scope}\\
+\toprule
+\textbf{Nội dung} & \textbf{Hợp đồng của phiên bản 1.0} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Nội dung} & \textbf{Hợp đồng của phiên bản 1.0} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Role và mục tiêu & Backend thực tập; một mục tiêu đang hoạt động; ghim bộ tiêu chí/phiên bản; có thể chọn tập tiêu chí để tập trung học. \\
+Catalog & Tám nhóm BE01--BE08, mỗi nhóm ba điều kiện L2; mức L1--L4 theo nhiệm vụ nội bộ, không phải seniority. \\
+Minh chứng & Tối đa 100 mục đang lưu/tài khoản; mỗi mục 10.000 ký tự và năm link; liên kết chỉ làm tham chiếu. \\
+Phân tích & Chọn tối đa năm mục/50.000 ký tự; không tự đọc toàn bộ tài khoản, link, tệp hay chạy mã. \\
+Kế hoạch & Đề xuất một đến ba bước; tối đa năm hoạt động đang hoạt động; có sửa/chia nhỏ/báo vướng/tạm dừng. \\
+Review và quay lại & Cập nhật ngắn không buộc upload mới; nhắc tuần tự nguyện, có hoãn/tắt và giới hạn gửi. \\
+Vòng đời dữ liệu & Export và xóa theo chủ sở hữu; xóa dữ liệu ưu tiên hơn giữ nguyên nội dung lịch sử. \\
+Ngoài MVP & FR11, FR12, FR14; import/OAuth/scraping, binary/OCR, chạy mã, mạng xã hội, nhiều role, marketplace và cam kết tuyển dụng. \\
+\end{longtable}
+\endgroup
+
+Giới hạn là lựa chọn thiết kế pilot, không phải số đo hoặc kết quả khảo sát. Công nghệ, nhà cung cấp và cấu trúc triển khai được đánh giá sau theo đặc tả. Catalog chưa được coi đã công bố khi chưa có kiểm tra nguồn/quyền sử dụng và người rà soát thực tế.

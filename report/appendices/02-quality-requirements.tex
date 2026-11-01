@@ -1,0 +1,88 @@
+\section{Đặc tả chi tiết yêu cầu phi chức năng}
+\label{app:nfr}
+Cả chín NFR là cổng nghiệm thu MVP, gồm 39 điều kiện. Các ngưỡng dưới đây là lựa chọn thiết kế/đánh giá cho pilot, không phải số đo, tiêu chuẩn bên ngoài hoặc bằng chứng hiệu quả. Mỗi thay đổi cần phiên bản/rationale và đồng bộ truy vết~\cite{baseline}.
+
+\subsection{NFR01 --- Quyền riêng tư và cách ly}\label{req:NFR01}
+\textbf{Mục tiêu:} Không truy cập chéo; chia sẻ AI đúng dữ liệu đã chọn; thông tin cá nhân không nằm trong log/email thường.
+
+\requirementAC{NFR01-AC01}{Mọi đọc/ghi được bảo vệ, export, kết quả phân tích, nhắc lịch và thao tác operator đều kiểm tra chủ sở hữu/vai trò. Ma trận kiểm tra release không cho phép bất kỳ truy cập riêng tư thành công nào của người khác hoặc người chưa xác thực.}
+\requirementAC{NFR01-AC02}{Trước lần AI đầu tiên, công bố loại dữ liệu được gửi và yêu cầu hành động phân tích rõ ràng của sinh viên. Chỉ gửi revision được chọn và ngữ cảnh catalog cần thiết. Văn bản minh chứng không được đổi quyền, yêu cầu fetch URL hay truy cập tài khoản khác.}
+\requirementAC{NFR01-AC03}{Dữ liệu production được mã hóa khi truyền; credential, bí mật provider và nội dung minh chứng không ở log thường/email nhắc. Storage/backup có kiểm soát truy cập và mã hóa khi lưu; thông tin xác thực không lưu plaintext có thể phục hồi.}
+\requirementAC{NFR01-AC04}{Ghi chính sách retention/training/xóa của provider trước khi bật input sinh viên thật. Cấu hình/điều khoản không đáp ứng ranh giới đã công bố thì chỉ dùng dữ liệu giả lập tới khi giải quyết. Upload/link không cấp quyền truy cập tài khoản nguồn.}
+\paragraph{Cách kiểm chứng} Chạy ma trận hai tài khoản và anonymous cho mọi thao tác riêng, role operator, prompt injection, log/email, hết phiên/đăng xuất và hủy khi xóa. Nhóm AT01, AT04, AT09, AT11 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR02 --- Truy vết và khả năng hiểu}\label{req:NFR02}
+\textbf{Mục tiêu:} Đủ nguồn, đầu vào, phiên bản, căn cứ, trạng thái và bất định cho mọi kết quả được lưu.
+
+\requirementAC{NFR02-AC01}{Mỗi mapping, assessment và khuyến nghị lưu có chủ sở hữu, thời gian, phiên bản mục tiêu/catalog/rubric/phương pháp/model, revision đầu vào và đầu ra gốc hoặc nhãn nguồn thủ công. Kiểm tra toàn bộ kết quả fixture release đạt 100\% trường bắt buộc.}
+\requirementAC{NFR02-AC02}{Mỗi claim dựa trên minh chứng trỏ về điều kiện hợp lệ và đoạn minh chứng được giữ chính xác. Dữ liệu thiếu/đã xóa có nhãn unavailable/redacted. Hành động gợi ý trỏ gap/điều kiện/căn cứ nội dung, không bịa câu trích minh chứng.}
+\requirementAC{NFR02-AC03}{Sinh viên xem được vì sao có kết quả, dữ liệu đã xét, bất định và trạng thái provisional/current/stale. Mapping đã xác nhận, tự khai, gợi ý model và artifact được gửi vẫn phân biệt.}
+\requirementAC{NFR02-AC04}{Không cam kết chạy lại AI cho văn bản giống hệt. Giữ đầu ra gốc và metadata yêu cầu đủ audit; không yêu cầu lưu suy luận ẩn của model.}
+\paragraph{Cách kiểm chứng} Kiểm tra đủ trường/tham chiếu/nhãn trên fixture, kể cả stale/deleted; khả năng hiểu do người dùng được đo riêng ở NFR05. Nhóm AT04, AT05, AT06, AT08, AT12 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR03 --- Phục hồi khi AI lỗi}\label{req:NFR03}
+\textbf{Mục tiêu:} Giữ dữ liệu; phản hồi trạng thái \(\leq\)2 giây, kết thúc thành công/lỗi \(\leq\)90 giây; tối đa hai lần gọi nhà cung cấp.
+
+\requirementAC{NFR03-AC01}{Khi giả lập provider ngừng hoạt động, vẫn xem/sửa dữ liệu đã lưu, kế hoạch/review thủ công, export và cấu hình nhắc. Không mất input/kết quả trước hoặc hiển thị lỗi thành thành công.}
+\requirementAC{NFR03-AC02}{Tác vụ AI báo pending trong hai giây ở tải NFR06, rồi thành công hoặc failed/timed-out hiển thị trong 90 giây. Deadline 90 giây bao gồm tối đa hai lần thử provider, không phải 90 giây cho mỗi lần.}
+\requirementAC{NFR03-AC03}{Sau lỗi kết thúc, retry phải rõ ràng và theo quota/ngân sách. Gửi trùng cùng định danh thao tác không tạo assessment/hoạt động thành công trùng cho người dùng.}
+\requirementAC{NFR03-AC04}{Đầu vào bị xóa/sửa, đăng xuất và tác vụ bị hủy không làm lộ lại dữ liệu đã xóa hoặc ghi đè trạng thái mới. Provider trả muộn sau hủy/deadline bị loại hoặc giữ non-current mà không làm hiện lại nội dung riêng đã xóa.}
+\paragraph{Cách kiểm chứng} Giả lập timeout, lỗi mạng, JSON sai, ID không tồn tại, sửa/xóa đồng thời, gửi trùng và trả muộn; kiểm tra input giữ nguyên, trạng thái cuối, một kết quả logic và fallback thủ công. Nhóm AT03, AT07, AT10, AT14 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR04 --- Tính hiện hành}\label{req:NFR04}
+\textbf{Mục tiêu:} Đánh dấu kết quả phụ thuộc đã cũ trước lần đọc thành công tiếp theo; không ghi đè đầu vào mới.
+
+\requirementAC{NFR04-AC01}{Lưu thay đổi minh chứng/mapping hoặc migration mục tiêu làm các mapping/assessment/gap/tham chiếu kế hoạch phụ thuộc bị vô hiệu trước lần đọc kết quả hiện tại thành công tiếp theo. Xóa làm nội dung phụ thuộc không còn khả dụng ngay theo NFR07.}
+\requirementAC{NFR04-AC02}{Kết quả current có revision input/mục tiêu đúng phạm vi phân tích đã công bố. Kết quả cũ chỉ được xem với nhãn stale/historical và tham chiếu còn được phép.}
+\requirementAC{NFR04-AC03}{Chỉ đánh giá lại/migration rõ ràng mới đưa diễn giải mới thành current. Diễn giải do phương pháp/rubric mới không tự là tiến bộ; so sánh chỉ rõ điều kiện đã đổi.}
+\requirementAC{NFR04-AC04}{Snapshot giữ nguồn/phiên bản gốc, trừ redaction/xóa rõ ràng. Restore phải áp dụng lại dấu xóa, không khiến phiên bản đã xóa/retire thành current.}
+\paragraph{Cách kiểm chứng} Fixture sửa, sửa/từ chối mapping, đổi focus, migration catalog, xóa, AI trả muộn và restore; không kết quả stale nào được hiển thị như current. Nhóm AT02, AT08, AT11 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR05 --- Khả dụng}\label{req:NFR05}
+\textbf{Mục tiêu:} Kiểm tra tiếng Việt/keyboard/viewport; ít nhất 4/5 hoàn tất luồng đầu \(\leq\)15 phút và hiểu giới hạn; check-in \(\leq\)3 phút.
+
+\requirementAC{NFR05-AC01}{Luồng lõi dùng tiếng Việt, giữ thuật ngữ kỹ thuật/tên nguồn tiêu chuẩn. Kiểm tra Chrome/Edge stable được ghi nhận tại thời điểm test ở 1280\(\times\)720 và một viewport trình duyệt di động 390\(\times\)844; nội dung/hành động chính không tràn ngang tại các kích thước đó.}
+\requirementAC{NFR05-AC02}{Input/hành động lõi dùng được bằng keyboard, có focus nhìn thấy và label liên kết. Lỗi chỉ đúng trường và giữ input; trạng thái assessment có chữ, không chỉ màu. Đây là mục tiêu accessibility có phạm vi, không là chứng nhận.}
+\requirementAC{NFR05-AC03}{Trong test năm sinh viên chuẩn bị thực tập, ít nhất bốn người tự hoàn tất mục tiêu \(\rightarrow\) một minh chứng văn bản \(\rightarrow\) rà soát mapping \(\rightarrow\) gap \(\rightarrow\) lưu bước tiếp theo trong 15 phút, không có người hướng dẫn can thiệp; không tính consent/setup nhưng tính cả chờ AI.}
+\requirementAC{NFR05-AC04}{Ít nhất bốn trong năm giải thích đúng cả insufficient evidence và lý do hoàn thành hoạt động chưa chứng nhận năng lực theo answer rubric định trước. Check-in khi quay lại tối đa ba phút cho ít nhất bốn trong năm.}
+\paragraph{Cách kiểm chứng} Ghi build, thiết bị/browser, task, hoàn thành, hỗ trợ, thời gian và giải thích. Mục tiêu 4/5 chưa phải kết quả; còn cần tuyển người và consent hợp lệ. Nhóm AT13 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR06 --- Độ trễ và chi phí}\label{req:NFR06}
+\textbf{Mục tiêu:} p95 thao tác thường \(\leq\)2 giây với 10 phiên; một tác vụ AI đang chạy/tài khoản, 20 lượt/24h; trần dự phòng 0,25 USD/lượt và 30 USD/tháng cho pilot.
+
+\requirementAC{NFR06-AC01}{Với 10 phiên đăng nhập đồng thời, chạy 10 phút có ít nhất 100 thao tác non-AI thành công: p95 end-to-end đọc/ghi bản ghi thường tối đa hai giây. Khai báo deployment/mạng/dataset 100 minh chứng đang lưu mỗi tài khoản; không gồm export, xử lý xóa hay AI completion.}
+\requirementAC{NFR06-AC02}{Mỗi tài khoản tối đa một tác vụ AI đang chạy và 20 lượt bắt đầu trong 24 giờ trượt. Từ chối lượt vượt rõ ràng mà không mất input; kích thước request và deadline 90 giây theo FR04/NFR03.}
+\requirementAC{NFR06-AC03}{Trần pilot provider 30 USD mỗi tháng lịch và dự phòng tối đa 0,25 USD mỗi thao tác AI người dùng kích hoạt, gồm cả hai lần thử. Đây là mức trần thiết kế, không cấp phép mua dịch vụ hoặc khẳng định giá provider hiện tại.}
+\requirementAC{NFR06-AC04}{Trước gửi, dự phòng chi phí xấu nhất theo model/phiên bản giá và giới hạn token/lần thử; thiếu ngân sách thì không bắt đầu. Retry nằm trong khoản dự phòng. Provider không bảo đảm chặn mức trần thì vô hiệu cấu hình thay vì cho vượt.}
+\requirementAC{NFR06-AC05}{Ghi thời lượng, trạng thái cuối, token/usage nếu có, retry, phiên bản giá, dự phòng và chi phí thực/ước lượng, không lưu body minh chứng trong log. Báo riêng p50/p95, lỗi và chi phí; thiếu số đo không coi là bằng không.}
+\paragraph{Cách kiểm chứng} Chạy tải, quota và biên ngân sách, gồm bắt đầu đồng thời, hai lần thử và hết ngân sách. Báo riêng hạ tầng/email; provider chưa chọn không làm nới trần AI. Nhóm AT10, AT14 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR07 --- Vòng đời và khôi phục}\label{req:NFR07}
+\textbf{Mục tiêu:} Ẩn ngay khi xóa; purge nội dung active \(\leq\)24h; backup \(\leq\)30 ngày; RPO \(\leq\)24h, RTO \(\leq\)4h; export có hạn sử dụng.
+
+\requirementAC{NFR07-AC01}{Export FR01 gồm bản ghi/lịch sử được giữ của chủ tài khoản, JSON UTF-8 và tóm tắt dễ đọc; ở giới hạn pilot phải hoàn tất hoặc hiển thị lỗi trong 60 giây. Không chứa credential/người khác.}
+\requirementAC{NFR07-AC02}{Xóa làm mất quyền đọc từ app, phân tích mới và nhắc ngay. Trong 24 giờ purge body nguồn, đoạn dẫn, output model chứa nội dung, feedback và chỉ mục suy ra khỏi active storage. Chỉ giữ dấu xóa không chứa nội dung cùng ID/giờ/phiên bản tối thiểu để chống khôi phục lại.}
+\requirementAC{NFR07-AC03}{Khi xóa minh chứng, che/xóa mọi snapshot phụ thuộc chứa nội dung, kể cả narrative từ nhiều input có thể trích/diễn giải lại, và báo lịch sử không còn khả dụng; chỉ giữ snapshot độc lập không bị ảnh hưởng. Xóa tài khoản áp dụng mọi dữ liệu chủ sở hữu và hủy tác vụ chờ.}
+\requirementAC{NFR07-AC04}{Backup mã hóa giữ tối đa 30 ngày; áp dụng dấu xóa trước khi dịch vụ restore được mở lại. Backup không là đường truy cập thay thế cho người dùng. Retention provider theo NFR01 đã công bố, không khẳng định xóa provider ngay nếu không hỗ trợ.}
+\requirementAC{NFR07-AC05}{Backup khôi phục được ít nhất mỗi ngày, RPO tối đa 24 giờ; chứng minh restore trong bốn giờ (RTO) với fixture công bố gồm hai chủ sở hữu và ít nhất 100 revision minh chứng. Tệp export theo chủ sở hữu và hết hạn/purge trong 24 giờ.}
+\paragraph{Cách kiểm chứng} Thử xóa account/evidence, redaction output nhiều nguồn, export hết hạn, tuổi backup và một restore có đo giờ cùng replay dấu xóa/cách ly chủ sở hữu. RPO/RTO là mục tiêu pilot, không phải SLA production. Nhóm AT11, AT15 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR08 --- Khả năng bảo trì}\label{req:NFR08}
+\textbf{Mục tiêu:} Quy tắc miền/quyền/phiên bản độc lập với văn bản sinh; kiểm tra thay bộ phân tích và cập nhật catalog.
+
+\requirementAC{NFR08-AC01}{Định nghĩa role/catalog, tham chiếu điều kiện, quyền, trạng thái, quota và currentness là hợp đồng độc lập với văn bản sinh. Provider không được bịa mã hợp lệ hoặc ghi đè quy tắc.}
+\requirementAC{NFR08-AC02}{Cùng các kiểm tra hợp đồng nghiệp vụ phải đạt khi dùng bộ phân tích giả lập xác định và tích hợp AI thật được chọn. Đổi cấu hình provider không đòi đổi ý nghĩa quyền, mục tiêu, minh chứng hoặc hoạt động.}
+\requirementAC{NFR08-AC03}{Có thể thêm/retire catalog/rubric qua FR15 mà không viết lại dữ liệu cá nhân không liên quan. Migration và giới hạn so sánh phải kiểm chứng được.}
+\requirementAC{NFR08-AC04}{Khi có mã nguồn, ghi đúng cách cấu hình, chạy, backup và kiểm chứng ứng dụng bằng lệnh thật. Yêu cầu này không áp đặt stack, số service, topology triển khai hoặc vector database.}
+\paragraph{Cách kiểm chứng} Kiểm tra phân trách nhiệm, thay provider và phiên bản catalog khi có source. Hiện tại chỉ xác lập được hợp đồng yêu cầu/miền, chưa có kết quả integration test. Nhóm AT12, AT15 ở phụ lục~\ref{app:acceptance}.
+
+\subsection{NFR09 --- Chất lượng đầu ra AI}\label{req:NFR09}
+\textbf{Mục tiêu:} Đối sánh trước sửa trên \(\geq\)40 đơn vị held-out: micro-precision \(\geq\)0,80, recall \(\geq\)0,70; ít nhất 16/20 ca gap/hành động đạt rubric; loại tham chiếu bịa.
+
+\requirementAC{NFR09-AC01}{Không đầu ra thành công được lưu nào chứa mã điều kiện không tồn tại, đoạn minh chứng bịa hoặc URL học sinh ngoài catalog tham chiếu đã công bố. Mọi fixture tham chiếu sai bị từ chối hoặc có trạng thái failed/limited.}
+\requirementAC{NFR09-AC02}{Trên ít nhất 40 đơn vị minh chứng held-out, mỗi BE01--BE08 có ít nhất năm cơ hội dương và năm cơ hội âm: mapping máy ban đầu đạt micro-precision tối thiểu 0,80 và micro-recall tối thiểu 0,70. Báo output rỗng, FP/FN; đo trước sinh viên sửa.}
+\requirementAC{NFR09-AC03}{Hai contributor độc lập gán nhãn mapping và độ đủ điều kiện, lưu bất đồng rồi thống nhất reference set. Đóng băng tập trước đánh giá cuối; ví dụ phát triển tách biệt. Công bố dữ liệu giả lập hay sinh viên có đồng ý/ẩn danh và báo riêng nếu có cả hai.}
+\requirementAC{NFR09-AC04}{Ít nhất 20 ca gap/hành động held-out, có thể dùng lại evidence units của tập held-out: ít nhất 16 ca đồng thời đúng đích, lý do dựa minh chứng, có bất định khi cần, hành động nhỏ khả thi và đầu ra kỳ vọng quan sát được. Ghi lỗi từng tiêu chí, không chỉ preference tổng.}
+\requirementAC{NFR09-AC05}{Không ca đánh giá release nào được chứng nhận tuyển dụng chung sai, coi thiếu minh chứng là không có năng lực, hay tăng mức vì vắng mặt/click/checklist. Có lỗi thì chặn release tới khi sửa và chạy lại trên dữ liệu đánh giá được khai báo; công bố việc tái dùng tập và giới hạn.}
+\paragraph{Cách kiểm chứng} Công bố hướng dẫn gán nhãn, cấu tạo tập, độ đồng thuận/bất đồng, TP/FP/FN, mẫu số, phiên bản model/prompt/catalog và phán đoán từng ca. Không tuyên bố chuyên gia ngoài đã rà soát nếu chưa có. Nhóm AT04, AT05, AT16 ở phụ lục~\ref{app:acceptance}.
+

@@ -1,0 +1,219 @@
+\section{Đặc tả chi tiết yêu cầu chức năng}
+\label{app:fr}
+Phụ lục giữ đủ 16 FR và 71 điều kiện, trong đó 13 FR thuộc MVP. FR11, FR12 và FR14 được đặc tả ranh giới cho giai đoạn sau, không là cổng nghiệm thu v1.0. Mã AC ổn định để đối chiếu bản tiếng Anh và kế hoạch kiểm chứng~\cite{baseline}. Đây là hợp đồng mong đợi, chưa phải kết quả pass.
+
+\subsection{FR01 --- Không gian cá nhân và vòng đời tài khoản}\label{req:FR01}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN02--UN05; UC01--UC06, UC09.
+
+\paragraph{Yêu cầu} Đăng nhập/đăng xuất/khôi phục; dữ liệu theo chủ sở hữu; export và xóa tài khoản có xác nhận.
+
+\requirementAC{FR01-AC01}{Khách chưa xác thực có thể đăng ký/đăng nhập; mọi thao tác và trang riêng tư cần phiên hợp lệ. Truy cập sai hoặc hết hạn trả lỗi có thể phục hồi và không lộ dữ liệu riêng.}
+\requirementAC{FR01-AC02}{Với hai tài khoản, mỗi người chỉ được liệt kê/đọc/tạo/sửa/xóa mục tiêu, minh chứng, mapping, nhận định, kế hoạch, review, nhắc lịch và export của mình. Đăng xuất làm mất hiệu lực phiên cho những yêu cầu được bảo vệ tiếp theo.}
+\requirementAC{FR01-AC03}{Chủ tài khoản đã đăng nhập có thể tải export JSON UTF-8 gồm bản ghi hiện tại và lịch sử còn giữ, kèm bản tóm tắt văn bản dễ đọc. Không chứa thông tin xác thực, bí mật nhà cung cấp hay dữ liệu người khác; export không cần gọi AI.}
+\requirementAC{FR01-AC04}{Khi chủ tài khoản xác nhận xóa, vô hiệu quyền truy cập ngay, hủy nhắc lịch và phân tích đang chờ, áp dụng thời hạn xóa/backup của NFR07. Hiển thị thời hạn trước xác nhận; restore và tác vụ nền không được tạo lại dữ liệu đã xóa.}
+\requirementAC{FR01-AC05}{Đăng nhập/khôi phục thất bại không tiết lộ bản ghi riêng hay thông tin xác thực. Khôi phục thành công trả quyền vào đúng tài khoản cũ, không tạo workspace mới.}
+\paragraph{Giới hạn và kiểm chứng} Cách xác thực do hệ thống quản lý hay ủy quyền là lựa chọn kỹ thuật tiếp theo. MVP không yêu cầu hồ sơ công khai, SSO trường hay chia sẻ tài khoản. Nhóm kịch bản: AT01, AT11; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR02 --- Mục tiêu nghề nghiệp}\label{req:FR02}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN01; UC01.
+
+\paragraph{Yêu cầu} Một mục tiêu Backend thực tập đang hoạt động, ghim phiên bản; thời hạn/quỹ thời gian tùy chọn.
+
+\requirementAC{FR02-AC01}{Khi có role đã công bố, lưu một mục tiêu Backend thực tập đang hoạt động với phiên bản catalog/rubric và tập tiêu chí được chọn. Mặc định là tám nhóm mục tiêu L2; sinh viên có thể thu hẹp focus mà không âm thầm sửa baseline role đã công bố.}
+\requirementAC{FR02-AC02}{Thời hạn, deadline và quỹ thời gian là tùy chọn, không chặn nhận định hay kế hoạch đầu tiên. Ngày không hợp lệ hoặc tham chiếu role/tiêu chí không tồn tại bị từ chối với hướng dẫn theo trường.}
+\requirementAC{FR02-AC03}{Đổi focus/mục tiêu tạo revision mới, giữ tham chiếu trước đó và đánh dấu kết quả phụ thuộc đã cũ. Mục tiêu thay thế lưu trữ mục tiêu đang hoạt động trước; chủ tài khoản vẫn xem được lịch sử.}
+\requirementAC{FR02-AC04}{Không gán phiên bản catalog chưa công bố hoặc không khả dụng cho mục tiêu mới. Mục tiêu cũ tiếp tục ghim phiên bản cho đến khi sinh viên chủ động chuyển sang phiên bản công bố mới.}
+\paragraph{Giới hạn và kiểm chứng} Chỉ một role và một mục tiêu đang hoạt động; focus học cá nhân không thay đổi kỳ vọng role công bố. Nhóm kịch bản: AT02, AT13; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR03 --- Tiêu chí vai trò}\label{req:FR03}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN01; UC01, UC04.
+
+\paragraph{Yêu cầu} Hiển thị BE01--BE08, điều kiện quan sát, nguồn và nhãn mức do nhóm tổng hợp.
+
+\requirementAC{FR03-AC01}{Với BE01--BE08, hiển thị ba điều kiện L2 quan sát được, nguồn nội dung, phiên bản/ngày truy cập, lý do gán mức nội bộ và trạng thái công bố.}
+\requirementAC{FR03-AC02}{Hiển thị L1--L4 như phân mức độ sâu nhiệm vụ do dự án định nghĩa, có ví dụ; giải thích số công nghệ và các mức này không phải seniority doanh nghiệp hay chứng nhận SFIA.}
+\requirementAC{FR03-AC03}{Phân biệt nhãn do nguồn định nghĩa với nhãn nhóm tổng hợp. Thiếu nguồn hoặc điều kiện thì không được công bố theo FR15; phiên bản chưa công bố không dùng cho mục tiêu mới.}
+\requirementAC{FR03-AC04}{Tách tiêu chí lõi khỏi chủ đề mở rộng như caching, messaging và scaling. Thiếu artifact Redis/queue không tự trở thành thất bại ở tiêu chí lõi.}
+\paragraph{Giới hạn và kiểm chứng} Nguồn kỹ thuật cung cấp ví dụ, không công nhận ranh giới mức của dự án. Catalog và rubric ở phụ lục C. Nhóm kịch bản: AT02, AT05, AT12; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR04 --- Quản lý minh chứng}\label{req:FR04}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN02; UC02.
+
+\paragraph{Yêu cầu} Nhập văn bản/đoạn trích và link tham chiếu, có phiên bản; không tự truy cập link hoặc chạy mã.
+
+\requirementAC{FR04-AC01}{Nhận năm loại: dự án, coursework, luyện lập trình, ghi chép kỹ thuật và câu trả lời nhiệm vụ. Bắt buộc tiêu đề, loại nguồn, mô tả/đoạn trích không rỗng; lưu đóng góp/bối cảnh/ngày khi có và chỉ rõ thông tin còn thiếu.}
+\requirementAC{FR04-AC02}{Tối đa 10.000 ký tự Unicode và năm link HTTP(S) mỗi mục, 100 mục đang lưu mỗi tài khoản. Báo giới hạn trước gửi; giữ bản nhập sau lỗi kiểm tra/lưu. URL không được hỗ trợ hoặc dữ liệu quá giới hạn bị từ chối, không cắt âm thầm.}
+\requirementAC{FR04-AC03}{Mở lại mục đã lưu đúng nội dung; sửa tạo revision riêng và giữ nguồn. Link chỉ là tham chiếu: MVP không tự đọc repo, webpage, tệp, lịch sử nền tảng lập trình hoặc thực thi mã được gửi.}
+\requirementAC{FR04-AC04}{Chỉ phân tích revision đã lưu được người dùng chọn, tối đa năm mục/50.000 ký tự mỗi yêu cầu. Hiển thị lựa chọn và thông báo chia sẻ dữ liệu với nhà cung cấp trước lần phân tích được cho phép đầu tiên; không mặc định gửi toàn bộ tài khoản.}
+\requirementAC{FR04-AC05}{Xóa bởi chủ sở hữu làm mục biến mất ngay khỏi giao diện/phạm vi phân tích, vô hiệu kết quả hiện tại phụ thuộc và che/xóa nội dung suy ra trong lịch sử theo NFR07. URL trùng sinh cảnh báo có thể trùng nhưng vẫn cho giữ một đóng góp khác có chủ đích.}
+\paragraph{Giới hạn và kiểm chứng} Không có upload nhị phân, OCR, scraping, import tự động hoặc sandbox thực thi. Link đơn thuần chưa đủ nội dung phân tích, cần mô tả/đoạn trích. Nhóm kịch bản: AT03, AT11; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR05 --- Đối sánh có thể rà soát}\label{req:FR05}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN02, UN03; UC03.
+
+\paragraph{Yêu cầu} Gợi ý có mã tiêu chí hợp lệ và đoạn minh chứng; xác nhận/sửa/từ chối có dấu vết nguồn.
+
+\requirementAC{FR05-AC01}{Khi yêu cầu phân tích dữ liệu đã lưu, mỗi gợi ý có mã năng lực/điều kiện, đoạn dẫn chính xác theo revision, giải thích, phiên bản phương pháp/model và trạng thái đề xuất. Nội dung không liên quan có thể cho kết quả không có mapping kèm lý do.}
+\requirementAC{FR05-AC02}{Trước khi báo thành công, loại mã không tồn tại, đoạn dẫn không có trong revision, đầu ra sai cấu trúc và tham chiếu khác chủ sở hữu. Không bịa liên hệ để tránh kết quả rỗng.}
+\requirementAC{FR05-AC03}{Sinh viên xác nhận liên hệ được mô tả, sửa sang điều kiện công bố khác hoặc từ chối. Lưu gợi ý gốc, sửa đổi, nguồn và thời gian; xác nhận không là kiểm chứng năng lực độc lập.}
+\requirementAC{FR05-AC04}{Gợi ý chưa rà soát luôn có nhãn tạm thời. Snapshot nhận định chỉ sử dụng liên hệ đã rà soát và chưa bị từ chối; từ chối tất cả vẫn cho tạo nhận định insufficient.}
+\requirementAC{FR05-AC05}{Nếu đầu vào đổi hoặc bị xóa trong lúc xử lý, kết quả hoàn tất không được ghi đè revision mới hay lộ nội dung đã xóa. Kết quả revision cũ còn được phép giữ phải có nhãn stale; AI lỗi giữ nguyên dữ liệu đã lưu và cho retry có giới hạn.}
+\paragraph{Giới hạn và kiểm chứng} Đo chất lượng trên mapping máy ban đầu trước người dùng sửa. Sửa thủ công giữ nguồn riêng và không đổi catalog. Nhóm kịch bản: AT04, AT08, AT10; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR06 --- Nhận định có giới hạn}\label{req:FR06}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN03; UC03.
+
+\paragraph{Yêu cầu} Tách mức nhiệm vụ, độ đủ và nguồn minh chứng; không coi thiếu dữ liệu là không có năng lực.
+
+\requirementAC{FR06-AC01}{Mỗi điều kiện được chọn có trạng thái supported/partial/insufficient/conflicting, nguồn và minh chứng, giải thích và câu hỏi chưa giải quyết. Tự khai hoặc link đơn thuần không đủ để ghi supported cho hành vi triển khai.}
+\requirementAC{FR06-AC02}{Tách mức nhiệm vụ ứng viên khỏi độ đủ minh chứng. Theo rubric, chọn mức bảo thủ được hỗ trợ cho nhiệm vụ, hoặc không đưa ước lượng được hỗ trợ; mức ứng viên cao hơn vẫn là gợi ý có điều kiện. Không tính phần trăm thành thạo tổng thể hoặc điểm bảo đảm tuyển dụng.}
+\requirementAC{FR06-AC03}{Tập minh chứng rỗng/không liên quan trả unknown/insufficient, không là năng lực bằng không hay mức thành thạo bịa. Các artifact/claim liên quan mâu thuẫn được ghi conflicting và yêu cầu làm rõ.}
+\requirementAC{FR06-AC04}{Lưu snapshot có mục tiêu, tập revision đầu vào, mapping đã rà soát, phiên bản điều kiện/catalog/rubric/phương pháp/model, thời gian và đầu ra gốc. Chỉ rõ dữ liệu đã xét; dữ liệu không được chọn không bị coi là không tồn tại.}
+\requirementAC{FR06-AC05}{Đổi input/mapping/mục tiêu/catalog làm diễn giải hiện tại bị stale. Cùng đầu vào có thể được phương pháp mới diễn giải lại, nhưng giao diện ghi đó là reinterpretation, không tự gọi là tiến bộ của sinh viên.}
+\paragraph{Giới hạn và kiểm chứng} Nhận định chỉ về hành vi có phạm vi; tính thật/tác giả của nội dung được gửi chưa tự được kiểm chứng. Không chứng nhận tuyển dụng hoặc chẩn đoán toàn bộ con người. Nhóm kịch bản: AT04, AT05, AT08, AT10; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR07 --- Giải thích khoảng trống}\label{req:FR07}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN03; UC04.
+
+\paragraph{Yêu cầu} Đối chiếu đúng mục tiêu/phiên bản, phân biệt cần bổ sung minh chứng với hành vi chưa đáp ứng; cho chọn ưu tiên.
+
+\requirementAC{FR07-AC01}{Chỉ đối chiếu tiêu chí/mức đích đã ghim trong nhận định. Mỗi tiêu chí lõi nêu hành vi kỳ vọng, hỗ trợ quan sát được và lý do có gap; phân biệt thiếu/partial minh chứng, mâu thuẫn và điều kiện quan sát chưa đáp ứng.}
+\requirementAC{FR07-AC02}{Không có minh chứng không bị gắn là chứng minh không có khả năng. Nhận định stale được xem cùng ngày nhưng không âm thầm dùng cho khuyến nghị hiện tại; cho đánh giá lại hoặc hoạt động thủ công có nguồn rõ.}
+\requirementAC{FR07-AC03}{Hiển thị danh sách có thể chọn/thay thứ tự và lý do ưu tiên gợi ý. Thứ tự sinh viên chọn điều khiển kế hoạch làm việc, không sửa yêu cầu role chung.}
+\requirementAC{FR07-AC04}{Nếu mọi đích được chọn đều supported, chỉ nói các điều kiện trong phạm vi này có minh chứng hỗ trợ và cho khám phá sâu/review; không kết luận sẵn sàng thực tập ở mọi nơi.}
+\requirementAC{FR07-AC05}{Thiếu hoặc đã xóa nguồn, phiên bản mục tiêu hay minh chứng phải hiển thị giới hạn và điều kiện bị ảnh hưởng, không chỉ một điểm gap không giải thích.}
+\paragraph{Giới hạn và kiểm chứng} Không trừ số học minh chứng khỏi kỹ năng hoặc bắt xếp hạng theo độ phổ biến công nghệ. Nhóm kịch bản: AT05, AT06, AT08; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR08 --- Kế hoạch có thể chỉnh sửa}\label{req:FR08}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN04; UC05.
+
+\paragraph{Yêu cầu} Mỗi đề xuất gắn tiêu chí, lý do, đầu ra và điều kiện hoàn thành; tối đa năm hoạt động đang làm.
+
+\requirementAC{FR08-AC01}{Từ một gap/bất định hiện hành được chọn, đề xuất một đến ba hoạt động. Mỗi hoạt động có tiêu chí/gap, lý do, hướng dẫn, căn cứ nội dung, minh chứng kỳ vọng và điều kiện hoàn thành quan sát được. Gap về minh chứng có thể dẫn đến hỏi bổ sung thay vì luôn yêu cầu học.}
+\requirementAC{FR08-AC02}{Tối đa năm hoạt động đang hoạt động mỗi mục tiêu. Sinh viên có thể tạo hoạt động thủ công gắn tiêu chí, sửa, đổi thứ tự, từ chối, chia nhỏ hoặc tạm dừng; thiếu quỹ thời gian/deadline không chặn sử dụng.}
+\requirementAC{FR08-AC03}{Link học được sinh chỉ lấy từ catalog nguồn đã công bố. Không có nguồn phù hợp thì hiển thị giới hạn và cho nhập hoạt động thủ công, không bịa URL hay bắt buộc khóa trả phí.}
+\requirementAC{FR08-AC04}{Trạng thái gồm planned, in\_progress, blocked, completed, skipped và paused. Hoàn thành cần ghi kết quả hoặc tham chiếu minh chứng nhưng không khẳng định tăng năng lực; phản hồi vướng/chưa làm cho sửa hoặc chia nhỏ bước.}
+\requirementAC{FR08-AC05}{AI lỗi vẫn xem/sửa kế hoạch cũ và nhập thủ công được. Assessment nguồn stale làm phụ thuộc kế hoạch có nhãn tương ứng; sửa kế hoạch không viết lại snapshot lịch sử.}
+\paragraph{Giới hạn và kiểm chứng} Cá nhân hóa bằng mục tiêu/minh chứng; không tối ưu lịch tự động, marketplace, kế hoạch nhóm hoặc đa role. Nhóm kịch bản: AT06, AT10; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR09 --- Review và đánh giá lại}\label{req:FR09}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN05; UC06.
+
+\paragraph{Yêu cầu} Cập nhật ngắn, ghi nhận bị vướng/chưa làm, so sánh có chỉ rõ thay đổi đầu vào và giới hạn.
+
+\requirementAC{FR09-AC01}{Review chấp nhận trả lời ngắn, kết quả/link minh chứng, trạng thái vướng/chưa làm/tạm dừng và phản tư kỳ vọng tùy chọn, không đòi upload dự án mới. Cho lưu nháp và giữ nháp khi lỗi.}
+\requirementAC{FR09-AC02}{Đánh giá lại dùng một lựa chọn revision và mapping đã rà soát mới, có chủ đích. Hiển thị support cũ/mới theo điều kiện, thay đổi input và lý do đổi mức ứng viên; thao tác do người dùng kích hoạt, không là bằng chứng tiến bộ tự động.}
+\requirementAC{FR09-AC03}{Khi đích/rubric không đổi, so snapshot theo điều kiện. Khi phiên bản đổi, báo giới hạn so sánh không tương đương và giữ snapshot cũ; không âm thầm tính chênh lệch thành thạo.}
+\requirementAC{FR09-AC04}{Tách hoàn thành hoạt động, độ phủ tiêu chí có minh chứng hỗ trợ và diễn giải độ sâu nhiệm vụ. Lượt mở, thời gian trôi qua, bỏ qua nhắc và feedback hữu ích không thay mức năng lực.}
+\requirementAC{FR09-AC05}{Review gián đoạn quay lại hoạt động/nháp đã lưu và cho tiếp tục, sửa hoặc tạm dừng. Xóa dữ liệu che/xóa nội dung cũ theo NFR07; lịch sử báo không còn khả dụng/đã xóa thay vì khôi phục đoạn trích.}
+\paragraph{Giới hạn và kiểm chứng} Review vẫn có ích khi nhận định không đổi; tiến bộ dài hạn và việc làm là câu hỏi nghiên cứu, không phải cam kết. Nhóm kịch bản: AT07, AT08, AT11; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR10 --- Phản hồi mức hữu ích}\label{req:FR10}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN04, UN05; UC05--UC06.
+
+\paragraph{Yêu cầu} Phản hồi tùy chọn theo kết quả/phiên bản; không dùng làm bằng chứng tăng năng lực.
+
+\requirementAC{FR10-AC01}{Cho đánh dấu useful/not\_useful tùy chọn, có lý do tùy chọn, gắn chủ sở hữu, phiên bản kết quả/hoạt động và thời gian. Bỏ qua feedback không chặn tác vụ lõi.}
+\requirementAC{FR10-AC02}{Chủ sở hữu được sửa hoặc xóa feedback; feedback của kết quả đã xóa bị che/xóa theo NFR07.}
+\requirementAC{FR10-AC03}{Hiển thị mức hữu ích riêng với xác nhận mapping, hoàn thành nhiệm vụ và assessment; không tự nâng mức kỹ năng hay sửa catalog chung.}
+\requirementAC{FR10-AC04}{Lỗi lưu feedback không làm hỏng hoạt động/kết quả nền; retry không tạo feedback trùng cho cùng lần gửi.}
+\paragraph{Giới hạn và kiểm chứng} Có trong MVP để học từ pilot; không yêu cầu huấn luyện lại recommender, bộ chia nhóm thí nghiệm hoặc đánh giá công khai. Nhóm kịch bản: AT06; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR11 --- Tự đánh giá và ý kiến bên thứ ba}\label{req:FR11}
+\textbf{Phạm vi:} Để sau; không chặn nghiệm thu MVP.
+
+\textbf{Truy vết:} UN02, UN03; Mở rộng để sau: UC02 extension.
+
+\paragraph{Yêu cầu} Để sau: module thang tự đánh giá/ý kiến có cấu trúc; tự thuật văn bản vẫn được nhập qua FR04.
+
+\requirementAC{FR11-AC01}{Nếu hiện thực ở giai đoạn sau, lưu claim, loại tác giả/nguồn, ngày và điều kiện đích riêng với artifact; chỉ rõ tác giả bên thứ ba do người dùng tự khai.}
+\requirementAC{FR11-AC02}{Ý kiến tự đánh giá/đồng nghiệp không trở thành chứng cứ được kiểm chứng độc lập hay âm thầm ghi đè artifact mâu thuẫn.}
+\requirementAC{FR11-AC03}{Ghi một ý kiến không tạo lời mời, tin nhắn ngoài hệ thống, tài khoản mentor hoặc quyền chia sẻ.}
+\paragraph{Giới hạn và kiểm chứng} Hoãn module rating riêng trong v1.0; văn bản tự thuật FR04 và phản tư FR09 vẫn được hỗ trợ. Chưa có nhóm kịch bản bắt buộc cho v1.0.
+
+\subsection{FR12 --- Năng lực tự định nghĩa}\label{req:FR12}
+\textbf{Phạm vi:} Để sau; không chặn nghiệm thu MVP.
+
+\textbf{Truy vết:} UN01, UN04; Mở rộng để sau: UC01/UC05 extension.
+
+\paragraph{Yêu cầu} Để sau: tiêu chí riêng tách namespace, không sửa chuẩn chung.
+
+\requirementAC{FR12-AC01}{Nếu hiện thực sau, tiêu chí riêng theo chủ sở hữu, có nhãn tùy chỉnh và namespace; không ghi đè tiêu chí chung.}
+\requirementAC{FR12-AC02}{Tiêu chí riêng chưa mapping không có quy đổi framework, nguồn chung hoặc điểm role được bịa.}
+\requirementAC{FR12-AC03}{Xóa tuân theo vòng đời dữ liệu và không để kết quả hiện tại mồ côi.}
+\paragraph{Giới hạn và kiểm chứng} Hoãn trong v1.0; chỉ thay focus giữa tiêu chí đã công bố, không tạo tiêu chí catalog mới. Chưa có nhóm kịch bản bắt buộc cho v1.0.
+
+\subsection{FR13 --- Nhắc review có kiểm soát}\label{req:FR13}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN05; UC08a.
+
+\paragraph{Yêu cầu} Bật tự nguyện; một checkpoint mỗi bảy ngày, thông tin trong app và email trung tính, hoãn/tắt và không dồn nhắc cũ.
+
+\requirementAC{FR13-AC01}{Tắt mặc định cho đến khi người dùng bật rõ ràng. Chọn ngày trong tuần, giờ địa phương và múi giờ; mặc định nhịp bảy ngày tại giờ người dùng xác nhận. Bật không đòi đồng ý nhận thông điệp không liên quan.}
+\requirementAC{FR13-AC02}{Tối đa một checkpoint review cho mỗi mục tiêu đang hoạt động trong bảy ngày trượt và một email logic mỗi checkpoint. Mục nhắc trong app dùng cùng checkpoint, không là email thứ hai. Email không chứa trích đoạn minh chứng hoặc chi tiết assessment.}
+\requirementAC{FR13-AC03}{Cho snooze một lần tới giờ chọn trong bảy ngày tiếp theo, đổi lịch, tạm dừng và tắt. Snooze giữ checkpoint; nhắc đã lỡ được gộp, không tích lũy. Kiểm tra cấu hình lần cuối trước gửi để chặn tài khoản đã tạm dừng/tắt/xóa.}
+\requirementAC{FR13-AC04}{Vận hành bình thường tạo mục nhắc và lần gửi email ban đầu trong 60 phút so với giờ đã chọn. Lỗi gửi cho retry tối đa một lần với cùng định danh checkpoint. Chỉ retry giao nhận không rõ nếu nhà cung cấp hỗ trợ idempotency; nếu không, ghi unknown và không gửi lại. Hiển thị pending/failed/unknown; không bảo đảm đến inbox hay không trùng ở tầng vận chuyển.}
+\requirementAC{FR13-AC05}{Mở email cần đăng nhập mới xem ngữ cảnh riêng, dẫn tới review/bước tiếp theo cụ thể. Click không hoàn thành việc hoặc đổi năng lực. Không đòi quảng cáo, streak hằng ngày hay chiến dịch nhắc tăng dần khi vắng mặt.}
+\paragraph{Giới hạn và kiểm chứng} Provider email và cách lập lịch được chọn ở bước thiết kế; viết đặc tả không gửi email thật. Nhóm kịch bản: AT09, AT11; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR14 --- Import minh chứng liên kết}\label{req:FR14}
+\textbf{Phạm vi:} Để sau; không chặn nghiệm thu MVP.
+
+\textbf{Truy vết:} UN02, UN05; Mở rộng để sau: UC08b.
+
+\paragraph{Yêu cầu} Để sau: connector, OAuth, tự đọc repo/nền tảng hoặc đồng bộ lịch sử.
+
+\requirementAC{FR14-AC01}{Nếu hiện thực sau, cho phép rõ nguồn/phạm vi trước khi truy cập; mỗi import lưu định danh nguồn, revision, giờ sync và khóa chống trùng.}
+\requirementAC{FR14-AC02}{Ngắt kết nối hủy refresh tương lai và chặn truy cập nguồn mới; dữ liệu đã nhập theo chính sách xóa hiển thị.}
+\requirementAC{FR14-AC03}{Nguồn không truy cập được có trạng thái lỗi phục hồi, không tạo minh chứng bịa hoặc đòi quyền rộng không cần thiết.}
+\paragraph{Giới hạn và kiểm chứng} Không có GitHub/OAuth import, LeetCode scraping, đọc tệp tự động hoặc refresh minh chứng nền ở v1.0. Chưa có nhóm kịch bản bắt buộc cho v1.0.
+
+\subsection{FR15 --- Công bố catalog}\label{req:FR15}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN01, UN03; UC07.
+
+\paragraph{Yêu cầu} Nguồn, quyền sử dụng, lý do nhãn, người rà soát thực tế; kiểm tra trước công bố và ghim phiên bản.
+
+\requirementAC{FR15-AC01}{Công bố BE01--BE08 với ba điều kiện đích L2 mỗi nhóm, định nghĩa mức và nguồn theo rubric; có lý do gán mức nội bộ, phiên bản/ngày truy cập, trạng thái quyền sử dụng và người rà soát/ngày công bố thực tế.}
+\requirementAC{FR15-AC02}{Định nghĩa/nhãn do LLM tạo vẫn là draft tới khi contributor dự án rà soát; người rà soát công bố không bắt buộc là chuyên gia ngoài. Ghi đúng vai trò thực tế, không tuyên bố đồng thuận chuyên gia nếu chưa có.}
+\requirementAC{FR15-AC03}{Từ chối công bố khi thiếu nguồn, kiểm tra quyền dùng, mã trùng, tham chiếu điều kiện/mức sai hoặc trường bắt buộc thiếu. Quy trình file/import có kiểm soát là đủ, không bắt buộc admin UI.}
+\requirementAC{FR15-AC04}{Phiên bản đã công bố bất biến, không viết lại mục tiêu/snapshot đã ghim. Migration rõ ràng tạo tham chiếu mới và gắn nhãn so sánh không tương đương.}
+\requirementAC{FR15-AC05}{Retire phiên bản làm nó biến mất với mục tiêu mới nhưng giữ tham chiếu lịch sử được phép. URL nguồn được curate, không tự tin link do máy sinh.}
+\paragraph{Giới hạn và kiểm chứng} Phạm vi và quy tắc dữ liệu đã định nghĩa; review công bố/quyền sử dụng/gán nhãn đánh giá là việc còn phải thực hiện, không là kết quả đã có. Nhóm kịch bản: AT02, AT12; xem phụ lục~\ref{app:acceptance}.
+
+\subsection{FR16 --- Tiếp tục và quay lại}\label{req:FR16}
+\textbf{Phạm vi:} MVP, bắt buộc của v1.0.
+
+\textbf{Truy vết:} UN04, UN05; UC06.
+
+\paragraph{Yêu cầu} Một bước nhỏ từ dữ liệu cũ; có thể trả lời/lưu nháp/bỏ qua/báo vướng mà chưa cần upload mới.
+
+\requirementAC{FR16-AC01}{Với mục tiêu đang hoạt động và điều kiện chưa giải quyết, hiển thị một thẻ hành động gắn điều kiện và minh chứng/hoạt động đã lưu: làm rõ claim, trả lời, thêm artifact hoặc thực hành phạm vi nhỏ.}
+\requirementAC{FR16-AC02}{Thẻ nêu lý do chọn, việc cần làm, câu trả lời/minh chứng kỳ vọng và điều kiện hoàn thành. Cho trả lời ngắn, lưu nháp, bỏ qua, báo vướng/chưa làm, sửa hoặc tạm dừng; bỏ qua không hạ năng lực.}
+\requirementAC{FR16-AC03}{Câu trả lời nhiệm vụ được ghi nguồn là giải thích/tự thuật hoặc artifact gửi lên, không là thực thi do hệ thống quan sát. Khi câu trả lời đi vào FR04/FR05/FR06 phải giữ nhãn nguồn.}
+\requirementAC{FR16-AC04}{Không có minh chứng cá nhân thì cho ví dụ có nhãn hoặc bài khởi đầu có nguồn; chưa có mục tiêu thì hướng dẫn chọn. AI lỗi cho mở hoạt động/bài khởi đầu công bố đã lưu và cập nhật thủ công.}
+\requirementAC{FR16-AC05}{Sau checkpoint lỡ, giữ lịch sử và tiếp tục trạng thái đã lưu; không có tín hiệu mới thì nhận định/ngày cũ giữ nguyên. Click nhắc hoặc chấp nhận thẻ không là bằng chứng tiến bộ.}
+\paragraph{Giới hạn và kiểm chứng} Không thực thi mã tự động, feed nội dung vô hạn, leaderboard hằng ngày hoặc nghĩa vụ xã hội trong v1.0. Nhóm kịch bản: AT07, AT09, AT10; xem phụ lục~\ref{app:acceptance}.
+

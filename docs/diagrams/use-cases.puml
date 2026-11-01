@@ -1,0 +1,72 @@
+@startuml
+title Backend internship preparation - working requirements baseline 1.0
+left to right direction
+skinparam packageStyle rectangle
+
+actor Student
+actor "Project catalog operator" as Maintainer
+actor "AI analysis service\n(optional implementation dependency)" as AI
+actor "Linked evidence source\n(later extension)" as Source
+actor "Scheduler / email service\n(implementation unselected)" as Scheduler
+
+rectangle "Baseline 1.0 MVP scope" {
+  usecase "UC01\nSet career goal" as UC01
+  usecase "UC02\nManage evidence" as UC02
+  usecase "UC03\nAnalyze and review mappings" as UC03
+  usecase "UC04\nInspect gaps and explanations" as UC04
+  usecase "UC05\nCreate and revise development plan" as UC05
+  usecase "UC06\nCheck in, continue and reassess\n(includes FR16 guided re-entry)" as UC06
+  usecase "UC07\nMaintain versioned competency catalog" as UC07
+  usecase "UC08a (part of UC08)\nConfigure and receive review reminders" as UC08a
+  usecase "UC09\nExport or delete owned account data" as UC09
+}
+
+rectangle "Deferred outside version 1.0" {
+  usecase "UC08b (part of UC08)\nAuthorize and refresh linked evidence" as UC08b
+}
+
+Student -- UC01
+Student -- UC02
+Student -- UC03
+Student -- UC04
+Student -- UC05
+Student -- UC06
+Student -- UC08a
+Student -- UC08b
+Student -- UC09
+Maintainer -- UC07
+AI -- UC03
+AI -- UC05
+AI -- UC06
+Source -- UC08b
+Scheduler -- UC08a
+
+note bottom of UC03
+  AI produces reviewable suggestions.
+  It does not define authoritative competencies
+  or certify student proficiency.
+end note
+
+note bottom of UC01
+  Protected personal use cases require authentication
+  and enforce ownership (FR01).
+  Associations show participation, not workflow order.
+end note
+
+note bottom of UC07
+  Maintenance can be a controlled internal process;
+  a dedicated admin interface is not required.
+end note
+
+note bottom of UC06
+  No new upload is required for a short check-in.
+  No new evidence means no asserted competence gain.
+  FR13/FR16 are specified MVP scope in baseline 1.0.
+  Specification is separate from human sign-off/testing.
+end note
+
+note bottom of UC09
+  Deletion redaction overrides immutable history.
+  Exports and derived results remain owner-scoped.
+end note
+@enduml

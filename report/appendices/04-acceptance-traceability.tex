@@ -1,0 +1,169 @@
+\section{Kịch bản nghiệm thu và ma trận truy vết}
+\label{app:acceptance}
+Phụ lục này là đặc tả kiểm chứng, chưa phải kết quả chạy test. Mọi AC thuộc MVP cần đạt; các AC của FR11/FR12/FR14 không là cổng v1.0. Nhóm AT tổ chức kiểm chứng nhưng không thay thế văn bản điều kiện~\cite{baseline}.
+
+\subsection{Mười sáu nhóm kịch bản}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.220\linewidth-2\tabcolsep\relax}P{\dimexpr 0.540\linewidth-2\tabcolsep\relax}P{\dimexpr 0.240\linewidth-2\tabcolsep\relax}@{}}
+\caption{Nhóm kịch bản nghiệm thu}\label{tab:acceptance-groups}\\
+\toprule
+\textbf{Mã/nhóm} & \textbf{Biến thể cần kiểm tra} & \textbf{Yêu cầu} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã/nhóm} & \textbf{Biến thể cần kiểm tra} & \textbf{Yêu cầu} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+AT01 Tài khoản và quyền & Đăng ký/đăng nhập/khôi phục/đăng xuất; anonymous; hai chủ sở hữu; export và xác nhận xóa. & FR01, NFR01 \\
+AT02 Mục tiêu/catalog & Một mục tiêu Backend, trường tùy chọn, version sai, đổi focus, migration và archive. & FR02--FR03, FR15, NFR04 \\
+AT03 Input và giữ dữ liệu & Năm loại input; link không fetch; biên ký tự/link/item, revision, trùng và lỗi lưu. & FR04, NFR03 \\
+AT04 Mapping và output bất thường & Rỗng/không liên quan, span đúng/bịa, ID lạ, injection, confirm/correct/reject-all và provisional. & FR05--FR06, NFR01--NFR02, NFR09 \\
+AT05 Nhận định/rubric & Bốn support states, nguồn riêng, đủ/partial/no estimate, team/tutorial/note/practice, không điểm tuyển dụng. & FR03, FR06--FR07, NFR02, NFR09 \\
+AT06 Kế hoạch/feedback & Một--ba gợi ý, cap năm active, time tùy chọn, manual/split/pause/reject, thiếu link, sửa/xóa feedback. & FR07--FR08, FR10, NFR02 \\
+AT07 Review/quay lại & Nháp ngắn, vướng/chưa làm, không upload, thiếu goal/evidence, starter, vắng mặt và click-only. & FR09, FR16, NFR03 \\
+AT08 Lịch sử và điều kiện đổi & Evidence mới/cùng input, mapping correction, migration, scope hạn chế, so sánh không tương đương. & FR05--FR09, NFR02, NFR04 \\
+AT09 Nhắc review & Opt-in, day/time/timezone, cap tuần, checkpoint/email logic, snooze/off, không backlog, recheck, failed/unknown và nội dung trung tính. & FR13, FR16, NFR01 \\
+AT10 AI lỗi/quota/concurrency & Timeout/output sai, hai lần thử/90 giây, trả muộn/gửi trùng, one-active, 20-start quota và reserve chi phí. & FR05--FR06, FR08--FR09, FR16, NFR03, NFR06 \\
+AT11 Xóa/restore race & Xóa khi xử lý, narrative nhiều input, export expiry, hủy pending, purge 24h, backup 30 ngày và replay dấu xóa. & FR01, FR04, FR09, FR13, NFR01, NFR04, NFR07 \\
+AT12 Công bố catalog & Tám nhóm/24 điều kiện, nguồn/reuse/reviewer, ID thiếu/trùng, nhãn local, publish/retire/version pin. & FR03, FR15, NFR02, NFR08 \\
+AT13 Usability/trình bày & Năm người có đồng ý, first-loop/return/hiểu, mục tiêu 4/5, browser/viewport, keyboard/labels/errors. & NFR05, FR02--FR10, FR16 \\
+AT14 Tải/quan sát & 10 phiên, 10 phút, ít nhất 100 thao tác; dữ liệu/account, hạ tầng/mạng/build, p50/p95/lỗi/chi phí. & NFR03, NFR06 \\
+AT15 Thay đổi/khôi phục & Bộ phân tích giả lập so tích hợp thật, đổi catalog, operating guide thật và restore có đo. & NFR07--NFR08 \\
+AT16 Held-out semantic & Đóng băng ít nhất 40 đơn vị, đủ dương/âm từng BE, gán nhãn độc lập/hòa giải, trước correction, ít nhất 20 action cases. & NFR09, FR05--FR08 \\
+\end{longtable}
+\endgroup
+\subsection{Bao phủ toàn bộ điều kiện nghiệm thu}
+Các khoảng mã dưới đây bao gồm tất cả AC đầu đến AC cuối của record, không phải chỉ hai mốc. Có 110 điều kiện tổng cộng; 101 thuộc MVP và chín thuộc chức năng để sau.
+
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.130\linewidth-2\tabcolsep\relax}P{\dimexpr 0.350\linewidth-2\tabcolsep\relax}P{\dimexpr 0.360\linewidth-2\tabcolsep\relax}P{\dimexpr 0.160\linewidth-2\tabcolsep\relax}@{}}
+\caption{Yêu cầu đến điều kiện và nhóm kiểm chứng}\label{tab:ac-coverage}\\
+\toprule
+\textbf{Yêu cầu} & \textbf{Điều kiện bao phủ} & \textbf{Nhóm kịch bản} & \textbf{Phạm vi} \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Yêu cầu} & \textbf{Điều kiện bao phủ} & \textbf{Nhóm kịch bản} & \textbf{Phạm vi} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{4}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\hyperref[req:FR01]{FR01} & FR01-AC01 đến FR01-AC05 & AT01, AT11 & MVP \\
+\hyperref[req:FR02]{FR02} & FR02-AC01 đến FR02-AC04 & AT02, AT13 & MVP \\
+\hyperref[req:FR03]{FR03} & FR03-AC01 đến FR03-AC04 & AT02, AT05, AT12 & MVP \\
+\hyperref[req:FR04]{FR04} & FR04-AC01 đến FR04-AC05 & AT03, AT11 & MVP \\
+\hyperref[req:FR05]{FR05} & FR05-AC01 đến FR05-AC05 & AT04, AT08, AT10 & MVP \\
+\hyperref[req:FR06]{FR06} & FR06-AC01 đến FR06-AC05 & AT04, AT05, AT08, AT10 & MVP \\
+\hyperref[req:FR07]{FR07} & FR07-AC01 đến FR07-AC05 & AT05, AT06, AT08 & MVP \\
+\hyperref[req:FR08]{FR08} & FR08-AC01 đến FR08-AC05 & AT06, AT10 & MVP \\
+\hyperref[req:FR09]{FR09} & FR09-AC01 đến FR09-AC05 & AT07, AT08, AT11 & MVP \\
+\hyperref[req:FR10]{FR10} & FR10-AC01 đến FR10-AC04 & AT06 & MVP \\
+\hyperref[req:FR11]{FR11} & FR11-AC01 đến FR11-AC03 & Chưa áp dụng & Để sau \\
+\hyperref[req:FR12]{FR12} & FR12-AC01 đến FR12-AC03 & Chưa áp dụng & Để sau \\
+\hyperref[req:FR13]{FR13} & FR13-AC01 đến FR13-AC05 & AT09, AT11 & MVP \\
+\hyperref[req:FR14]{FR14} & FR14-AC01 đến FR14-AC03 & Chưa áp dụng & Để sau \\
+\hyperref[req:FR15]{FR15} & FR15-AC01 đến FR15-AC05 & AT02, AT12 & MVP \\
+\hyperref[req:FR16]{FR16} & FR16-AC01 đến FR16-AC05 & AT07, AT09, AT10 & MVP \\
+\hyperref[req:NFR01]{NFR01} & NFR01-AC01 đến NFR01-AC04 & AT01, AT04, AT09, AT11 & MVP \\
+\hyperref[req:NFR02]{NFR02} & NFR02-AC01 đến NFR02-AC04 & AT04, AT05, AT06, AT08, AT12 & MVP \\
+\hyperref[req:NFR03]{NFR03} & NFR03-AC01 đến NFR03-AC04 & AT03, AT07, AT10, AT14 & MVP \\
+\hyperref[req:NFR04]{NFR04} & NFR04-AC01 đến NFR04-AC04 & AT02, AT08, AT11 & MVP \\
+\hyperref[req:NFR05]{NFR05} & NFR05-AC01 đến NFR05-AC04 & AT13 & MVP \\
+\hyperref[req:NFR06]{NFR06} & NFR06-AC01 đến NFR06-AC05 & AT10, AT14 & MVP \\
+\hyperref[req:NFR07]{NFR07} & NFR07-AC01 đến NFR07-AC05 & AT11, AT15 & MVP \\
+\hyperref[req:NFR08]{NFR08} & NFR08-AC01 đến NFR08-AC04 & AT12, AT15 & MVP \\
+\hyperref[req:NFR09]{NFR09} & NFR09-AC01 đến NFR09-AC05 & AT04, AT05, AT16 & MVP \\
+\end{longtable}
+\endgroup
+\subsection{Nhu cầu và ca sử dụng}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.140\linewidth-2\tabcolsep\relax}P{\dimexpr 0.260\linewidth-2\tabcolsep\relax}P{\dimexpr 0.600\linewidth-2\tabcolsep\relax}@{}}
+\caption{Truy vết FR đến nhu cầu và ca sử dụng}\label{tab:need-uc}\\
+\toprule
+\textbf{Yêu cầu} & \textbf{Nhu cầu} & \textbf{Ca sử dụng} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Yêu cầu} & \textbf{Nhu cầu} & \textbf{Ca sử dụng} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+FR01 & UN02--UN05 & UC01--UC06, UC09 \\
+FR02 & UN01 & UC01 \\
+FR03 & UN01 & UC01, UC04 \\
+FR04 & UN02 & UC02 \\
+FR05 & UN02, UN03 & UC03 \\
+FR06 & UN03 & UC03 \\
+FR07 & UN03 & UC04 \\
+FR08 & UN04 & UC05 \\
+FR09 & UN05 & UC06 \\
+FR10 & UN04, UN05 & UC05--UC06 \\
+FR11 & UN02, UN03 & Mở rộng để sau: UC02 extension \\
+FR12 & UN01, UN04 & Mở rộng để sau: UC01/UC05 extension \\
+FR13 & UN05 & UC08a \\
+FR14 & UN02, UN05 & Mở rộng để sau: UC08b \\
+FR15 & UN01, UN03 & UC07 \\
+FR16 & UN04, UN05 & UC06 \\
+\end{longtable}
+\endgroup
+
+\subsection{Giao thức lưu kết quả kiểm chứng}
+Mỗi lần chạy ghi build, ngày, người thực hiện/vai trò thật, fixture hoặc mã người tham gia có đồng ý/ẩn danh, phiên bản input/catalog/rubric/model/giá, AC, expected/observed, pass/fail và sai lệch. Không đánh đổi lỗi quyền/vòng đời/tham chiếu sai bằng điểm chất lượng trung bình.
+
+NFR09 đánh giá output máy ban đầu trên tập held-out đóng băng và tách development; hai contributor gán nhãn độc lập trước hòa giải. Công bố TP/FP/FN, cơ hội dương/âm từng nhóm, bất đồng, cấu tạo dữ liệu và phiên bản. Các công thức tổng hợp là:
+\[
+\mathrm{Precision}_{micro}=\frac{\sum TP}{\sum TP+\sum FP},
+\qquad
+\mathrm{Recall}_{micro}=\frac{\sum TP}{\sum TP+\sum FN}.
+\]
+Không coi mẫu số bằng không là đạt; điều kiện cấu tạo tập phải bảo đảm cơ hội đánh giá. Output rỗng ở ca có nhãn dương là bỏ sót, không được loại để tăng điểm. Dữ liệu giả lập phải có nhãn; thử synthetic-only không chứng minh hữu ích với sinh viên thật.
+
+NFR05 dùng năm người mục tiêu có đồng ý thực tế, ghi task, hỗ trợ, thời gian và cách hiểu. Dry-run kỹ thuật không thay cho nghiên cứu ấy. Không có tuyển người hoặc thực hiện nghiên cứu từ việc viết phụ lục.
+
+Release không đạt nếu AC bắt buộc thất bại hoặc thiếu bằng chứng. Sửa ngưỡng cần baseline mới cùng lý do trước khi chạy lại; giữ cả lịch sử lỗi. Follow-up retention/learning được báo riêng, không là bảo đảm nhân quả hoặc lý do để trì hoãn mọi thiết kế giải pháp.
+
+\subsection{Trạng thái sẵn sàng báo cáo}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.200\linewidth-2\tabcolsep\relax}P{\dimexpr 0.330\linewidth-2\tabcolsep\relax}P{\dimexpr 0.470\linewidth-2\tabcolsep\relax}@{}}
+\caption{Trạng thái bằng chứng và báo cáo}\label{tab:report-readiness}\\
+\toprule
+\textbf{Nội dung} & \textbf{Đã có} & \textbf{Cần có trước khi tuyên bố kết quả} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Nội dung} & \textbf{Đã có} & \textbf{Cần có trước khi tuyên bố kết quả} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Phạm vi/hợp đồng & Baseline 1.0 có AC, disposition và truy vết. & Review người thật nếu tuyên bố đã được con người chấp thuận. \\
+Catalog/rubric & Tám nhóm/24 điều kiện và quy tắc mức/support. & Artifact công bố, quyền sử dụng và reviewer/date. \\
+Chức năng/chất lượng & Mục tiêu nghiệm thu và kịch bản. & Mã nguồn cùng bằng chứng kiểm thử, không chỉ tài liệu. \\
+Nghiên cứu & Biểu mẫu/giao thức. & Consent, dữ liệu thật, tổng hợp và bằng chứng ngược. \\
+Hiệu quả/retention & Chỉ số và giới hạn. & Follow-up, cohort/mẫu số và kết quả thực tế. \\
+LaTeX & Chương và phụ lục hiện tại có mã nguồn. & Kiểm tra bản compile/font/phân trang; hoàn thiện bìa theo mẫu trường. \\
+\end{longtable}
+\endgroup

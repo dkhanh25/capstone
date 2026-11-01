@@ -1,0 +1,15 @@
+{
+  "bundle_root": ".",
+  "okf_version": "0.2",
+  "migrated_at": "2026-10-18T12:46:17Z",
+  "paths": {
+    "docs/01-project-brief.md": "docs/project/overview.md",
+    "docs/02-evidence-and-sources.md": "docs/references/source-map.md",
+    "docs/03-decisions-and-history.md": "docs/decisions/history.md",
+    "docs/04-requirements.md": "docs/requirements/overview.md",
+    "docs/05-domain-and-data.md": "docs/domain/model.md",
+    "docs/06-architecture-and-ai.md": "docs/architecture/overview.md",
+    "docs/07-research-and-evaluation.md": "docs/research/plan.md",
+    "docs/08-open-questions-and-backlog.md": "docs/project/open-questions.md"
+  }
+}

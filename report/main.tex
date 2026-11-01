@@ -1,0 +1,123 @@
+% BÁO CÁO LÀM VIỆC — chương yêu cầu và phụ lục theo baseline 1.0.
+% Bắt đầu tại report/README.md và report/report-structure.md.
+% Mỗi phần trong sections/ có ghi chú về nội dung cần viết và nguồn cần đối chiếu.
+% Biên dịch từ thư mục report/ với main.tex là tệp chính.
+\documentclass[a4paper,12pt]{article}
+
+% Định dạng chung; chỉ bổ sung gói khi nội dung báo cáo thực sự cần.
+\usepackage{iftex}
+\ifPDFTeX
+    \usepackage[T5]{fontenc}
+    \usepackage[utf8]{inputenc}
+    \usepackage{vntex}
+    \usepackage{lmodern}
+\else
+    \usepackage{fontspec}
+    \setmainfont{TeX Gyre Termes}
+    \setsansfont{TeX Gyre Heros}
+    \setmonofont{TeX Gyre Cursor}
+\fi
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array,tabularx,longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+\input{formatting}
+
+\graphicspath{{images/}}
+\setlength{\headheight}{30pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\renewcommand{\arraystretch}{1.2}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\listtablename}{Danh mục bảng}
+\captionsetup[figure]{name=Hình}
+\captionsetup[table]{name=Bảng}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Trường Đại học Bách khoa — ĐHQG-HCM}
+\fancyhead[R]{\small Đặc tả yêu cầu -- v1.0}
+% TODO: Chỉ cập nhật học phần, năm học và tên đề tài khi đã xác nhận.
+\fancyfoot[L]{\small Đồ án Chuyên ngành / Đồ án Tốt nghiệp}
+\fancyfoot[R]{\small Trang \thepage/\pageref{LastPage}}
+
+\begin{document}
+
+% TRANG BÌA: thay các ô chờ bằng thông tin đăng ký hiện tại.
+% Không lấy tên đề tài, giảng viên, mã học phần, nhóm hoặc năm từ mẫu cũ.
+\begin{titlepage}
+    \centering
+    ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+    TRƯỜNG ĐẠI HỌC BÁCH KHOA\\
+    KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
+    \par\vspace{1cm}
+
+    % Logo trường là tài sản trình bày chung; không giữ hình của dự án cũ.
+    \IfFileExists{images/hcmut.png}{%
+        \includegraphics[width=3cm]{images/hcmut.png}\par\vspace{1cm}
+    }{}
+
+    {\Large\bfseries [TÊN HỌC PHẦN / LOẠI ĐỒ ÁN]\par}
+    \vspace{1cm}
+    {\large BÁO CÁO ĐỒ ÁN\par}
+    \vspace{0.6cm}
+    {\LARGE\bfseries Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa\par}
+    \vspace{0.4cm}
+    {\small Tên làm việc -- phạm vi MVP: chuẩn bị thực tập Backend\par}
+    \vspace{1.5cm}
+
+    \begin{tabularx}{\textwidth}{@{}lX@{}}
+        Giảng viên hướng dẫn: & [Họ tên và học hàm/học vị]\\
+        Sinh viên thực hiện: & [Họ tên — MSSV]\\
+                             & [Họ tên — MSSV]\\
+        Lớp / nhóm:          & [Thông tin hiện tại]\\
+        Học kỳ / năm học:    & [Thông tin hiện tại]
+    \end{tabularx}
+
+    \vfill
+    Thành phố Hồ Chí Minh, [tháng/năm nộp báo cáo]
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+% Trình tự giữ theo khung mẫu; nội dung nằm trong các tệp độc lập.
+\input{sections/01-requirement-elicitation}
+\clearpage
+\noindent\textit{Các phần mô hình hóa, kiến trúc và hiện thực dưới đây giữ cấu trúc chờ; bản cập nhật này chỉ hoàn thiện nội dung yêu cầu và các phụ lục liên quan.}
+\input{sections/02-system-modeling}
+\input{sections/03-architectural-design}
+\input{sections/04-implementation-phase-1}
+\input{sections/05-implementation-phase-2}
+\input{sections/06-advanced-topics}
+\input{sections/07-source-and-demo}
+\input{sections/08-execution-guide}
+\input{sections/09-acknowledgements}
+
+% Danh mục thủ công để compile trực tiếp, không cần Biber/BibTeX.
+\input{references}
+
+\clearpage
+\appendix
+\input{appendices/01-functional-requirements}
+\clearpage
+\input{appendices/02-quality-requirements}
+\clearpage
+\input{appendices/03-backend-rubric}
+\clearpage
+\input{appendices/04-acceptance-traceability}
+\clearpage
+\input{appendices/05-research-instruments}
+
+\end{document}
+

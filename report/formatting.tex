@@ -1,0 +1,23 @@
+% Định dạng dùng chung cho chương yêu cầu và các phụ lục.
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,fit,backgrounds}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTcapwidth}{\textwidth}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.35em}
+\setlength{\parindent}{1.2em}
+\setlist[itemize]{leftmargin=1.5em,itemsep=2pt,topsep=4pt}
+\setlist[enumerate]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+\captionsetup{font=small,labelfont=bf}
+\hypersetup{unicode=true,pdftitle={Đặc tả yêu cầu nền tảng phát triển năng lực Software Engineering},pdfauthor={Nhóm đồ án},bookmarksopen=true}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\newcommand{\requirementAC}[2]{%
+  \par\noindent\phantomsection\label{ac:#1}%
+  \textbf{\texttt{#1}}\enspace #2\par\smallskip
+}

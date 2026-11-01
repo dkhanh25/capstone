@@ -1,0 +1,127 @@
+\section{Rubric nhiệm vụ Backend và cách diễn giải minh chứng}
+\label{app:rubric}
+Rubric này là hợp đồng nội bộ của phiên bản 1.0. Nó chưa phải dataset đã được con người công bố, chuẩn tuyển dụng hay kết quả nghiên cứu. Các nguồn cung cấp ví dụ kỹ thuật; mức và điều kiện mở rộng do dự án tổng hợp~\cite{baseline,sfia-levels}.
+
+\subsection{Tám nhóm năng lực và 24 điều kiện L2}
+Mục tiêu mặc định là L2 cho BE01--BE08. Các điều kiện C1--C3 của mỗi nhóm đều bắt buộc để hỗ trợ L2 trong nhiệm vụ đó. Sinh viên có thể chọn tập nhỏ để tập trung; bản nhận định luôn chỉ rõ phạm vi. Spring/Node trong nguồn là ví dụ, không quyết định stack của hệ thống đề tài.
+
+\subsubsection{BE01 --- Hành vi API HTTP}\label{rubric:BE01}
+\requirementAC{BE01-C1}{Xác định và triển khai endpoint tài nguyên nhỏ với hợp đồng request/response rõ ràng.}
+\requirementAC{BE01-C2}{Minh họa response thành công và cấu trúc dữ liệu bằng ví dụ.}
+\requirementAC{BE01-C3}{Minh họa và giải thích request thất bại/tài nguyên không có theo đúng hợp đồng.}
+\textit{Căn cứ:} \cite{spring-rest,fso-testing}. Nguồn REST là ví dụ GET/JSON; điều kiện lỗi và phạm vi bổ sung do nhóm đặt.
+
+\subsubsection{BE02 --- Kiểm tra input và xử lý lỗi}\label{rubric:BE02}
+\requirementAC{BE02-C1}{Định nghĩa ít nhất hai ràng buộc input liên quan.}
+\requirementAC{BE02-C2}{Cho thấy input sai bị từ chối, phản hồi hữu ích và không phát sinh ghi ngoài ý muốn.}
+\requirementAC{BE02-C3}{Có một test input hợp lệ và một không hợp lệ, cùng giải thích hành vi.}
+\textit{Căn cứ:} \cite{spring-validation,fso-testing}. Ràng buộc và phản hồi là căn cứ nguồn; mở rộng REST/error-status là lựa chọn nội bộ.
+
+\subsubsection{BE03 --- Luồng xác thực}\label{rubric:BE03}
+\requirementAC{BE03-C1}{Triển khai/điều chỉnh luồng đăng nhập phạm vi nhỏ, nêu đóng góp cá nhân.}
+\requirementAC{BE03-C2}{Cho thấy truy cập đã xác thực và trường hợp login/token/session không hợp lệ.}
+\requirementAC{BE03-C3}{Giải thích nơi kiểm tra danh tính và điều ứng dụng tin cậy trong luồng đã chọn.}
+\textit{Căn cứ:} \cite{spring-security,spring-architecture,fso-token}. Chỉ xét luồng cụ thể, không suy ra toàn bộ năng lực an toàn thông tin.
+
+\subsubsection{BE04 --- Phân quyền và quyền sở hữu}\label{rubric:BE04}
+\requirementAC{BE04-C1}{Định nghĩa policy rõ cho một thao tác/tài nguyên được bảo vệ.}
+\requirementAC{BE04-C2}{Minh họa truy cập được phép và bị từ chối với danh tính/role khác.}
+\requirementAC{BE04-C3}{Giải thích khác biệt xác thực/phân quyền và nơi quyết định policy.}
+\textit{Căn cứ:} \cite{spring-authorization}. Ví dụ ownership-negative là mở rộng nhiệm vụ của dự án.
+
+\subsubsection{BE05 --- Truy cập dữ liệu quan hệ}\label{rubric:BE05}
+\requirementAC{BE05-C1}{Mô hình hóa thực thể quan hệ nhỏ cùng một quan hệ hoặc ràng buộc liên quan.}
+\requirementAC{BE05-C2}{Minh họa ghi và đọc/query qua tầng truy cập dữ liệu đã chọn.}
+\requirementAC{BE05-C3}{Minh họa một lỗi/ràng buộc và giải thích trạng thái dữ liệu sau đó.}
+\textit{Căn cứ:} \cite{spring-jpa}. Ví dụ nguồn là lưu/truy vấn; điều kiện ràng buộc/lỗi do nhóm bổ sung.
+
+\subsubsection{BE06 --- Nhất quán thao tác nhiều bước}\label{rubric:BE06}
+\requirementAC{BE06-C1}{Định nghĩa kỳ vọng tất-cả-hoặc-không cho cập nhật nhỏ nhiều bước.}
+\requirementAC{BE06-C2}{Cho thấy trạng thái thành công và lỗi chủ động tạo giữa quá trình.}
+\requirementAC{BE06-C3}{Minh họa/giải thích dữ liệu dở dang có còn hay không và ranh giới transaction xử lý thế nào.}
+\textit{Căn cứ:} \cite{spring-transactions}. Nhiệm vụ cục bộ, không chứng nhận scaling hoặc vận hành production.
+
+\subsubsection{BE07 --- Kiểm thử tích hợp Backend}\label{rubric:BE07}
+\requirementAC{BE07-C1}{Nêu hành vi Backend dự định và cấu hình test.}
+\requirementAC{BE07-C2}{Cung cấp test thành công/thất bại lặp được qua ranh giới API/ứng dụng/dữ liệu.}
+\requirementAC{BE07-C3}{Có kết quả và giải thích assertion phát hiện một regression hợp lý.}
+\textit{Căn cứ:} \cite{fso-testing}. Đánh giá kiểm thử được cung cấp, không giả định hệ thống đã tự thực thi mã.
+
+\subsubsection{BE08 --- Giải thích và debugging}\label{rubric:BE08}
+\requirementAC{BE08-C1}{Xác định phần code cá nhân và một hành vi bất ngờ cụ thể.}
+\requirementAC{BE08-C2}{Ghi cách tái hiện, điều tra và sửa có lý do.}
+\requirementAC{BE08-C3}{Có quan sát trước/sau hoặc regression check, giải thích cơ chế triển khai liên quan.}
+\textit{Căn cứ:} \cite{spring-architecture,fso-testing}. Rubric debugging do dự án xây dựng từ căn cứ cơ chế và kiểm thử.
+
+\subsection{Bốn mức độ sâu nhiệm vụ}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.100\linewidth-2\tabcolsep\relax}P{\dimexpr 0.480\linewidth-2\tabcolsep\relax}P{\dimexpr 0.420\linewidth-2\tabcolsep\relax}@{}}
+\caption{Phân mức độ sâu nhiệm vụ nội bộ}\label{tab:task-levels}\\
+\toprule
+\textbf{Mức} & \textbf{Hành vi quan sát} & \textbf{Giới hạn diễn giải} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mức} & \textbf{Hành vi quan sát} & \textbf{Giới hạn diễn giải} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+L1 & Chạy ví dụ có nguồn và xác định thay đổi tự làm. & Chưa chứng minh tự triển khai độc lập. \\
+L2 & Đủ ba điều kiện của nhóm, có phần việc cá nhân, kết quả và giải thích trong ngữ cảnh. & Chỉ nhiệm vụ được chọn, không mọi hệ thống hay toàn bộ nghề. \\
+L3 & Ngoài L2, giải thích cơ chế và thể hiện thay đổi yêu cầu/lỗi lạ cùng regression check. & Một đoạn văn tự tin không tự chứng minh đã thực hiện. \\
+L4 & Ngoài L3, so sánh hai cách khả dĩ với ràng buộc, đo/kết quả quan sát và giới hạn. & Không phải seniority hoặc chứng nhận vận hành production. \\
+\end{longtable}
+\endgroup
+
+Ước lượng không vượt mức cao nhất có đủ điều kiện bắt buộc được hỗ trợ. L2 cần C1--C3; L3/L4 giữ điều kiện L2 và bổ sung hành vi nêu trên. Không đủ mức nào thì hiển thị \emph{chưa có ước lượng được hỗ trợ}; nếu cần, mức ứng viên và câu hỏi vẫn có nhãn tạm thời. Không tự suy L1 chỉ vì thiếu L2: L1 cũng cần minh chứng thực hiện có hướng dẫn. L3/L4 là khám phá thêm, không là cổng bắt buộc của MVP.
+
+Caching, queue/broker và mở rộng lưu trữ nằm ở nhánh khám phá sau, không là điều kiện thiếu làm mọi sinh viên chưa đạt. Các chủ đề này cũng có ví dụ nhập môn nhỏ~\cite{spring-cache,spring-rabbit}.
+
+\subsection{Độ đủ minh chứng và nguồn}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.200\linewidth-2\tabcolsep\relax}P{\dimexpr 0.800\linewidth-2\tabcolsep\relax}@{}}
+\caption{Trạng thái độ đủ minh chứng}\label{tab:evidence-support}\\
+\toprule
+\textbf{Trạng thái} & \textbf{Ý nghĩa} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Trạng thái} & \textbf{Ý nghĩa} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+supported & Nội dung được gửi hỗ trợ cụ thể điều kiện quan sát, có đóng góp/bối cảnh. Claim triển khai cần đoạn artifact và kết quả hoặc mô tả demo quan sát được. \\
+partial & Có hỗ trợ liên quan nhưng thiếu một phần điều kiện, bối cảnh hoặc kết quả. \\
+insufficient & Không có hỗ trợ sử dụng được: link đơn thuần, nhắc topic, nội dung không liên quan hoặc claim chưa có cơ sở. \\
+conflicting & Claim/artifact liên quan bất đồng đáng kể; cần làm rõ, không âm thầm chọn phía tích cực. \\
+\end{longtable}
+\endgroup
+
+Nguồn được lưu riêng: tự thuật, artifact/đoạn trích gửi lên, câu trả lời nhiệm vụ hoặc quan sát độc lập khi thực sự có. Nội dung được gửi vẫn là dữ liệu người dùng cung cấp, chưa xác minh tính thật/tác giả. Supported là hỗ trợ trong nội dung ấy, không xác minh sự thật ngoài hệ thống.
+
+Technical note có thể hỗ trợ một điều kiện giải thích, không tự chứng minh chạy mã. Bài luyện thuật toán hỗ trợ reasoning/testing trong phạm vi đó, không mặc định suy ra authentication hoặc database. Gộp độ đủ: có mâu thuẫn trọng yếu thì conflicting; nếu không, đủ cả C1--C3 supported thì supported; có hỗ trợ nhưng thiếu điều kiện thì partial; không có hỗ trợ liên quan thì insufficient. Lặp nhiều claim không tự nâng độ đủ.
+
+Không thêm xác suất, trọng số, suy giảm theo tuổi hoặc công thức phần trăm thành thạo ở v1.0. Sửa mapping không xác minh năng lực; thay phương pháp/catalog chỉ là diễn giải lại nếu không có bằng chứng học mới. Dữ liệu đã xóa phải được che/xóa khỏi narrative phụ thuộc kể cả snapshot vốn được giữ bất biến.
+
+\subsection{Ví dụ hiệu chỉnh trước release}
+\begin{enumerate}
+\item Chỉ ghi đã dùng Spring/Redis, thiếu đóng góp/kết quả: insufficient cho điều kiện triển khai.
+\item Ví dụ login theo hướng dẫn, có chỉ rõ thay đổi/kết quả: có thể xét L1; chưa suy L2 độc lập.
+\item API cá nhân, kết quả test thành công/thất bại và giải thích đủ BE01-C1--C3: có thể supported L2 cho BE01, nhóm khác vẫn chưa biết.
+\item Dự án nhóm chưa rõ đóng góp: partial/insufficient tùy điều kiện, hỏi thêm phần việc cá nhân.
+\item Tự thuật tích cực mâu thuẫn test được gửi bị lỗi: conflicting ở điều kiện bị ảnh hưởng.
+\item Bỏ review, không có minh chứng mới: assessment/ngày không đổi, vẫn gợi ý bước tiếp theo.
+\end{enumerate}
+Đây là ví dụ dựng để gán nhãn, không là phát hiện người tham gia. NFR09 quy định bộ held-out; danh tính/vai trò reviewer chỉ được điền khi thực sự đóng góp.

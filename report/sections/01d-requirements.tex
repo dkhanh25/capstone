@@ -1,0 +1,121 @@
+\subsection{Yêu cầu chức năng và phi chức năng}
+\label{sec:fr-nfr}
+Định nghĩa chuẩn dùng mã ổn định; bản tiếng Việt giữ nguyên phạm vi, điều kiện và đơn vị đo. M là bắt buộc của MVP; S/L là khả năng để sau, không là điều kiện ẩn của MVP. Cả 16 FR nằm ở phụ lục~\ref{app:fr}, trong đó FR11, FR12 và FR14 không chặn release v1.0.
+
+\subsubsection{Yêu cầu chức năng}
+Bảng này trình bày tiếng Việt của định nghĩa chuẩn tiếng Anh. Mỗi tệp FR có trigger/phạm vi, điều kiện \texttt{FRxx-ACyy}, tình huống lỗi và cách kiểm chứng; không dùng bản dịch để tạo một đặc tả riêng.
+
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.290\linewidth-2\tabcolsep\relax}P{\dimexpr 0.550\linewidth-2\tabcolsep\relax}P{\dimexpr 0.160\linewidth-2\tabcolsep\relax}@{}}
+\caption{Danh mục yêu cầu chức năng 1}\label{tab:fr-overview-1}\\
+\toprule
+\textbf{Mã} & \textbf{Chức năng và kết quả} & \textbf{Phạm vi 1.0} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã} & \textbf{Chức năng và kết quả} & \textbf{Phạm vi 1.0} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\hyperref[req:FR01]{FR01} Không gian cá nhân và vòng đời tài khoản & Đăng nhập/đăng xuất/khôi phục; dữ liệu theo chủ sở hữu; export và xóa tài khoản có xác nhận. & MVP \\
+\hyperref[req:FR02]{FR02} Mục tiêu nghề nghiệp & Một mục tiêu Backend thực tập đang hoạt động, ghim phiên bản; thời hạn/quỹ thời gian tùy chọn. & MVP \\
+\hyperref[req:FR03]{FR03} Tiêu chí vai trò & Hiển thị BE01--BE08, điều kiện quan sát, nguồn và nhãn mức do nhóm tổng hợp. & MVP \\
+\hyperref[req:FR04]{FR04} Quản lý minh chứng & Nhập văn bản/đoạn trích và link tham chiếu, có phiên bản; không tự truy cập link hoặc chạy mã. & MVP \\
+\hyperref[req:FR05]{FR05} Đối sánh có thể rà soát & Gợi ý có mã tiêu chí hợp lệ và đoạn minh chứng; xác nhận/sửa/từ chối có dấu vết nguồn. & MVP \\
+\hyperref[req:FR06]{FR06} Nhận định có giới hạn & Tách mức nhiệm vụ, độ đủ và nguồn minh chứng; không coi thiếu dữ liệu là không có năng lực. & MVP \\
+\hyperref[req:FR07]{FR07} Giải thích khoảng trống & Đối chiếu đúng mục tiêu/phiên bản, phân biệt cần bổ sung minh chứng với hành vi chưa đáp ứng; cho chọn ưu tiên. & MVP \\
+\hyperref[req:FR08]{FR08} Kế hoạch có thể chỉnh sửa & Mỗi đề xuất gắn tiêu chí, lý do, đầu ra và điều kiện hoàn thành; tối đa năm hoạt động đang làm. & MVP \\
+\hyperref[req:FR09]{FR09} Review và đánh giá lại & Cập nhật ngắn, ghi nhận bị vướng/chưa làm, so sánh có chỉ rõ thay đổi đầu vào và giới hạn. & MVP \\
+\hyperref[req:FR10]{FR10} Phản hồi mức hữu ích & Phản hồi tùy chọn theo kết quả/phiên bản; không dùng làm bằng chứng tăng năng lực. & MVP \\
+\hyperref[req:FR11]{FR11} Tự đánh giá và ý kiến bên thứ ba & Để sau: module thang tự đánh giá/ý kiến có cấu trúc; tự thuật văn bản vẫn được nhập qua FR04. & Để sau \\
+\hyperref[req:FR12]{FR12} Năng lực tự định nghĩa & Để sau: tiêu chí riêng tách namespace, không sửa chuẩn chung. & Để sau \\
+\hyperref[req:FR13]{FR13} Nhắc review có kiểm soát & Bật tự nguyện; một checkpoint mỗi bảy ngày, thông tin trong app và email trung tính, hoãn/tắt và không dồn nhắc cũ. & MVP \\
+\hyperref[req:FR14]{FR14} Import minh chứng liên kết & Để sau: connector, OAuth, tự đọc repo/nền tảng hoặc đồng bộ lịch sử. & Để sau \\
+\hyperref[req:FR15]{FR15} Công bố catalog & Nguồn, quyền sử dụng, lý do nhãn, người rà soát thực tế; kiểm tra trước công bố và ghim phiên bản. & MVP \\
+\hyperref[req:FR16]{FR16} Tiếp tục và quay lại & Một bước nhỏ từ dữ liệu cũ; có thể trả lời/lưu nháp/bỏ qua/báo vướng mà chưa cần upload mới. & MVP \\
+\end{longtable}
+\endgroup
+
+
+Giới hạn nhập liệu được chọn cho pilot: 100 minh chứng đang lưu/tài khoản; mỗi mục tối đa 10.000 ký tự và năm link; mỗi lần phân tích tối đa năm mục/50.000 ký tự do người dùng chọn. Giới hạn này là yêu cầu thiết kế, không phải kết quả benchmark hoặc giới hạn suy ra từ nghiên cứu.
+
+\subsubsection{Yêu cầu phi chức năng}
+Các ngưỡng dưới đây được đặt làm mục tiêu nghiệm thu của v1.0, chưa được đo. Điều kiện tải, mẫu số, deadline, quota và cách đánh giá đầy đủ nằm trong tệp NFR chuẩn; thay ngưỡng cần phiên bản/rationale mới, không tự nới sau khi test thất bại.
+
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.120\linewidth-2\tabcolsep\relax}P{\dimexpr 0.250\linewidth-2\tabcolsep\relax}P{\dimexpr 0.630\linewidth-2\tabcolsep\relax}@{}}
+\caption{Danh mục yêu cầu phi chức năng 1}\label{tab:nfr-overview-1}\\
+\toprule
+\textbf{Mã} & \textbf{Mục tiêu} & \textbf{Điều kiện chính} \\
+\midrule
+\endfirsthead
+\multicolumn{3}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã} & \textbf{Mục tiêu} & \textbf{Điều kiện chính} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+\hyperref[req:NFR01]{NFR01} & Quyền riêng tư và cách ly & Không truy cập chéo; chia sẻ AI đúng dữ liệu đã chọn; thông tin cá nhân không nằm trong log/email thường. \\
+\hyperref[req:NFR02]{NFR02} & Truy vết và khả năng hiểu & Đủ nguồn, đầu vào, phiên bản, căn cứ, trạng thái và bất định cho mọi kết quả được lưu. \\
+\hyperref[req:NFR03]{NFR03} & Phục hồi khi AI lỗi & Giữ dữ liệu; phản hồi trạng thái \(\leq\)2 giây, kết thúc thành công/lỗi \(\leq\)90 giây; tối đa hai lần gọi nhà cung cấp. \\
+\hyperref[req:NFR04]{NFR04} & Tính hiện hành & Đánh dấu kết quả phụ thuộc đã cũ trước lần đọc thành công tiếp theo; không ghi đè đầu vào mới. \\
+\hyperref[req:NFR05]{NFR05} & Khả dụng & Kiểm tra tiếng Việt/keyboard/viewport; ít nhất 4/5 hoàn tất luồng đầu \(\leq\)15 phút và hiểu giới hạn; check-in \(\leq\)3 phút. \\
+\hyperref[req:NFR06]{NFR06} & Độ trễ và chi phí & p95 thao tác thường \(\leq\)2 giây với 10 phiên; một tác vụ AI đang chạy/tài khoản, 20 lượt/24h; trần dự phòng 0,25 USD/lượt và 30 USD/tháng cho pilot. \\
+\hyperref[req:NFR07]{NFR07} & Vòng đời và khôi phục & Ẩn ngay khi xóa; purge nội dung active \(\leq\)24h; backup \(\leq\)30 ngày; RPO \(\leq\)24h, RTO \(\leq\)4h; export có hạn sử dụng. \\
+\hyperref[req:NFR08]{NFR08} & Khả năng bảo trì & Quy tắc miền/quyền/phiên bản độc lập với văn bản sinh; kiểm tra thay bộ phân tích và cập nhật catalog. \\
+\hyperref[req:NFR09]{NFR09} & Chất lượng đầu ra AI & Đối sánh trước sửa trên \(\geq\)40 đơn vị held-out: micro-precision \(\geq\)0,80, recall \(\geq\)0,70; ít nhất 16/20 ca gap/hành động đạt rubric; loại tham chiếu bịa. \\
+\end{longtable}
+\endgroup
+
+
+Trần chi phí chỉ phục vụ lựa chọn giải pháp và bảo vệ pilot, không phải chấp thuận mua dịch vụ. Nhà cung cấp phải đáp ứng hợp đồng giới hạn/retention trước khi dùng dữ liệu sinh viên thật. Nếu chưa đáp ứng, chỉ dùng dữ liệu giả lập. Thuê hạ tầng/email và các lựa chọn công nghệ chưa được quyết định trong chương này.
+
+Điều kiện NFR đầy đủ ở phụ lục~\ref{app:nfr}. Ngưỡng là mục tiêu pilot, chưa được đo. Thay ngưỡng cần lý do, điều kiện áp dụng và phiên bản mới; không tự nới sau khi kiểm tra thất bại.
+
+\subsubsection{Nguyên tắc nghiệp vụ}
+\begingroup
+\small
+\begin{longtable}{@{}P{\dimexpr 0.120\linewidth-2\tabcolsep\relax}P{\dimexpr 0.880\linewidth-2\tabcolsep\relax}@{}}
+\caption{Nguyên tắc nghiệp vụ phiên bản 1.0}\label{tab:business-rules}\\
+\toprule
+\textbf{Mã} & \textbf{Nguyên tắc} \\
+\midrule
+\endfirsthead
+\multicolumn{2}{l}{\small\itshape Bảng \thetable{} -- tiếp theo}\\
+\toprule
+\textbf{Mã} & \textbf{Nguyên tắc} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{2}{r}{\small\itshape Còn tiếp ở trang sau}\\
+\endfoot
+\bottomrule
+\endlastfoot
+BR01 & Nhắc tên công nghệ không chứng minh kỹ năng hay sẵn sàng tuyển dụng. \\
+BR02 & Thiếu minh chứng là chưa biết; dữ liệu không được chọn nằm ngoài phạm vi phân tích. \\
+BR03 & Giữ nguồn riêng cho gợi ý máy, sửa của sinh viên, tự thuật và artifact/quan sát. \\
+BR04 & Quyền, mã tiêu chí, quota, phiên bản và trạng thái là hợp đồng rõ ràng; văn bản sinh không ghi đè. \\
+BR05 & Focus cá nhân không sửa catalog/role công bố; tiêu chí tự định nghĩa nằm ngoài MVP. \\
+BR06 & Snapshot ghim đầu vào/phiên bản; xóa và redaction ưu tiên hơn tính bất biến. \\
+BR07 & Hoàn thành hoạt động, độ phủ minh chứng và mức nhiệm vụ là ba kết quả khác nhau. \\
+BR08 & Nhận định gắn tiêu chí/ngữ cảnh, không là chứng nhận hoặc bảo đảm có việc. \\
+BR09 & Vắng mặt, lượt mở và click nhắc không đổi mức năng lực; đổi phương pháp là diễn giải lại. \\
+BR10 & Thể hiện nguồn nhãn mức và lý do tổng hợp; L1--L4 không được nguồn mặc nhiên công nhận. \\
+\end{longtable}
+\endgroup
+
+\subsubsection{Rubric và tính sẵn sàng đánh giá}
+Rubric có tám nhóm và 24 điều kiện L2 ở phụ lục~\ref{app:rubric}. L1--L4 là độ sâu một nhiệm vụ; supported/partial/insufficient/conflicting là độ đủ của nội dung đã gửi. Tự khai và artifact người dùng gửi chưa tự được xác minh tính thật/tác giả. Technical note có thể hỗ trợ giải thích; câu “đã dùng công nghệ” chưa chứng minh thực thi.
+
+NFR09 yêu cầu held-out và hai contributor gán nhãn độc lập. Reference set đo phù hợp với rubric dự án, không xác lập tuyệt đối năng lực thật. Viết giao thức không tạo ra reviewer, nghiên cứu hoàn tất hoặc điểm chất lượng đã đạt.
