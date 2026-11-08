@@ -1,5 +1,7 @@
 # docs/decisions
 
+- [D13 Focus the prototype on grounded inference](d13.md) — Current scope direction.
+
 - [D12 Specify MVP baseline 1.0 before solution design](d12.md) — Concrete assistant-selected defaults under the user's finalization request; human content approval remains separate.
 - [D11 Focus discovery on internship preparation and reflective skill development](d11.md) — User direction confirmed on 2026-11-01; detailed level and retention mechanisms remain proposed.
 - [D01 Combine decision and failure journals](d01.md) — Combine decision and failure journals.

@@ -4,7 +4,7 @@ title: "Maintain the Vietnamese project report"
 description: "Write Vietnamese report material from canonical project evidence while preserving the LaTeX skeleton and traceability."
 tags: ["team-workflow"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-10-18T16:16:32+00:00"}
+generated: {"by": "codex/gpt-6", "at": "2026-11-08T17:22:54.039Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -16,9 +16,9 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 
 Use for writing or revising report prose, traceability, figures or LaTeX sections. Technical workflow instructions stay English; the report output stays Vietnamese.
 
-Read [shared rules](../governance/team-rules.md), the requested report section and the relevant canonical [requirements](../requirements/index.md) or [decisions](../decisions/index.md). Use [report structure](../../report/report-structure.md) to find the right LaTeX file. Preserve the existing section organization unless the task asks to change it.
+Read [shared rules](../governance/team-rules.md), the requested report section and the relevant canonical [requirements](../requirements/index.md) or [decisions](../decisions/index.md). Use the [report guide](../../report/README.md) to find the relevant section in main.tex. Preserve the existing section organization unless the task asks to change it.
 
-The Markdown elicitation draft is working prose; `report/main.tex` is a commented skeleton. Update the requested format. Do not silently replace every placeholder or import the entire draft when the user requested one section. Do not reuse any old-project body, images, team, URLs or technology choices.
+Edit the current LaTeX directly in [main.tex](../../report/main.tex). Use the historical elicitation draft as context and check any carried-over claims against the current baseline. Do not reuse any old-project body, images, team, URLs or technology choices.
 
 Write connected Vietnamese academic prose with explicit scope and evidence. Keep proposed methods in proposal tense; only report interviews, sample sizes, results, approvals or benchmarks that have retained evidence. Use current official references for external product/framework claims and record their retrieval context. Internal S/E IDs support traceability but are not final academic citations.
 

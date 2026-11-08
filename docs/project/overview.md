@@ -4,7 +4,7 @@ title: "Project brief"
 description: "Current product direction, team context, scope proposals and known evidence limits."
 tags: ["project"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-11-08T17:22:54.039Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -13,6 +13,8 @@ sources: [{"title":"Requirements baseline 1.0","id":"B1","resource":"/docs/requi
 ---
 
 # Project brief
+
+> Prototype scope 1.1: [current baseline](../requirements/baseline-v1-1.md) and [inference proposal](../architecture/inference-prototype.md).
 
 ## Current product
 
@@ -50,11 +52,9 @@ These needs are product hypotheses; no completed student interviews were found.
 
 ## Scope baseline
 
-The selected domain is Software Engineering development. [D11](../decisions/d11.md) confirms the internship-preparation/reflective direction. In response to the user's request to finalize requirements, [baseline 1.0](../requirements/baseline-v1.md) now fixes **Backend internship preparation** as the single working MVP role, eight task competencies and manual text/excerpt input with reference links. These detailed defaults are assistant-authored and pending content review; actual input sufficiency remains a research hypothesis. Year of study and time horizon are not fixed recruitment criteria.
+[D11](../decisions/d11.md) records the internship-preparation direction. Under [D13](../decisions/d13.md), the current prototype focuses on one Backend internship goal, manual evidence, and the BE01, BE02 and BE07 demo rubric. The retained functional records are FR01–FR09 and FR15–FR16. FR10–FR14 and the production lifecycle covered by NFR07 are deferred. The [baseline](../requirements/baseline-v1-1.md) specifies the working acceptance conditions. [Baseline 1.0](../requirements/baseline-v1.md) and [D12](../decisions/d12.md) preserve the broader historical scope.
 
-Proposed MVP capability groups: (1) goal and competency profile; (2) evidence management; (3) explainable mapping and gap assessment; (4) actionable development plan; (5) review and progress history. Authentication and private ownership support these groups.
-
-Current scope: **13 MVP FR and nine NFR**, including guided continuation/re-entry (FR16), weekly opt-in in-app/email review reminders (FR13), simple usefulness feedback (FR10), private lifecycle/export and controlled catalog publication. Deferred: FR11 structured self/peer ratings, FR12 custom competencies and FR14 linked imports. The [earlier research proposal](../../report/research/phan-muc-va-duy-tri-su-dung.md) explains rationale; use baseline 1.0 for actual scope/caps and [D12](../decisions/d12.md) for its authority limits. Technology and real-user validation remain next-stage work.
+The [inference proposal](../architecture/inference-prototype.md) covers model suggestions grounded in exact evidence spans, deterministic validation and reusable inputs. Provider, runtime and empirical validation remain open.
 
 Boundaries to retain unless deliberately revised: a complete course marketplace, general chatbot or AI coach, training a foundation model, social network, enterprise team management, all Software Engineering career paths at once, and the academic GPA/curriculum planner are outside the proposed MVP. Some exclusions originated in the old retrospective proposal; they remain recommendations rather than a newly approved specification.
 

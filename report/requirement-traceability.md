@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Ma trận truy vết yêu cầu — baseline 1.0
 
+> Phạm vi nguyên mẫu 1.1: FR01–09, FR15–16 được giữ với điều kiện tinh giản; FR10–14 để sau. NFR07 vận hành để sau; xóa, quyền và độ mới vẫn thuộc FR04/NFR01/NFR04. Xem bảng đối chiếu từng FR/NFR ở [baseline 1.1](../docs/requirements/baseline-v1-1.md) và phép kiểm chứng ở [thiết kế inference](../docs/architecture/inference-prototype.md). Ma trận dưới đây thuộc bản 1.0.
+
 Bản này trình bày tiếng Việt của [baseline 1.0](../docs/requirements/baseline-v1.md). Đặc tả đã được hoàn thiện để thiết kế; human approval, nghiên cứu và nghiệm thu vẫn là trạng thái riêng. Các mã AC có điều kiện chuẩn trong tệp FR/NFR; AT là nhóm kịch bản ở [danh mục nghiệm thu](../docs/research/acceptance-v1.md), chưa phải test đã chạy.
 
 ## Yêu cầu chức năng
@@ -69,6 +71,6 @@ Bản này trình bày tiếng Việt của [baseline 1.0](../docs/requirements/
 | FR/NFR và ca sử dụng | Đã có phạm vi, AC, kịch bản, truy vết | Mã nguồn và kiểm chứng trước khi ghi implemented/accepted by tests |
 | Nghiên cứu người dùng | Có biểu mẫu và giao thức | Đồng ý tham gia, dữ liệu thật, tổng hợp và bằng chứng ngược |
 | Hiệu quả/retention | Có chỉ số và giới hạn nghiên cứu | Follow-up, cohort/mẫu số và kết quả thực tế |
-| LaTeX và hình | Đã có chương, phụ lục, 110 AC và hình TikZ trong main.tex | Compiler ứng dụng chưa khởi động được; cần compile, rà soát PDF và theo mẫu trường |
+| LaTeX và hình | Năm phụ lục lịch sử lưu 110 AC; main.tex hiện trình bày phạm vi 1.1 | Compiler ứng dụng chưa khởi động được; cần compile, rà soát PDF và theo mẫu trường |
 
 Định nghĩa chức năng và chất lượng chuẩn nằm tại từng record; khi đổi điều kiện phải sửa record và baseline/traceability cùng phiên bản, không chỉ sửa bản tiếng Việt.

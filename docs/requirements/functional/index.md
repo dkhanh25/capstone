@@ -1,6 +1,6 @@
 # docs/requirements/functional
 
-Current authority: [baseline 1.0](../baseline-v1.md). M = required MVP; S/L = deferred next/later. Each record has stable AC IDs; specification readiness is separate from human approval and executed validation.
+See [baseline 1.1](../baseline-v1-1.md) for current prototype dispositions. Legacy details are marked inside each record.
 
 - [FR01 Personal workspace and account lifecycle](fr01.md) — MVP: The student registers, signs in, signs out, recovers access through the documented sign-in method, and controls a private workspace and account lifecycle.
 - [FR02 Career goal](fr02.md) — MVP: Create and revise one active Backend internship-preparation goal tied to a published role/catalog version.

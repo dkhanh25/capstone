@@ -1,6 +1,6 @@
 # docs/requirements/quality
 
-All nine records are MVP release gates under [baseline 1.0](../baseline-v1.md). Numeric values are selected pilot targets, not measured performance. Use each record's ACs and the [acceptance catalog](../../research/acceptance-v1.md).
+See [baseline 1.1](../baseline-v1-1.md) for current prototype dispositions. Legacy details are marked inside each record.
 
 - [NFR01 Privacy and access isolation](nfr01.md) — Testable quality conditions and verification.
 - [NFR02 Traceability and understandable results](nfr02.md) — Testable quality conditions and verification.

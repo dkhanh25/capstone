@@ -16,6 +16,8 @@ x-specification-state: "baselined"
 
 # Backend task and evidence rubric 1.0
 
+> Prototype scope 1.1 uses BE01, BE02 and BE07 at one scoped task target. The remaining groups and bands below are reference material, not prototype gates. See [baseline 1.1](../requirements/baseline-v1-1.md).
+
 This fixes the v1.0 product vocabulary and initial catalog scope; it is not an employer standard, empirical finding or already human-published competency dataset. The catalog uses original task descriptions with source links. Exact publication review/reuse checks are required by FR15 before live goals can select it.
 
 ## Observable targets

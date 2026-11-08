@@ -1,5 +1,14 @@
 # Knowledge update log
 
+## 2026-11-09
+
+- Consolidated the active report in [main.tex](report/main.tex). Added the 1.1 demo rubric, quality acceptance, workflow modeling and inference checks. Kept historical sources and 1.0 appendices for reference. Removed duplicate LaTeX fragments, consolidated report guidance and retired numbered redirects using the [migration map](docs/governance/migration-map.json).
+
+## 2026-11-07
+
+- Adopted working prototype scope 1.1 under D13; simplified the Vietnamese report and preserved 1.0 appendices outside the default build. Added a proposed grounded inference module, reusable inputs and separate quality/reuse experiments; no implementation or measurements claimed.
+
+
 ## 2026-11-01
 
 - **LaTeX report authoring**: Populated the requirement chapter and five appendices in Vietnamese with all 110 ACs (71 FR + 39 NFR), the eight-competency/24-condition rubric, 16 scenario groups, traceability, research forms and retention/business hypotheses. Added 24 bibliography entries, repeated-header multipage tables, internal links and a native TikZ use-case figure; main.tex remains the compilation entry point and chapters 02–09 remain placeholders. Static reference/AC checks passed; the app compiler failed to start with access denied/no TeX Live, so no PDF success or visual QA is claimed.

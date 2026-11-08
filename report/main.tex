@@ -1,123 +1,455 @@
-% BÁO CÁO LÀM VIỆC — chương yêu cầu và phụ lục theo baseline 1.0.
-% Bắt đầu tại report/README.md và report/report-structure.md.
-% Mỗi phần trong sections/ có ghi chú về nội dung cần viết và nguồn cần đối chiếu.
-% Biên dịch từ thư mục report/ với main.tex là tệp chính.
-\documentclass[a4paper,12pt]{article}
+% Báo cáo đồ án — phạm vi nguyên mẫu 1.1.
+% Dán toàn bộ tệp UTF-8 này vào main.tex trong Prism. Logo và tài liệu tham khảo nằm trong tệp.
+% Các thông tin cần xác nhận trước khi nộp được gom ở phần THÔNG TIN BÌA.
 
-% Định dạng chung; chỉ bổ sung gói khi nội dung báo cáo thực sự cần.
+\documentclass[12pt,a4paper]{article}
 \usepackage{iftex}
 \ifPDFTeX
-    \usepackage[T5]{fontenc}
-    \usepackage[utf8]{inputenc}
-    \usepackage{vntex}
-    \usepackage{lmodern}
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{vntex}
+  \usepackage{lmodern}
 \else
-    \usepackage{fontspec}
-    \setmainfont{TeX Gyre Termes}
-    \setsansfont{TeX Gyre Heros}
-    \setmonofont{TeX Gyre Cursor}
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+  \setsansfont{TeX Gyre Heros}
+  \setmonofont{TeX Gyre Cursor}
 \fi
-\usepackage[a4paper,margin=2.5cm]{geometry}
-\usepackage{graphicx}
-\usepackage{array,tabularx,longtable}
+\usepackage[a4paper,margin=2.5cm,top=3.2cm,headheight=40pt,footskip=30pt]{geometry}
+\usepackage{array,tabularx,longtable,booktabs}
 \usepackage{amsmath,amssymb}
-\usepackage{float}
-\usepackage{enumitem}
-\usepackage{caption}
-\usepackage{fancyhdr}
-\usepackage{lastpage}
-\usepackage[hidelinks]{hyperref}
-\input{formatting}
+\usepackage{float,enumitem,caption,fancyhdr,lastpage}
+\usepackage{setspace,titlesec,needspace,etoolbox}
+\usepackage{xcolor,tikz,microtype,xurl}
+\usepackage{hyperref}
+\usetikzlibrary{positioning,arrows.meta}
 
-\graphicspath{{images/}}
-\setlength{\headheight}{30pt}
+\setstretch{1.2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{3ex plus 0.5ex minus 0.2ex}{1.4ex}
+\titlespacing*{\subsection}{0pt}{2.4ex plus 0.4ex minus 0.2ex}{1ex}
+\titlespacing*{\subsubsection}{0pt}{2ex plus 0.3ex minus 0.2ex}{0.8ex}
+
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{5\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\Needspace{4\baselineskip}}{}{}
+
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
-\renewcommand{\arraystretch}{1.2}
+\setlist{leftmargin=*,topsep=4pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
+\renewcommand{\arraystretch}{1.15}
 \renewcommand{\contentsname}{Mục lục}
-\renewcommand{\listfigurename}{Danh mục hình}
-\renewcommand{\listtablename}{Danh mục bảng}
-\captionsetup[figure]{name=Hình}
-\captionsetup[table]{name=Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\captionsetup{font=small,labelfont=bf,skip=6pt,justification=centering}
+\captionsetup[table]{name=Bảng,position=top}
+\captionsetup[figure]{name=Hình,position=bottom}
+\hypersetup{
+  unicode=true,
+  colorlinks=true,
+  linkcolor=blue!50!black,
+  urlcolor=blue!50!black,
+  citecolor=blue!50!black,
+  bookmarksopen=true,
+  pdftitle={Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa},
+  pdfauthor={Trần Võ Đại Khánh, Phạm Hoàng Nam}
+}
+
+% THÔNG TIN BÌA
+\newcommand{\CapstoneCourse}{[CO4029 - ĐỒ ÁN TỐT NGHIỆP]}
+\newcommand{\CapstoneAdvisor}{[TS. Trương Tuấn Anh]}
+\newcommand{\CapstoneClass}{[Lớp / nhóm]}
+\newcommand{\CapstoneSemester}{[Học kỳ / năm học]}
+\newcommand{\CapstoneDate}{[Tháng/năm nộp báo cáo]}
+\newcommand{\CapstoneTitle}{Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa}
+\newcommand{\FirstStudent}{Trần Võ Đại Khánh}
+\newcommand{\FirstStudentID}{2352536}
+\newcommand{\SecondStudent}{Phạm Hoàng Nam}
+\newcommand{\SecondStudentID}{2352784}
+
+% Logo Bách khoa được chuyển từ hình gốc sang các đường nét TikZ.
+\definecolor{HCMUTDarkBlue}{HTML}{032B91}
+\definecolor{HCMUTLightBlue}{HTML}{1488DB}
+\newcommand{\HCMUTLogo}[1]{%
+  \begin{tikzpicture}[baseline=(current bounding box.center)]
+    \pgfmathsetlengthmacro{\HCMUTUnit}{#1/271}
+    \begin{scope}[x=\HCMUTUnit,y=-\HCMUTUnit]
+      \path[use as bounding box] (0,0) rectangle (271,276);
+      \path[fill=white,even odd rule]
+      (135,0)--(205,40)--(205,117)--(271,153)--(270,235)--(202,276)--(136,237)--(69,275)--(0,235)--(0,153)--(65,117)--(65,41)--cycle;
+    \path[fill=HCMUTDarkBlue,even odd rule]
+      (134,8)--(135,82)--(71,118)--(71,44)--cycle
+      (103,121)--(120,121)--(120,122)--(124,122)--(125,124)--(128,125)--(128,127)--(130,129)--(130,137)--(126,140)--(126,142)--(128,142)--(133,148)--(133,156)--(128,163)--(126,163)--(124,165)--(118,165)--(118,166)--(103,166)--cycle
+      (141,121)--(149,121)--(149,140)--(163,121)--(173,121)--(156,142)--(173,166)--(164,166)--(150,146)--(149,166)--(141,166)--cycle
+      (201,121)--(266,157)--(265,232)--(200,195)--cycle
+      (112,129)--(111,129)--(111,138)--(119,138)--(122,136)--(122,131)--(120,129)--cycle
+      (112,146)--(111,146)--(111,158)--(120,158)--(120,157)--(124,156)--(125,150)--(123,147)--cycle
+      (69,194)--(133,231)--(132,234)--(112,244)--(71,269)--(5,232)--cycle;
+    \path[fill=HCMUTLightBlue,even odd rule]
+      (135,7)--(200,44)--(200,119)--(137,82)--(134,83)--cycle
+      (70,44)--(71,44)--(71,118)--(72,119)--(70,119)--cycle
+      (69,120)--(71,195)--(69,194)--(5,231)--(6,156)--cycle
+      (140,121)--(141,121)--(141,166)--(140,166)--cycle
+      (111,129)--(112,129)--(112,138)--(111,138)--cycle
+      (200,136)--(201,136)--(201,185)--(200,185)--cycle
+      (128,138)--(129,139)--(126,141)--cycle
+      (111,146)--(112,146)--(112,158)--(111,158)--cycle
+      (151,175)--(155,175)--(155,176)--(158,176)--(161,178)--(161,180)--(157,180)--(155,178)--(152,178)--(147,183)--(148,187)--(152,190)--(155,190)--(157,188)--(161,188)--(160,191)--(155,192)--(155,193)--(151,193)--(151,192)--(147,191)--(144,187)--(145,179)--cycle
+      (95,176)--(105,176)--(104,179)--(101,179)--(101,192)--(98,192)--(98,179)--(95,179)--cycle
+      (107,176)--(116,176)--(118,178)--(117,185)--(110,186)--(110,192)--(107,192)--cycle
+      (128,176)--(131,176)--(131,182)--(138,182)--(138,176)--(141,176)--(141,192)--(138,192)--(138,185)--(132,185)--(131,192)--(128,192)--cycle
+      (164,176)--(170,177)--(173,187)--(175,187)--(175,184)--(177,182)--(178,177)--(184,176)--(184,192)--(180,192)--(180,182)--(178,184)--(176,192)--(172,192)--(169,182)--(168,182)--(168,192)--(164,192)--cycle
+      (111,179)--(110,179)--(110,183)--(114,183)--(115,180)--cycle
+      (265,182)--(266,182)--(266,225)--(265,225)--cycle
+      (121,189)--(124,189)--(124,192)--(121,192)--cycle
+      (200,195)--(261,229)--(265,233)--(200,269)--(136,232)--cycle;
+    \end{scope}
+  \end{tikzpicture}%
+}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Trường Đại học Bách khoa — ĐHQG-HCM}
-\fancyhead[R]{\small Đặc tả yêu cầu -- v1.0}
-% TODO: Chỉ cập nhật học phần, năm học và tên đề tài khi đã xác nhận.
-\fancyfoot[L]{\small Đồ án Chuyên ngành / Đồ án Tốt nghiệp}
-\fancyfoot[R]{\small Trang \thepage/\pageref{LastPage}}
+\fancyhead[L]{%
+  \begin{tabular}{@{}c@{\hspace{0.7em}}l@{}}
+    \HCMUTLogo{10mm} &
+    \begin{tabular}{@{}l@{}}
+      \fontsize{10}{12}\selectfont\ttfamily\bfseries Trường Đại học Bách khoa -- Đại học Quốc gia TP.HCM\\
+      \fontsize{10}{12}\selectfont\ttfamily\bfseries Khoa Khoa học và Kỹ thuật Máy tính
+    \end{tabular}
+  \end{tabular}%
+}
+\fancyfoot[L]{\fontsize{8}{9.6}\selectfont\ttfamily Báo cáo đồ án - Đồ án chuyên ngành (CO4029) - HK261 - Năm học 2026-2027}
+\fancyfoot[R]{\fontsize{8}{9.6}\selectfont\ttfamily Trang \thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
 
 \begin{document}
-
-% TRANG BÌA: thay các ô chờ bằng thông tin đăng ký hiện tại.
-% Không lấy tên đề tài, giảng viên, mã học phần, nhóm hoặc năm từ mẫu cũ.
+\hypersetup{pageanchor=false}
 \begin{titlepage}
-    \centering
-    ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
+  \centering
+  \fontsize{10}{12}\selectfont
+  \setstretch{1.15}
+  \setlength{\parskip}{4pt}
+  \renewcommand{\arraystretch}{1}
+
+  \textbf{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\
     TRƯỜNG ĐẠI HỌC BÁCH KHOA\\
-    KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
-    \par\vspace{1cm}
+    KHOA KHOA HỌC \& KỸ THUẬT MÁY TÍNH}\par
+  \vspace{1cm}
 
-    % Logo trường là tài sản trình bày chung; không giữ hình của dự án cũ.
-    \IfFileExists{images/hcmut.png}{%
-        \includegraphics[width=3cm]{images/hcmut.png}\par\vspace{1cm}
-    }{}
+  \HCMUTLogo{3cm}\par
+  \vspace{1cm}
 
-    {\Large\bfseries [TÊN HỌC PHẦN / LOẠI ĐỒ ÁN]\par}
-    \vspace{1cm}
-    {\large BÁO CÁO ĐỒ ÁN\par}
+  {\Huge\bfseries BÁO CÁO ĐỒ ÁN\par}
+  {\fontsize{14.4}{18}\selectfont\bfseries \CapstoneCourse\par}
+  \vspace{0.6cm}
+
+  \begin{minipage}{0.95\textwidth}
+    \centering
+    \hrule
     \vspace{0.6cm}
-    {\LARGE\bfseries Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa\par}
-    \vspace{0.4cm}
-    {\small Tên làm việc -- phạm vi MVP: chuẩn bị thực tập Backend\par}
-    \vspace{1.5cm}
+    {\LARGE\bfseries \CapstoneTitle\par}
+    \vspace{0.6cm}
+    \hrule
+  \end{minipage}\par
+  \vspace{1.6cm}
 
-    \begin{tabularx}{\textwidth}{@{}lX@{}}
-        Giảng viên hướng dẫn: & [Họ tên và học hàm/học vị]\\
-        Sinh viên thực hiện: & [Họ tên — MSSV]\\
-                             & [Họ tên — MSSV]\\
-        Lớp / nhóm:          & [Thông tin hiện tại]\\
-        Học kỳ / năm học:    & [Thông tin hiện tại]
-    \end{tabularx}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Giảng viên hướng dẫn:} & \CapstoneAdvisor\\[10pt]
+    \textbf{Sinh viên thực hiện:} & \FirstStudent{} -- \FirstStudentID\\
+                                 & \SecondStudent{} -- \SecondStudentID\\[6pt]
+  \end{tabular}\par
 
-    \vfill
-    Thành phố Hồ Chí Minh, [tháng/năm nộp báo cáo]
+  \vspace{3.7cm}
+  {\fontsize{8}{9.5}\selectfont Thành phố Hồ Chí Minh, \CapstoneDate\par}
 \end{titlepage}
 
-\tableofcontents
 \clearpage
-\listoffigures
-\listoftables
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\begingroup
+  \small
+  \setstretch{1.1}
+  \setlength{\parskip}{0pt}
+  \tableofcontents
+\endgroup
 \clearpage
+\pagenumbering{arabic}
 
-% Trình tự giữ theo khung mẫu; nội dung nằm trong các tệp độc lập.
-\input{sections/01-requirement-elicitation}
+% PHÂN CÔNG: bổ sung nhiệm vụ và tỷ lệ sau khi hai thành viên thống nhất.
+\section*{Danh sách thành viên \& Phân công công việc}
+\phantomsection
+\addcontentsline{toc}{section}{Danh sách thành viên \& Phân công công việc}
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Phân công công việc nhóm}
+  \begin{tabularx}{\textwidth}{|c|l|c|X|c|}
+    \hline
+    \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Tỷ lệ đóng góp}\\ \hline
+    1 & \FirstStudent & \FirstStudentID & [Cần bổ sung] & [Cần bổ sung]\\ \hline
+    2 & \SecondStudent & \SecondStudentID & [Cần bổ sung] & [Cần bổ sung]\\ \hline
+  \end{tabularx}
+\end{table}
+
+% NỘI DUNG ĐỒ ÁN
+
+\section{Tìm hiểu yêu cầu}
+\label{sec:requirements}
+Phiên bản 1.1 tập trung vào cách đối chiếu minh chứng với tiêu chí Backend và giải thích kết quả cho sinh viên. Đây là phạm vi nguyên mẫu, chưa phải kết quả nghiên cứu hay triển khai~\cite{baseline}.
+\subsection{Bài toán và phạm vi}
+Sinh viên chuẩn bị thực tập Backend có thể đã làm dự án nhưng chưa biết đoạn mã, mô tả hoặc kết quả kiểm thử nào hỗ trợ một tiêu chí cụ thể. Hệ thống giúp họ nhìn thấy căn cứ, phần còn thiếu và một hành động có thể thực hiện tiếp. Kết quả chỉ áp dụng cho nội dung đã cung cấp, không phải điểm tuyển dụng hay chứng nhận năng lực.
+
+Nguyên mẫu dùng một mục tiêu Backend và ba nhóm tiêu chí quan sát được: API (BE01), kiểm tra dữ liệu đầu vào (BE02) và kiểm thử tích hợp (BE07). Sinh viên nhập văn bản hoặc đoạn trích và có thể lưu liên kết tham chiếu; hệ thống không tự đọc liên kết hay thực thi mã. Email, lịch nhắc định kỳ, quy trình công bố catalog, nhập tự động và quản lý kế hoạch nhiều trạng thái nằm ngoài nguyên mẫu.
+\subsection{Cơ sở đối chiếu}
+Roadmap giúp tổ chức các chủ đề cần học~\cite{roadmap}; bài toán ở đây là đối chiếu nội dung sinh viên đã có với một tiêu chí quan sát được. Rubric nhỏ dùng ví dụ API và kiểm thử Backend làm tài liệu tham chiếu~\cite{spring-rest,fso-testing}; mã và cách diễn giải do dự án quy định. Chưa có so sánh thực nghiệm để kết luận hệ thống tốt hơn các công cụ khác.
+\subsection{Cách khai thác yêu cầu}
+Nhóm dùng ghi chép kick-off, tài liệu ý tưởng, các trao đổi chốt phạm vi và tài liệu kỹ thuật để nhận diện nhu cầu. Phiên bản 1.1 ưu tiên khả năng giúp sinh viên đọc và kiểm tra căn cứ của nhận định. Việc sinh viên có sẵn minh chứng phù hợp, hiểu trạng thái chưa đủ căn cứ và thấy hành động tiếp theo có ích vẫn là các giả thuyết. Phỏng vấn và quan sát thao tác được đề xuất để kiểm chứng các giả thuyết này.
+
+\subsection{Tình huống người dùng}
+Một sinh viên nộp đoạn mô tả API tạo đơn hàng và kết quả kiểm thử luồng thành công. Hệ thống chỉ ra nội dung hỗ trợ hành vi API, đồng thời ghi chưa đủ căn cứ về cách xử lý đầu vào không hợp lệ. Sinh viên có thể sửa gợi ý đối sánh, lưu bước tiếp theo là kiểm thử đầu vào sai, rồi quay lại bổ sung kết quả. Lần đối chiếu mới cho biết tiêu chí nào thay đổi và minh chứng nào giải thích thay đổi đó.
+
+Tình huống này là ví dụ thiết kế. Tính hữu ích cho sinh viên và tác động học tập cần được kiểm chứng riêng.
+\subsection{Yêu cầu của nguyên mẫu}
+\begin{tabularx}{\linewidth}{@{}p{.28\linewidth}X@{}}
+\toprule
+\textbf{Chức năng} & \textbf{Kết quả quan sát được}\\
+\midrule
+Mục tiêu và rubric (FR02--03) & Chọn tiêu chí cần tập trung trong mục tiêu Backend; xem mã, điều kiện và nguồn.\\
+Hồ sơ minh chứng (FR04) & Lưu, sửa, xóa văn bản hoặc đoạn trích; truy được phiên bản đầu vào.\\
+Đối sánh có rà soát (FR05) & Xem mã tiêu chí và đoạn dẫn; xác nhận, sửa hoặc từ chối gợi ý.\\
+Nhận định và khoảng trống (FR06--07) & Phân biệt có căn cứ, một phần, chưa đủ và mâu thuẫn; giải thích theo tiêu chí.\\
+Bước tiếp theo (FR08) & Lưu và chỉnh một hành động có đầu ra quan sát được.\\
+Tiếp tục công việc (FR16) & Mở lại hành động hoặc xem câu hỏi làm rõ mà không cần nộp dự án mới.\\
+Đối chiếu lại (FR09) & So sánh theo tiêu chí khi có phiên bản minh chứng mới; chỉ rõ căn cứ thay đổi.\\
+\bottomrule
+\end{tabularx}
+
+FR01 yêu cầu cách ly dữ liệu theo chủ sở hữu, bao gồm thao tác đọc, ghi và tái sử dụng dữ liệu suy ra. FR15 dùng rubric khởi tạo có phiên bản, mã tiêu chí hợp lệ và nguồn tham chiếu. Phiên bản 1.1 hoãn phản hồi hữu ích, tự đánh giá hoặc đánh giá chéo, tiêu chí tự định nghĩa, nhắc lịch và nhập tự động (FR10--FR14).
+
+\subsection{Rubric dùng trong nguyên mẫu}
+Rubric lấy ba nhóm của rubric Backend nội bộ~\cite{backend-rubric}. Cả ba điều kiện của một nhóm là căn cứ cho mức mục tiêu của nhóm đó. Trạng thái có căn cứ, một phần, chưa đủ và mâu thuẫn chỉ mô tả nội dung đã gửi đối với điều kiện được xét. Ví dụ, xác nhận một đoạn dẫn có liên quan tới API vẫn để ngỏ việc các điều kiện API còn lại đã được chứng minh hay chưa.
+
+\begin{table}[H]
+\centering
+\caption{Điều kiện quan sát của rubric Backend trong nguyên mẫu}
+\label{tab:prototype-rubric}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}X@{}}
+\toprule
+\textbf{Nhóm} & \textbf{Điều kiện C1, C2 và C3 theo thứ tự}\\
+\midrule
+BE01 -- API & Nêu và hiện thực hợp đồng yêu cầu/phản hồi của một endpoint tài nguyên. Minh họa phản hồi thành công và cấu trúc dữ liệu. Minh họa và giải thích phản hồi khi yêu cầu thất bại hoặc tài nguyên không tồn tại theo hợp đồng.\\
+BE02 -- Kiểm tra đầu vào & Nêu ít nhất hai ràng buộc phù hợp. Minh họa việc từ chối đầu vào sai, phản hồi rõ và tránh ghi dữ liệu ngoài dự kiến. Trình bày một ca hợp lệ, một ca không hợp lệ và giải thích hành vi.\\
+BE07 -- Kiểm thử tích hợp & Nêu hành vi cần kiểm thử và cách thiết lập. Có ca thành công và thất bại chạy lại được qua các lớp API, ứng dụng và dữ liệu. Trình bày kết quả và giải thích một assertion có thể phát hiện hồi quy.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Điều kiện nghiệm thu về chất lượng}
+\begin{longtable}{@{}p{.13\textwidth}p{.82\textwidth}@{}}
+\caption{Điều kiện chất lượng theo phạm vi 1.1}\label{tab:quality-acceptance}\\
+\toprule
+\textbf{Mã} & \textbf{Điều kiện cần kiểm chứng}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Mã} & \textbf{Điều kiện cần kiểm chứng}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+NFR01 & Cách ly quyền đọc, ghi và tái sử dụng. Dùng dữ liệu giả lập hoặc có quyền sử dụng phù hợp. Nhật ký vận hành không chứa văn bản minh chứng gốc.\\
+NFR02 & Lưu phiên bản đầu vào, rubric, cấu hình mô hình, đoạn dẫn đã xác thực và nguồn của từng gợi ý hoặc chỉnh sửa.\\
+NFR03 & Giữ minh chứng khi timeout, lỗi dịch vụ hoặc sai cấu trúc. Hiện trạng thái lỗi có thể xử lý và giới hạn số lần thử.\\
+NFR04 & Đánh dấu kết quả cũ khi nguồn đổi. Chặn tái sử dụng nguồn đã xóa và chặn bản trả muộn ghi đè kết quả hiện hành.\\
+NFR05 & Chạy kiểm tra nhanh luồng cốt lõi, gồm khả năng đọc và hiểu giải thích khi thiếu căn cứ.\\
+NFR06 & Ghi thời gian, lỗi và token do nhà cung cấp trả nếu có. Ghi rõ khi chưa có số liệu.\\
+NFR07 & Hoãn xuất dữ liệu, SLA phục hồi và chính sách lưu giữ cấp vận hành. Xóa minh chứng vẫn phải thực thi theo FR04, NFR01 và NFR04.\\
+NFR08 & Kiểm tra tất định nằm ngoài adapter mô hình. Cho phép adapter giả lập để kiểm tra luồng và lỗi.\\
+NFR09 & Dùng tập gán nhãn tách khỏi tập điều chỉnh. Báo cáo precision, recall, tính hợp lệ của đoạn dẫn, lỗi khi thiếu căn cứ và giới hạn đo.\\
+\end{longtable}
+\subsection{Luồng chính và cách kiểm chứng}
+\begin{enumerate}
+\item Sinh viên chọn tiêu chí và phiên bản minh chứng cần phân tích.
+\item Hệ thống đề xuất đối sánh. Sinh viên rà soát, xem nhận định và lưu một bước tiếp theo.
+\item Sinh viên bổ sung kết quả và chạy đối chiếu lại. Khi rubric hoặc phương pháp thay đổi, hệ thống ghi rõ đó là diễn giải lại.
+\end{enumerate}
+Nếu thiếu minh chứng, kết quả phải nói rõ điều chưa biết. Nếu dịch vụ lỗi hoặc trả về dữ liệu sai cấu trúc, hệ thống giữ nội dung đã nhập và không hiển thị kết quả lỗi như một nhận định hợp lệ. Bản trả về muộn không thay thế kết quả của phiên bản mới.
+
+Kiểm chứng dự kiến gồm các ca có căn cứ, thiếu căn cứ, mâu thuẫn và kết quả AI lỗi. Tập ví dụ đã gán nhãn được tách khỏi ví dụ dùng để điều chỉnh. Mục~\ref{sec:inference-design} trình bày phương án inference và phép so sánh kỹ thuật.
 \clearpage
-\noindent\textit{Các phần mô hình hóa, kiến trúc và hiện thực dưới đây giữ cấu trúc chờ; bản cập nhật này chỉ hoàn thiện nội dung yêu cầu và các phụ lục liên quan.}
-\input{sections/02-system-modeling}
-\input{sections/03-architectural-design}
-\input{sections/04-implementation-phase-1}
-\input{sections/05-implementation-phase-2}
-\input{sections/06-advanced-topics}
-\input{sections/07-source-and-demo}
-\input{sections/08-execution-guide}
-\input{sections/09-acknowledgements}
+\section{Mô hình hóa hệ thống}
+\label{sec:modeling}
+Sinh viên là tác nhân chính trong không gian riêng. Dịch vụ mô hình hỗ trợ đối sánh minh chứng đã chọn. Ứng dụng quản lý quyền, phiên bản, kết quả và quyết định rà soát.
+
+\subsection{Sơ đồ hoạt động}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  activity/.style={draw,rounded corners,align=center,text width=5.7cm,minimum height=8mm,font=\small},
+  outcome/.style={activity,text width=3.6cm},
+  link/.style={-{Stealth},semithick},
+  node distance=7mm and 10mm
+]
+\node[activity] (select) {Chọn tiêu chí và phiên bản minh chứng};
+\node[activity,below=of select] (map) {Gọi mô hình và kiểm tra gợi ý};
+\node[activity,below=of map] (review) {Rà soát gợi ý, xem nhận định và lưu bước tiếp theo};
+\node[outcome,right=of map] (failure) {Giữ minh chứng, báo lỗi và cho thử lại};
+\node[activity,below=of review] (compare) {Mở lại hành động hoặc đối chiếu sau khi bổ sung minh chứng};
+\draw[link] (select) -- (map);
+\draw[link] (map) -- (review);
+\draw[link] (map) -- node[above,font=\scriptsize]{Lỗi} (failure);
+\draw[link] (review) -- (compare);
+\end{tikzpicture}
+\caption{Luồng đề xuất từ minh chứng đến hành động và đối chiếu lại}
+\label{fig:prototype-activity}
+\end{figure}
+
+\subsection{Trình tự đối sánh và rà soát}
+\begin{enumerate}
+\item Sinh viên gửi mã tiêu chí và chọn phiên bản minh chứng. Ứng dụng kiểm tra quyền, ghim phiên bản và chỉ gửi các đoạn cần thiết.
+\item Endpoint mô hình trả gợi ý có mã đoạn và trích dẫn. Ứng dụng kiểm tra dữ liệu trả về và kiểm tra lại phiên bản trước khi hiển thị gợi ý.
+\item Sinh viên xác nhận, sửa hoặc từ chối. Ứng dụng lưu quyết định cùng nguồn gốc, trình bày nhận định theo tiêu chí và cho lưu một hành động với đầu ra có thể quan sát.
+\item Nếu nguồn thay đổi trong lúc suy luận, kết quả cũ không được hiển thị như kết quả hiện hành. Nếu chạy thành công nhưng thiếu căn cứ, ứng dụng hiển thị điều chưa biết. Nếu yêu cầu thất bại hoặc toàn bộ gợi ý không hợp lệ, ứng dụng hiển thị lỗi suy luận.
+\end{enumerate}
+
+\subsection{Mô hình miền}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
+\toprule
+\textbf{Khái niệm} & \textbf{Quan hệ và dữ liệu cần truy vết}\\
+\midrule
+Không gian sinh viên & Sở hữu minh chứng, nhận định và hành động. Mục tiêu Backend chọn tiêu chí từ một phiên bản rubric.\\
+Phiên bản minh chứng & Gắn với một chủ sở hữu và một minh chứng. Lần suy luận tham chiếu đúng phiên bản và đoạn nguồn.\\
+Lần suy luận và gợi ý & Ghim đầu vào và cấu hình. Một gợi ý trỏ tới tiêu chí và đoạn nguồn. Quyết định của sinh viên lưu riêng với gợi ý.\\
+Nhận định và khoảng trống & Gắn với tiêu chí, căn cứ và phương pháp. Kết quả cũ được đánh dấu theo phiên bản. Khi xóa nguồn, nội dung phụ thuộc không còn truy cập được.\\
+Hành động tiếp theo & Gắn với một tiêu chí chưa giải quyết và một đầu ra dự kiến. Sinh viên có thể mở lại và chỉnh sửa.\\
+\bottomrule
+\end{tabularx}
+
+Các quan hệ này mô tả dữ liệu cần thiết cho phạm vi nguyên mẫu. Lược đồ vật lý và lớp triển khai sẽ được xác định cùng mã nguồn.
+
+\section{Thiết kế kiến trúc}
+\label{sec:architecture}
+\subsection{Phương án suy luận trên minh chứng}
+\label{sec:inference-design}
+Thiết kế đề xuất dùng một endpoint mô hình có sẵn. Thành phần xử lý kiểm tra quyền, lấy các phiên bản minh chứng được chọn và chuẩn bị ngữ cảnh. Mô hình trả gợi ý có cấu trúc gồm mã tiêu chí, mã đoạn, trích dẫn, trạng thái và lý do. Ứng dụng kiểm tra cấu trúc, mã tiêu chí và trích dẫn trước khi ghi kết quả; quyết định của sinh viên được lưu riêng với gợi ý mô hình. Không huấn luyện, fine-tune, phát hành mô hình hoặc xây model registry.
+
+\subsection{Đầu vào có thể tái sử dụng}
+Một lớp dữ liệu phục vụ inference lưu các đoạn đã chuẩn hóa và tín hiệu hỗ trợ chọn tiêu chí theo chủ sở hữu, phiên bản minh chứng và phiên bản xử lý. Trường phụ thuộc rubric mang thêm phiên bản rubric. Trước khi dùng lại, hệ thống kiểm tra quyền và độ mới; chỉnh sửa hoặc xóa nguồn làm dữ liệu suy ra cũ không còn được dùng. Lớp này lưu đầu vào đã chuẩn bị, không lưu điểm dự đoán để trả thay kết quả mới. Phương án lấy cảm hứng từ cách phục vụ đặc trưng cho inference~\cite{feast-inference}, với phạm vi hẹp hơn một Feature Store đầy đủ.
+
+\subsection{Kiểm tra đầu ra và xử lý đồng thời}
+Lần suy luận ghim phiên bản minh chứng, rubric, mẫu yêu cầu, schema và cấu hình mô hình. Mã đoạn phải định danh ổn định và vị trí trích dẫn phải quy chiếu được về văn bản hiển thị. Trích dẫn phải khớp duy nhất trong đoạn đã ghim. Kiểm tra này chỉ xác nhận nguồn trích dẫn. Mức độ hỗ trợ tiêu chí được đánh giá riêng trên tập gán nhãn.
+
+Ứng dụng kiểm tra lại chủ sở hữu và phiên bản ngay trước khi công bố kết quả. Nếu đầu vào đã xóa hoặc không còn hiện hành, kết quả trả muộn không được dùng cho trạng thái hiện tại. Nhật ký có thể giữ mã lượt chạy, phiên bản cấu hình, thời gian từng bước, trạng thái kiểm tra, thông tin tái sử dụng và số token do nhà cung cấp trả nếu có.
+
+\subsection{Thử nghiệm kỹ thuật}
+\begin{itemize}
+\item \textbf{Chất lượng đối sánh:} so sánh đưa toàn bộ rubric demo với chọn trước nhóm tiêu chí liên quan, dùng cùng đầu vào đã gán nhãn và cùng cấu hình mô hình. Dùng rubric đầy đủ làm phương án dự phòng khi không tìm được tiêu chí phù hợp để chọn trước. Ghi nhận lần chuyển phương án. Đo precision/recall, tiêu chí bị bỏ sót, tính hợp lệ của đoạn dẫn, lỗi khi chưa đủ căn cứ, độ trễ và token.
+\item \textbf{Hiệu quả tái sử dụng:} với cùng chiến lược tạo ngữ cảnh, so sánh tính lại với dùng đầu vào đã chuẩn bị. Kiểm tra hai đường cho cùng dữ liệu đầu vào; đo riêng thời gian chuẩn bị, thời gian gọi mô hình và token nếu có. Kiểm tra đổi phiên bản, xóa và truy cập khác chủ sở hữu.
+\item \textbf{Khả năng xử lý lỗi:} giả lập timeout, cấu trúc sai, mã tiêu chí lạ, đoạn dẫn sai, mô hình từ chối và kết quả trả muộn; kiểm tra dữ liệu nhập còn nguyên và phiên bản hiện hành không bị ghi đè.
+\end{itemize}
+Đây là thiết kế và kế hoạch thử nghiệm, chưa có kết quả đo. Chưa chọn nhà cung cấp, runtime hoặc mô hình triển khai; chỉ tách worker hoặc service riêng khi có bằng chứng về nhu cầu.
+% MỤC ĐÍCH: trình bày phần đã hiện thực trong giai đoạn đầu.
+% TODO: Đổi tên giai đoạn/sprint theo kế hoạch thật khi được xác nhận.
+% Không chuyển tính năng dự kiến thành tuyên bố đã hoàn thành.
+\section{Hiện thực giai đoạn 1}
+\label{sec:implementation-one}
+
+\subsection{Mục tiêu và phạm vi}
+Thử nghiệm kỹ thuật đầu tiên dự kiến dùng một đoạn mô tả API để đề xuất đối sánh, ghi nhận thao tác rà soát và tạo một hành động kiểm thử đầu vào. Sau khi bổ sung minh chứng kiểm thử, sinh viên chạy đối chiếu lại để xem thay đổi theo tiêu chí và phiên bản nguồn. Phạm vi này dựa trên phương án suy luận ở Mục~\ref{sec:inference-design}.
+\subsection{Hiện thực luồng cốt lõi}
+% TODO: Mô tả phần thực sự đã xây dựng; dẫn mã FR/UC và quyết định thiết kế.
+% Có thể thêm một tiểu mục cho mỗi luồng khi đã biết phạm vi thực tế.
+\subsection{Minh họa và kiểm chứng}
+% TODO: Dùng ảnh của hệ thống hiện tại, dữ liệu mẫu được phép và kết quả thật.
+% Nêu cách tái hiện, kiểm thử đã chạy, giới hạn và phần chưa đạt.
+% MỤC ĐÍCH: mô tả mở rộng có căn cứ sau giai đoạn đầu.
+% Phân chia giai đoạn là khung trình bày, chưa xác nhận kế hoạch hai học kỳ.
+\section{Hiện thực giai đoạn 2}
+\label{sec:implementation-two}
+
+\subsection{Mục tiêu và phạm vi mở rộng}
+% TODO: Nêu nhu cầu hoặc giới hạn của giai đoạn trước dẫn tới thay đổi.
+\subsection{Hiện thực các khả năng bổ sung}
+% TODO: Chỉ mô tả khả năng đã được chọn và đã xây dựng; liên kết FR/UC.
+\subsection{Kết quả tích hợp và kiểm chứng}
+% TODO: Minh họa hệ thống sau tích hợp, kiểm thử hồi quy cần thiết và hạn chế.
+% So sánh trước/sau theo cùng điều kiện nếu đưa ra nhận định cải thiện.
+% MỤC ĐÍCH: giải thích phần chuyên sâu có đóng góp trong đề tài hiện tại.
+% Đây là nhóm mục tùy chọn: xóa/đổi các tiểu mục không phù hợp sau khi chốt.
+% Việc có đề mục không có nghĩa phải sử dụng AI, cloud hoặc dịch vụ cụ thể.
+\section{Nội dung chuyên sâu}
+\label{sec:advanced}
+
+\subsection{Triển khai và vận hành}
+% TODO: Nếu có: môi trường, dữ liệu, tự động hóa, giám sát và khôi phục.
+\subsection{Thành phần phân tích và hỗ trợ thông minh}
+% TODO: Nếu có: đầu vào/đầu ra, vai trò AI, căn cứ, sai số và xử lý thất bại.
+% Phân biệt kết quả tạo bởi máy, nhận định của người dùng và tiêu chí chuẩn.
+\subsection{Tích hợp và hợp đồng giao tiếp}
+% TODO: Nếu có: mục đích tích hợp, quyền truy cập, hợp đồng, lỗi và phiên bản.
+\subsection{Phương pháp đánh giá và kết quả}
+% TODO: Tham khảo docs/research/plan.md; nêu baseline,
+% tập dữ liệu, điều kiện đo, kết quả thật và giới hạn suy rộng.
+% Không dùng sự hài lòng hoặc chấp nhận đề xuất thay cho bằng chứng tiến bộ.
+% MỤC ĐÍCH: giúp người đọc tìm đúng sản phẩm của đề tài này.
+\section{Mã nguồn và minh họa}
+\label{sec:source-demo}
+
+% TODO: Chỉ thêm URL kho mã nguồn, phiên bản/commit và video của dự án hiện tại.
+% Ghi quyền truy cập và kịch bản demo cần thiết để người đọc kiểm chứng.
+% Không tạo URL ví dụ, không chép liên kết từ mẫu cũ.
+% MỤC ĐÍCH: cho phép tái hiện hệ thống bằng hướng dẫn đã kiểm chứng.
+\section{Hướng dẫn thực thi}
+\label{sec:execution}
+
+\subsection{Điều kiện môi trường và cấu hình}
+% TODO: Phiên bản runtime, dịch vụ, biến môi trường và dữ liệu khởi tạo.
+% Chỉ dùng tên biến hoặc giá trị mẫu an toàn; không đưa bí mật vào báo cáo.
+\subsection{Khởi chạy và kiểm tra}
+% TODO: Lệnh thực tế, thứ tự chạy, đầu ra kỳ vọng và cách xác nhận hoạt động.
+\subsection{Lỗi thường gặp và giới hạn}
+% TODO: Ghi trường hợp đã quan sát, cách xử lý và giới hạn còn tồn tại.
+% MỤC ĐÍCH: ghi nhận hỗ trợ thực tế trong quá trình thực hiện.
+\section*{Lời cảm ơn}
+\addcontentsline{toc}{section}{Lời cảm ơn}
+
+% TODO: Viết lời cảm ơn theo người/đơn vị thực sự hỗ trợ.
+% Kiểm tra họ tên, vai trò và cách xưng hô; không giữ nội dung từ mẫu cũ.
 
 % Danh mục thủ công để compile trực tiếp, không cần Biber/BibTeX.
-\input{references}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\begin{thebibliography}{99}
+\bibitem{baseline}
+Nhóm đồ án. Phạm vi nguyên mẫu và điều kiện nghiệm thu, phiên bản 1.1, 07/11/2026.
 
-\clearpage
-\appendix
-\input{appendices/01-functional-requirements}
-\clearpage
-\input{appendices/02-quality-requirements}
-\clearpage
-\input{appendices/03-backend-rubric}
-\clearpage
-\input{appendices/04-acceptance-traceability}
-\clearpage
-\input{appendices/05-research-instruments}
+\bibitem{backend-rubric}
+Nhóm đồ án. Rubric nhiệm vụ Backend, phiên bản 1.0. Phạm vi 1.1 sử dụng BE01, BE02 và BE07.
 
+\bibitem{roadmap}
+roadmap.sh. \emph{Backend Developer Roadmap}. Kiểm tra ngày 18/10 và 01/11/2026; tham khảo chủ đề, không là rubric tuyển dụng. \url{https://roadmap.sh/backend}.
+
+\bibitem{fso-testing}
+University of Helsinki, Full Stack Open. \emph{Testing the backend}. Course công khai, truy cập ngày 01/11/2026. \url{https://fullstackopen.com/en/part4/testing_the_backend/}.
+
+\bibitem{spring-rest}
+Spring. \emph{Building a RESTful Web Service}. Hướng dẫn kỹ thuật, truy cập ngày 01/11/2026. \url{https://spring.io/guides/gs/rest-service/}.
+
+\bibitem{feast-inference}
+Feast. \textit{Feature Serving and Model Inference}. \url{https://docs.feast.dev/master/getting-started/architecture/model-inference}. Truy cập 07/11/2026.
+
+\end{thebibliography}
+
+% Các phụ lục baseline 1.0 được giữ riêng để tra cứu.
 \end{document}
-

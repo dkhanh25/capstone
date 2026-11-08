@@ -16,6 +16,8 @@ x-specification-state: "baselined"
 
 # Baseline 1.0 acceptance catalog
 
+> Historical baseline 1.0 acceptance catalog. Current prototype checks are in [baseline 1.1](../requirements/baseline-v1-1.md) and the [inference experiment plan](../architecture/inference-prototype.md).
+
 This is a test specification, not executed test evidence. All MVP acceptance conditions must pass; deferred FR11/FR12/FR14 have no v1.0 release gate. Canonical AC text is in each requirement; scenario rows organize verification and do not replace conditions.
 
 ## Scenario catalog

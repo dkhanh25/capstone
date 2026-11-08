@@ -17,7 +17,7 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 Start at [the knowledge bundle index](index.md). This repository uses Open Knowledge Format v0.2 with English technical knowledge and Vietnamese report material.
 
 - [English project knowledge](docs/index.md): scope, decisions, individual requirements, domain, architecture, research and sources.
-- [Vietnamese report workspace](report/index.md): draft elicitation chapter, traceability, research instruments and commented LaTeX skeleton.
+- [Vietnamese report workspace](report/index.md): single-file LaTeX report for Prism, research instruments, source evidence and historical traceability.
 - [Project skills](docs/governance/team-setup.md): shared rules and five prompt-based workflows.
 - [Contribution workflow](docs/governance/contributing.md): adding, reviewing, linking and maintaining knowledge.
 

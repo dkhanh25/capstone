@@ -16,6 +16,8 @@ x-specification-state: "baselined"
 
 # Requirements baseline 1.0
 
+> Historical baseline 1.0. [Baseline 1.1](baseline-v1-1.md) replaces its prototype scope and gates.
+
 ## Authority and state
 
 The user asks to finalize FR/NFR now before technical approaches, architecture or report finalization. This version resolves product choices into a complete working specification. These are assistant-selected design defaults under that request; it does not claim separate human sign-off on each sentence, completed research or a working implementation.[^U20261101-F]

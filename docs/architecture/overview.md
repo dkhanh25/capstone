@@ -14,6 +14,8 @@ sources: [{"title":"Requirements baseline 1.0","id":"B1","resource":"/docs/requi
 
 # Architecture and AI boundaries
 
+> Prototype scope 1.1: [inference proposal](inference-prototype.md) is the current design input. The broader architecture below is historical where it relies on 1.0 scope.
+
 No current capstone code or architecture was found. Everything in this file is **proposed**, except the Software Engineering emphasis and AI support role evidenced in S01/S04/S05.
 
 ## Minimum useful system

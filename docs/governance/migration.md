@@ -14,7 +14,7 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 
 # OKF migration record
 
-On 2026-10-18, the flat numbered knowledge set became a repository-wide OKF v0.2 bundle. All eight topic bodies were retained, with requirements and decisions extracted into individual canonical files. The previous paths now contain short deprecated redirects. See [the path map](migration-map.json).
+On 2026-10-18, the flat numbered knowledge set became a repository-wide OKF v0.2 bundle. All eight topic bodies were retained, with requirements and decisions extracted into individual canonical files. Short redirects initially preserved the previous paths. Those files were retired on 2026-11-09. See [the path map](migration-map.json) for their destinations.
 
 Fifteen FR records, eight NFR records and nine historical decision rows were preserved during extraction; D10 records this format adoption. The complete source excerpts, two original Word documents, Vietnamese report prose and LaTeX section structure remain. Markdown links and literal technical-document paths were rebased. The migration did not create completed interviews, implemented features, accepted architecture or human review events.
 

@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Requirements overview
 
+> Prototype scope 1.1: use [the current baseline](baseline-v1-1.md) for FR/NFR disposition and acceptance, and [inference design](../architecture/inference-prototype.md) for the technical slice. The mapping below is the 1.0 historical view.
+
 [Baseline 1.0](baseline-v1.md) is the current complete working specification for solution design. It supersedes earlier scope/target suggestions, while human content review, research validation and implementation remain separate. `x-specification-state: baselined` means the requirement text is specified; `x-requirement-state: proposed` avoids inventing human sign-off. This distinction is intentional, not an unresolved behavior contract.
 
 ## Scope

@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Open questions and execution obligations
 
+> Prototype scope 1.1: provider/runtime, context shortlist quality and projection reuse are open design/measurement decisions. The scope and release gates below describe 1.0; see [current baseline](../requirements/baseline-v1-1.md).
+
 [Baseline 1.0](../requirements/baseline-v1.md) fixes the requirements needed for solution design. This register keeps stable Q IDs but distinguishes settled product contracts from implementation/evaluation work. No implementation, participant result, reviewer commitment or formal school approval is inferred.
 
 | ID | Current disposition | Next concrete obligation | Blocks specification? |

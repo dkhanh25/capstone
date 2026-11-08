@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Domain and data contracts
 
+> Prototype scope 1.1: consult [baseline 1.1](../requirements/baseline-v1-1.md) and the [inference proposal](../architecture/inference-prototype.md). The model below predates the reduction; reminders, full planning lifecycle and publication workflow are historical.
+
 This is a conceptual contract for [baseline 1.0](../requirements/baseline-v1.md), not a chosen database schema or implemented architecture. The [Backend rubric](backend-rubric-v1.md) is canonical for competency/task-level/support semantics.
 
 | Concept | Required identity and meaning |

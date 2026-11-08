@@ -20,6 +20,6 @@ The knowledge base follows [the project OKF profile](governance/project-profile.
 
 For prompt-based workflows, read [team setup](governance/team-setup.md). Shared rules live in one [vendor-neutral file](governance/team-rules.md).
 
-Current work: [project overview](project/overview.md), [individual requirements](requirements/index.md), [decisions](decisions/index.md), and [open questions](project/open-questions.md). Existing numbered filenames are deprecated compatibility links.
+Current work: [project overview](project/overview.md), [individual requirements](requirements/index.md), [decisions](decisions/index.md), and [open questions](project/open-questions.md). The [migration map](governance/migration-map.json) resolves retired numbered paths.
 
 All migrated concepts remain pending content review. Confirmed project direction and proposed implementation details are labeled separately.

@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Tìm hiểu yêu cầu của nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa
 
+> Phạm vi nguyên mẫu 1.1: xem [chương Tìm hiểu yêu cầu trong main.tex](main.tex), [baseline](../docs/requirements/baseline-v1-1.md) và [phương án inference](../docs/architecture/inference-prototype.md). Nội dung dưới đây lưu bản 1.0; các điều kiện cũ không chặn nguyên mẫu.
+
 Định nghĩa yêu cầu chuẩn được duy trì bằng tiếng Anh trong [danh mục yêu cầu](../docs/requirements/index.md). Tài liệu này là bản trình bày tiếng Việt; khi thay đổi một FR/NFR, cập nhật tệp chuẩn và các bảng liên quan cùng lúc, giữ nguyên mã truy vết.
 
 Tổng hợp ban đầu: 18/10/2026; cập nhật định hướng và nghiên cứu nguồn: 01/11/2026. Trạng thái: **bản thảo dựa trên tài liệu, trao đổi và nguồn bên ngoài; chưa có kết quả nghiên cứu người dùng được xác minh**.
@@ -180,7 +182,7 @@ Sinh viên là tác nhân chính. Người vận hành dự án duy trì catalog
 | UC08a | Bật/chỉnh/hoãn/tắt nhắc review | FR13 |
 | UC09 | Export và xác nhận xóa tài khoản/dữ liệu | FR01, FR04, NFR07 |
 
-UC08b import và các mở rộng FR11/FR12 nằm ngoài MVP. [Nguồn sơ đồ PlantUML](../docs/diagrams/use-cases.puml) được đồng bộ với phạm vi này; chưa xuất hình đã rà soát để chèn LaTeX.
+UC08b import và các mở rộng FR11/FR12 nằm ngoài MVP. [Nguồn sơ đồ PlantUML](../docs/diagrams/use-cases.puml) hiện mô tả phạm vi nguyên mẫu 1.1. Bảng trên lưu các ca sử dụng của 1.0.
 
 UC03 bắt đầu từ mục tiêu, tiêu chí và minh chứng đã lưu. Hệ thống kiểm tra phạm vi dữ liệu rồi đề xuất mapping có đoạn dẫn; sinh viên xác nhận/sửa/từ chối. Kết quả chưa rà soát vẫn provisional; snapshot nhận định sử dụng các liên hệ đã rà soát và chưa bị từ chối. Không liên hệ nào được giữ vẫn có thể tạo kết quả insufficient. Khi AI lỗi, dữ liệu được giữ; khi minh chứng đổi trong lúc xử lý, kết quả cũ không thay phiên bản mới.
 
