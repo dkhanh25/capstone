@@ -4,17 +4,17 @@ title: "Requirements baseline 1.1"
 description: "Focused prototype scope and acceptance."
 tags: ["requirements"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-07T08:59:50.631Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-06T08:51:26Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "proposed"
-sources: [{"id":"B11","resource":"/docs/decisions/d13.md","title":"Scope refinement and design rationale"}]
+sources: [{"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"id": "B11", "resource": "/docs/decisions/d13.md", "title": "Scope refinement and design rationale"}]
 ---
 
 # Requirements baseline 1.1
 
-This is the current working prototype scope. It supersedes [1.0](baseline-v1.md) for acceptance, not the historical record. [D13](../decisions/d13.md) records the user's direction; design defaults and proposed experiments are not implementation results.
+This records a historical prototype slice. Under [D14](../decisions/d14.md), it no longer defines the final product/report scope. Review all capabilities through [RP00–RP08](../../report/execution-plan.md) before selecting final acceptance conditions. [D13](../decisions/d13.md) records the user's direction; design defaults and proposed experiments are not implementation results.
 
 ## Product outcome
 

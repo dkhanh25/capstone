@@ -4,17 +4,17 @@ title: "Architecture and AI boundaries"
 description: "Proposed module boundaries, AI responsibilities and the first end-to-end implementation slice."
 tags: ["architecture"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-06T08:51:26Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "mixed"
-sources: [{"title":"Requirements baseline 1.0","id":"B1","resource":"/docs/requirements/baseline-v1.md"},{"id":"U20261101","resource":"/docs/references/elicitation-2026-11-01.md","title":"User direction and research, 2026-11-01"},{"id":"S01","resource":"/report/sources/kick-off-extracted.md","title":"Historical kick-off proposal"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"},{"id":"S04","resource":"/report/sources/chat-evidence.md","title":"Agenda kick-off project chat excerpts"},{"id":"S05","resource":"/report/sources/chat-evidence.md","title":"Topic-selection project chat excerpts"}]
+sources: [{"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"title": "Requirements baseline 1.0", "id": "B1", "resource": "/docs/requirements/baseline-v1.md"}, {"id": "U20261101", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "User direction and research, 2026-11-01"}, {"id": "S01", "resource": "/report/sources/kick-off-extracted.md", "title": "Historical kick-off proposal"}, {"id": "S02", "resource": "/report/sources/ideation-extracted.md", "title": "Ideation proposal and annotations"}, {"id": "S04", "resource": "/report/sources/chat-evidence.md", "title": "Agenda kick-off project chat excerpts"}, {"id": "S05", "resource": "/report/sources/chat-evidence.md", "title": "Topic-selection project chat excerpts"}]
 ---
 
 # Architecture and AI boundaries
 
-> Prototype scope 1.1: [inference proposal](inference-prototype.md) is the current design input. The broader architecture below is historical where it relies on 1.0 scope.
+> Design proposals for comparison under [D14](../decisions/d14.md) and [RP09–RP13](../../report/execution-plan.md). Neither the 1.0 view below nor the [inference slice](inference-prototype.md) is a selected final architecture.
 
 No current capstone code or architecture was found. Everything in this file is **proposed**, except the Software Engineering emphasis and AI support role evidenced in S01/S04/S05.
 

@@ -4,17 +4,21 @@ title: "Backend task and evidence rubric 1.0"
 description: "Eight scoped competencies, observable targets and conservative evidence interpretation rules."
 tags: ["domain", "requirements", "rubric"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:08:31Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "proposed"
-sources: [{"id": "B1", "resource": "/docs/requirements/baseline-v1.md", "title": "Requirements baseline 1.0"}, {"id": "tasks", "resource": "/docs/references/finalization-2026-11-01.md", "title": "Task sources and local-synthesis limits"}, {"id": "R", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "Earlier technical task references"}]
+sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 functional scope proposal"}, {"id": "B1", "resource": "/docs/requirements/baseline-v1.md", "title": "Requirements baseline 1.0"}, {"id": "tasks", "resource": "/docs/references/finalization-2026-11-01.md", "title": "Task sources and local-synthesis limits"}, {"id": "R", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "Earlier technical task references"}]
 x-baseline-version: "1.0"
 x-specification-state: "baselined"
 ---
 
 # Backend task and evidence rubric 1.0
+
+> Historical role-specific prototype, not the current product rubric. Use [the RP05 SWE catalog/rubric draft](skill-catalog-and-rubric.md); no automatic mapping of old levels into new task tags.
+
+> Historical input pending its milestone. [RP04 FR proposal](../requirements/functional/index.md) is current for functional review; old fixed catalog/count/cadence/AT conditions are not current authority.
 
 > Prototype scope 1.1 uses BE01, BE02 and BE07 at one scoped task target. The remaining groups and bands below are reference material, not prototype gates. See [baseline 1.1](../requirements/baseline-v1-1.md).
 

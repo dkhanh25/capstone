@@ -1,52 +1,57 @@
 ---
 type: "Quality Requirement"
 title: "NFR07 Export, deletion, backup and restore lifecycle"
-description: "Export, deletion, backup and restore lifecycle."
-tags: ["requirements"]
+description: "Provide complete permitted exports, stop exposure on deletion and recover without resurrecting removed content."
+tags: ["requirements", "RP06"]
 status: "draft"
-generated: {"by":"codex/gpt-6","at":"2026-11-07T09:03:27.0687075Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
 x-language: "en"
 x-owners: ["unassigned"]
-x-review-state: "pending"
-x-evidence-state: "proposed"
-sources: [{"resource":"/docs/requirements/baseline-v1.md","title":"Requirements baseline 1.0 and finalization authority","id":"B1"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"}]
+x-review-state: "reviewed"
+x-evidence-state: "confirmed-direction"
+sources: [{"id": "D23", "resource": "/docs/decisions/d23.md", "title": "RP05 approval"}, {"id": "MEASURE", "resource": "/docs/research/quality-measurement-contract.md", "title": "RP06 measurement conditions"}, {"id": "EVIDENCE", "resource": "/docs/references/rp06-quality-evidence.md", "title": "External source locators and limits"}, {"id": "LOG", "resource": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", "title": "OWASP Logging Cheat Sheet, Data to exclude"}, {"id": "PROV", "resource": "https://www.w3.org/TR/prov-o/", "title": "W3C PROV-O section 3.1"}, {"id": "RECOVERY", "resource": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html", "title": "AWS Reliability Pillar, REL13-BP01"}]
 x-project-id: "NFR07"
-x-requirement-state: "proposed"
-x-priority: "L"
-x-baseline-version: "1.1"
-x-specification-state: "baselined"
-x-release-scope: "deferred"
+x-requirement-state: "accepted"
+x-specification-state: "approved-quality-baseline"
+x-specification-revision: "RP06-approved-2026-12-12"
+x-in-scope: true
 ---
 
 # NFR07 Export, deletion, backup and restore lifecycle
 
+RP06 quality baseline approved under [D25](../../decisions/d25.md); later evidence-based relaxation is permitted with recorded original/revised conditions and rationale. Applies to the complete agreed product, independently of implementation progress. [Historical text](../history/quality-records-before-rp06.json) is not current numeric acceptance authority.
 
-## Prototype scope 1.1
+## Need and traceability
 
-Defer export, backup restore SLAs and production retention contracts. FR04/NFR01/NFR04 still govern removal, access and reuse in the prototype. See [baseline 1.1](../baseline-v1-1.md). The detail below is retained for 1.0 traceability and does not gate the prototype.
+Needs UN01–UN05 as applicable. Functional drivers: FR01/04/06/09/11/12/13/16. Rules: BR06/12/14/15. Verification group **VQ07**.
 
-## Historical baseline 1.0 detail
+## Quality scenario
 
-### Baseline and need
+- Source/stimulus: An owner exports/deletes content/account or the service restores a backup after a declared incident.
+- Environment/artifact: Active and derived storage, protected export artifacts, backups, pending model/delivery jobs and provider boundary.
+- Expected response: Provide complete permitted exports, stop exposure on deletion and recover without resurrecting removed content.
+- Response measure: the acceptance conditions below, using the shared W1/W2/QE definitions.
 
-Version 1.0; MVP release gate. Needs: UN02, UN05. The numbers below are selected engineering/evaluation targets, not measured results or externally mandated standards.
+## Acceptance conditions
 
-### Requirement and acceptance conditions
+- **NFR07-AC01** — For a W1-size account snapshot, a valid authorized export completes within 120 seconds in normal operation and includes retained owner records, permitted history, provenance and a documented machine-readable schema plus readable summary. Exclude credentials/other owners; protect download and expire server export artifacts within 24 hours.
 
-- **NFR07-AC01** — FR01 export contains the owner's retained records/history in UTF-8 JSON plus a readable text summary; export generation up to the pilot account limit finishes or visibly fails within 60 seconds. Credentials and other users are absent.
-- **NFR07-AC02** — Delete immediately removes content from authorized app reads, new analysis and reminders. Within 24 hours purge source bodies, excerpts, content-bearing model outputs, feedback and derived indexes from active storage. Retain only non-content deletion markers, minimal IDs/times/version references needed to prevent resurrection.
-- **NFR07-AC03** — On evidence deletion, remove/redact all content-bearing dependent snapshots, including mixed-input narratives that may quote or paraphrase it, and mark that history unavailable; preserve only independently unaffected snapshots. Account deletion applies to all owner data and cancels pending work.
-- **NFR07-AC04** — Keep encrypted backups at most 30 days, with deletion markers applied before any restored service becomes available. Backups are not an alternative user-access path. Provider-side retention follows the disclosed terms from NFR01; do not claim immediate provider erasure if not supported.
-- **NFR07-AC05** — Take recoverable backups at least daily (RPO at most 24 hours) and demonstrate restoration within four hours (RTO) for a declared pilot fixture dataset including two owners and at least 100 evidence revisions. Export artifacts are owner-protected and expire/purge within 24 hours.
+- **NFR07-AC02** — On acknowledged evidence/account deletion, the next successful application read/analysis/reminder handoff cannot access the removed content. Purge content-bearing source, derived inputs/results, snippets and export artifacts from active storage within 24 hours; account deletion stops pending owner work.
 
-### Verification
+- **NFR07-AC03** — Redact every dependent narrative that quotes or paraphrases removed evidence, including mixed-input history; retain only unaffected authorized material and minimal non-content deletion/audit markers. Never reconstruct missing content from old model output or cached inputs.
 
-Test evidence/account deletion, mixed-source result redaction, export expiry, backup-age controls and one timed restore with deletion replay and cross-owner checks. RPO/RTO are chosen pilot targets, not production SLA promises.
+- **NFR07-AC04** — Keep protected backups for no more than 7 days; deletion markers must outlive any recoverable backup they govern and be applied before restored service reopens. Provider-side retention/erasure is disclosed separately under NFR01; the application does not promise unsupported provider erasure.
 
-### Basis and boundaries
+- **NFR07-AC05** — For the declared reference dataset and restore procedure, target RPO ≤24 hours and RTO ≤4 hours from the declared service interruption to authorized restored service. Demonstrate a timed restore including deletion replay, owner isolation and currentness checks; report actual timings/data loss and unavailable backup incidents.
 
-[Baseline 1.0](../baseline-v1.md) sets pilot assumptions under the user's finalization request. [The research record](../../references/elicitation-2026-11-01.md) supports the product rationale, not these numeric thresholds. Targets can change only with a documented baseline revision, condition and rationale; do not silently loosen them after a failure.
+## Target rationale and evidence limits
 
-### Relationships
+These are proposed operational trade-offs: bound active deletion processing and export exposure to one day, retain a short seven-day recovery horizon, tolerate at most one day of disaster data loss and a half-day recovery interruption for reflective planning. They are not legal deadlines or suitable guarantees for critical transaction systems. Values require review against the eventual hosting/backup capabilities; RPO/RTO are not availability percentages.
 
-[Acceptance catalog](../../research/acceptance-v1.md) · [rubric contract](../../domain/backend-rubric-v1.md) · [requirements overview](../overview.md) · [Vietnamese traceability](../../../report/requirement-traceability.md).
+Source locators: [RP06 evidence ledger](../../references/rp06-quality-evidence.md). Sources support methods/principles, not these project-specific numerical thresholds.
+
+## Verification and unresolved design
+
+VQ07: complete export and owner-only download; deletion races, mixed narratives and derived reuse; clocked purge/expiry; age-bound backup and timed restore with deletion replay. This document specifies a drill, not a completed backup/restore result.
+
+Detailed fixtures, deployment/provider limits and timing instrumentation follow RP09–RP15. Numerical targets are approved as specification, not measured results. Scope approval does not establish implementation, a completed study or a commercial SLA.

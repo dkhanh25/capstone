@@ -14,6 +14,10 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 
 # Capstone workspace
 
+Repository: [dkhanh25/capstone](https://github.com/dkhanh25/capstone).
+
+**Current checkpoint:** RP00–RP07 approved; RP08 paused for peer review. Start at [REVIEW.md](REVIEW.md), then [accepted decisions](docs/decisions/approved-direction.md). Application implementation and runtime validation are not present.
+
 Start at [the knowledge bundle index](index.md). This repository uses Open Knowledge Format v0.2 with English technical knowledge and Vietnamese report material.
 
 - [English project knowledge](docs/index.md): scope, decisions, individual requirements, domain, architecture, research and sources.

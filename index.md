@@ -11,3 +11,6 @@ Start with [project context](docs/project/overview.md). Use [project skills](doc
 - [Update history](log.md) — Dated knowledge changes.
 - [Capstone workspace](README.md) — Capstone workspace.
 - [report/](report/index.md) — Directory index.
+
+
+Current peer-review checkpoint: [REVIEW.md](REVIEW.md). RP07 approved; RP08 paused under D27.

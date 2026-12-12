@@ -4,12 +4,12 @@ title: "Maintain the Vietnamese project report"
 description: "Write Vietnamese report material from canonical project evidence while preserving the LaTeX skeleton and traceability."
 tags: ["team-workflow"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-08T17:22:54.039Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-06T09:48:10Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "proposed"
-sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions.md", "title": "User project workflow instructions"}]
+sources: [{"id": "D16", "resource": "/docs/decisions/d16.md", "title": "RP00 review and source-only reporting workflow"}, {"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"id": "S06", "resource": "/docs/references/documentation-instructions.md", "title": "User project workflow instructions"}]
 ---
 
 # Maintain the Vietnamese project report
@@ -18,10 +18,10 @@ Use for writing or revising report prose, traceability, figures or LaTeX section
 
 Read [shared rules](../governance/team-rules.md), the requested report section and the relevant canonical [requirements](../requirements/index.md) or [decisions](../decisions/index.md). Use the [report guide](../../report/README.md) to find the relevant section in main.tex. Preserve the existing section organization unless the task asks to change it.
 
-Edit the current LaTeX directly in [main.tex](../../report/main.tex). Use the historical elicitation draft as context and check any carried-over claims against the current baseline. Do not reuse any old-project body, images, team, URLs or technology choices.
+Edit the current self-contained LaTeX directly in [main.tex](../../report/main.tex). Use [the execution plan](../../report/execution-plan.md) and D14 for full-product coverage; the historical 1.0/1.1 drafts are inputs to review, not final scope contracts. Keep sprint boundaries in the implementation plan rather than labeling the report a prototype version. Do not reuse any old-project body, images, team, URLs or technology choices.
 
-Write connected Vietnamese academic prose with explicit scope and evidence. Keep proposed methods in proposal tense; only report interviews, sample sizes, results, approvals or benchmarks that have retained evidence. Use current official references for external product/framework claims and record their retrieval context. Internal S/E IDs support traceability but are not final academic citations.
+Write connected Vietnamese academic prose with explicit scope and evidence. Keep proposed methods in proposal tense; only report interviews, sample sizes, results, approvals or benchmarks that have retained evidence. Apply [the academic reference policy](../references/academic-reference-policy.md): cite external knowledge supporting the actual claim, explain project decisions with rationale, and report own results through methods/tables. Kickoff, personal code, internal rubrics, baselines and schedules must not appear as scholarly citations. Internal provenance remains in the knowledge base only.
 
 When a report edit changes a requirement's meaning, update its canonical English record and traceability or flag the decision that needs resolution. Do not let a translation silently redefine the product.
 
-Review links, citations and consistency with the canonical English requirements. If LaTeX changed, verify dependencies and use an available compiler/preview; report an unavailable compiler accurately. A static check is not PDF compilation. Review the rendered result when the task produces a compiled report.
+Review links, citations and consistency with the canonical English requirements. Check source dependencies, citations, labels and structure only. Under [D16](../decisions/d16.md), do not compile/render or install/fetch LaTeX tools. The user compiles in Prism. Edit main.tex directly; put any external images in descriptive subfolders under report/images and list files for upload. Embedded TikZ needs no separate asset.

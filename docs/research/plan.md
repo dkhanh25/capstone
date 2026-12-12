@@ -4,15 +4,17 @@ title: "Research and evaluation"
 description: "Hypotheses, recruitment proposals, data feasibility and evaluation methods."
 tags: ["research"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:08:31Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "mixed"
-sources: [{"title":"Requirements baseline 1.0","id":"B1","resource":"/docs/requirements/baseline-v1.md"},{"id":"U20261101","resource":"/docs/references/elicitation-2026-11-01.md","title":"User direction and research, 2026-11-01"},{"id":"S01","resource":"/report/sources/kick-off-extracted.md","title":"Historical kick-off proposal"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"},{"id":"S04","resource":"/report/sources/chat-evidence.md","title":"Agenda kick-off project chat excerpts"},{"id":"S05","resource":"/report/sources/chat-evidence.md","title":"Topic-selection project chat excerpts"}]
+sources: [{"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"title": "Requirements baseline 1.0", "id": "B1", "resource": "/docs/requirements/baseline-v1.md"}, {"id": "U20261101", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "User direction and research, 2026-11-01"}, {"id": "S01", "resource": "/report/sources/kick-off-extracted.md", "title": "Historical kick-off proposal"}, {"id": "S02", "resource": "/report/sources/ideation-extracted.md", "title": "Ideation proposal and annotations"}, {"id": "S04", "resource": "/report/sources/chat-evidence.md", "title": "Agenda kick-off project chat excerpts"}, {"id": "S05", "resource": "/report/sources/chat-evidence.md", "title": "Topic-selection project chat excerpts"}]
 ---
 
 # Research and evaluation
+
+> Current preparation follows [D14](../decisions/d14.md) and [RP01/RP05/RP14](../../report/execution-plan.md). The protocols and fixed targets below are historical candidates pending requirements/evaluation review; no completed study or result is implied.
 
 The current direction is selected; research should validate and refine **Option C**, not reopen A-versus-C by default. S02's old decision matrix remains historical planning material; its candidate scores are blank.
 
@@ -22,7 +24,7 @@ Document analysis and project-history review were completed in this scan. The av
 
 ## Hypotheses to test
 
-Current normative protocol/targets are [baseline 1.0](../requirements/baseline-v1.md), [the acceptance catalog](acceptance-v1.md) and NFR05/NFR09. The earlier broad recruitment/numeric-TBD language below is historical exploration, not authority to leave those acceptance gates undefined. The initial 8–12 discovery-interview suggestion and the five-person usability gate are different studies; neither is reported completed. External reviewers are optional additional evidence; actual project-contributor publication/annotation review is required as specified.
+Historical protocol/targets were [baseline 1.0](../requirements/baseline-v1.md), [the acceptance catalog](acceptance-v1.md) and NFR05/NFR09. The earlier broad recruitment/numeric-TBD language below is historical exploration, not authority to leave those acceptance gates undefined. The initial 8–12 discovery-interview suggestion and the five-person usability gate are different studies; neither is reported completed. External reviewers are optional additional evidence; actual project-contributor publication/annotation review is required as specified.
 
 Since [D11](../decisions/d11.md), focus discovery on students preparing for SWE internships; project/coursework/practice/note availability is not established by selecting the segment. [The 2026-11-01 proposal](../../report/research/phan-muc-va-duy-tri-su-dung.md) supplies H09 rationale and exploratory return metrics; baseline 1.0 now specifies Backend, no-new-upload continuation and weekly opt-in reminders. Sources support hypotheses, not local efficacy. Investigate return after exams separately from leaving after obtaining internships; willingness to pay and business viability remain open.
 

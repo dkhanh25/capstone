@@ -4,19 +4,21 @@ title: "Baseline 1.0 acceptance catalog"
 description: "Scenario groups and complete requirement-to-acceptance coverage, without claiming executed tests."
 tags: ["requirements", "evaluation"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-09T17:00:18Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "proposed"
-sources: [{"id": "B1", "resource": "/docs/requirements/baseline-v1.md", "title": "Requirements baseline 1.0"}]
+sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 functional scope proposal"}, {"id": "B1", "resource": "/docs/requirements/baseline-v1.md", "title": "Requirements baseline 1.0"}]
 x-baseline-version: "1.0"
 x-specification-state: "baselined"
 ---
 
 # Baseline 1.0 acceptance catalog
 
-> Historical baseline 1.0 acceptance catalog. Current prototype checks are in [baseline 1.1](../requirements/baseline-v1-1.md) and the [inference experiment plan](../architecture/inference-prototype.md).
+> Historical input pending its milestone. [RP04 FR proposal](../requirements/functional/index.md) is current for functional review; old fixed catalog/count/cadence/AT conditions are not current authority.
+
+> Historical baseline protocol, not current AC text/coverage. [RP04 verification proposal](functional-verification-plan.md) and [current traceability](../../report/requirement-traceability.md) replace its functional authority. Old numerical targets/AT counts need RP06/RP14 review; no prior test execution or release approval is inferred.
 
 This is a test specification, not executed test evidence. All MVP acceptance conditions must pass; deferred FR11/FR12/FR14 have no v1.0 release gate. Canonical AC text is in each requirement; scenario rows organize verification and do not replace conditions.
 

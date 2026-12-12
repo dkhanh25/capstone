@@ -4,18 +4,20 @@ title: "Domain and data model"
 description: "Proposed terminology, entities, assessment semantics and data provenance."
 tags: ["domain"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-09T17:00:18Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "mixed"
-sources: [{"resource":"/docs/requirements/baseline-v1.md","id":"B1","title":"Requirements baseline 1.0"},{"id":"U20261101","resource":"/docs/references/elicitation-2026-11-01.md","title":"User direction and research, 2026-11-01"},{"id":"S01","resource":"/report/sources/kick-off-extracted.md","title":"Historical kick-off proposal"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"},{"id":"S04","resource":"/report/sources/chat-evidence.md","title":"Agenda kick-off project chat excerpts"},{"id":"S05","resource":"/report/sources/chat-evidence.md","title":"Topic-selection project chat excerpts"}]
+sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 functional scope proposal"}, {"id": "D18", "resource": "/docs/decisions/d18.md", "title": "RP02/B approved and full design documentation required"}, {"id": "D17", "resource": "/docs/decisions/d17.md", "title": "RP01 approved and RP02 feasibility requested"}, {"resource": "/docs/requirements/baseline-v1.md", "id": "B1", "title": "Requirements baseline 1.0"}, {"id": "U20261101", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "User direction and research, 2026-11-01"}, {"id": "S01", "resource": "/report/sources/kick-off-extracted.md", "title": "Historical kick-off proposal"}, {"id": "S02", "resource": "/report/sources/ideation-extracted.md", "title": "Ideation proposal and annotations"}, {"id": "S04", "resource": "/report/sources/chat-evidence.md", "title": "Agenda kick-off project chat excerpts"}, {"id": "S05", "resource": "/report/sources/chat-evidence.md", "title": "Topic-selection project chat excerpts"}]
 x-baseline-version: "1.0"
 ---
 
 # Domain and data contracts
 
-> Prototype scope 1.1: consult [baseline 1.1](../requirements/baseline-v1-1.md) and the [inference proposal](../architecture/inference-prototype.md). The model below predates the reduction; reminders, full planning lifecycle and publication workflow are historical.
+> Historical input pending its milestone. [RP04 FR proposal](../requirements/functional/index.md) is current for functional review; old fixed catalog/count/cadence/AT conditions are not current authority.
+
+> Historical model, not current scope authority. [RP03 behavior contracts](behavior-contracts.md) are the current proposal for actor/term/rule review under [D18](../decisions/d18.md). Old role/count/cadence/retention constraints below remain historical; the new domain/class model is completed at RP08 after requirements.
 
 This is a conceptual contract for [baseline 1.0](../requirements/baseline-v1.md), not a chosen database schema or implemented architecture. The [Backend rubric](backend-rubric-v1.md) is canonical for competency/task-level/support semantics.
 

@@ -14,3 +14,8 @@ report/*.toc
 # Operating-system metadata.
 .DS_Store
 Thumbs.db
+
+# Python renderer caches, local review scratch and local-only bundles.
+__pycache__/
+*.py[cod]
+.review-*

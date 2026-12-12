@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
+<title id="title">UCD02: Phat trien va review</title>
+<desc id="desc">Black and white UML use-case diagram. Actors outside one system boundary; solid associations show participation, not execution order. UC08b is excluded.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<line x1="150" y1="450.0" x2="275" y2="450.0" stroke="black" stroke-width="2"/>
+<line x1="275" y1="450.0" x2="340" y2="170" stroke="black" stroke-width="2"/>
+<line x1="275" y1="450.0" x2="340" y2="310" stroke="black" stroke-width="2"/>
+<line x1="275" y1="450.0" x2="340" y2="450" stroke="black" stroke-width="2"/>
+<line x1="275" y1="450.0" x2="340" y2="590" stroke="black" stroke-width="2"/>
+<line x1="275" y1="450.0" x2="340" y2="730" stroke="black" stroke-width="2"/>
+<line x1="1210" y1="403.3333333333333" x2="1105" y2="403.3333333333333" stroke="black" stroke-width="2"/>
+<line x1="1105" y1="403.3333333333333" x2="1050" y2="170" stroke="black" stroke-width="2"/>
+<line x1="1105" y1="403.3333333333333" x2="1050" y2="450" stroke="black" stroke-width="2"/>
+<line x1="1105" y1="403.3333333333333" x2="1050" y2="590" stroke="black" stroke-width="2"/>
+<rect x="300" y="60" width="790" height="735" fill="none" stroke="black" stroke-width="2"/>
+<text x="695" y="90.0" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="27">Nền tảng phát triển kỹ năng SWE</text>
+<ellipse cx="695.0" cy="170.0" rx="355.0" ry="50.0" fill="white" stroke="black" stroke-width="2"/>
+<text x="695" y="153.75" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">UC03 — Rà soát đối sánh và nhận định</text>
+<text x="695" y="186.25" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">minh chứng</text>
+<ellipse cx="695.0" cy="310.0" rx="355.0" ry="50.0" fill="white" stroke="black" stroke-width="2"/>
+<text x="695" y="293.75" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">UC04 — Giải thích khoảng trống và chọn ưu</text>
+<text x="695" y="326.25" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">tiên</text>
+<ellipse cx="695.0" cy="450.0" rx="355.0" ry="50.0" fill="white" stroke="black" stroke-width="2"/>
+<text x="695" y="433.75" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">UC05 — Lập hành động và phản hồi tính</text>
+<text x="695" y="466.25" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">hữu ích</text>
+<ellipse cx="695.0" cy="590.0" rx="355.0" ry="50.0" fill="white" stroke="black" stroke-width="2"/>
+<text x="695" y="573.75" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">UC06 — Review kết quả và tiếp tục sau gián</text>
+<text x="695" y="606.25" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">đoạn</text>
+<ellipse cx="695.0" cy="730.0" rx="355.0" ry="50.0" fill="white" stroke="black" stroke-width="2"/>
+<text x="695" y="713.75" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">UC10 — Ghi reflection và ý kiến được thuật</text>
+<text x="695" y="746.25" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="25">lại</text>
+<ellipse cx="120.0" cy="416.0" rx="14.0" ry="14.0" fill="white" stroke="black" stroke-width="2"/>
+<line x1="120" y1="430.0" x2="120" y2="472.0" stroke="black" stroke-width="2"/>
+<line x1="90" y1="450.0" x2="150" y2="450.0" stroke="black" stroke-width="2"/>
+<line x1="120" y1="472.0" x2="95" y2="499.0" stroke="black" stroke-width="2"/>
+<line x1="120" y1="472.0" x2="145" y2="499.0" stroke="black" stroke-width="2"/>
+<text x="120" y="517.4" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="24">A01 — Người phát</text>
+<text x="120" y="548.6" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="24">triển kỹ năng SWE</text>
+<ellipse cx="1240.0" cy="369.3333333333333" rx="14.0" ry="14.0" fill="white" stroke="black" stroke-width="2"/>
+<line x1="1240" y1="383.3333333333333" x2="1240" y2="425.3333333333333" stroke="black" stroke-width="2"/>
+<line x1="1210" y1="403.3333333333333" x2="1270" y2="403.3333333333333" stroke="black" stroke-width="2"/>
+<line x1="1240" y1="425.3333333333333" x2="1215" y2="452.3333333333333" stroke="black" stroke-width="2"/>
+<line x1="1240" y1="425.3333333333333" x2="1265" y2="452.3333333333333" stroke="black" stroke-width="2"/>
+<text x="1240" y="455.1333333333333" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="24">A03 — Dịch vụ</text>
+<text x="1240" y="486.3333333333333" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="24">inference (khi yêu cầu</text>
+<text x="1240" y="517.5333333333333" text-anchor="middle" dominant-baseline="central" font-family="Arial,DejaVu Sans,sans-serif" font-size="24">AI)</text>
+</svg>

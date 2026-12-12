@@ -4,17 +4,17 @@ title: "Grounded inference and reusable evidence inputs"
 description: "Provider-neutral technical slice and evaluation plan."
 tags: ["requirements"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-07T08:59:50.657Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-06T08:51:26Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "proposed"
-sources: [{"id":"B11","resource":"/docs/requirements/baseline-v1-1.md","title":"Scope refinement and design rationale"}]
+sources: [{"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"id": "B11", "resource": "/docs/requirements/baseline-v1-1.md", "title": "Scope refinement and design rationale"}]
 ---
 
 # Grounded inference and reusable evidence inputs
 
-Proposed design for [baseline 1.1](../requirements/baseline-v1-1.md); no model is trained, fine-tuned, published or registered. Begin with a module and one existing model endpoint. A worker, sidecar or separate serving component is a later choice if measured blocking or isolation warrants it.
+Candidate inference design preserved from [the historical prototype slice](../requirements/baseline-v1-1.md). Reconsider it within the full requirements/design review under [D14](../decisions/d14.md) and [RP09–RP14](../../report/execution-plan.md); no model is trained, fine-tuned, published or registered. Begin with a module and one existing model endpoint. A worker, sidecar or separate serving component is a later choice if measured blocking or isolation warrants it.
 
 1. Authorize the request, then load only selected evidence revisions and the versioned demo rubric. Normalize text with a defined span coordinate convention, keep a mapping to the displayed source, and assign stable segment IDs. Compute cheap reusable inputs such as segment/token counts (tokenizer version recorded where applicable) and candidate criterion hints; hints are not skill labels.
 2. Store reusable input projections keyed by owner, evidence ID, revision and extraction/schema version; include rubric/retrieval version for rubric-dependent fields and encoder version if embeddings are tried. Re-read ownership/current revision before reuse. Missing or stale projections are recomputed; removed input is not reusable. Raw evidence and accepted assessments remain separate. A provider-neutral projection can initially live with application data. This is a narrow serving-side feature layer inspired by [Feast's serving patterns](https://docs.feast.dev/master/getting-started/architecture/model-inference), not a full Feature Store or a prediction cache.

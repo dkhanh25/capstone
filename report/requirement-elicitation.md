@@ -4,18 +4,24 @@ title: "Tìm hiểu yêu cầu của nền tảng hỗ trợ phát triển năng
 description: "Tìm hiểu yêu cầu của nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa."
 tags: ["requirement-elicitation.md"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:08:31Z"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "mixed"
-sources: [{"title":"Requirements baseline 1.0","resource":"/docs/requirements/baseline-v1.md","id":"B1"},{"id":"U20261101","resource":"/docs/references/elicitation-2026-11-01.md","title":"User direction and research, 2026-11-01"},{"id":"S01","resource":"/report/sources/kick-off-extracted.md","title":"Historical kick-off proposal"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"},{"id":"S04","resource":"/report/sources/chat-evidence.md","title":"Agenda kick-off project chat excerpts"},{"id":"S05","resource":"/report/sources/chat-evidence.md","title":"Topic-selection project chat excerpts"},{"id":"requirements-baseline","resource":"/docs/requirements/overview.md","title":"Canonical English requirement baseline"}]
+sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 functional scope proposal"}, {"id": "D18", "resource": "/docs/decisions/d18.md", "title": "Complete documentation independent of implementation"}, {"id": "D16", "resource": "/docs/decisions/d16.md", "title": "RP00 accepted and source-only reporting workflow"}, {"id": "D15", "resource": "/docs/decisions/d15.md", "title": "RP00 audience, goal and personalization direction"}, {"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"title": "Requirements baseline 1.0", "resource": "/docs/requirements/baseline-v1.md", "id": "B1"}, {"id": "U20261101", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "User direction and research, 2026-11-01"}, {"id": "S01", "resource": "/report/sources/kick-off-extracted.md", "title": "Historical kick-off proposal"}, {"id": "S02", "resource": "/report/sources/ideation-extracted.md", "title": "Ideation proposal and annotations"}, {"id": "S04", "resource": "/report/sources/chat-evidence.md", "title": "Agenda kick-off project chat excerpts"}, {"id": "S05", "resource": "/report/sources/chat-evidence.md", "title": "Topic-selection project chat excerpts"}, {"id": "requirements-baseline", "resource": "/docs/requirements/overview.md", "title": "Canonical English requirement baseline"}]
 x-baseline-version: "1.0"
 ---
 
 # Tìm hiểu yêu cầu của nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa
 
-> Phạm vi nguyên mẫu 1.1: xem [chương Tìm hiểu yêu cầu trong main.tex](main.tex), [baseline](../docs/requirements/baseline-v1-1.md) và [phương án inference](../docs/architecture/inference-prototype.md). Nội dung dưới đây lưu bản 1.0; các điều kiện cũ không chặn nguyên mẫu.
+> Nguồn report hiện hành là main.tex và [RP04](research/rp04-functional-requirements.md). Bản elicitation này là lịch sử; không dùng các scope/AC/số liệu cũ để thay scope RP04 đã duyệt; rubric hiện hành đang review ở RP05.
+
+> [D18](../docs/decisions/d18.md) duyệt RP02/hướng B và yêu cầu hồ sơ đầy đủ, độc lập implementation. [RP03](research/rp03-actors-domain-rules.md) và [domain contract](../docs/domain/behavior-contracts.md) là đề xuất hiện hành về actor/quyền/BR; ma trận lịch sử dưới đây chưa đồng bộ chi tiết FR/UC.
+
+> Định hướng hiện hành: [D16](../docs/decisions/d16.md), RP00 đã duyệt với phạm vi kỹ năng Software Engineering. Nội dung lịch sử dưới đây cần đồng bộ khi refine FR/UC; lời văn [RP01](research/rp01-context-problem.md) đang chờ review.
+
+> Bản thảo lịch sử, không phải nguồn báo cáo hiện hành. Soạn toàn bộ báo cáo tại [main.tex](main.tex) theo [execution plan](execution-plan.md) và [D14](../docs/decisions/d14.md); các phạm vi/chỉ tiêu cũ dưới đây cần rà lại trước khi tái sử dụng.
 
 Định nghĩa yêu cầu chuẩn được duy trì bằng tiếng Anh trong [danh mục yêu cầu](../docs/requirements/index.md). Tài liệu này là bản trình bày tiếng Việt; khi thay đổi một FR/NFR, cập nhật tệp chuẩn và các bảng liên quan cùng lúc, giữ nguyên mã truy vết.
 

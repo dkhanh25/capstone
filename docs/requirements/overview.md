@@ -4,67 +4,58 @@ title: "Requirements overview"
 description: "User needs, hypotheses, business rules and use cases linked to individual requirements."
 tags: ["requirements"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-11-01T09:44:11Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
 x-evidence-state: "mixed"
-sources: [{"resource":"/docs/requirements/baseline-v1.md","id":"B1","title":"Requirements baseline 1.0"},{"id":"U20261101","resource":"/docs/references/elicitation-2026-11-01.md","title":"User direction and research, 2026-11-01"},{"id":"S01","resource":"/report/sources/kick-off-extracted.md","title":"Historical kick-off proposal"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"},{"id":"S04","resource":"/report/sources/chat-evidence.md","title":"Agenda kick-off project chat excerpts"},{"id":"S05","resource":"/report/sources/chat-evidence.md","title":"Topic-selection project chat excerpts"}]
-x-baseline-version: "1.0"
+sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 functional scope proposal"}, {"id": "D19", "resource": "/docs/decisions/d19.md", "title": "Explicit RP03 approval"}, {"id": "D18", "resource": "/docs/decisions/d18.md", "title": "RP02/B approved and full design documentation required"}, {"id": "D17", "resource": "/docs/decisions/d17.md", "title": "RP01 approved and RP02 feasibility requested"}, {"id": "D16", "resource": "/docs/decisions/d16.md", "title": "RP00 accepted and source-only reporting workflow"}, {"id": "D15", "resource": "/docs/decisions/d15.md", "title": "RP00 audience, goal and personalization direction"}, {"id": "D14", "resource": "/docs/decisions/d14.md", "title": "Complete report and incremental execution, 2026-12-06"}, {"resource": "/docs/requirements/baseline-v1.md", "id": "B1", "title": "Requirements baseline 1.0"}, {"id": "U20261101", "resource": "/docs/references/elicitation-2026-11-01.md", "title": "User direction and research, 2026-11-01"}, {"id": "S01", "resource": "/report/sources/kick-off-extracted.md", "title": "Historical kick-off proposal"}, {"id": "S02", "resource": "/report/sources/ideation-extracted.md", "title": "Ideation proposal and annotations"}, {"id": "S04", "resource": "/report/sources/chat-evidence.md", "title": "Agenda kick-off project chat excerpts"}, {"id": "S05", "resource": "/report/sources/chat-evidence.md", "title": "Topic-selection project chat excerpts"}]
 ---
 
 # Requirements overview
 
-> Prototype scope 1.1: use [the current baseline](baseline-v1-1.md) for FR/NFR disposition and acceptance, and [inference design](../architecture/inference-prototype.md) for the technical slice. The mapping below is the 1.0 historical view.
+RP00–RP04 are approved; [D21](../decisions/d21.md) accepts the functional scope and 82 AC, without claiming implementation. [D23](../decisions/d23.md) accepts RP05 catalog/rubric semantics without independent calibration. [RP06](../../report/research/rp06-quality-requirements.md) now has all nine NFRs and 42 AC approved under D25 under explicit measurement conditions. Use [individual FR records](functional/index.md), [the Vietnamese review](../../report/research/rp04-functional-requirements.md) and [current traceability](../../report/requirement-traceability.md). Previous 1.0/1.1 labels and old acceptance counts are historical.
 
-[Baseline 1.0](baseline-v1.md) is the current complete working specification for solution design. It supersedes earlier scope/target suggestions, while human content review, research validation and implementation remain separate. `x-specification-state: baselined` means the requirement text is specified; `x-requirement-state: proposed` avoids inventing human sign-off. This distinction is intentional, not an unresolved behavior contract.
+## Approved functional scope and open specifications
 
-## Scope
+Sixteen candidates are dispositioned under D21: fifteen included functional contracts (FR01–FR13, FR15–FR16), one approved exclusion (FR14 automatic linked import). Approval does not mean implemented. Multiple independent goals, bounded owner-entered opinions/private criteria and optional email are accepted scope choices. No scope is reduced according to sprint completion; every eventual commitment needs full design/diagram/verification coverage.
 
-Backend internship preparation, one active goal and eight sourced task competencies. **13 MVP FR, nine MVP NFR, three deferred FR.** M means required for v1.0 release; S/L means deferred (next/later), not optional hidden MVP work. The application stack and architecture are not selected here. [D11](../decisions/d11.md) provides human direction; [D12](../decisions/d12.md) records the assistant-selected defaults under the finalization request.
+## User needs
 
-## User needs and research hypotheses
-
-| Need | Student question | Hypothesis and evidence boundary |
+| Need | Learner question | Evidence boundary |
 | --- | --- | --- |
-| UN01 | What does my target role involve? | H01: role names are difficult to translate into concrete behaviors; S02 hypothesis |
-| UN02 | What have I shown in my work? | H02: relevant evidence is scattered; S02 hypothesis |
-| UN03 | What remains uncertain or incomplete? | H03: self-assessment/gap prioritization are difficult; S02 hypothesis |
-| UN04 | What should I do next? | H04: evidence-linked actions are useful; S02 hypothesis |
-| UN05 | What changed and how do I continue? | H05: review supports continued development; S02 hypothesis |
+| UN01 | What does my development goal mean in observable terms? | Product need; local prevalence unmeasured |
+| UN02 | What have I done and what is its source/context? | User-supplied data; authenticity not independently established |
+| UN03 | What is supported, unclear or incomplete relative to my goal? | Qualified interpretation, not certification |
+| UN04 | What concrete action can I choose within my context? | Usefulness/feasibility need evaluation |
+| UN05 | What changed, and how do I review or continue? | Activity/feedback/evidence/skill outcomes remain separate |
 
-H06: enough usable evidence can be entered with reasonable effort. H07: explanations are understandable/correctable. H08: new activities can produce stronger evidence. H09: a small grounded next action, short check-in and controlled review support meaningful return. All are hypotheses, not completed research. [The source record](../references/elicitation-2026-11-01.md) and [acceptance protocol](../research/acceptance-v1.md) define boundaries.
+Earlier H01–H09 records remain historical research hypotheses, not completed discovery. Source foundations are retained in [the RP04 ledger](../references/rp04-functional-evidence.md).
 
-## Business rules
+## Approved actor/domain contract
 
-- BR01: technology mention does not establish skill or readiness.
-- BR02: missing evidence is unknown, not zero ability; unselected evidence is outside scope, not absent.
-- BR03: machine proposals, student corrections, self-report and submitted/observed artifacts retain separate attribution.
-- BR04: valid IDs, access, quotas, versions and state transitions are explicit contracts, not unchecked generated prose.
-- BR05: personal focus does not modify the shared published role/catalog; custom competencies are deferred.
-- BR06: snapshots pin inputs/versions; deletion redaction takes precedence over immutability.
-- BR07: completed activity, evidence coverage and task-depth support are different outcomes.
-- BR08: estimates are scoped to target criteria, not universal certification or guaranteed hiring.
-- BR09: inactivity, visits and reminder clicks change no competence estimate; method changes are reinterpretations.
-- BR10: level origin and local labeling rationale are visible; source documentation does not endorse our L1–L4 bands.
+[Behavior contracts](../domain/behavior-contracts.md) define A01–A04, T01–T14 and BR01–BR16 under D19. Conditional roles remain conditional. No catalog role grants private-evidence access; no LLM output grants authority. RP04 acceptance text operationalizes those rules without changing their approved meaning.
 
-## Actor and use-case map
+## Preliminary UC relationships
 
-| ID | Primary actor | Included FR | Trigger/outcome |
-| --- | --- | --- | --- |
-| UC01 Goal and role | Student | FR01–FR03 | Sign in and save one goal against a published version |
-| UC02 Evidence | Student | FR04 | Save/edit/delete attributed text and reference links |
-| UC03 Mapping and assessment | Student; analysis service | FR05–FR06 | Explicit analysis, association review, then qualified assessment |
-| UC04 Gaps | Student | FR03, FR06–FR07 | Inspect target-relative explanations and choose priorities |
-| UC05 Plan and feedback | Student | FR08, FR10 | Save/edit a grounded next action and optionally rate usefulness |
-| UC06 Review and continue | Student | FR09–FR10, FR16 | Short check-in, next action or return after interruption; optional new evidence/reassessment |
-| UC07 Catalog publication | Project operator | FR15 | Validate/review/publish a version; no admin UI required |
-| UC08a Review reminders | Student; scheduler/email service | FR13 | Explicitly enable weekly reminders and control future delivery |
-| UC08b Linked import | Deferred supporting source | FR14, deferred | Not part of v1.0 |
-| UC09 Account data lifecycle | Student | FR01, FR04; NFR07 | Owner export and confirmed account/evidence deletion |
+| ID | Proposed purpose | FR |
+| --- | --- | --- |
+| UC00 | Account access/recovery | FR01 |
+| UC01 | Goals/context and criterion selection | FR02, FR03, FR12 |
+| UC02 | Evidence | FR04, FR11 |
+| UC03 | Mapping review and interpretation | FR05, FR06 |
+| UC04 | Gaps/priorities | FR03, FR07 |
+| UC05 | Plans and usefulness | FR08, FR10, FR12 |
+| UC06 | Review/reassessment/continuation | FR02, FR06, FR08, FR09, FR10, FR11, FR13, FR16 |
+| UC07 | Catalog operations | FR15 |
+| UC08a | Review reminders | FR13 |
+| UC08b | Automatic import — not selected | FR14 |
+| UC09 | Export/deletion | FR01, FR04 |
+| UC10 | Reflections/outside opinions | FR11 |
+| UC11 | Personal criteria | FR12 |
 
-FR11/FR12 are deferred extensions, not prerequisites of UC02/UC01. Academic supervisor/external evaluator is a stakeholder, not automatically an app user; no mentor account or external messaging is implied. The operator is a controlled project role, not broad authorization to browse students' private evidence.
+## Explicit synchronization gaps
 
-## Ready for the next stage
+Functional FR/AC text and report traceability are revised for RP04. UC descriptions/diagrams are not complete until RP07–RP08; source/rubric semantics are accepted under D23; content publication remains open and numerical NFR targets are approved at RP06 under D25. Old NFR numeric ACs, AT groups, model/rubric drafts and appendices must not silently constrain the approved functional contract or replace the RP06 proposal. [The new functional verification plan](../research/functional-verification-plan.md) covers approved behavior groups only, not executed tests.
 
-Read the [individual functional](functional/index.md) and [quality](quality/index.md) records for canonical ACs, [rubric](../domain/backend-rubric-v1.md) for interpretation, [acceptance catalog](../research/acceptance-v1.md) for full AC coverage, and [Vietnamese traceability](../../report/requirement-traceability.md) for the report view. Changes after this freeze need a version/rationale and affected-record synchronization. Research outcomes and architecture/provider decisions are tracked separately in [open work](../project/open-questions.md).
+Design/provider/data/API/UI and deployment choices remain later milestones. The [completeness register](../project/report-completeness.md) tracks missing artifacts independently from implementation. D21 records completed RP04 review; the RP07 flow/diagram details require user review.

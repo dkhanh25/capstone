@@ -1,5 +1,48 @@
 # Knowledge update log
 
+## 2026-12-10
+
+- Prepared [RP04](report/research/rp04-functional-requirements.md) and [D20 proposal](docs/decisions/d20.md): 16 explicit FR dispositions, 15 included proposals/82 AC and FR14 excluded with three scope-boundary checks. Multiple goals, bounded owner-entered reflections/external opinions, private criteria and in-app/optional email require user review; no automatic approval inferred from RP03.
+- Rewrote canonical FR01–FR16 with actors, needs, trigger/input/output, approved BR links, preliminary UC links, external source basis and observable ACs. Preserved all pre-edit records verbatim in [history](docs/requirements/history/index.md), including earlier uncommitted text. Old baseline/AT/NFR numerical assumptions are explicitly historical or pending the proper milestone.
+- Added current functional [traceability](report/requirement-traceability.md) and [verification groups](docs/research/functional-verification-plan.md), preserving the previous traceability view. Updated main.tex with the full Vietnamese disposition and AC text, source citations and explicit pending-review state. No compilation, application tests, model execution, recruitment or new image was performed.
+- Source verification: 633 local links and metadata/source paths resolve; canonical IDs are unique; all 16 FR dispositions, 82 EN/VI/report ACs, three FR14 boundary checks, 13 preliminary UC IDs and 16 verification groups are consistent. Sixteen previous FR records and the former traceability view are preserved. All 20 external bibliography entries are cited; TeX labels/braces/environments/standalone structure and cover/logo preservation pass static checks. No compiled/visual, semantic-model or application validation is claimed; temporary authoring files were removed.
+
+## 2026-12-09
+
+- [D19](docs/decisions/d19.md) records explicit RP03 approval. Marked the review view, canonical actors/permissions/T01–T14/BR01–BR16 contract and coverage item C03 reviewed; synchronized report wording and current entry points. RP04 is next for FR01–FR16 disposition/acceptance. Conditional roles and unresolved detailed choices remain open; no implementation, new image or LaTeX compilation performed.
+
+- [D18](docs/decisions/d18.md) records RP02/direction B approval and the obligation to complete every committed requirement/design/appropriate diagram independently from implementation progress. Marked RP02 reviewed and moved the work queue to RP03.
+- Added [canonical RP03 actor/domain contracts](docs/domain/behavior-contracts.md), [Vietnamese review](report/research/rp03-actors-domain-rules.md) and [source ledger](docs/references/rp03-domain-and-authorization-evidence.md). Actor/resource permissions, T01–T14, BR01–BR16 and lifecycle/change effects remain proposed; historical FR/NFR assumptions are not reinstated.
+- Added [documentation completeness register](docs/project/report-completeness.md) for 19 artifact groups, including UC/activity/sequence/domain/state, architecture/data/API/inference/UI and test/deployment designs. Headings, old concept tables and interaction prose are not counted as completed diagrams.
+- Integrated draft RP03 material and an embedded TikZ actor-context diagram in main.tex. No external image upload, LaTeX compilation/rendering, toolchain installation, implementation or empirical validation was performed.
+- Source verification: 463 local links and metadata/source paths resolve; decision IDs are unique; T01–T14, BR01–BR16 and C01–C19 are complete/unique. All 19 external bibliography entries are cited; labels, braces, environments, standalone dependencies and context-diagram node declarations pass static checks. Cover/logo/front matter preserved; RP02 marked reviewed and RP03 pending; diff whitespace passed. No compiled/visual or application validation claimed.
+
+
+
+- [D17](docs/decisions/d17.md) records explicit RP01 approval and the request for RP02 developability/complexity analysis. Marked the context/problem narrative reviewed and preserved it in main.tex; RP02 proposals are not implicitly accepted.
+- Added [RP02 review](report/research/rp02-related-solutions-feasibility.md): four related-solution groups, common-task fixture and observable outputs, FR01–FR16 coverage inventory, qualitative complexity, bounded-automation options and feasibility gates. Added [primary-source ledger](docs/references/rp02-related-solutions-evidence.md), distinguishing documentation from hands-on benchmarking and local engineering judgment from source findings.
+- Updated current entry points and marked the old functional-index/domain model assumptions historical pending refinement. Integrated draft related-work/objective/feasibility prose in the standalone report. No implementation, participant study, model benchmark, external image, LaTeX compilation/rendering or toolchain installation performed.
+- Source verification: 417 local links and metadata/source paths resolve; canonical decision IDs are unique; all 16 external bibliography entries are cited; LaTeX labels, environments, braces and standalone dependencies pass static checks. Approved RP01 paragraphs and user cover/logo/front matter are preserved; RP02 remains pending review. Diff whitespace check passed. No compilation or application tests were run.
+
+## 2026-12-06
+
+- Pair review: [D16](docs/decisions/d16.md) records RP00 acceptance with domain-only SWE framing and source-only LaTeX editing. Removed contextual career/skill examples from current framing, retained generic workflow scenarios and left detailed FR/NFR specification open.
+- Added [RP01 context/problem draft](report/research/rp01-context-problem.md) for review and [a source recheck/pattern ledger](docs/references/rp01-context-and-continuity-evidence.md): Panadero, Harkin, Gollwitzer, Duolingo streak/flexibility patterns and Yancey–Settles KDD notification research. Recorded accessible locators and transfer limits; no local efficacy or participant findings inferred.
+- Integrated accepted charter and sourced continuation principles into main.tex; RP01 wording is a working draft awaiting review. No LaTeX compilation/rendering, toolchain installation/download or new external image was performed; the user compiles in Prism.
+- Source verification: checked 361 local links, metadata/local source paths, unique decision IDs, 11 cited external bibliography entries, LaTeX labels/environments/braces and standalone dependencies, preserved cover/logo/front matter, domain-only framing in RP00/Chapter 1 and clean diff whitespace. These checks establish source consistency, not successful compilation, visual layout or product effectiveness.
+
+
+
+- RP00: recorded [D15](docs/decisions/d15.md), generalizing the audience to SWE learners including working engineers and treating Backend internship/DSA as scenarios. Added [the Vietnamese charter for review](report/research/rp00-product-charter.md), proposed context-sensitive next actions, result-linked feedback and re-entry, with explicit hypotheses and no retention/skill-gain guarantee.
+- Inspected three research sources and two official assistant references, retained claim locators/limits in [the RP00 evidence ledger](docs/references/rp00-personalization-evidence.md), and re-read relevant historical user messages. Updated current entry points, marked six affected FR records for refinement, and synchronized only confirmed direction and sourced foundations in main.tex. Detailed mechanisms and RP00 completion await user review.
+- RP00 verification: desktop LaTeX compilation succeeded. Checked 338 local links in changed documents, JSON-style metadata fields/local source paths, unique decision IDs, standalone TeX dependencies, eight chapters, nine cited external bibliography entries, labels/environments and diff whitespace. No application tests or user study was performed; no exported PDF was available for visual inspection.
+
+- Recorded [D14](docs/decisions/d14.md): one complete standalone report, incremental delivery slices, top-down requirements/design preparation and external academic evidence. D13 is superseded as final-scope/report authority; earlier requirements, targets and inference designs remain explicit review inputs.
+- Preserved the user-supplied 152-page report unchanged in [reference sources](report/sources/examples/index.md), verified its SHA-256, inspected the contents and representative requirement/design pages, and wrote a page-located structural guide. Its stack, business and bibliography were not adopted.
+- Added [RP00–RP16 execution plan](report/execution-plan.md), dependencies, deliverables, decisions and exit conditions. Restructured the existing standalone main.tex into eight full-report chapters while preserving user-edited cover/embedded assets; no implementation or evaluation results created.
+- Removed internal baseline/rubric bibliography citations from main.tex and added an [academic reference policy and initial citation audit](docs/references/academic-reference-policy.md). Synchronized current entry points and explicitly marked historical FR/NFR/traceability gaps pending RP04–RP08; no final scope, provider, architecture or performance gain claimed.
+- Verification: desktop LaTeX compilation succeeded after adding Windows font fallbacks while retaining TeX Gyre where available. Checked eight chapters, 17 preparation milestones, four external citation keys, 242 local Markdown links, metadata/source paths, unique LaTeX labels and environment structure, unchanged cover/logo/front matter, source-copy hash and clean diff whitespace. Compilation returned no exported PDF, so no visual review of the revised report is claimed.
+
 ## 2026-11-09
 
 - Consolidated the active report in [main.tex](report/main.tex). Added the 1.1 demo rubric, quality acceptance, workflow modeling and inference checks. Kept historical sources and 1.0 appendices for reference. Removed duplicate LaTeX fragments, consolidated report guidance and retired numbered redirects using the [migration map](docs/governance/migration-map.json).
@@ -29,3 +72,29 @@
 - **Structure**: Split the requirement baseline into 15 functional and 8 quality records, and project decisions into D01–D10; retained old-path redirects.
 - **Maintenance**: Added [contributor guidance](docs/governance/contributing.md), [templates](docs/governance/templates/index.md). All migrated concepts await content review and ownership assignment.
 - **Earlier cleanup**: Removed old-project report content and 55 obsolete images; preserved a commented LaTeX skeleton and school logo.
+
+
+## 2026-12-12 — RP04 approval and RP05 catalog/rubric draft
+
+Recorded D21 and accepted functional scope without changing AC text. Added D22 proposal, a general SWE content contract, nine-source locator ledger, one fully worked criterion, twenty-three additional task candidates and twelve authored synthetic interpretation cases. Updated main.tex, indices, traceability and coverage states; older role-specific rubric retained as historical. No model runs, independent annotations, catalog publication, application tests, TeX compilation/rendering or external image assets.
+
+Source verification: 111 metadata-bearing Markdown files parsed; 814 local links resolved after URL decoding; 24 bibliography entries all cited; 82 functional AC bodies unchanged; 24 candidate tasks and 12 synthetic cases counted. TeX braces/environments and explicit references checked, cover unchanged against tracked source. These are source checks only; no PDF layout or runtime validation.
+
+
+## 2026-12-12 — RP06 quality specification
+
+Recorded D23 approval and D24 proposed quality trade-offs. Replaced all nine canonical NFRs, preserving full pre-edit text in requirements/history. Added 42 AC, W1/W2/WL/QE measurement definitions, VQ01–VQ09, source locators, full Vietnamese review and main.tex content with external citations. Updated traceability/current-work/coverage pointers. No provider/architecture purchase or implementation selected; no model run, participants, benchmark, restore or TeX compile/render; no external image assets.
+
+Source verification: 116 metadata-bearing Markdown files parsed; 810 local links resolved; all 42 NFR ACs match canonical English, Vietnamese review and TeX render source; 82 approved FR AC paragraphs unchanged; 34 bibliography entries all cited; TeX braces/environments/references checked, standalone source and front matter preserved. All nine old NFR texts retained in the pre-RP06 snapshot. This does not establish runtime quality or PDF layout.
+
+
+## 2026-12-12 — RP07 use-case specification
+
+Recorded RP06 approval D25 and preserved the approved nine NFR/measurement baseline snapshot. Added twelve UC families, numbered main/alternative/exception flows, four inline TikZ use-case views, shared guards, source locators and complete 82-FR-AC flow mapping. RP07 remains draft. No architecture/provider choice, implementation, runtime tests, TeX compilation/rendering or external image files.
+
+Source checks: 121 metadata-bearing Markdown files parsed and 843 local links resolved; 12 UC families/108 numbered flow steps and all four diagram memberships checked. Every included FR AC maps to a valid step; all 124 approved FR/NFR AC paragraphs remain unchanged. Approved baseline snapshot matches all nine records and measurement contract. All 36 bibliography entries are cited, labels/environments/braces checked, cover/front matter preserved apart from required TikZ shape library. PDF layout and runtime behavior remain unverified; no compilation/rendering performed.
+
+
+## 2026-12-12 — RP07 approved; RP08 paused for peer review
+
+Recorded D27, accepted D26/RP07 and paused new RP08 generation. Added accepted-decision digest, Vietnamese review entry and portable handoff. Replaced four RP07 use-case TikZ figures with monochrome PNG/SVG plus manifest/renderer; updated Prism asset instructions. No FR/NFR AC text changed, no RP08 activity/sequence/state/domain generation, no TeX compilation. GitHub publication remains to be verified.

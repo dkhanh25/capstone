@@ -1,51 +1,55 @@
 ---
 type: "Quality Requirement"
 title: "NFR04 Currentness and historical consistency"
-description: "Currentness and historical consistency."
-tags: ["requirements"]
+description: "Preserve history and invalidate affected interpretations before serving them as current."
+tags: ["requirements", "RP06"]
 status: "draft"
-generated: {"by":"codex/gpt-6","at":"2026-11-07T09:03:27.0295400Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
 x-language: "en"
 x-owners: ["unassigned"]
-x-review-state: "pending"
-x-evidence-state: "proposed"
-sources: [{"resource":"/docs/requirements/baseline-v1.md","title":"Requirements baseline 1.0 and finalization authority","id":"B1"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"}]
+x-review-state: "reviewed"
+x-evidence-state: "confirmed-direction"
+sources: [{"id": "D23", "resource": "/docs/decisions/d23.md", "title": "RP05 approval"}, {"id": "MEASURE", "resource": "/docs/research/quality-measurement-contract.md", "title": "RP06 measurement conditions"}, {"id": "EVIDENCE", "resource": "/docs/references/rp06-quality-evidence.md", "title": "External source locators and limits"}, {"id": "PROV", "resource": "https://www.w3.org/TR/prov-o/", "title": "W3C PROV-O section 3.1"}, {"id": "NIST", "resource": "https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=958388", "title": "NIST AI 600-1, sections 2.2, MEASURE 2.3/2.5, appendix A.1.4"}]
 x-project-id: "NFR04"
-x-requirement-state: "proposed"
-x-priority: "M"
-x-baseline-version: "1.1"
-x-specification-state: "baselined"
-x-release-scope: "mvp"
+x-requirement-state: "accepted"
+x-specification-state: "approved-quality-baseline"
+x-specification-revision: "RP06-approved-2026-12-12"
+x-in-scope: true
 ---
 
 # NFR04 Currentness and historical consistency
 
+RP06 quality baseline approved under [D25](../../decisions/d25.md); later evidence-based relaxation is permitted with recorded original/revised conditions and rationale. Applies to the complete agreed product, independently of implementation progress. [Historical text](../history/quality-records-before-rp06.json) is not current numeric acceptance authority.
 
-## Prototype scope 1.1
+## Need and traceability
 
-A new or removed revision cannot silently reuse prior derived context or display its analysis as current. A late response cannot overwrite a newer active revision. See [baseline 1.1](../baseline-v1-1.md). The detail below is retained for 1.0 traceability and does not gate the prototype.
+Needs UN01–UN05 as applicable. Functional drivers: FR02/04/05/06/07/08/09/12/15/16. Rules: BR06/07/09/11/12/13. Verification group **VQ04**.
 
-## Historical baseline 1.0 detail
+## Quality scenario
 
-### Baseline and need
+- Source/stimulus: Input, mapping, goal, criterion, method or context changes while previous results exist.
+- Environment/artifact: Saved records, prepared/reused inference inputs, concurrent/late runs and restored history.
+- Expected response: Preserve history and invalidate affected interpretations before serving them as current.
+- Response measure: the acceptance conditions below, using the shared W1/W2/QE definitions.
 
-Version 1.0; MVP release gate. Needs: UN03–UN05. The numbers below are selected engineering/evaluation targets, not measured results or externally mandated standards.
+## Acceptance conditions
 
-### Requirement and acceptance conditions
+- **NFR04-AC01** — After a successful change acknowledgement, the next successful current-result read cannot return a dependent old interpretation as current; revision checks also apply to prepared/reused inference context and newly completed runs.
 
-- **NFR04-AC01** — Saving evidence/mapping changes or target migration invalidates dependent current mappings/assessments/gaps/plan references before the next successful current-result read. Deleting input immediately makes related content unavailable under NFR07.
-- **NFR04-AC02** — For a current result, the referenced input and goal versions exactly match its declared analysis scope. An old result remains accessible only with a stale/historical label and permitted references.
-- **NFR04-AC03** — Only explicit reassessment/migration promotes a new current interpretation. New method/rubric interpretations are not presented as student improvement; comparison notices identify changed conditions.
-- **NFR04-AC04** — Saved snapshots retain original attribution and versions except explicit redaction/deletion. Restoration also reapplies deletion markers and does not make a formerly deleted/retired version newly current.
+- **NFR04-AC02** — A dependency matrix distinguishes evidence/mapping/criterion changes from availability-only planning context: changes affect only dependent artifacts; reducing available time alone changes plan feasibility, not unrelated evidence support.
 
-### Verification
+- **NFR04-AC03** — Historical comparison identifies changed evidence/context/rubric/method and does not label reinterpretation, inactivity, clicks or action completion alone as skill growth or decline. Older output remains labelled with its original time and permitted references.
 
-Use fixtures for edit, correction/rejection, goal-focus change, catalog migration, delete, delayed analysis and restore. All declared dependencies must invalidate; no stale result may pass as current.
+- **NFR04-AC04** — Across declared edit/delete/cancel/restore interleavings, zero stale promotions, lost acknowledged writes or resurrected deleted content are permitted; explicit reassessment can make a result current only against its still-valid pinned inputs.
 
-### Basis and boundaries
+## Target rationale and evidence limits
 
-[Baseline 1.0](../baseline-v1.md) sets pilot assumptions under the user's finalization request. [The research record](../../references/elicitation-2026-11-01.md) supports the product rationale, not these numeric thresholds. Targets can change only with a documented baseline revision, condition and rationale; do not silently loosen them after a failure.
+Consistency is measured at observable acknowledgement/read boundaries rather than mandating transactions, queues or caches. No timer-based skill decay is introduced; this is a data-validity requirement.
 
-### Relationships
+Source locators: [RP06 evidence ledger](../../references/rp06-quality-evidence.md). Sources support methods/principles, not these project-specific numerical thresholds.
 
-[Acceptance catalog](../../research/acceptance-v1.md) · [rubric contract](../../domain/backend-rubric-v1.md) · [requirements overview](../overview.md) · [Vietnamese traceability](../../../report/requirement-traceability.md).
+## Verification and unresolved design
+
+VQ04: enumerate change→affected/unaffected artifacts, then test reordered acknowledgements/completions and restore. Inspect revision identity, currentness and retained comparison explanation; no specific storage architecture is selected.
+
+Detailed fixtures, deployment/provider limits and timing instrumentation follow RP09–RP15. Numerical targets are approved as specification, not measured results. Scope approval does not establish implementation, a completed study or a commercial SLA.

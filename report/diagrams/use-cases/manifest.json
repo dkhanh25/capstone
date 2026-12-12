@@ -1,0 +1,152 @@
+{
+  "actors": {
+    "A01": "Người phát triển kỹ năng SWE",
+    "A02": "Catalog operator",
+    "A03": "Dịch vụ inference (khi yêu cầu AI)",
+    "A04": "Email delivery (đã opt-in)"
+  },
+  "cases": {
+    "UC00": {
+      "id": "UC00",
+      "vi": "Truy cập và khôi phục tài khoản",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC01": {
+      "id": "UC01",
+      "vi": "Xác định mục tiêu và chọn tiêu chí",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC02": {
+      "id": "UC02",
+      "vi": "Quản lý minh chứng được cung cấp",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC03": {
+      "id": "UC03",
+      "vi": "Rà soát đối sánh và nhận định minh chứng",
+      "actors": [
+        "A01",
+        "A03"
+      ]
+    },
+    "UC04": {
+      "id": "UC04",
+      "vi": "Giải thích khoảng trống và chọn ưu tiên",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC05": {
+      "id": "UC05",
+      "vi": "Lập hành động và phản hồi tính hữu ích",
+      "actors": [
+        "A01",
+        "A03"
+      ]
+    },
+    "UC06": {
+      "id": "UC06",
+      "vi": "Review kết quả và tiếp tục sau gián đoạn",
+      "actors": [
+        "A01",
+        "A03"
+      ]
+    },
+    "UC07": {
+      "id": "UC07",
+      "vi": "Rà soát và công bố catalog",
+      "actors": [
+        "A02"
+      ]
+    },
+    "UC08a": {
+      "id": "UC08a",
+      "vi": "Điều khiển và gửi nhắc review",
+      "actors": [
+        "A01",
+        "A04"
+      ]
+    },
+    "UC09": {
+      "id": "UC09",
+      "vi": "Xuất hoặc xóa dữ liệu riêng tư",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC10": {
+      "id": "UC10",
+      "vi": "Ghi reflection và ý kiến được thuật lại",
+      "actors": [
+        "A01"
+      ]
+    },
+    "UC11": {
+      "id": "UC11",
+      "vi": "Định nghĩa tiêu chí cá nhân",
+      "actors": [
+        "A01"
+      ]
+    }
+  },
+  "views": [
+    {
+      "id": "UCD00",
+      "title": "Tong quan",
+      "file": "ucd00-overview",
+      "cases": [
+        "UC00",
+        "UC01",
+        "UC02",
+        "UC03",
+        "UC04",
+        "UC05",
+        "UC06",
+        "UC07",
+        "UC08a",
+        "UC09",
+        "UC10",
+        "UC11"
+      ]
+    },
+    {
+      "id": "UCD01",
+      "title": "Ho so va dau vao",
+      "file": "ucd01-inputs-lifecycle",
+      "cases": [
+        "UC00",
+        "UC01",
+        "UC02",
+        "UC09",
+        "UC11"
+      ]
+    },
+    {
+      "id": "UCD02",
+      "title": "Phat trien va review",
+      "file": "ucd02-development-review",
+      "cases": [
+        "UC03",
+        "UC04",
+        "UC05",
+        "UC06",
+        "UC10"
+      ]
+    },
+    {
+      "id": "UCD03",
+      "title": "Catalog va nhac review",
+      "file": "ucd03-catalog-reminders",
+      "cases": [
+        "UC07",
+        "UC08a"
+      ]
+    }
+  ]
+}

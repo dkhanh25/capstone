@@ -1,51 +1,57 @@
 ---
 type: "Quality Requirement"
 title: "NFR03 Failure recovery and bounded analysis"
-description: "Failure recovery and bounded analysis."
-tags: ["requirements"]
+description: "Preserve committed input, show truthful terminal states and keep non-AI work usable; bound pending work."
+tags: ["requirements", "RP06"]
 status: "draft"
-generated: {"by":"codex/gpt-6","at":"2026-11-07T09:03:27.0190358Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
 x-language: "en"
 x-owners: ["unassigned"]
-x-review-state: "pending"
-x-evidence-state: "proposed"
-sources: [{"resource":"/docs/requirements/baseline-v1.md","title":"Requirements baseline 1.0 and finalization authority","id":"B1"},{"id":"S02","resource":"/report/sources/ideation-extracted.md","title":"Ideation proposal and annotations"}]
+x-review-state: "reviewed"
+x-evidence-state: "confirmed-direction"
+sources: [{"id": "D23", "resource": "/docs/decisions/d23.md", "title": "RP05 approval"}, {"id": "MEASURE", "resource": "/docs/research/quality-measurement-contract.md", "title": "RP06 measurement conditions"}, {"id": "EVIDENCE", "resource": "/docs/references/rp06-quality-evidence.md", "title": "External source locators and limits"}, {"id": "SRE", "resource": "https://sre.google/sre-book/service-level-objectives/", "title": "Google SRE chapter 4, Service Level Objectives"}, {"id": "RETRY", "resource": "https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter", "title": "AWS Builders Library, Timeouts, retries, and backoff with jitter"}]
 x-project-id: "NFR03"
-x-requirement-state: "proposed"
-x-priority: "M"
-x-baseline-version: "1.1"
-x-specification-state: "baselined"
-x-release-scope: "mvp"
+x-requirement-state: "accepted"
+x-specification-state: "approved-quality-baseline"
+x-specification-revision: "RP06-approved-2026-12-12"
+x-in-scope: true
 ---
 
 # NFR03 Failure recovery and bounded analysis
 
+RP06 quality baseline approved under [D25](../../decisions/d25.md); later evidence-based relaxation is permitted with recorded original/revised conditions and rationale. Applies to the complete agreed product, independently of implementation progress. [Historical text](../history/quality-records-before-rp06.json) is not current numeric acceptance authority.
 
-## Prototype scope 1.1
+## Need and traceability
 
-A timeout, malformed output or provider failure must preserve input and expose a usable failure/retry state; attempts are bounded. See [baseline 1.1](../baseline-v1-1.md). The detail below is retained for 1.0 traceability and does not gate the prototype.
+Needs UN01–UN05 as applicable. Functional drivers: FR01/04/05/06/08/09/13/16. Rules: BR04/06/11/12/14. Verification group **VQ03**.
 
-## Historical baseline 1.0 detail
+## Quality scenario
 
-### Baseline and need
+- Source/stimulus: The model/delivery service times out, rejects, returns malformed data, or a request is duplicated/cancelled.
+- Environment/artifact: Normal W1/W2 and declared injected dependency faults; saved-data service itself remains available.
+- Expected response: Preserve committed input, show truthful terminal states and keep non-AI work usable; bound pending work.
+- Response measure: the acceptance conditions below, using the shared W1/W2/QE definitions.
 
-Version 1.0; MVP release gate. Needs: UN02–UN05. The numbers below are selected engineering/evaluation targets, not measured results or externally mandated standards.
+## Acceptance conditions
 
-### Requirement and acceptance conditions
+- **NFR03-AC01** — During an isolated model outage, owner browsing/editing, manual plans/reviews and reminder controls remain usable at W1 targets; export remains available under the NFR07 lifecycle targets; no committed input/prior result is lost or shown as successful new analysis.
 
-- **NFR03-AC01** — During simulated provider outage, all core saved-record browsing/editing, manual planning/review, export and reminder controls remain available. Saved input and prior results are not lost, and failure is not displayed as success.
-- **NFR03-AC02** — A requested AI operation acknowledges its pending state within two seconds at the NFR06 load and reaches succeeded or a visible failed/timed-out state within 90 seconds. The 90-second deadline covers at most two total provider attempts, not 90 seconds per attempt.
-- **NFR03-AC03** — Retry is explicit after terminal failure and respects budget/quota caps. Duplicate request submission for the same operation identity cannot create duplicate successful user-visible assessments or activities.
-- **NFR03-AC04** — Input deletion/revision, sign-out and canceled operations cannot expose deleted content or overwrite newer current state. A late provider response after cancellation/deadline is discarded or held non-current without resurfacing private deleted content.
+- **NFR03-AC02** — At W2, accepted analysis acknowledges pending within 2 seconds and reaches a visible succeeded, failed, timed-out or cancelled state within 120 seconds from submission, including admission, waiting, validation and retries; late work cannot become current after the deadline.
 
-### Verification
+- **NFR03-AC03** — Repeated submissions for one logical operation cannot create duplicate committed results; retries stay within the same deadline and configured attempt/cost bounds. After terminal failure, the owner can retry explicitly; a new logical request has a distinct identity.
 
-Inject timeout, network error, malformed JSON, unknown ID, concurrent edit/delete, duplicate submission and late completion. Verify preserved input, terminal state, one logical result and manual fallback.
+- **NFR03-AC04** — Cancellation, edit, deletion or lost authorization prevents late output from overwriting newer/current data or revealing removed content; retain only permitted failure/audit metadata.
 
-### Basis and boundaries
+- **NFR03-AC05** — For operational scheduling under W1, due in-app checkpoints are correct on the next successful read; opted-in email is handed off to the delivery provider within 5 minutes of due time. Recheck consent/current schedule before handoff. Record failed/unknown delivery and do not promise inbox arrival or create a catch-up task debt after outage.
 
-[Baseline 1.0](../baseline-v1.md) sets pilot assumptions under the user's finalization request. [The research record](../../references/elicitation-2026-11-01.md) supports the product rationale, not these numeric thresholds. Targets can change only with a documented baseline revision, condition and rationale; do not silently loosen them after a failure.
+## Target rationale and evidence limits
 
-### Relationships
+Two seconds is a proposed acknowledgement budget matching ordinary interactions; 120 seconds bounds one review interruption including external inference. Five minutes is a proposed review-reminder tolerance, not emergency delivery. These are new project targets, not inherited service SLAs. Retry count is chosen in design but must be finite and share the deadline.
 
-[Acceptance catalog](../../research/acceptance-v1.md) · [rubric contract](../../domain/backend-rubric-v1.md) · [requirements overview](../overview.md) · [Vietnamese traceability](../../../report/requirement-traceability.md).
+Source locators: [RP06 evidence ledger](../../references/rp06-quality-evidence.md). Sources support methods/principles, not these project-specific numerical thresholds.
+
+## Verification and unresolved design
+
+VQ03: deterministic timeout/network/invalid-output faults; model outage plus W1 actions; duplicate/cancel/edit/delete/late races; virtual-clock timezone, opt-out-before-handoff, delivery rejection/unknown and outage-resume cases. Normal useful-completion rate is separately constrained by NFR06.
+
+Detailed fixtures, deployment/provider limits and timing instrumentation follow RP09–RP15. Numerical targets are approved as specification, not measured results. Scope approval does not establish implementation, a completed study or a commercial SLA.

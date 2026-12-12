@@ -1,20 +1,20 @@
 # docs/requirements/functional
 
-See [baseline 1.1](../baseline-v1-1.md) for current prototype dispositions. Legacy details are marked inside each record.
+Current functional scope is approved under [D21](../../decisions/d21.md): fifteen included FR, 82 AC and FR14 excluded with three boundary checks. No implementation or executed test is implied.
 
-- [FR01 Personal workspace and account lifecycle](fr01.md) — MVP: The student registers, signs in, signs out, recovers access through the documented sign-in method, and controls a private workspace and account lifecycle.
-- [FR02 Career goal](fr02.md) — MVP: Create and revise one active Backend internship-preparation goal tied to a published role/catalog version.
-- [FR03 Role competency requirements](fr03.md) — MVP: Display the Backend role's versioned competencies, task-depth levels, target criteria and source rationale.
-- [FR04 Evidence management](fr04.md) — MVP: Create, view, revise and delete structured personal evidence entered as text with optional reference links.
-- [FR05 Reviewable competency mapping](fr05.md) — MVP: Suggest and review evidence-to-competency mappings with inspectable supporting spans.
-- [FR06 Qualified evidence-based assessment](fr06.md) — MVP: Produce a scoped, revisable interpretation of reviewed evidence against the pinned Backend rubric.
-- [FR07 Gap explanation and prioritization](fr07.md) — MVP: Explain target-relative unresolved criteria and allow students to choose what to address next.
-- [FR08 Editable development plan](fr08.md) — MVP: Create and edit a small development plan grounded in selected criteria and available evidence.
-- [FR09 Review history and reassessment](fr09.md) — MVP: Capture lightweight reviews and show evidence-grounded changes across comparable assessments.
-- [FR10 Recommendation feedback](fr10.md) — MVP: Capture optional usefulness feedback tied to a specific mapping explanation or recommended activity.
-- [FR11 Attributed self-assessment and third-party feedback](fr11.md) — Deferred: In a later release, support structured personal self-ratings and attributed third-party opinions entered by the student.
-- [FR12 Personal competencies](fr12.md) — Deferred: In a later release, support personally defined competencies without modifying published shared standards.
-- [FR13 Controlled review reminders](fr13.md) — MVP: Provide an in-app due-review entry and optional weekly email linking to a saved goal/activity.
-- [FR14 Linked evidence import](fr14.md) — Deferred: In a later release, import or refresh evidence only from explicitly authorized linked sources.
-- [FR15 Competency catalog publication](fr15.md) — MVP: Curate, validate and publish the versioned eight-competency Backend dataset through an operator workflow.
-- [FR16 Guided continuation and re-entry](fr16.md) — MVP: Offer a useful next step and return path from the saved goal/evidence when no new artifact has been uploaded.
+- [FR01 Personal workspace and account lifecycle](fr01.md) — retain-refine; 5 approved ACs.
+- [FR02 Personal development goals and context](fr02.md) — retain-refine; 7 approved ACs.
+- [FR03 Inspectable competency criteria and source basis](fr03.md) — retain-refine; 5 approved ACs.
+- [FR04 Attributed evidence and revision management](fr04.md) — retain-refine; 6 approved ACs.
+- [FR05 Reviewable evidence-to-criterion mapping](fr05.md) — retain-refine; 5 approved ACs.
+- [FR06 Qualified evidence-based interpretation](fr06.md) — retain-refine; 6 approved ACs.
+- [FR07 Gap explanation and owner prioritization](fr07.md) — retain-refine; 5 approved ACs.
+- [FR08 Editable context-aware development plan](fr08.md) — retain-refine; 6 approved ACs.
+- [FR09 Outcome review, history and reassessment](fr09.md) — retain-refine; 6 approved ACs.
+- [FR10 Suggestion usefulness feedback](fr10.md) — retain-refine; 4 approved ACs.
+- [FR11 Attributed self-reflection and external opinions](fr11.md) — include-bounded; 4 approved ACs.
+- [FR12 Owner-defined personal criteria](fr12.md) — include-bounded; 5 approved ACs.
+- [FR13 Controlled review reminders](fr13.md) — retain-refine; 6 approved ACs.
+- [FR14 Automatic linked evidence import](fr14.md) — not-selected; No active AC; three boundary checks.
+- [FR15 Versioned competency catalog operations](fr15.md) — retain-refine; 6 approved ACs.
+- [FR16 Guided continuation and return after interruption](fr16.md) — retain-refine; 6 approved ACs.
