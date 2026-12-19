@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mạch · Không gian kỹ năng SWE</title>
+<style>
+:root{--background:#f4f1e9;--card:#fffdf6;--foreground:#17342d;--muted:#4d645b;--primary:#174a3a;--accent:#e3f0db;--border:#b9c6b6;--warning:#f9e7bd;--danger:#a02924;--radius:12px;font:16px/1.55 system-ui,sans-serif;color:var(--foreground);background:var(--background)}
+*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.18}button,input,textarea,select{font:inherit}button{cursor:pointer;min-height:44px}button:disabled{cursor:default;opacity:.6}a,button,input,textarea,select,summary{outline-offset:4px} :focus-visible{outline:3px solid #326d58}button,.button{border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--foreground);padding:.55rem .85rem;font-weight:650}button.primary{background:var(--primary);color:white;border-color:var(--primary)}button.danger{background:var(--danger);color:white}button[aria-current=page]{background:var(--accent);border-color:var(--primary)}header{border-bottom:1px solid var(--border);background:var(--card)}.shell{max-width:1250px;margin:auto;padding:0 28px}.top{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-size:1.45rem;font-weight:800;color:var(--primary);letter-spacing:-.05em}.brand small{font-size:.75rem;letter-spacing:.02em;font-weight:600;color:var(--muted);margin-left:8px}nav,.actions,.chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav button{background:transparent;border-color:transparent}.skip{position:absolute;left:-1000px}.skip:focus{left:12px;top:8px;z-index:10;background:white;padding:10px}.context{padding:28px 0 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;align-items:end}.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}h1{font-size:clamp(2rem,4.4vw,3.8rem);letter-spacing:-.06em;margin:6px 0 8px;overflow-wrap:anywhere}.muted{color:var(--muted)}.chip{display:inline-block;padding:.2rem .65rem;background:var(--accent);border-radius:20px;font-size:.83rem;font-weight:700}.chip.warn{background:var(--warning)}.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:15px 0}.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:24px;align-items:start;padding-bottom:30px}.stack{display:grid;gap:16px}.panel{padding:22px;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);min-width:0;overflow-wrap:anywhere}.panel>*+*{margin-top:12px}.panel h2{font-size:1.54rem;letter-spacing:-.035em}.panel h3{font-size:1.1rem}.focus{background:var(--primary);color:white;border-color:var(--primary)}.focus .eyebrow,.focus .muted{color:#d4e9dd}.focus button{color:var(--primary);background:#e0efd9}.rail{border-left:2px solid var(--border);margin-left:8px;padding-left:19px}.rail .panel{position:relative}.rail .panel:before{content:"";position:absolute;left:-26px;top:29px;width:10px;height:10px;border-radius:50%;background:var(--primary);border:2px solid var(--background)}.quote{border-left:3px solid #698876;background:#eef3e8;padding:12px;margin:0}.notice{background:var(--warning);border:1px solid #ba9856;padding:12px;border-radius:8px}.alert{color:var(--danger)}label{display:grid;gap:5px;font-weight:650}textarea,input:not([type=checkbox]),select{width:100%;border:1px solid #819b8f;border-radius:8px;background:white;padding:9px;color:var(--foreground)} textarea{min-height:110px;resize:vertical}fieldset{border:1px solid var(--border);border-radius:8px}fieldset label,.inline{display:flex;gap:8px;align-items:center}details{border-top:1px solid var(--border);padding:12px 0}summary{min-height:44px;cursor:pointer;font-weight:700}#notice:empty{display:none}#notice{margin-top:12px}dialog{width:min(95%,510px);color:var(--foreground);border:1px solid var(--border);border-radius:12px;background:var(--card);padding:22px}dialog::backdrop{background:#13282088}dialog form{display:grid;gap:12px}footer{padding:18px 28px;color:var(--muted);border-top:1px solid var(--border)}@media(max-width:760px){.shell{padding:0 14px}.top,.context{align-items:start;flex-direction:column;padding-top:14px;padding-bottom:14px}.grid{grid-template-columns:1fr;gap:14px}.panel{padding:15px}.tabs{gap:6px}.tabs button,nav button{padding:.35rem .53rem;font-size:.89rem}.brand small{display:block;margin-left:0}.focus{grid-row:auto}}
+</style>
+<header><div class="shell top"><a class="skip" href="#main">Đến nội dung</a><div class="brand">Mạch <small>Không gian kỹ năng SWE</small></div><nav aria-label="Điều hướng chính" id="nav"></nav></div></header>
+<main id="main" class="shell"><div class="context" id="context"></div><div id="notice" role="status" aria-live="polite"></div><div id="tabs" class="tabs"></div><div id="content"></div></main>
+<footer>Prototype RP12 · dữ liệu minh họa</footer>
+<dialog id="dialog"><form method="dialog" id="dialog-form"></form></dialog>
+<script>
+const s={page:'work',view:'today',evidence:'Bài test gửi 0 và kỳ vọng bị từ chối. Nếu kiểm tra biên dưới dùng < 0, assertion sẽ thất bại.',draft:'',revision:8,mapping:'pending',run:'idle',action:'',result:'',time:15,optIn:false,review:'',stale:false,deleted:false,export:false,goal:'Giải thích một ca kiểm thử',status:'active'};
+const $=id=>document.getElementById(id);
+const e=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const b=(label,action,style='')=>'<button type="button" data-do="'+action+'" class="'+style+'">'+label+'</button>';
+const nav=(label,key,active,group)=>'<button type="button" data-do="'+group+':'+key+'"'+(active?' aria-current="page"':'')+'>'+label+'</button>';
+const chip=(label,warn=false)=>'<span class="chip'+(warn?' warn':'')+'">'+label+'</span>';
+const card=(title,body,style='')=>'<section class="panel '+style+'"><h2>'+title+'</h2>'+body+'</section>';
+const rail=(label,body)=>'<div class="rail stack" aria-label="'+label+'">'+body+'</div>';
+const act=(...buttons)=>'<div class="actions">'+buttons.join('')+'</div>';
+const quote=text=>'<blockquote class="quote">'+e(text)+'</blockquote>';
+const field=(label,id,value='',multiline=false)=>'<label>'+label+(multiline?'<textarea id="'+id+'">'+e(value)+'</textarea>':'<input id="'+id+'" value="'+e(value)+'">')+'</label>';
+const layout=(left,right='')=>'<div class="grid"><div class="stack">'+left+'</div>'+(right?'<aside class="stack">'+right+'</aside>':'')+'</div>';
+const summary=()=>s.deleted?'Minh chứng đã xóa':s.stale?'Nhận định cũ':s.run==='done'?'Hỗ trợ một phần':'Chưa có nhận định';
+const controls=()=>card('Bước tiếp theo',s.action?'<p>'+e(s.action)+'</p>'+act(b(s.result?'Xem rà soát':'Ghi kết quả','view:review','primary')):'<p>Bổ sung một câu về phần assertion chưa kiểm tra.</p><p class="muted">Dự kiến '+s.time+' phút · bạn có thể điều chỉnh.</p>'+act(b('Xem và chỉnh bước','view:plan','primary')),'focus');
+function workspace(){
+ if(s.view==='today') return layout(card('Tiếp tục mục tiêu','<p class="muted">Mở lại công việc đang làm và chọn bước vừa với thời gian hôm nay.</p>'+act(b('Đổi thời gian','time'),b('Chỉnh mục tiêu','goal')))+rail('Dấu vết công việc',card('Minh chứng đang dùng',s.evidence&&!s.deleted?quote(s.evidence)+chip('Phiên bản '+s.revision):'<p>Thêm một đoạn code hoặc giải thích ngắn để bắt đầu.</p>')+card('Nhận định',chip(summary(),s.stale)+'<p>Tiêu chí SWE-TST-02 · Giải thích vì sao bài test phát hiện lỗi.</p>'+act(b('Mở căn cứ','view:assessment')))),controls()+card('Bối cảnh hiện tại','<p>'+s.time+' phút dành cho lần làm việc này.</p>'+act(b('Rà soát quá trình','view:review'))));
+ if(s.view==='evidence') return layout(card('Ghi minh chứng','<label>Loại nguồn<select id="source"><option>Minh chứng kỹ thuật</option><option>Tự phản ánh</option><option>Ý kiến được thuật lại</option></select></label>'+field('Nội dung đã chọn','evidence',s.draft||s.evidence,true)+field('Đóng góp của bạn','contribution','Viết ca kiểm thử biên dưới')+act(b('Lưu phiên bản','saveEvidence','primary'),b('Xem phạm vi phân tích','scope'))),card('Phiên bản và nguồn',s.deleted?'<p>Minh chứng đã được gỡ khỏi phạm vi.</p>':chip('Phiên bản '+s.revision)+'<p>Mỗi phiên bản giữ được căn cứ đã dùng cho nhận định trước đó.</p>'));
+ if(s.view==='assessment'){
+ const run=s.run==='pending'?'<div class="notice" role="status">Đang phân tích. Bạn có thể rời màn hình và quay lại.</div>'+act(b('Dừng lượt','cancel'),b('Xem kết quả minh họa','finish','primary'),b('Mô phỏng timeout','timeout')):s.run==='failed'?'<div class="notice">Phân tích chưa hoàn tất. Minh chứng đã lưu.</div>'+act(b('Thử lại','scope','primary'),b('Lập bước thủ công','view:plan')):'';
+ const result=s.run==='done'&&!s.deleted?card('Giải thích vì sao một bài test phát hiện lỗi',chip(s.stale?'Nhận định cũ':s.mapping==='rejected'?'Liên kết đã bị loại':s.fixture?'Hỗ trợ một phần':'Chưa có nhận định cho nội dung này',true)+chip('SWE-TST-02')+(s.mapping==='rejected'?'<p>Minh chứng này đã được loại khỏi căn cứ của tiêu chí.</p>':s.fixture?'<p>Đoạn minh chứng mẫu chỉ ra lỗi ở điều kiện biên dưới.</p><details open><summary>R1 · Hành vi kỳ vọng</summary>'+quote('Bài test gửi 0 và kỳ vọng bị từ chối.')+'</details><details><summary>R2 · Lỗi cụ thể</summary>'+quote('Kiểm tra biên dưới dùng < 0.')+'</details><details><summary>R3 · Giới hạn quan sát</summary><p>Chưa có căn cứ về biên trên hoặc đầu vào không nguyên.</p></details>':'<p>Prototype giữ phiên bản bạn gửi. Kết quả phân tích có sẵn cho minh chứng mẫu.</p>')):'';
+ return layout(card('Phân tích và rà soát',run||'<p class="muted">Bạn chọn minh chứng trước khi gửi phân tích.</p>'+act(b('Chọn phạm vi phân tích','scope','primary')))+result,card('Nguồn đối sánh',chip(({pending:'Chưa rà soát',confirmed:'Đã xác nhận',corrected:'Đã chỉnh',rejected:'Đã từ chối'})[s.mapping])+'<p>Liên kết với tiêu chí giải thích ca kiểm thử.</p>'+act(b('Xác nhận','confirmMapping'),b('Chỉnh','correctMapping'),b('Từ chối','rejectMapping')))+controls());
+ }
+ if(s.view==='plan') return layout(card('Chọn bước phát triển',chip('Gợi ý có thể sửa')+field('Bước tiếp theo','action',s.action||'Giải thích một giới hạn của assertion')+field('Kết quả quan sát được','outcome','2–3 câu mô tả phạm vi chưa kiểm tra',true)+act(b('Lưu bước tiếp theo','saveAction','primary'),b('Bỏ gợi ý','discardAction'))),card('Vì sao chọn bước này','<p>Điều kiện R3 thiếu giải thích về phạm vi assertion. Dành '+s.time+' phút để bổ sung một đoạn ngắn.</p>'+act(b('Đổi thời gian','time'))));
+ return layout(card('Rà soát và quay lại',field('Kết quả đã làm','result',s.result,true)+field('Trở ngại hoặc thay đổi','review',s.review,true)+act(b('Lưu rà soát','saveReview','primary'),b('Đổi bước tiếp theo','view:plan'))),card('Lịch sử và nhắc',chip(summary(),s.stale)+'<p>'+ (s.result?'Đã ghi kết quả hành động.':'Chưa ghi kết quả cho lần này.')+'</p>'+act(b('Đặt lịch rà soát','reminder'))));
+}
+function render(focus=false){
+ $('nav').innerHTML=[['work','Không gian'],['catalog','Catalog'],['privacy','Dữ liệu']].map(([key,label])=>nav(label,key,s.page===key,'page')).join('');
+ const titles={work:s.goal,catalog:'Catalog tiêu chí',privacy:'Dữ liệu và quyền riêng tư'};
+ $('context').innerHTML='<div><p class="eyebrow">'+(s.page==='work'?'Mục tiêu của bạn':'Không gian kỹ năng')+'</p><h1 tabindex="-1">'+e(titles[s.page])+'</h1><p class="muted">'+(s.page==='work'?'Kiểm thử phần mềm · '+s.time+' phút hôm nay':'Quản lý các mục thuộc phạm vi của bạn')+'</p></div>'+(s.page==='work'?act(b('Đổi mục tiêu','goal'),b(s.status==='paused'?'Tiếp tục mục tiêu':'Tạm dừng mục tiêu','pauseGoal')):'');
+ $('tabs').innerHTML=s.page==='work'?[['today','Tiếp tục'],['evidence','Minh chứng'],['assessment','Nhận định'],['plan','Kế hoạch'],['review','Rà soát']].map(([key,label])=>nav(label,key,s.view===key,'view')).join(''):'';
+ $('content').innerHTML=s.page==='work'?workspace():s.page==='catalog'?layout(card('Tiêu chí có nguồn',chip('SWE-TST-02')+'<p>Giải thích vì sao một bài test phát hiện một lỗi cụ thể.</p><details><summary>Điều kiện, phiên bản và giới hạn</summary><p>Xác định hành vi kỳ vọng, lỗi cụ thể và giới hạn mà assertion quan sát được.</p></details>'+act(b('Xem tiêu chí cá nhân','personal'),b('Thử vai trò vận hành','operator'))),card('Phạm vi của tiêu chí','<p>Tiêu chí cá nhân chỉ xuất hiện trong không gian của người sở hữu.</p>')):layout(card('Tải bản sao dữ liệu','<p>Bản xuất chỉ gồm dữ liệu và lịch sử mà bạn có quyền tải.</p>'+act(b(s.export?'Xem trạng thái xuất':'Yêu cầu xuất','export','primary')))+card('Xóa dữ liệu','<p>Xem phạm vi và ảnh hưởng trước khi xác nhận.</p>'+act(b('Xem ảnh hưởng khi xóa','delete','danger'))),card('Tài khoản','<p>Quản lý truy cập và dữ liệu riêng.</p>'+act(b('Xem luồng đăng nhập','account'),b('Đặt lịch rà soát','reminder'))));
+ if(focus) $('context').querySelector('h1').focus();
+}
+function modal(title,body,action,label){
+ $('dialog-form').innerHTML='<h2 id="modal-title">'+title+'</h2>'+body+'<p id="dialog-error" role="alert" class="alert"></p>'+act(b('Đóng','close'),b(label,action,'primary'));
+ $('dialog').setAttribute('aria-labelledby','modal-title');
+ if(!$('dialog').open)$('dialog').showModal();
+}
+function note(text){$('notice').textContent=text;}
+function required(input,msg){const node=$(input);if(node.value.trim())return node.value.trim();const area=$('dialog').open?$('dialog-error'):$('notice');area.textContent=msg;node.setAttribute('aria-invalid','true');node.focus();return null;}
+document.addEventListener('input',event=>{if(event.target.id==='evidence')s.draft=event.target.value;});
+document.addEventListener('click',event=>{
+ const target=event.target.closest('button[data-do]');if(!target)return;const action=target.dataset.do;
+ if(action.startsWith('view:')){s.page='work';s.view=action.split(':')[1];note('');render(true);return;}
+ if(action.startsWith('page:')){s.page=action.split(':')[1];note('');render(true);return;}
+ let message='';
+ switch(action){
+ case 'close':$('dialog').close();return;
+ case 'time':return modal('Bạn có bao nhiêu thời gian?',field('Số phút','minutes',s.time),'saveTime','Lưu thời gian');
+ case 'saveTime':{const minutes=Number($('minutes').value);if(!Number.isInteger(minutes)||minutes<1){$('dialog-error').textContent='Nhập số phút nguyên lớn hơn 0.';return;}s.time=minutes;message='Đã cập nhật thời gian.';break;}
+ case 'goal':return modal('Chỉnh mục tiêu',field('Mục tiêu','goal-title',s.goal),'saveGoal','Lưu mục tiêu');
+ case 'saveGoal':{const value=required('goal-title','Nhập tên mục tiêu.');if(!value)return;s.goal=value;message='Đã lưu mục tiêu.';break;}
+ case 'pauseGoal':s.status=s.status==='paused'?'active':'paused';message=s.status==='paused'?'Mục tiêu đã tạm dừng.':'Đã tiếp tục mục tiêu.';break;
+ case 'saveEvidence':{const value=required('evidence','Nhập minh chứng trước khi lưu.');if(!value)return;s.evidence=value;s.draft='';s.revision++;s.stale=s.run==='done';s.deleted=false;message='Đã lưu phiên bản '+s.revision+'.';break;}
+ case 'scope':
+   if(s.deleted||!s.evidence){note('Thêm và lưu minh chứng trước khi gửi phạm vi này.');return;}
+   if(s.run==='pending'){note('Lượt phân tích đang chạy.');return;}
+   return modal('Kiểm tra phạm vi phân tích','<p>Gửi phiên bản '+s.revision+' và tiêu chí SWE-TST-02 để đối sánh. Phiên bản được giữ riêng cho lượt này.</p><fieldset><legend>Minh chứng</legend><label><input id="include-evidence" type="checkbox" checked> Đoạn giải thích ca kiểm thử</label></fieldset>','submitRun','Gửi phân tích');
+ case 'submitRun':if(!$('include-evidence').checked){$('dialog-error').textContent='Chọn đoạn minh chứng cho ca minh họa.';return;}s.run='pending';s.runRevision=s.revision;s.fixture=s.revision===8;s.mapping='pending';s.view='assessment';message='Đã nhận lượt phân tích.';break;
+ case 'cancel':s.run='idle';message='Đã dừng lượt phân tích.';break;
+ case 'timeout':s.run='failed';message='Lượt phân tích đã hết thời gian.';break;
+ case 'finish':s.run='done';s.stale=s.runRevision!==s.revision;message='Đã có kết quả minh họa.';break;
+ case 'confirmMapping':case 'correctMapping':case 'rejectMapping':
+   if(s.run!=='done'||s.deleted){note('Cần có đề xuất đối sánh trước khi rà soát.');return;}
+   if(action==='correctMapping')return modal('Chỉnh đối sánh',field('Lý do và căn cứ thay thế','mapping-note','',true),'saveMapping','Lưu chỉnh sửa');
+   s.mapping=action==='confirmMapping'?'confirmed':'rejected';message='Đã lưu quyết định đối sánh.';break;
+ case 'saveMapping':if(!required('mapping-note','Ghi lý do và căn cứ.'))return;s.mapping='corrected';message='Đã lưu chỉnh sửa minh họa.';break;
+ case 'saveAction':{const value=required('action','Nhập bước bạn muốn lưu.');if(!value||!required('outcome','Nhập kết quả quan sát được.'))return;s.action=value;s.view='today';message='Đã lưu bước tiếp theo.';break;}
+ case 'discardAction':s.view='today';message='Đã đóng gợi ý.';break;
+ case 'saveReview':{const value=required('result','Ghi kết quả trước khi lưu lần rà soát này.');if(!value)return;s.result=value;s.review=$('review').value;message='Đã lưu lần rà soát.';break;}
+ case 'reminder':return modal('Lịch rà soát','<label>Giờ địa phương<input id="due" type="datetime-local"></label><label>Múi giờ<select><option>Asia/Bangkok</option><option>UTC</option></select></label><label class="inline"><input type="checkbox" id="opt-in" '+(s.optIn?'checked':'')+'> Nhắc qua email</label>','saveReminder','Lưu lịch');
+ case 'saveReminder':if(!required('due','Chọn ngày và giờ.'))return;s.optIn=$('opt-in').checked;message='Đã lưu lịch. Email '+(s.optIn?'đã bật.':'đang tắt.');break;
+ case 'export':s.export=true;message='Yêu cầu xuất đang chờ xử lý.';break;
+ case 'delete':return modal('Xóa minh chứng phiên bản '+s.revision,'<p>Minh chứng và nội dung phụ thuộc sẽ bị chặn truy cập sau khi xác nhận.</p>','confirmDelete','Xác nhận xóa');
+ case 'confirmDelete':s.deleted=true;s.evidence='';s.draft='';s.run='idle';s.stale=true;message='Đã chặn truy cập. Hệ thống đang dọn dữ liệu.';break;
+ case 'personal':return modal('Tiêu chí cá nhân',field('Tên tiêu chí','personal-name')+field('Điều kiện quan sát','personal-condition','',true),'savePersonal','Lưu bản nháp');
+ case 'savePersonal':if(!required('personal-name','Nhập tên tiêu chí.')||!required('personal-condition','Nhập điều kiện quan sát.'))return;message='Đã lưu mẫu tiêu chí cá nhân.';break;
+ case 'operator':return modal('Rà soát phiên bản catalog','<p>Vai trò vận hành minh họa · bản nháp SWE-TST-02.</p>'+field('Nguồn và ghi chú rà soát','catalog-note','',true),'saveCatalog','Ghi rà soát');
+ case 'saveCatalog':if(!required('catalog-note','Ghi nguồn và nội dung rà soát.'))return;message='Đã ghi rà soát mẫu. Bản nháp chờ công bố.';break;
+ case 'account':return modal('Truy cập tài khoản','<label>Email<input id="email" type="email"></label><p>Chọn khôi phục khi không truy cập được tài khoản.</p>','recover','Gửi yêu cầu khôi phục');
+ case 'recover':if(!required('email','Nhập địa chỉ email.'))return;message='Nếu địa chỉ đủ điều kiện, hệ thống sẽ gửi hướng dẫn.';break;
+ }
+ if($('dialog').open)$('dialog').close();
+ render(true);note(message);
+});
+render();
+</script>
+</html>

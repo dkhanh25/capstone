@@ -19,3 +19,14 @@
 - [Phân mức kỹ năng và cơ chế duy trì quá trình phát triển](phan-muc-va-duy-tri-su-dung.md) — Định hướng ngày 01/11/2026, nguồn nghiên cứu, rubric đề xuất và vòng sử dụng cần kiểm chứng.
 - [Bản phác thảo elicitation và các khoảng trống cần làm rõ](ideation-va-khoang-trong.md) — Tài liệu ideation, ví dụ xuyên suốt và thứ tự làm rõ; chưa thay đổi baseline FR/NFR.
 - [Kế hoạch và biểu mẫu khai thác yêu cầu](ke-hoach-va-bieu-mau.md) — Kế hoạch và biểu mẫu khai thác yêu cầu.
+
+
+- [RP08 — Review từng diagram](rp08-diagram-review.md) — AD đã được xem. Sequence chờ thiết kế thành phần theo D31.
+- [RP08 — Coverage](rp08-coverage.md) — 108 bước UC / 82 FR AC / 42 NFR AC.
+
+- [RP09 — Kiến trúc theo yêu cầu chất lượng](rp09-architecture.md) — Baseline kiến trúc đã duyệt theo D32.
+- [RP10 — Thiết kế dữ liệu và hợp đồng API](rp10-data-api.md) — Baseline dữ liệu và API đã duyệt theo D33.
+
+- [RP11 — Thiết kế inference và cá nhân hóa](rp11-inference.md) — Thiết kế inference đã duyệt theo D34.
+
+- [RP12 — Thiết kế giao diện và luồng tương tác](rp12-ui-ux.md) — So sánh thư viện và prototype Mạch để pair review.

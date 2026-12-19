@@ -1,0 +1,30 @@
+digraph ST02 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+subgraph cluster_open { label="Open (composite; UI dung substate)";color=black;style=rounded;
+"P" [shape=box,style=rounded,label="planned"];
+"R" [shape=box,style=rounded,label="in_progress"];
+"B" [shape=box,style=rounded,label="blocked"];
+"Z" [shape=box,style=rounded,label="paused"];
+}
+"I" [shape=point,width=.13,label=""];
+"D" [shape=box,style=rounded,label="completed"];
+"X" [shape=box,style=rounded,label="skipped"];
+"K" [shape=note,label="Open la composite, khong UI state moi.\nComplete can result note/ref; khong skill\ngain.\nReopen giu history; resume kiem tra context.",fontsize=11,margin=".12,.10"];
+"I" -> "P" [arrowhead=vee];
+"P" -> "R" [arrowhead=vee,label="start"];
+"R" -> "B" [arrowhead=vee,label="markBlocked / ghi obstacle"];
+"B" -> "R" [arrowhead=vee,label="continue [owner chon]"];
+"P" -> "Z" [arrowhead=vee,label="pause / remember planned"];
+"R" -> "Z" [arrowhead=vee,label="pause / remember in_progress"];
+"B" -> "Z" [arrowhead=vee,label="pause / remember blocked"];
+"Z" -> "P" [arrowhead=vee,label="resume [previous=planned]"];
+"Z" -> "R" [arrowhead=vee,label="resume [previous=in_progress]"];
+"Z" -> "B" [arrowhead=vee,label="resume [previous=blocked]"];
+"R" -> "D" [arrowhead=vee,label="complete [note hoac ref] / ghi\nresult",ltail="cluster_open"];
+"P" -> "X" [arrowhead=vee,label="skip / giu ly do neu co",ltail="cluster_open"];
+"D" -> "P" [arrowhead=vee,label="reopen / giu result history",lhead="cluster_open"];
+"X" -> "P" [arrowhead=vee,label="reopen / giu skip history",lhead="cluster_open"];
+"K" -> "D" [style=dashed,arrowhead=none,constraint=false];
+}

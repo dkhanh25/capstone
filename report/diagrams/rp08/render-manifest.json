@@ -1,0 +1,1153 @@
+{
+  "graphviz": "16.1.3",
+  "renderer": "@resvg/resvg-js 2.6.2",
+  "diagrams": [
+    {
+      "id": "AD01",
+      "kind": "activity",
+      "file": "ad01-activity",
+      "width": 2400,
+      "height": 6696,
+      "refs": [
+        "FR01-AC01",
+        "FR01-AC02",
+        "FR01-AC05",
+        "UC00-A01",
+        "UC00-A02",
+        "UC00-E01",
+        "UC00-E02",
+        "UC00-M01",
+        "UC00-M02",
+        "UC00-M03",
+        "UC00-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad01-activity-p01",
+          "width": 2400,
+          "height": 3528,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad01-activity-p02",
+          "width": 2400,
+          "height": 3754,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad01-activity-p03",
+          "width": 2400,
+          "height": 1870,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD02",
+      "kind": "activity",
+      "file": "ad02-activity",
+      "width": 2400,
+      "height": 8088,
+      "refs": [
+        "FR02-AC01",
+        "FR02-AC02",
+        "FR02-AC03",
+        "FR02-AC05",
+        "FR03-AC01",
+        "FR03-AC02",
+        "FR03-AC03",
+        "FR03-AC04",
+        "FR03-AC05",
+        "FR12-AC01",
+        "FR12-AC02",
+        "FR12-AC03",
+        "FR12-AC04",
+        "FR12-AC05",
+        "UC01-A01",
+        "UC01-A02",
+        "UC01-A03",
+        "UC01-E01",
+        "UC01-E02",
+        "UC01-M01",
+        "UC01-M02",
+        "UC01-M03",
+        "UC01-M04",
+        "UC11-A01",
+        "UC11-A02",
+        "UC11-E01",
+        "UC11-M01",
+        "UC11-M02",
+        "UC11-M03",
+        "UC11-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad02-activity-p01",
+          "width": 2400,
+          "height": 3682,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad02-activity-p02",
+          "width": 2400,
+          "height": 3706,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad02-activity-p03",
+          "width": 2400,
+          "height": 3156,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD03",
+      "kind": "activity",
+      "file": "ad03-activity",
+      "width": 2400,
+      "height": 8424,
+      "refs": [
+        "FR04-AC01",
+        "FR04-AC02",
+        "FR04-AC03",
+        "FR04-AC04",
+        "FR04-AC05",
+        "FR04-AC06",
+        "FR11-AC01",
+        "FR11-AC02",
+        "FR11-AC03",
+        "FR11-AC04",
+        "UC02-A01",
+        "UC02-A02",
+        "UC02-A03",
+        "UC02-E01",
+        "UC02-E02",
+        "UC02-M01",
+        "UC02-M02",
+        "UC02-M03",
+        "UC02-M04",
+        "UC10-A01",
+        "UC10-E01",
+        "UC10-M01",
+        "UC10-M02",
+        "UC10-M03",
+        "UC10-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad03-activity-p01",
+          "width": 2400,
+          "height": 3576,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad03-activity-p02",
+          "width": 2400,
+          "height": 3792,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad03-activity-p03",
+          "width": 2400,
+          "height": 3300,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD04",
+      "kind": "activity",
+      "file": "ad04-activity",
+      "width": 2400,
+      "height": 6636,
+      "refs": [
+        "FR04-AC04",
+        "FR05-AC01",
+        "FR05-AC02",
+        "FR05-AC03",
+        "FR05-AC04",
+        "FR05-AC05",
+        "FR06-AC03",
+        "FR06-AC05",
+        "UC03-A01",
+        "UC03-A02",
+        "UC03-E01",
+        "UC03-E02",
+        "UC03-E03",
+        "UC03-M01",
+        "UC03-M02",
+        "UC03-M03",
+        "UC03-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad04-activity-p01",
+          "width": 2400,
+          "height": 2673,
+          "page": 1,
+          "total": 4
+        },
+        {
+          "file": "ad04-activity-p02",
+          "width": 2400,
+          "height": 2662,
+          "page": 2,
+          "total": 4
+        },
+        {
+          "file": "ad04-activity-p03",
+          "width": 2400,
+          "height": 2625,
+          "page": 3,
+          "total": 4
+        },
+        {
+          "file": "ad04-activity-p04",
+          "width": 2400,
+          "height": 1264,
+          "page": 4,
+          "total": 4
+        }
+      ]
+    },
+    {
+      "id": "AD05",
+      "kind": "activity",
+      "file": "ad05-activity",
+      "width": 2400,
+      "height": 8328,
+      "refs": [
+        "FR05-AC02",
+        "FR05-AC04",
+        "FR05-AC05",
+        "FR06-AC01",
+        "FR06-AC02",
+        "FR06-AC03",
+        "FR06-AC04",
+        "FR06-AC05",
+        "FR06-AC06",
+        "FR07-AC01",
+        "FR07-AC02",
+        "FR07-AC03",
+        "FR07-AC04",
+        "FR07-AC05",
+        "UC03-A01",
+        "UC03-A02",
+        "UC03-A03",
+        "UC03-E01",
+        "UC03-E02",
+        "UC03-E03",
+        "UC03-M05",
+        "UC03-M06",
+        "UC04-A01",
+        "UC04-A02",
+        "UC04-E01",
+        "UC04-E02",
+        "UC04-M01",
+        "UC04-M02",
+        "UC04-M03",
+        "UC04-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad05-activity-p01",
+          "width": 2400,
+          "height": 3850,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad05-activity-p02",
+          "width": 2400,
+          "height": 3883,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad05-activity-p03",
+          "width": 2400,
+          "height": 3262,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "file": "ad06-activity",
+      "width": 2400,
+      "height": 12024,
+      "refs": [
+        "FR08-AC01",
+        "FR08-AC02",
+        "FR08-AC03",
+        "FR08-AC04",
+        "FR08-AC05",
+        "FR08-AC06",
+        "FR10-AC01",
+        "FR10-AC02",
+        "FR10-AC03",
+        "FR10-AC04",
+        "UC05-A01",
+        "UC05-A02",
+        "UC05-A03",
+        "UC05-A04",
+        "UC05-E01",
+        "UC05-E02",
+        "UC05-E03",
+        "UC05-M01",
+        "UC05-M02",
+        "UC05-M03",
+        "UC05-M04"
+      ],
+      "pages": [
+        {
+          "file": "ad06-activity-p01",
+          "width": 2400,
+          "height": 3955,
+          "page": 1,
+          "total": 5
+        },
+        {
+          "file": "ad06-activity-p02",
+          "width": 2400,
+          "height": 3979,
+          "page": 2,
+          "total": 5
+        },
+        {
+          "file": "ad06-activity-p03",
+          "width": 2400,
+          "height": 3802,
+          "page": 3,
+          "total": 5
+        },
+        {
+          "file": "ad06-activity-p04",
+          "width": 2400,
+          "height": 3898,
+          "page": 4,
+          "total": 5
+        },
+        {
+          "file": "ad06-activity-p05",
+          "width": 2400,
+          "height": 1188,
+          "page": 5,
+          "total": 5
+        }
+      ]
+    },
+    {
+      "id": "AD07",
+      "kind": "activity",
+      "file": "ad07-activity",
+      "width": 2400,
+      "height": 8568,
+      "refs": [
+        "FR02-AC04",
+        "FR02-AC06",
+        "FR02-AC07",
+        "FR06-AC05",
+        "FR09-AC01",
+        "FR09-AC02",
+        "FR09-AC03",
+        "FR09-AC04",
+        "FR09-AC05",
+        "FR09-AC06",
+        "FR16-AC01",
+        "FR16-AC02",
+        "FR16-AC03",
+        "FR16-AC04",
+        "FR16-AC05",
+        "FR16-AC06",
+        "UC06-A01",
+        "UC06-A02",
+        "UC06-A03",
+        "UC06-A04",
+        "UC06-A05",
+        "UC06-A06",
+        "UC06-E01",
+        "UC06-E02",
+        "UC06-M01",
+        "UC06-M02",
+        "UC06-M03",
+        "UC06-M04",
+        "UC06-M05"
+      ],
+      "pages": [
+        {
+          "file": "ad07-activity-p01",
+          "width": 2400,
+          "height": 3384,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad07-activity-p02",
+          "width": 2400,
+          "height": 3792,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad07-activity-p03",
+          "width": 2400,
+          "height": 3636,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD08",
+      "kind": "activity",
+      "file": "ad08-activity",
+      "width": 2400,
+      "height": 7848,
+      "refs": [
+        "FR15-AC01",
+        "FR15-AC02",
+        "FR15-AC03",
+        "FR15-AC04",
+        "FR15-AC05",
+        "FR15-AC06",
+        "UC07-A01",
+        "UC07-A02",
+        "UC07-E01",
+        "UC07-E02",
+        "UC07-M01",
+        "UC07-M02",
+        "UC07-M03",
+        "UC07-M04",
+        "UC07-M05"
+      ],
+      "pages": [
+        {
+          "file": "ad08-activity-p01",
+          "width": 2400,
+          "height": 3720,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad08-activity-p02",
+          "width": 2400,
+          "height": 3648,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad08-activity-p03",
+          "width": 2400,
+          "height": 2724,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD09",
+      "kind": "activity",
+      "file": "ad09-activity",
+      "width": 2400,
+      "height": 7145,
+      "refs": [
+        "FR13-AC01",
+        "FR13-AC02",
+        "FR13-AC03",
+        "FR13-AC04",
+        "FR13-AC05",
+        "FR13-AC06",
+        "UC08a-A01",
+        "UC08a-A02",
+        "UC08a-E01",
+        "UC08a-E02",
+        "UC08a-M01",
+        "UC08a-M02",
+        "UC08a-M03",
+        "UC08a-M04",
+        "UC08a-M05"
+      ],
+      "pages": [
+        {
+          "file": "ad09-activity-p01",
+          "width": 2400,
+          "height": 2673,
+          "page": 1,
+          "total": 4
+        },
+        {
+          "file": "ad09-activity-p02",
+          "width": 2400,
+          "height": 2582,
+          "page": 2,
+          "total": 4
+        },
+        {
+          "file": "ad09-activity-p03",
+          "width": 2400,
+          "height": 2436,
+          "page": 3,
+          "total": 4
+        },
+        {
+          "file": "ad09-activity-p04",
+          "width": 2400,
+          "height": 1882,
+          "page": 4,
+          "total": 4
+        }
+      ]
+    },
+    {
+      "id": "AD10",
+      "kind": "activity",
+      "file": "ad10-activity",
+      "width": 2400,
+      "height": 7416,
+      "refs": [
+        "FR01-AC03",
+        "FR01-AC05",
+        "UC09-E01",
+        "UC09-E02",
+        "UC09-M01",
+        "UC09-M02",
+        "UC09-M03"
+      ],
+      "pages": [
+        {
+          "file": "ad10-activity-p01",
+          "width": 2400,
+          "height": 3336,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad10-activity-p02",
+          "width": 2400,
+          "height": 3715,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad10-activity-p03",
+          "width": 2400,
+          "height": 3031,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "AD11",
+      "kind": "activity",
+      "file": "ad11-activity",
+      "width": 2400,
+      "height": 8328,
+      "refs": [
+        "FR01-AC03",
+        "FR01-AC04",
+        "FR01-AC05",
+        "FR04-AC05",
+        "UC09-A01",
+        "UC09-A02",
+        "UC09-E01",
+        "UC09-E02"
+      ],
+      "pages": [
+        {
+          "file": "ad11-activity-p01",
+          "width": 2400,
+          "height": 3432,
+          "page": 1,
+          "total": 3
+        },
+        {
+          "file": "ad11-activity-p02",
+          "width": 2400,
+          "height": 3792,
+          "page": 2,
+          "total": 3
+        },
+        {
+          "file": "ad11-activity-p03",
+          "width": 2400,
+          "height": 3348,
+          "page": 3,
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "SD01",
+      "kind": "sequence",
+      "file": "sd01-sequence",
+      "width": 2400,
+      "height": 2713,
+      "refs": [
+        "FR01-AC01",
+        "FR01-AC02",
+        "FR01-AC05",
+        "UC00-A01",
+        "UC00-A02",
+        "UC00-E01",
+        "UC00-E02",
+        "UC00-M01",
+        "UC00-M02",
+        "UC00-M03",
+        "UC00-M04"
+      ]
+    },
+    {
+      "id": "SD02",
+      "kind": "sequence",
+      "file": "sd02-sequence",
+      "width": 2400,
+      "height": 3467,
+      "refs": [
+        "FR02-AC01",
+        "FR02-AC02",
+        "FR02-AC03",
+        "FR02-AC05",
+        "FR03-AC01",
+        "FR03-AC02",
+        "FR03-AC03",
+        "FR03-AC04",
+        "FR03-AC05",
+        "FR12-AC01",
+        "FR12-AC02",
+        "FR12-AC03",
+        "FR12-AC04",
+        "FR12-AC05",
+        "UC01-A01",
+        "UC01-A02",
+        "UC01-A03",
+        "UC01-E01",
+        "UC01-E02",
+        "UC01-M01",
+        "UC01-M02",
+        "UC01-M03",
+        "UC01-M04",
+        "UC11-A01",
+        "UC11-A02",
+        "UC11-E01",
+        "UC11-M01",
+        "UC11-M02",
+        "UC11-M03",
+        "UC11-M04"
+      ]
+    },
+    {
+      "id": "SD03",
+      "kind": "sequence",
+      "file": "sd03-sequence",
+      "width": 2400,
+      "height": 2792,
+      "refs": [
+        "FR04-AC01",
+        "FR04-AC02",
+        "FR04-AC03",
+        "FR04-AC04",
+        "FR04-AC05",
+        "FR04-AC06",
+        "FR11-AC01",
+        "FR11-AC02",
+        "FR11-AC03",
+        "FR11-AC04",
+        "UC02-A01",
+        "UC02-A03",
+        "UC02-E01",
+        "UC02-E02",
+        "UC02-M01",
+        "UC02-M02",
+        "UC02-M03",
+        "UC02-M04",
+        "UC10-A01",
+        "UC10-E01",
+        "UC10-M01",
+        "UC10-M02",
+        "UC10-M03",
+        "UC10-M04"
+      ]
+    },
+    {
+      "id": "SD04",
+      "kind": "sequence",
+      "file": "sd04-sequence",
+      "width": 2400,
+      "height": 3147,
+      "refs": [
+        "FR04-AC04",
+        "FR05-AC01",
+        "FR05-AC02",
+        "FR05-AC03",
+        "FR05-AC04",
+        "FR05-AC05",
+        "FR06-AC03",
+        "FR06-AC05",
+        "UC03-A01",
+        "UC03-A02",
+        "UC03-E01",
+        "UC03-E02",
+        "UC03-E03",
+        "UC03-M01",
+        "UC03-M02",
+        "UC03-M03",
+        "UC03-M04"
+      ]
+    },
+    {
+      "id": "SD05",
+      "kind": "sequence",
+      "file": "sd05-sequence",
+      "width": 2400,
+      "height": 3483,
+      "refs": [
+        "FR05-AC02",
+        "FR05-AC04",
+        "FR05-AC05",
+        "FR06-AC01",
+        "FR06-AC02",
+        "FR06-AC03",
+        "FR06-AC04",
+        "FR06-AC05",
+        "FR06-AC06",
+        "FR07-AC01",
+        "FR07-AC02",
+        "FR07-AC03",
+        "FR07-AC04",
+        "FR07-AC05",
+        "UC03-A01",
+        "UC03-A02",
+        "UC03-A03",
+        "UC03-E01",
+        "UC03-E02",
+        "UC03-E03",
+        "UC03-M05",
+        "UC03-M06",
+        "UC04-A01",
+        "UC04-A02",
+        "UC04-E01",
+        "UC04-E02",
+        "UC04-M01",
+        "UC04-M02",
+        "UC04-M03",
+        "UC04-M04"
+      ]
+    },
+    {
+      "id": "SD06",
+      "kind": "sequence",
+      "file": "sd06-sequence",
+      "width": 2400,
+      "height": 3103,
+      "refs": [
+        "FR08-AC01",
+        "FR08-AC02",
+        "FR08-AC03",
+        "FR08-AC04",
+        "FR08-AC05",
+        "FR08-AC06",
+        "FR10-AC01",
+        "FR10-AC02",
+        "FR10-AC03",
+        "FR10-AC04",
+        "UC05-A01",
+        "UC05-A02",
+        "UC05-A03",
+        "UC05-A04",
+        "UC05-E01",
+        "UC05-E02",
+        "UC05-E03",
+        "UC05-M01",
+        "UC05-M02",
+        "UC05-M03",
+        "UC05-M04"
+      ]
+    },
+    {
+      "id": "SD07",
+      "kind": "sequence",
+      "file": "sd07-sequence",
+      "width": 2400,
+      "height": 4376,
+      "refs": [
+        "FR02-AC04",
+        "FR02-AC06",
+        "FR02-AC07",
+        "FR06-AC05",
+        "FR09-AC01",
+        "FR09-AC02",
+        "FR09-AC03",
+        "FR09-AC04",
+        "FR09-AC05",
+        "FR09-AC06",
+        "FR16-AC01",
+        "FR16-AC02",
+        "FR16-AC03",
+        "FR16-AC04",
+        "FR16-AC05",
+        "FR16-AC06",
+        "UC06-A01",
+        "UC06-A02",
+        "UC06-A03",
+        "UC06-A04",
+        "UC06-A05",
+        "UC06-A06",
+        "UC06-E01",
+        "UC06-E02",
+        "UC06-M01",
+        "UC06-M02",
+        "UC06-M03",
+        "UC06-M04",
+        "UC06-M05"
+      ]
+    },
+    {
+      "id": "SD08",
+      "kind": "sequence",
+      "file": "sd08-sequence",
+      "width": 2400,
+      "height": 2674,
+      "refs": [
+        "FR15-AC01",
+        "FR15-AC02",
+        "FR15-AC03",
+        "FR15-AC04",
+        "FR15-AC05",
+        "FR15-AC06",
+        "UC07-A01",
+        "UC07-A02",
+        "UC07-E01",
+        "UC07-E02",
+        "UC07-M01",
+        "UC07-M02",
+        "UC07-M03",
+        "UC07-M04",
+        "UC07-M05"
+      ]
+    },
+    {
+      "id": "SD09",
+      "kind": "sequence",
+      "file": "sd09-sequence",
+      "width": 2400,
+      "height": 3117,
+      "refs": [
+        "FR13-AC01",
+        "FR13-AC02",
+        "FR13-AC03",
+        "FR13-AC04",
+        "FR13-AC05",
+        "FR13-AC06",
+        "UC08a-A01",
+        "UC08a-A02",
+        "UC08a-E01",
+        "UC08a-E02",
+        "UC08a-M01",
+        "UC08a-M02",
+        "UC08a-M03",
+        "UC08a-M04",
+        "UC08a-M05"
+      ]
+    },
+    {
+      "id": "SD10",
+      "kind": "sequence",
+      "file": "sd10-sequence",
+      "width": 2400,
+      "height": 3060,
+      "refs": [
+        "FR01-AC03",
+        "FR01-AC05",
+        "UC09-E01",
+        "UC09-E02",
+        "UC09-M01",
+        "UC09-M02",
+        "UC09-M03"
+      ]
+    },
+    {
+      "id": "SD11",
+      "kind": "sequence",
+      "file": "sd11-sequence",
+      "width": 2400,
+      "height": 4093,
+      "refs": [
+        "FR01-AC03",
+        "FR01-AC04",
+        "FR01-AC05",
+        "FR04-AC05",
+        "UC09-A01",
+        "UC09-A02",
+        "UC09-E01",
+        "UC09-E02"
+      ]
+    },
+    {
+      "id": "ST01",
+      "kind": "state",
+      "file": "st01-state",
+      "width": 2400,
+      "height": 1492,
+      "refs": [
+        "FR02-AC01",
+        "FR02-AC04",
+        "FR02-AC07",
+        "FR09-AC05",
+        "FR16-AC01",
+        "FR16-AC05",
+        "FR16-AC06",
+        "UC01-M04",
+        "UC06-A03",
+        "UC06-M02"
+      ]
+    },
+    {
+      "id": "ST02",
+      "kind": "state",
+      "file": "st02-state",
+      "width": 2400,
+      "height": 959,
+      "refs": [
+        "FR08-AC02",
+        "FR08-AC04",
+        "FR09-AC01",
+        "FR16-AC02",
+        "UC05-A01",
+        "UC05-A02",
+        "UC06-M03"
+      ]
+    },
+    {
+      "id": "ST03",
+      "kind": "state",
+      "file": "st03-state",
+      "width": 2400,
+      "height": 1363,
+      "refs": [
+        "FR04-AC04",
+        "FR05-AC02",
+        "FR05-AC05",
+        "FR06-AC04",
+        "FR06-AC05",
+        "UC03-E01",
+        "UC03-E02",
+        "UC03-E03",
+        "UC03-M01",
+        "UC03-M06"
+      ]
+    },
+    {
+      "id": "ST04",
+      "kind": "state",
+      "file": "st04-state",
+      "width": 2400,
+      "height": 905,
+      "refs": [
+        "FR05-AC01",
+        "FR05-AC03",
+        "FR05-AC04",
+        "FR06-AC03",
+        "UC03-A02",
+        "UC03-M03",
+        "UC03-M04"
+      ]
+    },
+    {
+      "id": "ST05",
+      "kind": "state",
+      "file": "st05-state",
+      "width": 2400,
+      "height": 2376,
+      "refs": [
+        "FR04-AC05",
+        "FR05-AC05",
+        "FR06-AC04",
+        "FR06-AC05",
+        "FR07-AC02",
+        "FR09-AC02",
+        "FR09-AC03",
+        "UC03-E03",
+        "UC03-M06",
+        "UC04-E02",
+        "UC06-A04",
+        "UC06-A05",
+        "UC09-A02"
+      ]
+    },
+    {
+      "id": "ST06",
+      "kind": "state",
+      "file": "st06-state",
+      "width": 2400,
+      "height": 2738,
+      "refs": [
+        "FR15-AC01",
+        "FR15-AC02",
+        "FR15-AC03",
+        "FR15-AC04",
+        "FR15-AC05",
+        "UC07-A01",
+        "UC07-A02",
+        "UC07-E02",
+        "UC07-M01",
+        "UC07-M02",
+        "UC07-M03",
+        "UC07-M04"
+      ]
+    },
+    {
+      "id": "ST07",
+      "kind": "state",
+      "file": "st07-state",
+      "width": 2400,
+      "height": 1253,
+      "refs": [
+        "FR13-AC01",
+        "FR13-AC02",
+        "UC08a-A01",
+        "UC08a-M01"
+      ]
+    },
+    {
+      "id": "ST08",
+      "kind": "state",
+      "file": "st08-state",
+      "width": 2400,
+      "height": 906,
+      "refs": [
+        "FR13-AC04",
+        "FR13-AC05",
+        "UC08a-E01",
+        "UC08a-E02",
+        "UC08a-M03",
+        "UC08a-M05"
+      ]
+    },
+    {
+      "id": "ST09",
+      "kind": "state",
+      "file": "st09-state",
+      "width": 2400,
+      "height": 2992,
+      "refs": [
+        "FR01-AC04",
+        "FR01-AC05",
+        "FR04-AC03",
+        "FR04-AC05",
+        "UC02-M03",
+        "UC09-A01",
+        "UC09-A02",
+        "UC09-E01"
+      ]
+    },
+    {
+      "id": "DM01",
+      "kind": "domain",
+      "file": "dm01-domain",
+      "width": 2400,
+      "height": 3795,
+      "refs": [
+        "FR02-AC01",
+        "FR02-AC02",
+        "FR02-AC03",
+        "FR03-AC01",
+        "FR03-AC02",
+        "FR03-AC04",
+        "FR12-AC01",
+        "FR15-AC02",
+        "UC01-A01",
+        "UC01-M01",
+        "UC01-M02",
+        "UC01-M03",
+        "UC07-M03",
+        "UC11-M01"
+      ]
+    },
+    {
+      "id": "DM02",
+      "kind": "domain",
+      "file": "dm02-domain",
+      "width": 2400,
+      "height": 1749,
+      "refs": [
+        "FR04-AC03",
+        "FR04-AC04",
+        "FR05-AC01",
+        "FR05-AC02",
+        "FR05-AC03",
+        "FR05-AC04",
+        "FR06-AC01",
+        "FR06-AC02",
+        "FR06-AC04",
+        "UC02-M03",
+        "UC03-A01",
+        "UC03-M01",
+        "UC03-M02",
+        "UC03-M03",
+        "UC03-M04",
+        "UC03-M05",
+        "UC03-M06"
+      ]
+    },
+    {
+      "id": "DM03",
+      "kind": "domain",
+      "file": "dm03-domain",
+      "width": 2400,
+      "height": 1390,
+      "refs": [
+        "FR08-AC02",
+        "FR08-AC04",
+        "FR08-AC05",
+        "FR09-AC01",
+        "FR09-AC04",
+        "FR09-AC06",
+        "FR10-AC01",
+        "FR10-AC02",
+        "FR10-AC03",
+        "FR16-AC02",
+        "UC05-A01",
+        "UC05-A02",
+        "UC05-A04",
+        "UC05-M01",
+        "UC05-M04",
+        "UC06-M03",
+        "UC06-M04",
+        "UC06-M05"
+      ]
+    },
+    {
+      "id": "DM04",
+      "kind": "domain",
+      "file": "dm04-domain",
+      "width": 2400,
+      "height": 2683,
+      "refs": [
+        "FR01-AC03",
+        "FR13-AC01",
+        "FR13-AC04",
+        "FR13-AC05",
+        "UC08a-E02",
+        "UC08a-M01",
+        "UC08a-M03",
+        "UC08a-M05",
+        "UC09-E02",
+        "UC09-M03"
+      ]
+    }
+  ]
+}

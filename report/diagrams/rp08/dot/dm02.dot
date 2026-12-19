@@ -1,0 +1,29 @@
+digraph DM02 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.65,ranksep=.7,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"EV" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>Evidence</B></TD></TR><TR><TD ALIGN="LEFT">one owner; logical identity</TD></TR><TR><TD ALIGN="LEFT">text/note/response/opinion kind</TD></TR></TABLE>>];
+"ER" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>EvidenceRevision</B></TD></TR><TR><TD ALIGN="LEFT">body or permitted redacted marker</TD></TR><TR><TD ALIGN="LEFT">origin/contribution/reported source</TD></TR><TR><TD ALIGN="LEFT">external URL is reference only</TD></TR></TABLE>>];
+"Span" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>EvidenceSpanRef</B></TD></TR><TR><TD ALIGN="LEFT">revision + exact segment locator</TD></TR><TR><TD ALIGN="LEFT">content availability checked</TD></TR></TABLE>>];
+"Scope" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>AnalysisScope</B></TD></TR><TR><TD ALIGN="LEFT">one goal/context revision</TD></TR><TR><TD ALIGN="LEFT">selected criterion/evidence refs</TD></TR><TR><TD ALIGN="LEFT">prior mapping/decision refs if used</TD></TR></TABLE>>];
+"Run" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>InferenceRun</B></TD></TR><TR><TD ALIGN="LEFT">logical operation id + purpose</TD></TR><TR><TD ALIGN="LEFT">scope; method/model/config</TD></TR><TR><TD ALIGN="LEFT">pending/succeeded/failed/canceled</TD></TR></TABLE>>];
+"Prop" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>MappingProposal</B></TD></TR><TR><TD ALIGN="LEFT">original criterionVersion ref</TD></TR><TR><TD ALIGN="LEFT">attributed reason + original spans</TD></TR></TABLE>>];
+"Dec" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>OwnerDecisionRevision</B></TD></TR><TR><TD ALIGN="LEFT">confirmed/corrected/rejected</TD></TR><TR><TD ALIGN="LEFT">corrected criterion/version if supplied</TD></TR><TR><TD ALIGN="LEFT">valid correction refs if supplied</TD></TR><TR><TD ALIGN="LEFT">owner/time; original retained</TD></TR></TABLE>>];
+"Snap" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>AssessmentSnapshot</B></TD></TR><TR><TD ALIGN="LEFT">pinned scope + method/time</TD></TR><TR><TD ALIGN="LEFT">currentness; permitted rationale</TD></TR></TABLE>>];
+"CA" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>CriterionAssessment</B></TD></TR><TR><TD ALIGN="LEFT">one selected criterion version</TD></TR><TR><TD ALIGN="LEFT">support + required-condition basis</TD></TR><TR><TD ALIGN="LEFT">unresolved questions; no certification</TD></TR></TABLE>>];
+"K" [shape=note,label="Scope input bat bien theo operation.\nAssessment scope ghim prior mapping/decision.\nMot item moi selected criterion; redaction giu\nmarker.",fontsize=11,margin=".12,.10"];
+"EV" -> "ER" [dir=none,label="has versions",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="1..*",labeldistance=1.9,labelangle=25];
+"Span" -> "ER" [dir=none,label="locates",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1",labeldistance=1.9,labelangle=25];
+"Scope" -> "ER" [dir=none,label="pins selected revisions",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Scope" -> "Run" [dir=none,label="used by",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Run" -> "Prop" [dir=none,label="mapping output",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Prop" -> "Span" [dir=none,label="original basis",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1..*",labeldistance=1.9,labelangle=25];
+"Prop" -> "Dec" [dir=none,label="decision history",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Scope" -> "Dec" [dir=none,label="pins prior decisions",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Scope" -> "Prop" [dir=none,label="pins prior proposals",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Snap" -> "Scope" [dir=none,label="declares inputs",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1",labeldistance=1.9,labelangle=25];
+"Run" -> "Snap" [dir=none,label="assessment output if\npurpose matches",taillabel="0..1",labeldistance=1.9,labelangle=25,headlabel="0..1",labeldistance=1.9,labelangle=25];
+"Snap" -> "CA" [dir=none,label="contains per selected\ncriterion",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="1..*",labeldistance=1.9,labelangle=25];
+"K" -> "Scope" [style=dashed,arrowhead=none,constraint=false];
+"Dec" -> "Span" [dir=none,label="corrected spans when\nsupplied",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25,constraint=false];
+}

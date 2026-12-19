@@ -1,0 +1,17 @@
+digraph ST09 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"A" [shape=box,style=rounded,label="available retained content"];
+"B" [shape=box,style=rounded,label="access_stopped / processing"];
+"P" [shape=box,style=rounded,label="active_content_purged"];
+"M" [shape=box,style=rounded,label="local_marker_only"];
+"K" [shape=note,label="App content lifecycle; provider retention\nrieng.\nSau ack khong quay lai available.\nRestore replay marker truoc reopen.",fontsize=11,margin=".12,.10"];
+"I" -> "A" [arrowhead=vee];
+"A" -> "B" [arrowhead=vee,label="delete [owner confirm] / stop\nread,reuse,affected export"];
+"B" -> "B" [arrowhead=vee,label="cleanup loi / report, retry;\nvan access-stopped"];
+"B" -> "P" [arrowhead=vee,label="purge active <=24h / redact\nmixed narratives"];
+"P" -> "M" [arrowhead=vee,label="governed backups het han <=7\nngay; con marker chong\nresurrect"];
+"K" -> "B" [style=dashed,arrowhead=none,constraint=false];
+}

@@ -1,0 +1,629 @@
+{
+  "logical_diagrams": 35,
+  "review_workflow": "D30 compiled report",
+  "figures": [
+    {
+      "id": "AD01",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad01-activity-p01",
+      "title": "Truy cập và khôi phục tài khoản",
+      "caption": "AD01 -- Truy cập và khôi phục tài khoản (phần 1/3)",
+      "label": "fig:rp08-ad01"
+    },
+    {
+      "id": "AD01",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad01-activity-p02",
+      "title": "Truy cập và khôi phục tài khoản",
+      "caption": "AD01 -- Truy cập và khôi phục tài khoản (phần 2/3)",
+      "label": "fig:rp08-ad01-p02"
+    },
+    {
+      "id": "AD01",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad01-activity-p03",
+      "title": "Truy cập và khôi phục tài khoản",
+      "caption": "AD01 -- Truy cập và khôi phục tài khoản (phần 3/3)",
+      "label": "fig:rp08-ad01-p03"
+    },
+    {
+      "id": "AD02",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad02-activity-p01",
+      "title": "Thiết lập mục tiêu và lựa chọn tiêu chí",
+      "caption": "AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 1/3)",
+      "label": "fig:rp08-ad02"
+    },
+    {
+      "id": "AD02",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad02-activity-p02",
+      "title": "Thiết lập mục tiêu và lựa chọn tiêu chí",
+      "caption": "AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 2/3)",
+      "label": "fig:rp08-ad02-p02"
+    },
+    {
+      "id": "AD02",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad02-activity-p03",
+      "title": "Thiết lập mục tiêu và lựa chọn tiêu chí",
+      "caption": "AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 3/3)",
+      "label": "fig:rp08-ad02-p03"
+    },
+    {
+      "id": "AD03",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad03-activity-p01",
+      "title": "Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài",
+      "caption": "AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 1/3)",
+      "label": "fig:rp08-ad03"
+    },
+    {
+      "id": "AD03",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad03-activity-p02",
+      "title": "Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài",
+      "caption": "AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 2/3)",
+      "label": "fig:rp08-ad03-p02"
+    },
+    {
+      "id": "AD03",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad03-activity-p03",
+      "title": "Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài",
+      "caption": "AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 3/3)",
+      "label": "fig:rp08-ad03-p03"
+    },
+    {
+      "id": "AD04",
+      "kind": "activity",
+      "page": 1,
+      "pages": 4,
+      "file": "ad04-activity-p01",
+      "title": "Đối sánh minh chứng và rà soát đề xuất",
+      "caption": "AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 1/4)",
+      "label": "fig:rp08-ad04"
+    },
+    {
+      "id": "AD04",
+      "kind": "activity",
+      "page": 2,
+      "pages": 4,
+      "file": "ad04-activity-p02",
+      "title": "Đối sánh minh chứng và rà soát đề xuất",
+      "caption": "AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 2/4)",
+      "label": "fig:rp08-ad04-p02"
+    },
+    {
+      "id": "AD04",
+      "kind": "activity",
+      "page": 3,
+      "pages": 4,
+      "file": "ad04-activity-p03",
+      "title": "Đối sánh minh chứng và rà soát đề xuất",
+      "caption": "AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 3/4)",
+      "label": "fig:rp08-ad04-p03"
+    },
+    {
+      "id": "AD04",
+      "kind": "activity",
+      "page": 4,
+      "pages": 4,
+      "file": "ad04-activity-p04",
+      "title": "Đối sánh minh chứng và rà soát đề xuất",
+      "caption": "AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 4/4)",
+      "label": "fig:rp08-ad04-p04"
+    },
+    {
+      "id": "AD05",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad05-activity-p01",
+      "title": "Đánh giá theo tiêu chí và lựa chọn ưu tiên",
+      "caption": "AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 1/3)",
+      "label": "fig:rp08-ad05"
+    },
+    {
+      "id": "AD05",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad05-activity-p02",
+      "title": "Đánh giá theo tiêu chí và lựa chọn ưu tiên",
+      "caption": "AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 2/3)",
+      "label": "fig:rp08-ad05-p02"
+    },
+    {
+      "id": "AD05",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad05-activity-p03",
+      "title": "Đánh giá theo tiêu chí và lựa chọn ưu tiên",
+      "caption": "AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 3/3)",
+      "label": "fig:rp08-ad05-p03"
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "page": 1,
+      "pages": 5,
+      "file": "ad06-activity-p01",
+      "title": "Lập kế hoạch, quản lý hành động và ghi phản hồi",
+      "caption": "AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 1/5)",
+      "label": "fig:rp08-ad06"
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "page": 2,
+      "pages": 5,
+      "file": "ad06-activity-p02",
+      "title": "Lập kế hoạch, quản lý hành động và ghi phản hồi",
+      "caption": "AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 2/5)",
+      "label": "fig:rp08-ad06-p02"
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "page": 3,
+      "pages": 5,
+      "file": "ad06-activity-p03",
+      "title": "Lập kế hoạch, quản lý hành động và ghi phản hồi",
+      "caption": "AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 3/5)",
+      "label": "fig:rp08-ad06-p03"
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "page": 4,
+      "pages": 5,
+      "file": "ad06-activity-p04",
+      "title": "Lập kế hoạch, quản lý hành động và ghi phản hồi",
+      "caption": "AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 4/5)",
+      "label": "fig:rp08-ad06-p04"
+    },
+    {
+      "id": "AD06",
+      "kind": "activity",
+      "page": 5,
+      "pages": 5,
+      "file": "ad06-activity-p05",
+      "title": "Lập kế hoạch, quản lý hành động và ghi phản hồi",
+      "caption": "AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 5/5)",
+      "label": "fig:rp08-ad06-p05"
+    },
+    {
+      "id": "AD07",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad07-activity-p01",
+      "title": "Rà soát quá trình và tiếp tục mục tiêu",
+      "caption": "AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 1/3)",
+      "label": "fig:rp08-ad07"
+    },
+    {
+      "id": "AD07",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad07-activity-p02",
+      "title": "Rà soát quá trình và tiếp tục mục tiêu",
+      "caption": "AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 2/3)",
+      "label": "fig:rp08-ad07-p02"
+    },
+    {
+      "id": "AD07",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad07-activity-p03",
+      "title": "Rà soát quá trình và tiếp tục mục tiêu",
+      "caption": "AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 3/3)",
+      "label": "fig:rp08-ad07-p03"
+    },
+    {
+      "id": "AD08",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad08-activity-p01",
+      "title": "Soạn, công bố và ngừng sử dụng phiên bản tiêu chí",
+      "caption": "AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 1/3)",
+      "label": "fig:rp08-ad08"
+    },
+    {
+      "id": "AD08",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad08-activity-p02",
+      "title": "Soạn, công bố và ngừng sử dụng phiên bản tiêu chí",
+      "caption": "AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 2/3)",
+      "label": "fig:rp08-ad08-p02"
+    },
+    {
+      "id": "AD08",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad08-activity-p03",
+      "title": "Soạn, công bố và ngừng sử dụng phiên bản tiêu chí",
+      "caption": "AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 3/3)",
+      "label": "fig:rp08-ad08-p03"
+    },
+    {
+      "id": "AD09",
+      "kind": "activity",
+      "page": 1,
+      "pages": 4,
+      "file": "ad09-activity-p01",
+      "title": "Thiết lập và gửi lời nhắc rà soát",
+      "caption": "AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 1/4)",
+      "label": "fig:rp08-ad09"
+    },
+    {
+      "id": "AD09",
+      "kind": "activity",
+      "page": 2,
+      "pages": 4,
+      "file": "ad09-activity-p02",
+      "title": "Thiết lập và gửi lời nhắc rà soát",
+      "caption": "AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 2/4)",
+      "label": "fig:rp08-ad09-p02"
+    },
+    {
+      "id": "AD09",
+      "kind": "activity",
+      "page": 3,
+      "pages": 4,
+      "file": "ad09-activity-p03",
+      "title": "Thiết lập và gửi lời nhắc rà soát",
+      "caption": "AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 3/4)",
+      "label": "fig:rp08-ad09-p03"
+    },
+    {
+      "id": "AD09",
+      "kind": "activity",
+      "page": 4,
+      "pages": 4,
+      "file": "ad09-activity-p04",
+      "title": "Thiết lập và gửi lời nhắc rà soát",
+      "caption": "AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 4/4)",
+      "label": "fig:rp08-ad09-p04"
+    },
+    {
+      "id": "AD10",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad10-activity-p01",
+      "title": "Xuất và tải dữ liệu cá nhân",
+      "caption": "AD10 -- Xuất và tải dữ liệu cá nhân (phần 1/3)",
+      "label": "fig:rp08-ad10"
+    },
+    {
+      "id": "AD10",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad10-activity-p02",
+      "title": "Xuất và tải dữ liệu cá nhân",
+      "caption": "AD10 -- Xuất và tải dữ liệu cá nhân (phần 2/3)",
+      "label": "fig:rp08-ad10-p02"
+    },
+    {
+      "id": "AD10",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad10-activity-p03",
+      "title": "Xuất và tải dữ liệu cá nhân",
+      "caption": "AD10 -- Xuất và tải dữ liệu cá nhân (phần 3/3)",
+      "label": "fig:rp08-ad10-p03"
+    },
+    {
+      "id": "AD11",
+      "kind": "activity",
+      "page": 1,
+      "pages": 3,
+      "file": "ad11-activity-p01",
+      "title": "Xóa dữ liệu và kiểm soát khôi phục",
+      "caption": "AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 1/3)",
+      "label": "fig:rp08-ad11"
+    },
+    {
+      "id": "AD11",
+      "kind": "activity",
+      "page": 2,
+      "pages": 3,
+      "file": "ad11-activity-p02",
+      "title": "Xóa dữ liệu và kiểm soát khôi phục",
+      "caption": "AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 2/3)",
+      "label": "fig:rp08-ad11-p02"
+    },
+    {
+      "id": "AD11",
+      "kind": "activity",
+      "page": 3,
+      "pages": 3,
+      "file": "ad11-activity-p03",
+      "title": "Xóa dữ liệu và kiểm soát khôi phục",
+      "caption": "AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 3/3)",
+      "label": "fig:rp08-ad11-p03"
+    },
+    {
+      "id": "SD01",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd01-sequence",
+      "title": "Truy cập và khôi phục tài khoản",
+      "caption": "SD01 -- Truy cập và khôi phục tài khoản",
+      "label": "fig:rp08-sd01"
+    },
+    {
+      "id": "SD02",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd02-sequence",
+      "title": "Thiết lập mục tiêu và tiêu chí",
+      "caption": "SD02 -- Thiết lập mục tiêu và tiêu chí",
+      "label": "fig:rp08-sd02"
+    },
+    {
+      "id": "SD03",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd03-sequence",
+      "title": "Lưu và chọn nội dung cá nhân",
+      "caption": "SD03 -- Lưu và chọn nội dung cá nhân",
+      "label": "fig:rp08-sd03"
+    },
+    {
+      "id": "SD04",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd04-sequence",
+      "title": "Đối sánh và rà soát đề xuất",
+      "caption": "SD04 -- Đối sánh và rà soát đề xuất",
+      "label": "fig:rp08-sd04"
+    },
+    {
+      "id": "SD05",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd05-sequence",
+      "title": "Nhận định, khoảng trống và ưu tiên",
+      "caption": "SD05 -- Nhận định, khoảng trống và ưu tiên",
+      "label": "fig:rp08-sd05"
+    },
+    {
+      "id": "SD06",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd06-sequence",
+      "title": "Lập kế hoạch và ghi phản hồi",
+      "caption": "SD06 -- Lập kế hoạch và ghi phản hồi",
+      "label": "fig:rp08-sd06"
+    },
+    {
+      "id": "SD07",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd07-sequence",
+      "title": "Rà soát và tiếp tục mục tiêu",
+      "caption": "SD07 -- Rà soát và tiếp tục mục tiêu",
+      "label": "fig:rp08-sd07"
+    },
+    {
+      "id": "SD08",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd08-sequence",
+      "title": "Công bố phiên bản tiêu chí",
+      "caption": "SD08 -- Công bố phiên bản tiêu chí",
+      "label": "fig:rp08-sd08"
+    },
+    {
+      "id": "SD09",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd09-sequence",
+      "title": "Nhắc rà soát và quay lại công việc",
+      "caption": "SD09 -- Nhắc rà soát và quay lại công việc",
+      "label": "fig:rp08-sd09"
+    },
+    {
+      "id": "SD10",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd10-sequence",
+      "title": "Xuất và tải dữ liệu cá nhân",
+      "caption": "SD10 -- Xuất và tải dữ liệu cá nhân",
+      "label": "fig:rp08-sd10"
+    },
+    {
+      "id": "SD11",
+      "kind": "sequence",
+      "page": 1,
+      "pages": 1,
+      "file": "sd11-sequence",
+      "title": "Xóa dữ liệu và kiểm soát khôi phục",
+      "caption": "SD11 -- Xóa dữ liệu và kiểm soát khôi phục",
+      "label": "fig:rp08-sd11"
+    },
+    {
+      "id": "ST01",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st01-state",
+      "title": "Vòng đời mục tiêu",
+      "caption": "ST01 -- Vòng đời mục tiêu",
+      "label": "fig:rp08-st01"
+    },
+    {
+      "id": "ST02",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st02-state",
+      "title": "Vòng đời hành động và lịch sử kết quả",
+      "caption": "ST02 -- Vòng đời hành động và lịch sử kết quả",
+      "label": "fig:rp08-st02"
+    },
+    {
+      "id": "ST03",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st03-state",
+      "title": "Vòng đời lần suy luận",
+      "caption": "ST03 -- Vòng đời lần suy luận",
+      "label": "fig:rp08-st03"
+    },
+    {
+      "id": "ST04",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st04-state",
+      "title": "Quyết định rà soát đề xuất",
+      "caption": "ST04 -- Quyết định rà soát đề xuất",
+      "label": "fig:rp08-st04"
+    },
+    {
+      "id": "ST05",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st05-state",
+      "title": "Tính hiện hành của nhận định",
+      "caption": "ST05 -- Tính hiện hành của nhận định",
+      "label": "fig:rp08-st05"
+    },
+    {
+      "id": "ST06",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st06-state",
+      "title": "Vòng đời phiên bản tiêu chí",
+      "caption": "ST06 -- Vòng đời phiên bản tiêu chí",
+      "label": "fig:rp08-st06"
+    },
+    {
+      "id": "ST07",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st07-state",
+      "title": "Trạng thái mốc rà soát",
+      "caption": "ST07 -- Trạng thái mốc rà soát",
+      "label": "fig:rp08-st07"
+    },
+    {
+      "id": "ST08",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st08-state",
+      "title": "Trạng thái bàn giao lời nhắc",
+      "caption": "ST08 -- Trạng thái bàn giao lời nhắc",
+      "label": "fig:rp08-st08"
+    },
+    {
+      "id": "ST09",
+      "kind": "state",
+      "page": 1,
+      "pages": 1,
+      "file": "st09-state",
+      "title": "Vòng đời nội dung sau yêu cầu xóa",
+      "caption": "ST09 -- Vòng đời nội dung sau yêu cầu xóa",
+      "label": "fig:rp08-st09"
+    },
+    {
+      "id": "DM01",
+      "kind": "domain",
+      "page": 1,
+      "pages": 1,
+      "file": "dm01-domain",
+      "title": "Mục tiêu, tiêu chí và nguồn tham khảo",
+      "caption": "DM01 -- Mục tiêu, tiêu chí và nguồn tham khảo",
+      "label": "fig:rp08-dm01"
+    },
+    {
+      "id": "DM02",
+      "kind": "domain",
+      "page": 1,
+      "pages": 1,
+      "file": "dm02-domain",
+      "title": "Minh chứng, suy luận và nhận định",
+      "caption": "DM02 -- Minh chứng, suy luận và nhận định",
+      "label": "fig:rp08-dm02"
+    },
+    {
+      "id": "DM03",
+      "kind": "domain",
+      "page": 1,
+      "pages": 1,
+      "file": "dm03-domain",
+      "title": "Kế hoạch, kết quả, rà soát và phản hồi",
+      "caption": "DM03 -- Kế hoạch, kết quả, rà soát và phản hồi",
+      "label": "fig:rp08-dm03"
+    },
+    {
+      "id": "DM04",
+      "kind": "domain",
+      "page": 1,
+      "pages": 1,
+      "file": "dm04-domain",
+      "title": "Lời nhắc, xuất dữ liệu và vòng đời xóa",
+      "caption": "DM04 -- Lời nhắc, xuất dữ liệu và vòng đời xóa",
+      "label": "fig:rp08-dm04"
+    }
+  ],
+  "continuous_activity_overviews": [
+    "ad01-activity",
+    "ad02-activity",
+    "ad03-activity",
+    "ad04-activity",
+    "ad05-activity",
+    "ad06-activity",
+    "ad07-activity",
+    "ad08-activity",
+    "ad09-activity",
+    "ad10-activity",
+    "ad11-activity"
+  ]
+}

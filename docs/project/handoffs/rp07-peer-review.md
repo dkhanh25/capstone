@@ -4,7 +4,7 @@ title: "RP07 peer-review checkpoint; RP08 paused"
 description: "Portable reading route and actual specification/design/implementation state."
 tags: ["handoff", "RP07"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:56:38Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T08:33:30+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -43,3 +43,8 @@ Collect peer feedback against this checkpoint. When the user returns and resumes
 ## Ownership and publication
 
 Next contributor/reviewer remains unassigned. No invitation or message has been sent. Repository creation/push requires actual verification; a local commit is not proof of GitHub publication. No private credentials or machine-specific handoff instructions belong in this note.
+
+
+## Superseding status, 2026-12-13
+
+This file preserves the dated RP07 handoff. [D28](../../decisions/d28.md) now resumes RP08, superseding only the temporary pause. Current work is [35 analysis diagrams pending individual review](../../../report/research/rp08-diagram-review.md); no RP08 content approval or new remote publication is claimed by this historical handoff.

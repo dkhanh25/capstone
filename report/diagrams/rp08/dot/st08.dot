@@ -1,0 +1,21 @@
+digraph ST08 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"P" [shape=box,style=rounded,label="pending"];
+"S" [shape=box,style=rounded,label="submitted"];
+"F" [shape=box,style=rounded,label="failed"];
+"U" [shape=box,style=rounded,label="unknown"];
+"X" [shape=box,style=rounded,label="suppressed (pre-handoff)"];
+"K" [shape=note,label="Mot logical occurrence, nhieu attempt records.\nUnknown khong retry mu; submitted = inbox.\nSuppressed la nhan phan tich can review.",fontsize=11,margin=".12,.10"];
+"I" -> "P" [arrowhead=vee];
+"P" -> "X" [arrowhead=vee,label="preflight [khong eligible] /\nkhong gui"];
+"P" -> "S" [arrowhead=vee,label="handoff [provider xac nhan\nnhan]"];
+"P" -> "F" [arrowhead=vee,label="handoff [biet chac chua nhan]"];
+"P" -> "U" [arrowhead=vee,label="handoff [khong ro da nhan]"];
+"F" -> "P" [arrowhead=vee,label="retry [safe, eligible,\nbounded] / cung logical id"];
+"U" -> "S" [arrowhead=vee,label="reconcile [da nhan] / giu\nattempt refs"];
+"U" -> "F" [arrowhead=vee,label="reconcile [chua nhan] / moi du\ndieu kien retry"];
+"K" -> "U" [style=dashed,arrowhead=none,constraint=false];
+}

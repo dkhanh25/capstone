@@ -42,3 +42,18 @@
 - [D09 Clean the report into a commented LaTeX skeleton](d09.md) — Clean the report into a commented LaTeX skeleton.
 - [D10 Adopt an OKF knowledge bundle](d10.md) — D10 Adopt an OKF knowledge bundle.
 - [Project decision history](history.md) — Interpretation of historical proposals and conflicts across the project timeline.
+
+
+- [D28 Resume RP08](d28.md) — Accepted instruction to resume full coverage, not approval of models.
+- [D29 RP08 analysis refinements](d29.md) — Q1–Q4 proposed, pending individual review.
+
+
+- [D30 Named swimlanes and report-first RP08 review](d30.md) — Accepted presentation/review direction; no prior per-diagram gate for RP08.
+
+- [D31 Defer component sequences and start RP09](d31.md) — Accepted review direction and milestone reminder.
+
+- [D32 Approve the RP09 architecture baseline](d32.md) — Three-tier web, modular monolith and durable background jobs.
+
+- [D33 Approve the RP10 data and API baseline](d33.md) — Logical data and HTTP contracts approved. RP11 is next.
+
+- [D34 Approve the RP11 inference design](d34.md) — Inference and personalization design approved. RP12 is next.

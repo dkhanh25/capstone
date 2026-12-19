@@ -1,0 +1,17 @@
+digraph ST01 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"A" [shape=box,style=rounded,label="active"];
+"P" [shape=box,style=rounded,label="paused"];
+"C" [shape=box,style=rounded,label="closed"];
+"K" [shape=note,label="Context change = lifecycle change.\nPaused/closed khong active reminder.\nKhong suy skill tu vang mat.",fontsize=11,margin=".12,.10"];
+"I" -> "A" [arrowhead=vee];
+"A" -> "P" [arrowhead=vee,label="pause / giu history"];
+"P" -> "A" [arrowhead=vee,label="resume [owner xac nhan\ncontext]"];
+"A" -> "C" [arrowhead=vee,label="close / dung theo duoi"];
+"P" -> "C" [arrowhead=vee,label="close / khong task debt"];
+"C" -> "A" [arrowhead=vee,label="reopen / khoi phuc\nversions/work; recheck context"];
+"K" -> "A" [style=dashed,arrowhead=none,constraint=false];
+}

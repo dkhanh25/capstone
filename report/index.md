@@ -1,6 +1,6 @@
 # report
 
-- [RP07 — Ca sử dụng](research/rp07-use-cases.md) — Đã duyệt theo D27; ảnh PNG/SVG, luồng M/A/E và AC coverage. RP08 đang dừng.
+- [RP07 — Ca sử dụng](research/rp07-use-cases.md) — Đã duyệt theo D27; ảnh PNG/SVG, luồng M/A/E và AC coverage. RP08 đã có 35 hình, sẵn sàng review qua bản compile theo D30 theo D28.
 
 - [RP06 — Yêu cầu chất lượng](research/rp06-quality-requirements.md) — Đã duyệt baseline theo D25; đủ chín NFR và target có điều kiện đo.
 
@@ -24,3 +24,9 @@
 - [Nguồn và bằng chứng](sources/index.md).
 - [Logo gốc](images/index.md) — Tài sản trình bày dùng để tạo logo TikZ.
 - [Tìm hiểu yêu cầu 1.0](requirement-elicitation.md), [ma trận truy vết 1.0](requirement-traceability.md) và [phụ lục 1.0](appendices/index.md) — Tài liệu lịch sử.
+
+
+- [RP08 — Review từng hình](research/rp08-diagram-review.md) — 35 draft models, source evidence and coverage; pending approval.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../docs/governance/activity-diagram-standard.md).

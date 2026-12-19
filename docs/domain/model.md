@@ -15,6 +15,8 @@ x-baseline-version: "1.0"
 
 # Domain and data contracts
 
+> Current RP08 analysis draft: [lifecycle and conceptual-domain contracts](rp08-model-contracts.md); pending individual review under D28/D29. The material below remains historical.
+
 > Historical input pending its milestone. [RP04 FR proposal](../requirements/functional/index.md) is current for functional review; old fixed catalog/count/cadence/AT conditions are not current authority.
 
 > Historical model, not current scope authority. [RP03 behavior contracts](behavior-contracts.md) are the current proposal for actor/term/rule review under [D18](../decisions/d18.md). Old role/count/cadence/retention constraints below remain historical; the new domain/class model is completed at RP08 after requirements.

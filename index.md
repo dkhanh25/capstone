@@ -13,4 +13,7 @@ Start with [project context](docs/project/overview.md). Use [project skills](doc
 - [report/](report/index.md) — Directory index.
 
 
-Current peer-review checkpoint: [REVIEW.md](REVIEW.md). RP07 approved; RP08 paused under D27.
+Current peer-review checkpoint: [REVIEW.md](REVIEW.md). RP07 approved; [RP08 analysis models](report/research/rp08-diagram-review.md) prepared under D28 and ready for compiled-report review under D30.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](docs/governance/activity-diagram-standard.md).

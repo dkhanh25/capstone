@@ -24,3 +24,6 @@
 - [Internship preparation, skill levels and continued-use evidence](elicitation-2026-11-01.md) — User clarification and primary sources inspected on 2026-11-01, with transfer limits.
 - [User documentation instructions](documentation-instructions.md) — User documentation instructions.
 - [Evidence and source map](source-map.md) — Source IDs, locators, authority boundaries and initial scan coverage.
+
+
+- [RP08 inspected modeling evidence](rp08-modeling-evidence.md) — Eight external notation sources with locators and limits.

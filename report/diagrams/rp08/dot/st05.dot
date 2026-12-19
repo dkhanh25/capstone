@@ -1,0 +1,22 @@
+digraph ST05 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"C" [shape=box,style=rounded,label="current"];
+"S" [shape=box,style=rounded,label="stale"];
+"H" [shape=box,style=rounded,label="historical"];
+"R" [shape=box,style=rounded,label="redacted"];
+"K" [shape=note,label="Support doc lap currentness.\nReassessment tao snapshot khac.\nKhong timer-based skill decay; redaction khong\ndao nguoc.",fontsize=11,margin=".12,.10"];
+"ENTRY" [shape=diamond,label="Currentness khi tao?",margin=".06,.04"];
+"I" -> "ENTRY" [arrowhead=vee];
+"ENTRY" -> "C" [arrowhead=vee,label="[pinned inputs current va con\nphep]"];
+"ENTRY" -> "H" [arrowhead=vee,label="[else: chi historical va con\nphep]"];
+"C" -> "S" [arrowhead=vee,label="relevant\ninput/mapping/criterion/method\ndoi"];
+"C" -> "H" [arrowhead=vee,label="new current snapshot / giu\noriginal time"];
+"S" -> "H" [arrowhead=vee,label="replaced/retained for\npermitted comparison"];
+"C" -> "R" [arrowhead=vee,label="delete dependent private\ncontent"];
+"S" -> "R" [arrowhead=vee,label="delete dependent private\ncontent"];
+"H" -> "R" [arrowhead=vee,label="delete dependent private\ncontent"];
+"K" -> "S" [style=dashed,arrowhead=none,constraint=false];
+}

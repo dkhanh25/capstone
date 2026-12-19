@@ -8,3 +8,6 @@
 
 - [Backend task and evidence rubric 1.0](backend-rubric-v1.md) — Historical role-specific prototype, superseded as current rubric proposal by RP05.
 - [Domain and data model](model.md) — Proposed terminology, entities, assessment semantics and data provenance.
+
+
+- [RP08 lifecycle and conceptual-domain contracts](rp08-model-contracts.md) — 35 draft views, transition register, invariants and pending choices.

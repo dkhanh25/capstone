@@ -4,7 +4,7 @@ title: "Project brief"
 description: "Current product direction, team context, scope proposals and known evidence limits."
 tags: ["project"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:35:39+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -52,7 +52,7 @@ These needs remain product hypotheses; no completed learner study is established
 
 ## Complete-product scope review
 
-[D15](../decisions/d15.md) supersedes D11's exclusive internship-audience boundary while retaining evidence/uncertainty principles. [D14](../decisions/d14.md) requires a complete report. [D16](../decisions/d16.md) records acceptance of [RP00](../../report/research/rp00-product-charter.md) at charter level. Personalization, result-linked feedback and continuation are accepted directions for specification; detailed FR/NFR remain open. [D17](../decisions/d17.md) records RP01 approval. [D18](../decisions/d18.md) accepts RP02 and direction B. All committed capabilities require full requirements/design/diagram coverage independent of implementation. [D19](../decisions/d19.md) accepts [RP03](../../report/research/rp03-actors-domain-rules.md) actor/permission/domain rules; [D21](../decisions/d21.md) accepts [RP04](../../report/research/rp04-functional-requirements.md) detailed FR/AC; [D23](../decisions/d23.md) accepts RP05 semantics; [D25](../decisions/d25.md) accepts the RP06 baseline; [D27](../decisions/d27.md) accepts RP07 and pauses RP08 for peer review; [the completeness register](report-completeness.md) tracks unfinished artifacts.
+[D15](../decisions/d15.md) supersedes D11's exclusive internship-audience boundary while retaining evidence/uncertainty principles. [D14](../decisions/d14.md) requires a complete report. [D16](../decisions/d16.md) records acceptance of [RP00](../../report/research/rp00-product-charter.md) at charter level. Personalization, result-linked feedback and continuation are accepted directions for specification; detailed FR/NFR remain open. [D17](../decisions/d17.md) records RP01 approval. [D18](../decisions/d18.md) accepts RP02 and direction B. All committed capabilities require full requirements/design/diagram coverage independent of implementation. [D19](../decisions/d19.md) accepts [RP03](../../report/research/rp03-actors-domain-rules.md) actor/permission/domain rules; [D21](../decisions/d21.md) accepts [RP04](../../report/research/rp04-functional-requirements.md) detailed FR/AC; [D23](../decisions/d23.md) accepts RP05 semantics; [D25](../decisions/d25.md) accepts the RP06 baseline; [D27](../decisions/d27.md) accepts RP07; [D28](../decisions/d28.md) resumes RP08 and its [35 analysis views](../../report/research/rp08-diagram-review.md) await individual review; [the completeness register](report-completeness.md) tracks unfinished artifacts.
 
 RP00–RP04 in the [execution plan](../../report/execution-plan.md) establish the product charter and review every FR01–FR16 disposition. The individual FR records now carry the approved RP04 contracts and explicit FR14 exclusion; earlier 1.0/1.1 records are historical. Current functional traceability and verification groups are updated, but NFR target review, rubric content publication, full UC/diagram/design/test artifacts remain explicit work at their milestones. No new human approval is inferred.
 
@@ -63,3 +63,6 @@ Avoid adding a course marketplace, general chatbot, social network, enterprise t
 ## What is actually present
 
 The original folder contained two DOCX documents, one placeholder LaTeX report and its image assets, and an empty `docs` directory. No application source code was present. The current evidence establishes a chosen product direction and a rich proposal, but not an implemented platform, validated competency dataset, completed research study, or final technology stack.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../governance/activity-diagram-standard.md).

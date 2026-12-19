@@ -1,0 +1,22 @@
+digraph DM04 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.65,ranksep=.7,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"Owner" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>OwnerAccount</B></TD></TR><TR><TD ALIGN="LEFT">private permission boundary</TD></TR></TABLE>>];
+"Goal" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>CheckpointTargetRef</B></TD></TR><TR><TD ALIGN="LEFT">targetKind: goal | action</TD></TR><TR><TD ALIGN="LEFT">same owner/goal; recheck lifecycle</TD></TR></TABLE>>];
+"CP" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ReviewCheckpoint</B></TD></TR><TR><TD ALIGN="LEFT">target + due/timezone</TD></TR><TR><TD ALIGN="LEFT">schedule/preference revision</TD></TR><TR><TD ALIGN="LEFT">emailOptIn initially false</TD></TR></TABLE>>];
+"DO" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>DeliveryOperation</B></TD></TR><TR><TD ALIGN="LEFT">one logical occurrence</TD></TR><TR><TD ALIGN="LEFT">aggregate state: ST08</TD></TR><TR><TD ALIGN="LEFT">checkpoint/schedule version pinned</TD></TR></TABLE>>];
+"DA" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>DeliveryAttempt</B></TD></TR><TR><TD ALIGN="LEFT">provider reference/status/time</TD></TR><TR><TD ALIGN="LEFT">history; reconciliation evidence</TD></TR></TABLE>>];
+"EX" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ExportArtifact</B></TD></TR><TR><TD ALIGN="LEFT">owner + permitted snapshot refs</TD></TR><TR><TD ALIGN="LEFT">expiresAt; access check at download</TD></TR></TABLE>>];
+"DEL" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>DeletionMarker</B></TD></TR><TR><TD ALIGN="LEFT">minimal scope identity + ack time</TD></TR><TR><TD ALIGN="LEFT">no evidence/narrative body</TD></TR><TR><TD ALIGN="LEFT">outlives governed backups</TD></TR></TABLE>>];
+"BAK" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>RecoverableBackup</B></TD></TR><TR><TD ALIGN="LEFT">recovery point + retention boundary</TD></TR><TR><TD ALIGN="LEFT">replay current deletion markers</TD></TR><TR><TD ALIGN="LEFT">reopen only after checks</TD></TR></TABLE>>];
+"K" [shape=note,label="Attempts khong tao logical reminder moi.\nRestore dung marker hien hanh, khong chi\nbackup cu.\nDay la conceptual view, khong luoc do DB.",fontsize=11,margin=".12,.10"];
+"Owner" -> "CP" [dir=none,label="controls",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"CP" -> "Goal" [dir=none,label="targets",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1",labeldistance=1.9,labelangle=25];
+"CP" -> "DO" [dir=none,label="occurrences",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"DO" -> "DA" [dir=none,label="attempt history",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Owner" -> "EX" [dir=none,label="owns export",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"DEL" -> "EX" [dir=none,label="invalidates affected\ncontent",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"BAK" -> "DEL" [dir=none,label="must replay applicable\nmarkers before reopen",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"K" -> "DEL" [style=dashed,arrowhead=none,constraint=false];
+}

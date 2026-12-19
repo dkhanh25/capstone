@@ -1,0 +1,17 @@
+digraph ST03 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"P" [shape=box,style=rounded,label="pending"];
+"S" [shape=box,style=rounded,label="succeeded"];
+"F" [shape=box,style=rounded,label="failed"];
+"C" [shape=box,style=rounded,label="canceled"];
+"K" [shape=note,label="Run chi ton tai sau admission hop le.\nRejected chua co run; deadline tu submission\n<=120s.\nTimeout = failed(reason=timed_out).\nRetry terminal tao run moi; late output khong\nrevive.",fontsize=11,margin=".12,.10"];
+"I" -> "P" [arrowhead=vee];
+"P" -> "P" [arrowhead=vee,label="retry [finite attempts,\nbudget, deadline con] / cung\noperation"];
+"P" -> "S" [arrowhead=vee,label="valid output [truoc deadline;\ncon phep] / luu co kiem tra\ndeps"];
+"P" -> "F" [arrowhead=vee,label="provider/invalid\noutput/deadline / reason dung"];
+"P" -> "C" [arrowhead=vee,label="owner cancel/xoa/mat quyen /\nkhong dung body muon"];
+"K" -> "P" [style=dashed,arrowhead=none,constraint=false];
+}

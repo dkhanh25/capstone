@@ -7,3 +7,6 @@
 - [Shared team rules](team-rules.md) — Canonical vendor-neutral rules for scope, evidence, language, verification and two-contributor coordination.
 - [Using project skills](team-setup.md) — Use project skills through prompts and carry the same instructions to another app.
 - [templates/](templates/index.md) — Directory index.
+
+
+- [Activity diagram drawing standard](activity-diagram-standard.md) — Full titles, named responsibility lanes, top-to-bottom flow and safe report panels under D30.

@@ -4,7 +4,7 @@ title: "Use case inventory and interaction boundaries"
 description: "RP07 stable UC identities, actors, flow conventions and full-product coverage."
 tags: ["requirements", "RP07"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T08:33:30+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "reviewed"
@@ -14,7 +14,7 @@ sources: [{"id": "D25", "resource": "/docs/decisions/d25.md", "title": "RP06 app
 
 # Use case inventory and interaction boundaries
 
-RP07 approved under [D27](../decisions/d27.md); RP08 is paused. FR and NFR acceptance text remains unchanged. The twelve identifiers inherited from preliminary traceability are retained as **use-case families**: a family may expose independently invoked operations/variants, not one compulsory transaction (e.g. export versus delete, mapping versus assessment). This makes account/lifecycle details explicit without inventing a long chain of mandatory included use cases. If a later UI/API design separates operations, keep family/variant identity traceable.
+RP07 approved under [D27](../decisions/d27.md). [D28](../decisions/d28.md) resumes RP08; [analysis models](rp08-model-contracts.md) are pending individual review. FR and NFR acceptance text remains unchanged. The twelve identifiers inherited from preliminary traceability are retained as **use-case families**: a family may expose independently invoked operations/variants, not one compulsory transaction (e.g. export versus delete, mapping versus assessment). This makes account/lifecycle details explicit without inventing a long chain of mandatory included use cases. If a later UI/API design separates operations, keep family/variant identity traceable.
 
 The complete numbered, user-facing flow specification is maintained in the [Vietnamese RP07 review](../../report/research/rp07-use-cases.md) and synchronized into main.tex. This English contract defines actor/flow semantics and the inventory; the approved FR/NFR are the acceptance authority if a draft flow conflicts. No FR is added or dropped by drawing a diagram.
 

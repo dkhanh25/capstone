@@ -1,0 +1,25 @@
+digraph DM01 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.65,ranksep=.7,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"Owner" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>OwnerAccount</B></TD></TR><TR><TD ALIGN="LEFT">owner identity</TD></TR><TR><TD ALIGN="LEFT">A01/A02 permissions separate</TD></TR></TABLE>>];
+"Goal" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>Goal</B></TD></TR><TR><TD ALIGN="LEFT">goal identity; active/paused/closed</TD></TR><TR><TD ALIGN="LEFT">current working revision reference</TD></TR></TABLE>>];
+"GR" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>GoalRevision</B></TD></TR><TR><TD ALIGN="LEFT">intended SWE outcome; context</TD></TR><TR><TD ALIGN="LEFT">revision; changed fields; origin</TD></TR></TABLE>>];
+"Select" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>CriterionSelection</B></TD></TR><TR><TD ALIGN="LEFT">target vs optional exploration</TD></TR><TR><TD ALIGN="LEFT">pins criterion version</TD></TR></TABLE>>];
+"CV" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B><I>CriterionVersion</I></B></TD></TR><TR><TD ALIGN="LEFT">stable identity + content version</TD></TR><TR><TD ALIGN="LEFT">observable/required conditions</TD></TR><TR><TD ALIGN="LEFT">task depth; anchors; provenance</TD></TR></TABLE>>];
+"SC" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>SharedCriterionVersion</B></TD></TR><TR><TD ALIGN="LEFT">draft/published/retired</TD></TR><TR><TD ALIGN="LEFT">source adaptation rationale</TD></TR></TABLE>>];
+"PC" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>PersonalCriterionVersion</B></TD></TR><TR><TD ALIGN="LEFT">private owner identity</TD></TR><TR><TD ALIGN="LEFT">user-defined; no implied equivalence</TD></TR></TABLE>>];
+"Source" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>SourceReference</B></TD></TR><TR><TD ALIGN="LEFT">title/URL/version/locator</TD></TR><TR><TD ALIGN="LEFT">access + reuse status</TD></TR></TABLE>>];
+"Review" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ContentReview</B></TD></TR><TR><TD ALIGN="LEFT">actual reviewer identity/date/role</TD></TR><TR><TD ALIGN="LEFT">version-specific review outcome</TD></TR></TABLE>>];
+"K" [shape=note,label="Shared published: >=1 nguon + actual review.\nDraft co the thieu nguon; personal la\nuser-defined.\nKhong implied equivalence; private refs cung\nowner.",fontsize=11,margin=".12,.10"];
+"Owner" -> "Goal" [dir=none,label="owns",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Goal" -> "GR" [dir=none,label="has versions",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="1..*",labeldistance=1.9,labelangle=25];
+"GR" -> "Select" [dir=none,label="selects",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Select" -> "CV" [dir=none,label="pins",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1",labeldistance=1.9,labelangle=25];
+"SC" -> "CV" [dir=forward,arrowhead=empty];
+"PC" -> "CV" [dir=forward,arrowhead=empty];
+"Owner" -> "PC" [dir=none,label="owns private",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"CV" -> "Source" [dir=none,label="cites",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"SC" -> "Review" [dir=none,label="reviewed by",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"K" -> "SC" [style=dashed,arrowhead=none,constraint=false];
+}

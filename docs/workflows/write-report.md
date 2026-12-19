@@ -4,7 +4,7 @@ title: "Maintain the Vietnamese project report"
 description: "Write Vietnamese report material from canonical project evidence while preserving the LaTeX skeleton and traceability."
 tags: ["team-workflow"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-06T09:48:10Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:19:58+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -25,3 +25,6 @@ Write connected Vietnamese academic prose with explicit scope and evidence. Keep
 When a report edit changes a requirement's meaning, update its canonical English record and traceability or flag the decision that needs resolution. Do not let a translation silently redefine the product.
 
 Review links, citations and consistency with the canonical English requirements. Check source dependencies, citations, labels and structure only. Under [D16](../decisions/d16.md), do not compile/render or install/fetch LaTeX tools. The user compiles in Prism. Edit main.tex directly; put any external images in descriptive subfolders under report/images and list files for upload. Embedded TikZ needs no separate asset.
+
+
+For activity figures follow the [named-swimlane drawing standard](../governance/activity-diagram-standard.md). Under D30, RP08 is prepared in full in main.tex for user platform compilation/review; later milestones retain normal paired review. Do not reintroduce an advance per-diagram gate for RP08.

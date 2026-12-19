@@ -4,7 +4,7 @@ title: "Kế hoạch hoàn thiện báo cáo từ yêu cầu đến thiết kế
 description: "Lộ trình theo từng phần, đầu ra, quyết định và điều kiện chốt để viết một báo cáo hoàn chỉnh."
 tags: ["report", "planning"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:19:41Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:37:05+00:00"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -46,7 +46,7 @@ Mạch 1–5 và kết luận bám theo báo cáo mẫu; kiểm thử và triể
 
 ## 3. Milestone chuẩn bị yêu cầu và thiết kế
 
-Mỗi RP là một đơn vị refinement có thể làm trong một hoặc vài lượt trao đổi. Đây không phải lịch đã cam kết hoặc một chuỗi triển khai phần mềm. [RP00 đã duyệt](research/rp00-product-charter.md) theo D16; [RP01 đã được duyệt](research/rp01-context-problem.md) theo [D17](../docs/decisions/d17.md). [RP02/hướng B đã duyệt](research/rp02-related-solutions-feasibility.md) theo [D18](../docs/decisions/d18.md). [RP03 đã được duyệt](research/rp03-actors-domain-rules.md) theo [D19](../docs/decisions/d19.md); [RP04 đã duyệt](research/rp04-functional-requirements.md) theo [D21](../docs/decisions/d21.md); RP05 đã duyệt ngữ nghĩa theo [D23](../docs/decisions/d23.md); RP06 baseline đã duyệt theo D25; RP07 đang review, RP08–RP16 chưa chốt.
+Mỗi RP là một đơn vị refinement có thể làm trong một hoặc vài lượt trao đổi. Đây không phải lịch đã cam kết hoặc một chuỗi triển khai phần mềm. [RP00 đã duyệt](research/rp00-product-charter.md) theo D16; [RP01 đã được duyệt](research/rp01-context-problem.md) theo [D17](../docs/decisions/d17.md). [RP02/hướng B đã duyệt](research/rp02-related-solutions-feasibility.md) theo [D18](../docs/decisions/d18.md). [RP03 đã được duyệt](research/rp03-actors-domain-rules.md) theo [D19](../docs/decisions/d19.md); [RP04 đã duyệt](research/rp04-functional-requirements.md) theo [D21](../docs/decisions/d21.md); RP05 đã duyệt ngữ nghĩa theo [D23](../docs/decisions/d23.md); RP06 baseline đã duyệt theo D25; RP07 đã duyệt theo D27; RP08 có 35 hình sẵn sàng review qua bản compile theo D30 theo D28, RP09 đã duyệt theo [D32](../docs/decisions/d32.md), RP10 đã duyệt theo [D33](../docs/decisions/d33.md), RP11 đã duyệt theo [D34](../docs/decisions/d34.md). RP12 là bước tiếp theo.
 
 ### RP00 — Chốt đề bài và toàn cảnh sản phẩm
 
@@ -108,38 +108,38 @@ Mỗi RP là một đơn vị refinement có thể làm trong một hoặc vài 
 - **Ưu tiên:** nhập/sửa minh chứng; phân tích/rà soát; giải thích gap; tạo/điều chỉnh hành động; bổ sung kết quả/đánh giá lại; duy trì catalog nếu đã chọn. Luồng tài khoản mô tả vừa đủ, không cần lặp hàng trang cho mọi CRUD.
 - **Điều kiện chốt:** không có feature vô chủ hoặc UC ngoài scope không giải thích; không nhầm include/extend với thứ tự màn hình; lỗi AI và không đủ bằng chứng là hai kết quả khác nhau.
 
-### RP08 — Activity, sequence và mô hình miền
+### RP08 — Activity, sequence, state và mô hình miền
 
 - **Mục:** các mục Sơ đồ hoạt động, Sơ đồ trình tự và Mô hình miền của Chương 2. **Phụ thuộc:** RP07.
-- **Đầu ra:** activity theo nghiệp vụ và actor; sequence cho tương tác quan trọng; mô hình miền với quan hệ/cardinality và ràng buộc; bảng truy vết FR → UC → mô hình.
-- **Điều kiện chốt:** tên và trạng thái nhất quán giữa sơ đồ/bảng UC; không gắn framework/database vào mô hình phân tích. Sequence ở giai đoạn này có thể xem hệ thống như hộp đen; sequence theo component sẽ bổ sung sau RP09.
+- **Đầu ra đã chuẩn bị, chờ review:** 11 activity, 11 system sequence, 9 state, 4 domain view; 35 mô hình logic, gồm 37 panel activity và 24 hình sequence/state/domain, kèm nguồn SVG chỉnh sửa, main.tex đã cập nhật. [Review bản compile](research/rp08-diagram-review.md), [coverage](research/rp08-coverage.md), [D29](../docs/decisions/d29.md) tách các lựa chọn mới Q1–Q4.
+- **Điều kiện chốt:** tên và trạng thái nhất quán giữa sơ đồ/bảng UC; không gắn framework/database vào mô hình phân tích. SD01–SD11 là bản phân tích. Theo [D31](../docs/decisions/d31.md#reminder-and-re-entry), mở lại Sequence khi kiến trúc, UI, API, lưu trữ và dependency liên quan đủ rõ cho từng luồng.
 
 **Mốc A — Yêu cầu đủ để thiết kế:** RP00–RP08 đã chốt nội dung, nguồn và câu hỏi quan trọng. Không cần chờ implementation; cũng không coi việc có bảng/sơ đồ là bằng chứng nghiên cứu đã hoàn thành.
 
 ### RP09 — Kiến trúc theo driver và phương án thay thế
 
-- **Mục:** 3.1. **Phụ thuộc:** Mốc A.
+- **Mục:** 3.1. **Đã duyệt:** [RP09](research/rp09-architecture.md) theo [D32](../docs/decisions/d32.md). [D31](../docs/decisions/d31.md) cho phép bắt đầu từ baseline hiện tại và đưa Sequence thành phần về sau.
 - **Đầu ra:** context/container/component hoặc các view tương đương; trách nhiệm, trust boundary, luồng dữ liệu và các quyết định quan trọng.
 - **Cần quyết định:** modular application hay service riêng; request đồng bộ hay job; nơi kiểm tra/quản lý trạng thái và AI adapter; điều gì thực sự cần cache/queue/worker.
 - **Điều kiện chốt:** so sánh một số phương án có lý do, truy được tới FR/NFR. Không chọn queue/sidecar/Feature Store để giống môn MLOps hay mẫu. Mỗi view giải thích một vấn đề; không cần mọi loại sơ đồ chỉ để đủ số lượng.
 
 ### RP10 — Thiết kế dữ liệu và API
 
-- **Mục:** 3.2 và 3.4. **Phụ thuộc:** RP08–RP09.
+- **Mục:** 3.2 và 3.4. **Đã duyệt:** [RP10](research/rp10-data-api.md) theo [D33](../docs/decisions/d33.md). **Đầu vào:** hợp đồng miền RP08 và baseline RP09 đã duyệt.
 - **Đầu ra:** entity/attribute/relationship, logical schema, key/constraint/index theo truy vấn; hợp đồng request/response/error/quyền và liên hệ UC.
 - **Cần quyết định:** lưu revision và snapshot, user correction, trạng thái job, catalog version; dữ liệu suy ra khác nguồn gốc và kết quả thế nào; xóa/làm mới/so sánh lịch sử.
 - **Điều kiện chốt:** trình bày được toàn bộ hành trình dữ liệu từ nhập đến nhận định mới; không mâu thuẫn quyền sở hữu và tính mới. Không dùng database cụ thể trước khi có rationale.
 
 ### RP11 — Thiết kế AI/inference và hoạt động cá nhân hóa
 
-- **Mục:** 3.3. **Phụ thuộc:** RP05, RP09–RP10.
+- **Mục:** 3.3. **Đã duyệt:** [RP11](research/rp11-inference.md) theo [D34](../docs/decisions/d34.md). **Đầu vào:** RP05, RP09 và RP10 đã duyệt.
 - **Đầu ra:** input/output contract; chuẩn bị ngữ cảnh; chọn tiêu chí/retrieval nếu cần; prompt/schema/configuration; validation và giới hạn suy luận; cách từ gap sinh hành động và review.
 - **Cần quyết định:** span coordinate, source attribution, nhãn bất định, refusal/lỗi, retry/cancellation, output cũ, log; dữ liệu nào nên tính trước/tái sử dụng và cách invalidation.
 - **Điều kiện chốt:** một ví dụ chạy tay đầu-cuối và một ví dụ lỗi/thiếu dữ liệu đi được qua mọi bước. Structured output không tự chứng minh đúng ngữ nghĩa. Tái sử dụng input chỉ được gọi là Feature Store nếu thực sự có hợp đồng đặc trưng phù hợp; không xây model/registry để tăng scope.
 
 ### RP12 — UI/UX và trạng thái tương tác
 
-- **Mục:** 3.5. **Phụ thuộc:** RP07, RP10–RP11.
+- **Mục:** 3.5. **Bản pair review:** [RP12](research/rp12-ui-ux.md). **Phụ thuộc:** RP07, RP10–RP11.
 - **Đầu ra:** user flow, danh sách màn hình/wireframe, dữ liệu và thao tác, trạng thái empty/loading/error/stale và cách hiển thị căn cứ.
 - **Điều kiện chốt:** người dùng hiểu mình đang xem gợi ý hay kết quả đã rà soát; sửa/từ chối/đổi bước tiếp theo thực hiện được; UI không khẳng định đạt nghề nghiệp vượt dữ liệu. Không cần màn admin hay dashboard nhiều số khi chưa có nhu cầu.
 
@@ -201,10 +201,11 @@ Sau khi hồ sơ yêu cầu/thiết kế đủ rõ mới chia các lát cắt nh
 | Kiểm thử/đánh giá | Chạy giao thức, ghi lỗi và kết quả thật | Điền Chương 6, không sửa mục tiêu để khớp demo |
 | Triển khai/hoàn tất | Deployment, hướng dẫn, demo và rà soát | Điền Chương 7, abstract/kết luận cuối |
 
-## 6. RP07 đã duyệt — RP08 tạm dừng để peer review
+## 6. Checkpoint hiện tại — RP08 sẵn sàng review qua bản compile theo D30
 
-[D27](../docs/decisions/d27.md) ghi nhận approval RP07 và yêu cầu dừng generate RP08. [REVIEW.md](../REVIEW.md), [quyết định đã chốt](../docs/decisions/approved-direction.md) và [handoff](../docs/project/handoffs/rp07-peer-review.md) là điểm bắt đầu để bạn cùng nhóm review toàn bộ trạng thái.
+[D28](../docs/decisions/d28.md) mở lại RP08 ngày 13/12/2026, thay phần tạm dừng của D27. [Worksheet](research/rp08-diagram-review.md) có 35 mục riêng; [coverage](research/rp08-coverage.md) nối 108 bước UC / 82 FR AC và tách nghĩa vụ kiểm chứng 42 NFR AC. [D29](../docs/decisions/d29.md) là proposed, không phải approval của người dùng.
 
-Bốn use-case diagram RP07 đã chuyển sang PNG/SVG đơn sắc với nguồn chỉnh sửa được. main.tex dùng bốn PNG trong images/use-cases; cần upload cùng lên Prism. Không compile LaTeX, không generate activity/sequence/state/domain mới ở lượt bàn giao.
+main.tex đã chứa 61 PNG RP08; upload toàn bộ `images/rp08/` cùng bốn PNG `images/use-cases/` và các asset cũ vào Prism. SVG để zoom; không compile LaTeX trong môi trường local. Người dùng review nội dung và kiểm tra dàn trang ở Prism. Chỉ chuyển baseline RP08 sang approved khi có phản hồi tương ứng; D31 đã chuyển trọng tâm sang RP09 và hoãn Sequence thành phần theo mốc phụ thuộc.
 
-Khi người dùng quay lại và resume RP08, tiếp tục coverage đã chốt từ UC/BR/NFR, không thu hẹp vì implementation. Việc push GitHub chỉ được ghi nhận thành công sau khi xác minh remote/commit thật.
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../docs/governance/activity-diagram-standard.md).

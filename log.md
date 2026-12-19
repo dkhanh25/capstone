@@ -98,3 +98,31 @@ Source checks: 121 metadata-bearing Markdown files parsed and 843 local links re
 ## 2026-12-12 — RP07 approved; RP08 paused for peer review
 
 Recorded D27, accepted D26/RP07 and paused new RP08 generation. Added accepted-decision digest, Vietnamese review entry and portable handoff. Replaced four RP07 use-case TikZ figures with monochrome PNG/SVG plus manifest/renderer; updated Prism asset instructions. No FR/NFR AC text changed, no RP08 activity/sequence/state/domain generation, no TeX compilation. GitHub publication remains to be verified.
+
+
+## 2026-12-13 — RP08 analysis draft for individual diagram review
+
+- D28 records explicit resumption, superseding D27's temporary pause; D29 isolates four proposed modeling choices.
+- Prepared 11 activity, 11 system sequence, 9 state and 4 conceptual-domain views as 35 monochrome PNG/SVG pairs, with editable semantic manifest, generated DOT and pinned local renderer.
+- Replaced historical RP08 sketches in main.tex, added eight inspected external notation references and retained all approved FR/NFR AC text. No LaTeX compilation or application/model execution.
+- Added individual review cards, state/guard/effect register and element-level 108-step/82-FR-AC mapping; all 42 NFR AC retain explicit unverified graphical/non-graphical obligations. Updated current status/index/traceability; RP08 remains pending user review, RP09 not started.
+- Source/image checks passed: 35 PNG and 35 XML SVG, monochrome primitives, model endpoints/guards/coverage, 124 unchanged report AC lines and unchanged canonical FR/NFR versus baseline, 44 cited bibliography entries and local links. Assistant image inspection does not establish human approval or PDF layout; user compiles in Prism.
+
+
+## 2026-12-13 — Named swimlanes and compiled-report RP08 review (D30)
+
+- Recorded the user's visual-format direction and RP08-only review change. Selected the existing model choices for the complete report under delegated judgment; no advance per-diagram approval gate remains. Later RPs keep paired review.
+- Standardized all eleven activity views: full Vietnamese titles/actions, named vertical responsibility lanes, primarily downward orthogonal flow and explicit guards. Retained uninterrupted overviews and generated 37 readable report panels with paired edge-continuation markers; preserved complete UC/AC coverage.
+- Updated all four RP08 groups directly in main.tex: 35 logical models, 61 report image panels, 45 actually cited bibliography entries. All 124 approved AC lines and canonical FR/NFR records remain unchanged.
+- Prepared a source-only platform upload copy in exports/prism-report: main.tex, 65 referenced PNGs, instructions and SHA-256 manifest. No LaTeX compilation, PDF rendering or application/model evaluation. Drawing standard and evidence distinguish UML concepts from local layout conventions.
+- Final source/geometry checks pass for full names/lanes, orthogonal routes, guards attached to their own edges, non-overlapping continuation markers, safe cuts, 108 UC steps and 124 unchanged approved ACs. The upload copy is checked byte-for-byte against current source; platform PDF layout remains for user review.
+
+## 2026-12-17
+
+- [D31](docs/decisions/d31.md) records the user's AD review and defers component sequences until dependencies are agreed. [RP09](report/research/rp09-architecture.md) compares architecture options for pair review using requirement drivers and external sources.
+
+- 2026-12-17: [D32](docs/decisions/d32.md) records explicit RP09 approval. Integrated architecture rationale and the inference baseline into main.tex. RP10 is next and component sequence re-entry follows D31.
+
+- 2026-12-18: [D33](docs/decisions/d33.md) records RP10 approval. Integrated data/API rationale and retained the ERDs in main.tex. Started [RP11 pair review](report/research/rp11-inference.md).
+
+- 2026-12-18: [D34](docs/decisions/d34.md) records explicit RP11 approval. Synchronized the inference design and synthetic walkthrough into main.tex. RP12 is next.

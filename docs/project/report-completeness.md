@@ -4,7 +4,7 @@ title: "Complete requirements, design and diagram coverage"
 description: "Required report artifacts tracked independently from implementation progress under D18."
 tags: ["report", "traceability", "planning"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:37:05+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -25,18 +25,18 @@ Internal register, not an academic source or claim of completed design. The [sam
 | C05 | Catalog/rubric semantics, RP05 | Semantic specification user-approved under D23; content expansion/publication and independent calibration remain open | Sourced criteria, local labels, evidence examples and actual content-review plan |
 | C06 | Quality scenarios, RP06 | User-approved baseline under D25; runtime measurements remain unverified | All NFR01–NFR09 reviewed with measurement/justified targets, workload and lifecycle/failure cases |
 | C07 | UC overview/group diagrams and descriptions, RP07 | User-approved under D27; four external PNG/SVG figures, flows/82-AC map; PDF layout unchecked | Actors/boundary/relationships; pre/post/main/alternative/exception and FR/BR links |
-| C08 | Activity diagrams, RP08 | Paused by user under D27; historical sketch only | Full chosen journeys, review/replan/re-entry, relevant catalog/failure cases and guards |
-| C09 | Sequence/interaction diagrams, RP08 then RP09–RP11 | RP08 paused; no new sequence diagrams | Main/important alternative interactions; analysis first, component detail after architecture |
-| C10 | Domain/class and lifecycle/state diagrams, RP08 | RP08 paused; historical concepts only | Relationships/cardinality, rules and meaningful states/transitions |
-| C11 | Architecture context/container/component and rationale, RP09 | Inference proposal only | Responsibilities, boundaries, data flows, alternatives and requirement drivers |
-| C12 | ERD/data dictionary/index/version lifecycle, RP10 | Pending | Entities/keys/attributes/constraints/query rationale, ownership/correction/stale/delete paths |
-| C13 | API contracts/interactions, RP10 | Pending | UC-linked request/response/error/authorization and state effects |
-| C14 | Inference/preparation/validation/plan-update design, RP11 | Earlier proposal | Pinned contracts, sources, uncertainty/failure, feedback, justified reuse/invalidation |
+| C08 | Activity diagrams, RP08 | Report-ready: 11 named-swimlane activities, 37 PNG/SVG panels + continuous views, D30. User has checked AD under D31 | Full chosen journeys, review/replan/re-entry, relevant catalog/failure cases and guards |
+| C09 | Sequence/interaction diagrams, RP08 then RP09–RP11 | Deferred under [D31](../decisions/d31.md). 11 system sequences retained for analysis | Component lifelines, persisted effects and important alternative/failure interactions when relevant RP09–RP13 dependencies are agreed |
+| C10 | Domain/class and lifecycle/state diagrams, RP08 | Draft: 9 state + 4 conceptual-domain PNG/SVG, guards/cardinality register; ready for compiled-report review under D30 | Relationships/cardinality, rules and meaningful states/transitions |
+| C11 | Architecture context/container/component and rationale, RP09 | Baseline and rationale approved under [D32](../decisions/d32.md). Detailed architecture views and runtime verification are tracked separately | Responsibilities, boundaries, data flows, alternatives and requirement drivers |
+| C12 | ERD/data dictionary/index/version lifecycle, RP10 | [Logical design approved under D33](../../report/research/rp10-data-api.md) | Entities/keys/attributes/constraints/query rationale, ownership/correction/stale/delete paths |
+| C13 | API contracts/interactions, RP10 | [HTTP design approved under D33](../../report/research/rp10-data-api.md#3-api-theo-use-case) | UC-linked request/response/error/authorization and state effects |
+| C14 | Inference/preparation/validation/plan-update design, RP11 | [Design approved under D34](../../report/research/rp11-inference.md) | Pinned contracts, sources, uncertainty/failure, feedback, justified reuse/invalidation |
 | C15 | User flows/UI wireframes, RP12 | Pending | Tasks/actions/data and empty/loading/error/stale/paused states; editable AI suggestions |
 | C16 | Technology decisions, RP13 | Pending | Drivers/alternatives/external properties/trade-offs/choice/consequences/revisit |
 | C17 | Test/evaluation design, RP14 | Historical candidates | FR/NFR/BR→cases, AI data/labels/metrics, negatives/usability/performance/fair baseline |
 | C18 | Deployment/environment/recovery and delivery plan, RP15 | Pending | Deployment view, configuration/data/reproducibility design; proposed versus executed explicit |
-| C19 | End-to-end traceability and academic audit, RP16 | Functional draft updated; design/NFR traceability still pending | Every commitment has design and verification; citations/terms/diagram links consistent; user checks Prism PDF |
+| C19 | End-to-end traceability and academic audit, RP16 | RP08 draft covers 108 UC steps/82 FR AC and tracks 42 NFR AC obligations; later design/runtime traceability pending | Every commitment has design and verification; citations/terms/diagram links consistent; user checks Prism PDF |
 
 The RP03 context sketch does not close C07/C11. Concept tables do not close C10/C12; numbered interactions do not close C09. Headings alone close nothing.
 
@@ -46,4 +46,12 @@ From RP04 onward maintain actual traceability rows: **FR → actor/BR → UC →
 
 Documentation states: pending/draft/reviewed/revision-needed. Implementation states: not-started/partial/implemented/verified with evidence. Documentation approval never implies implemented/verified. Report incomplete delivery honestly without deleting its agreed specification/design. Update this register when artifacts actually exist and are reviewed, not merely when a milestone is announced.
 
-RP04 artifacts: [review](../../report/research/rp04-functional-requirements.md), [canonical FR index](../requirements/functional/index.md), [current matrix](../../report/requirement-traceability.md) and [verification groups](../research/functional-verification-plan.md). D21 records functional approval; verification is not executed and diagrams/design remain open. RP05 adds [rubric](../domain/skill-catalog-and-rubric.md) and [synthetic cases](../research/rubric-calibration-cases.md); C05 semantic direction is accepted under D23; content publication/calibration remain open. C06 now has [RP06 review](../../report/research/rp06-quality-requirements.md) and [measurement contract](../research/quality-measurement-contract.md), approved as baseline under D25, not executed. RP07 adds [use-case contracts](../domain/use-case-contracts.md) and [full flows](../../report/research/rp07-use-cases.md), approved under D27; RP08 is paused.
+RP04 artifacts: [review](../../report/research/rp04-functional-requirements.md), [canonical FR index](../requirements/functional/index.md), [current matrix](../../report/requirement-traceability.md) and [verification groups](../research/functional-verification-plan.md). D21 records functional approval; verification is not executed and later design remains open. RP05 adds [rubric](../domain/skill-catalog-and-rubric.md) and [synthetic cases](../research/rubric-calibration-cases.md); C05 semantic direction is accepted under D23; content publication/calibration remain open. C06 has [RP06 review](../../report/research/rp06-quality-requirements.md) and [measurement contract](../research/quality-measurement-contract.md), approved as baseline under D25, not executed. RP07 adds [use-case contracts](../domain/use-case-contracts.md) and [full flows](../../report/research/rp07-use-cases.md), approved under D27. D28 resumes RP08; all 35 analysis models remain ready for compiled-report review under D30.
+
+
+## RP08 evidence, 2026-12-13
+
+[Compiled-report review guide](../../report/research/rp08-diagram-review.md), [element-level coverage](../../report/research/rp08-coverage.md), [lifecycle/domain contract](../domain/rp08-model-contracts.md) and [source ledger](../references/rp08-modeling-evidence.md). C08/C09/C10 are draft, not closed: 35 generated views do not replace human review or runtime verification. All 108 UC steps and 82 FR AC have model references; 42 NFR AC keep explicit unverified obligations, including those not expressible as diagrams. Full component/data/API/UI/test/deployment design is still required in later milestones.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../governance/activity-diagram-standard.md).

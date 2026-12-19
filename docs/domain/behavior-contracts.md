@@ -4,7 +4,7 @@ title: "Actors, terms and business rules for the complete development cycle"
 description: "RP03 ownership, interpretation boundaries and lifecycle effects before detailed requirements and design."
 tags: ["domain", "requirements", "RP03"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-09T16:55:09Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T08:33:30+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "reviewed"
@@ -95,3 +95,8 @@ These project rules are user-approved under D19, not mandated or efficacy-certif
 Accepted RP03 review cases: catalog operator attempts private access; user disputes a mapping; changed availability revises plan without skill progress; evidence edit/deletion arrives during inference. Each must map to actor/resource, BR and terms in later UC/diagram/design/test artifacts.
 
 FR/NFR acceptance text remains pending synchronization at RP04–RP06. Historical rubric/model remain examples until new catalog/model work. RP07–RP08 complete use-case/activity/sequence/domain diagrams; RP09–RP15 complete architecture, data/API/inference/UI and verification/deployment design. This contract does not claim those artifacts finished.
+
+
+## RP08 analysis projections
+
+[Lifecycle/domain models](rp08-model-contracts.md) apply these approved rules to 35 draft views. D28 resumes analysis; D29 details and every model remain pending individual user review. This link does not amend BR01–BR16 or approve new behavior.

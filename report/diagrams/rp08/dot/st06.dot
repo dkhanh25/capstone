@@ -1,0 +1,16 @@
+digraph ST06 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"D" [shape=box,style=rounded,label="draft"];
+"P" [shape=box,style=rounded,label="published"];
+"R" [shape=box,style=rounded,label="retired"];
+"K" [shape=note,label="Publish can actual review + fields hop le.\nSua definition tao draft cua version khac.\nRetired giu permitted historical refs.",fontsize=11,margin=".12,.10"];
+"I" -> "D" [arrowhead=vee];
+"D" -> "D" [arrowhead=vee,label="edit/review/publish failed /\ngiu draft + loi"];
+"D" -> "P" [arrowhead=vee,label="publish\n[ID/conditions/source/rationale/review\nvalid]"];
+"P" -> "P" [arrowhead=vee,label="request revision / tao\ndraft(v+1) khac"];
+"P" -> "R" [arrowhead=vee,label="retire [A02 duoc phep] / block\nnew selection"];
+"K" -> "P" [style=dashed,arrowhead=none,constraint=false];
+}

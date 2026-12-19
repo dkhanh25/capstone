@@ -19,3 +19,10 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .review-*
+
+# Optional documentation renderer dependencies and scratch previews.
+node_modules/
+.rp08-*
+
+# Reproducible source-only platform upload copy.
+/exports/prism-report/

@@ -4,7 +4,7 @@ title: "Tài liệu báo cáo đồ án"
 description: "Tài liệu báo cáo đồ án."
 tags: ["README.md"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:37:05+00:00"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -39,7 +39,7 @@ Khung chương đã có; không đồng nghĩa nội dung đã chốt hay sẵn 
 
 ## Review hiện tại
 
-[RP04](research/rp04-functional-requirements.md) đã duyệt với 15 FR trong scope, 1 không chọn và 82 AC. Các record chuẩn, bản VI đầy đủ trong main.tex và [traceability](requirement-traceability.md) cùng ngữ cảnh RP04; bản cũ ở [history](../docs/requirements/history/index.md). RP04 đã được người dùng duyệt theo D21; không đồng nghĩa implemented. RP05 ngữ nghĩa được duyệt theo D23; RP06 chất lượng đã duyệt baseline theo D25; RP07 ca sử dụng đã duyệt theo D27; RP08 tạm dừng để peer review.
+[RP04](research/rp04-functional-requirements.md) đã duyệt với 15 FR trong scope, 1 không chọn và 82 AC. Các record chuẩn, bản VI đầy đủ trong main.tex và [traceability](requirement-traceability.md) cùng ngữ cảnh RP04; bản cũ ở [history](../docs/requirements/history/index.md). RP04 đã được người dùng duyệt theo D21; không đồng nghĩa implemented. RP05 ngữ nghĩa được duyệt theo D23; RP06 chất lượng đã duyệt baseline theo D25; RP07 ca sử dụng đã duyệt theo D27; RP08 được mở lại theo D28; [35 diagram](research/rp08-diagram-review.md) sẵn sàng review qua bản compile theo D30.
 
 ## Theo dõi độ đầy đủ
 
@@ -56,4 +56,7 @@ Theo [D18](../docs/decisions/d18.md), requirement/design/diagram phải đủ ch
 Các FR/NFR cuối cùng chưa được tái chốt trong lượt lập kế hoạch. Phân biệt giả thuyết, đề xuất, quyết định và kết quả thật trong mọi chương.
 
 
-Current checkpoint: [RP07 approved use cases](research/rp07-use-cases.md); RP08 paused. Start peer review at [REVIEW.md](../REVIEW.md). main.tex uses four external PNGs in [images/use-cases](images/use-cases/index.md); upload these four files to Prism preserving relative paths. SVG alternatives and editable renderer/manifest are included. No report compilation performed.
+Current checkpoint: [RP07 approved use cases](research/rp07-use-cases.md); [RP08: 35 analysis diagrams ready for compiled-report review under D30](research/rp08-diagram-review.md). Start at [REVIEW.md](../REVIEW.md). main.tex uses four RP07 PNGs in [images/use-cases](images/use-cases/index.md) and 61 RP08 report PNGs in [images/rp08](images/rp08/index.md); upload both sets to Prism preserving relative paths and existing assets. SVG alternatives and editable sources are included. No report compilation performed.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../docs/governance/activity-diagram-standard.md).

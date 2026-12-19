@@ -4,7 +4,7 @@ title: "Ma trận truy vết yêu cầu chức năng"
 description: "Functional scope approved under D21; design, NFR and verification execution remain pending."
 tags: ["requirements", "RP04"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:19:41Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T08:33:30+00:00"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -170,3 +170,28 @@ All 82 included FR ACs are mapped below; FR14 remains excluded under SC01–SC03
 | FR16-AC04 | UC06-A06 |
 | FR16-AC05 | UC06-M02, UC06-A02 |
 | FR16-AC06 | UC06-A03 |
+
+
+## RP08 — Mô hình phân tích chờ review
+
+[Coverage từng phần tử](research/rp08-coverage.md) bổ sung 108 UC step → node/message/transition, 82 FR AC → step đã mô hình hóa và 42 NFR AC → constraint/verification obligation. [Worksheet](research/rp08-diagram-review.md) giữ trạng thái từng hình pending. Cột dưới đây là tài liệu draft, không là implementation evidence hay test pass; FR14/UC08b vẫn loại trừ.
+
+| FR | Activity / sequence / state / domain có liên quan | Review |
+| --- | --- | --- |
+| FR01 | AD01, AD10, AD11, SD01, SD10, SD11, ST09, DM01, DM04 | pending |
+| FR02 | AD02, AD07, SD02, SD07, ST01, DM01 | pending |
+| FR03 | AD02, AD05, SD02, SD05, ST06, DM01 | pending |
+| FR04 | AD03, AD04, AD11, SD03, SD04, SD11, ST05, ST09, DM02, DM04 | pending |
+| FR05 | AD04, SD04, ST03, ST04, ST05, DM02 | pending |
+| FR06 | AD05, AD07, SD05, SD07, ST03, ST04, ST05, DM02 | pending |
+| FR07 | AD05, SD05, ST05, DM03 | pending |
+| FR08 | AD06, AD07, SD06, SD07, ST02, ST03, DM03 | pending |
+| FR09 | AD07, SD07, ST02, ST03, ST05, DM03 | pending |
+| FR10 | AD06, AD07, SD06, SD07, DM03 | pending |
+| FR11 | AD03, AD07, SD03, SD07, ST09, DM02 | pending |
+| FR12 | AD02, AD06, SD02, SD06, ST09, DM01 | pending |
+| FR13 | AD07, AD09, SD07, SD09, ST07, ST08, DM04 | pending |
+| FR15 | AD08, SD08, ST06, DM01 | pending |
+| FR16 | AD07, SD07, ST01, ST02, ST07, DM03 | pending |
+
+Architecture/data/API/UI và test cases tiếp tục ở RP09–RP15; không coi traceability draft là hoàn thành toàn bộ design. Các AC gốc và workload/target không đổi.

@@ -1,0 +1,28 @@
+digraph DM03 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.65,ranksep=.7,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"Goal" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>Goal</B></TD></TR><TR><TD ALIGN="LEFT">one owner; context reference</TD></TR></TABLE>>];
+"Plan" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>PlanRevision</B></TD></TR><TR><TD ALIGN="LEFT">plan identity + version</TD></TR><TR><TD ALIGN="LEFT">basis: focus/context/review refs</TD></TR></TABLE>>];
+"Action" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>Action</B></TD></TR><TR><TD ALIGN="LEFT">one goal; logical identity</TD></TR><TR><TD ALIGN="LEFT">lifecycle: ST02</TD></TR></TABLE>>];
+"AR" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ActionRevision</B></TD></TR><TR><TD ALIGN="LEFT">task, reason, expected output</TD></TR><TR><TD ALIGN="LEFT">observable completion condition</TD></TR><TR><TD ALIGN="LEFT">origin + basis/version references</TD></TR></TABLE>>];
+"Proposal" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ActionProposal</B></TD></TR><TR><TD ALIGN="LEFT">immutable suggestion + origin</TD></TR><TR><TD ALIGN="LEFT">input scope; source refs/limits</TD></TR></TABLE>>];
+"Result" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ActivityResult</B></TD></TR><TR><TD ALIGN="LEFT">result note or evidence reference</TD></TR><TR><TD ALIGN="LEFT">reported attribution; time</TD></TR></TABLE>>];
+"Review" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>ReviewRecord</B></TD></TR><TR><TD ALIGN="LEFT">goal; draft or saved reflection</TD></TR><TR><TD ALIGN="LEFT">not-started/obstacle/context</TD></TR><TR><TD ALIGN="LEFT">keep/change reason + history</TD></TR></TABLE>>];
+"Feedback" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>UsefulnessFeedback</B></TD></TR><TR><TD ALIGN="LEFT">useful/not-useful; optional reason</TD></TR><TR><TD ALIGN="LEFT">owner revision/removal; not skill</TD></TR></TABLE>>];
+"Target" [shape=plain,label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8"><TR><TD BORDER="1"><B>WorkVersionReference</B></TD></TR><TR><TD ALIGN="LEFT">one owned suggestion/activity</TD></TR><TR><TD ALIGN="LEFT">identity + version; availability</TD></TR></TABLE>>];
+"K" [shape=note,label="Manual action khong can AI/gap.\nComplete can result; reopen giu history.\nFeedback ref: dung 1 ActionRevision XOR\nActionProposal; cung owner.",fontsize=11,margin=".12,.10"];
+"Goal" -> "Plan" [dir=none,label="has plan revisions",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Goal" -> "Action" [dir=none,label="owns work",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Action" -> "AR" [dir=none,label="has versions",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="1..*",labeldistance=1.9,labelangle=25];
+"Plan" -> "AR" [dir=none,label="includes {ordered}",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"AR" -> "Proposal" [dir=none,label="derived from when\napplicable",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..1",labeldistance=1.9,labelangle=25];
+"Action" -> "Result" [dir=none,label="reported results",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Goal" -> "Review" [dir=none,label="has reviews",taillabel="1",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Review" -> "Result" [dir=none,label="considers",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Plan" -> "Review" [dir=none,label="basis when applicable",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..*",labeldistance=1.9,labelangle=25];
+"Feedback" -> "Target" [dir=none,label="targets exactly one\nversion",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="1",labeldistance=1.9,labelangle=25];
+"K" -> "AR" [style=dashed,arrowhead=none,constraint=false];
+"Target" -> "AR" [dir=none,label="resolves action target",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..1",labeldistance=1.9,labelangle=25,constraint=false];
+"Target" -> "Proposal" [dir=none,label="resolves suggestion\ntarget",taillabel="0..*",labeldistance=1.9,labelangle=25,headlabel="0..1",labeldistance=1.9,labelangle=25,constraint=false];
+}

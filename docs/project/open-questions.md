@@ -4,7 +4,7 @@ title: "Open questions and next work"
 description: "Unresolved role, rubric, dataset and implementation choices with the next concrete work."
 tags: ["project"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:19:41Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T10:37:05+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -34,3 +34,13 @@ sources: [{"id": "D20", "resource": "/docs/decisions/d20.md", "title": "RP04 fun
 ## Next concrete output
 
 RP06 quality baseline is approved under [D25](../decisions/d25.md), including conditional later relaxation with retained implementation evidence and explicit change records. [RP07](../../report/research/rp07-use-cases.md) now specifies twelve UC families and four diagram views, with all included FR ACs mapped to steps. Review branch/rejoin/outcome and actor scope; then develop RP08 dynamic/domain models. Content publication, actual provider/budget/reviewer/participant/deployment choices and measured outcomes remain open at their design/evaluation checkpoints.
+
+
+## RP08 individual review, 2026-12-13
+
+Under [D28](../decisions/d28.md) the historical pause is lifted. [D29](../decisions/d29.md) proposes Q1 action resume/reopen destinations, Q2 suppressed delivery representation, Q3 timeout as a failure reason and Q4 conceptual scope/version/cardinalities. All 35 [analysis views](../../report/research/rp08-diagram-review.md) remain pending compiled-report review under D30. No approved FR/NFR text or threshold is changed. D30 delegates these choices for the complete report; there is no separate advance approval gate before platform review. Revisit concrete issues from that review before RP09; later architecture/API/storage/evaluation choices remain open.
+
+
+RP08 review update (D30): named vertical swimlanes and complete main.tex output are prepared before the user compiles on the platform. No advance per-diagram/Q1–Q4 gate; later RPs retain paired review. [Drawing standard](../governance/activity-diagram-standard.md).
+
+Current checkpoint: [RP09 pair review](../../report/research/rp09-architecture.md). Apply [D31](../decisions/d31.md#reminder-and-re-entry) at architecture and dependency sign-off to reopen C09.

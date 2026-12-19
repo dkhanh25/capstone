@@ -1,5 +1,5 @@
 % Báo cáo đồ án — một nguồn hoàn chỉnh dùng trên Prism; phát triển theo từng milestone.
-% Dán tệp UTF-8 vào main.tex trong Prism và upload bốn PNG ở images/use-cases/. Logo/tài liệu tham khảo nằm trong tệp.
+% Prism: các ảnh RP08 và RP07 nằm trong images/; xem PRISM-README.md hoặc gói exports/prism-report.
 % Các thông tin cần xác nhận trước khi nộp được gom ở phần THÔNG TIN BÌA.
 % Khung nội dung hoàn chỉnh; kế hoạch thực hiện ở report/execution-plan.md, không phải tài liệu tham khảo học thuật.
 
@@ -1336,84 +1336,635 @@ UC11-E01 & M02/M04: Condition không quan sát được, target sai quyền ho�
 
 Ca sử dụng được truy vết tới các điều kiện FR ngay tại từng bước; NFR cung cấp điều kiện đo xuyên luồng. Các bảng chưa xác định API, cơ chế xác thực, schema/transaction, queue hoặc provider. Activity, sequence và state/domain tiếp tục làm rõ động học ở phần phân tích tiếp theo; mô tả luồng không chứng minh đã hiện thực hoặc kiểm thử.
 
-\subsection{Sơ đồ hoạt động}
+% RP08: report-ready output for platform compilation and review under D30.
+\subsection{Sơ đồ hoạt động}\label{sec:rp08-activity}
+Activity mô tả sự điều phối hành động qua các luồng điều khiển; partition nhóm những node có đặc điểm chung, được dùng ở đây để chỉ rõ trách nhiệm người dùng, nền tảng và dịch vụ bên ngoài. Ký pháp hoạt động và swimlane được tham khảo từ Eclipse UML2 và hướng dẫn Visual Paradigm\cite{eclipse-uml-activity,eclipse-uml-partition,vp-activity}. Nhóm dùng tên hành động tiếng Việt đầy đủ và luồng chính từ trên xuống; đường quay lại đi ở phía ngoài để phân biệt với tiến trình bình thường.
+
+Mỗi hình có mã, tên nghiệp vụ và tiêu đề cột trách nhiệm. Decision dùng câu hỏi với guard trong ngoặc vuông; merge chỉ hợp các nhánh thay thế, không đồng bộ công việc song song. Điểm đầu là chấm đặc; bullseye kết thúc lần thực hiện. Các nhánh thiếu căn cứ, lỗi xử lý, thay đổi quyền và xóa đều có kết quả rõ, không bị ép sang nhánh thành công.
+
+Hoạt động dài được trình bày thành các phần liên tiếp, giữ cùng tiêu đề và swimlane để đọc trên trang A4. Vòng tròn Cxx ở cuối và đầu phần liền kề đánh dấu cùng một đường điều khiển; đó là quy ước nối hình của báo cáo, không phải hành động hay trạng thái UML mới. Các phần không cắt ngang node hoặc guard; ký hiệu kết thúc có thể lặp ở các nhánh kết thúc tương đương.
+
+\clearpage
+\paragraph{AD01 -- Truy cập và khôi phục tài khoản} Phân biệt đăng ký, đăng nhập và khôi phục quyền kiểm soát tài khoản. Chỉ thông tin hợp lệ mới mở không gian riêng; các nhánh hủy, lỗi, thử lại và đăng xuất có kết thúc rõ. Phạm vi: UC00; FR01.
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[
-  activity/.style={draw,rounded corners,align=center,text width=5.7cm,minimum height=8mm,font=\small},
-  outcome/.style={activity,text width=3.6cm},
-  link/.style={-{Stealth},semithick},
-  node distance=7mm and 10mm
-]
-\node[activity] (select) {Chọn tiêu chí và phiên bản minh chứng};
-\node[activity,below=of select] (map) {Gọi mô hình và kiểm tra gợi ý};
-\node[activity,below=of map] (review) {Rà soát gợi ý, xem nhận định và lưu bước tiếp theo};
-\node[outcome,right=of map] (failure) {Giữ minh chứng, báo lỗi và cho thử lại};
-\node[activity,below=of review] (compare) {Mở lại hành động hoặc đối chiếu sau khi bổ sung minh chứng};
-\draw[link] (select) -- (map);
-\draw[link] (map) -- (review);
-\draw[link] (map) -- node[above,font=\scriptsize]{Lỗi} (failure);
-\draw[link] (review) -- (compare);
-\end{tikzpicture}
-\caption{Luồng đề xuất từ minh chứng đến hành động và đối chiếu lại}
-\label{fig:prototype-activity}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad01-activity-p01.png}
+\caption{AD01 -- Truy cập và khôi phục tài khoản (phần 1/3)}
+\label{fig:rp08-ad01}
 \end{figure}
-\subsection{Sơ đồ trình tự và tương tác mức hệ thống}
-\begin{enumerate}
-\item Người dùng gửi mã tiêu chí và chọn phiên bản minh chứng. Ứng dụng kiểm tra quyền, ghim phiên bản và chỉ gửi các đoạn cần thiết.
-\item Endpoint mô hình trả gợi ý có mã đoạn và trích dẫn. Ứng dụng kiểm tra dữ liệu trả về và kiểm tra lại phiên bản trước khi hiển thị gợi ý.
-\item Người dùng xác nhận, sửa hoặc từ chối. Ứng dụng lưu quyết định cùng nguồn gốc, trình bày nhận định theo tiêu chí và cho lưu một hành động với đầu ra có thể quan sát.
-\item Nếu nguồn thay đổi trong lúc suy luận, kết quả cũ không được hiển thị như kết quả hiện hành. Nếu chạy thành công nhưng thiếu căn cứ, ứng dụng hiển thị điều chưa biết. Nếu yêu cầu thất bại hoặc toàn bộ gợi ý không hợp lệ, ứng dụng hiển thị lỗi suy luận.
-\end{enumerate}
-\subsection{Mô hình miền và quan hệ}
-\label{sec:modeling}
-% RP08: bổ sung sơ đồ khái niệm, cardinality và invariants; tách khỏi lược đồ vật lý.
-\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
-\toprule
-\textbf{Khái niệm} & \textbf{Quan hệ và dữ liệu cần truy vết}\\
-\midrule
-Không gian người dùng & Sở hữu minh chứng, nhận định và hành động. Mục tiêu liên kết tiêu chí phù hợp; giới hạn catalog và cấu trúc mục tiêu cần được đặc tả.\\
-Phiên bản minh chứng & Gắn với một chủ sở hữu và một minh chứng. Lần suy luận tham chiếu đúng phiên bản và đoạn nguồn.\\
-Lần suy luận và gợi ý & Ghim đầu vào và cấu hình. Một gợi ý trỏ tới tiêu chí và đoạn nguồn. Quyết định của người dùng lưu riêng với gợi ý.\\
-Nhận định và khoảng trống & Gắn với tiêu chí, căn cứ và phương pháp. Kết quả cũ được đánh dấu theo phiên bản. Khi xóa nguồn, nội dung phụ thuộc không còn truy cập được.\\
-Hành động tiếp theo & Gắn với một tiêu chí chưa giải quyết và một đầu ra dự kiến. Người dùng có thể mở lại và chỉnh sửa.\\
-\bottomrule
-\end{tabularx}
 
-Bảng hiện tại là bản nháp khái niệm. Mô hình đầy đủ, quan hệ và ràng buộc cần được chốt trước khi lựa chọn lược đồ lưu trữ và hiện thực.
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p02.png}
+\caption{AD01 -- Truy cập và khôi phục tài khoản (phần 2/3)}
+\label{fig:rp08-ad01-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p03.png}
+\caption{AD01 -- Truy cập và khôi phục tài khoản (phần 3/3)}
+\label{fig:rp08-ad01-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí} Người dùng xác định kết quả mong muốn và bối cảnh, chọn tiêu chí đã công bố hoặc tiêu chí cá nhân. Khi bộ tiêu chí chưa phủ mục tiêu, hệ thống nêu giới hạn và vẫn cho làm thủ công; cập nhật, lưu trữ và xóa giữ đúng vòng đời dữ liệu. Phạm vi: UC01, UC11; FR02, FR03, FR12.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad02-activity-p01.png}
+\caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 1/3)}
+\label{fig:rp08-ad02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p02.png}
+\caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 2/3)}
+\label{fig:rp08-ad02-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p03.png}
+\caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 3/3)}
+\label{fig:rp08-ad02-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài} Minh chứng, ghi chú, tự phản ánh và ý kiến bên ngoài do người dùng thuật lại được giữ đúng loại nguồn. Lưu nội dung không tự nâng mức kỹ năng; việc chọn phiên bản để phân tích và yêu cầu xóa là những lựa chọn có kiểm tra quyền riêng. Phạm vi: UC02, UC10; FR04, FR11.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad03-activity-p01.png}
+\caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 1/3)}
+\label{fig:rp08-ad03}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p02.png}
+\caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 2/3)}
+\label{fig:rp08-ad03-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p03.png}
+\caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 3/3)}
+\label{fig:rp08-ad03-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD04 -- Đối sánh minh chứng và rà soát đề xuất} Người dùng chủ động yêu cầu đối sánh. Hệ thống kiểm tra quyền và giới hạn trước khi gửi dữ liệu, kiểm tra đầu ra và nguồn sau suy luận, rồi giữ quyết định của người dùng tách đề xuất gốc. Lỗi xử lý khác với không có liên kết phù hợp và khác với nguồn đã mất hiệu lực. Phạm vi: UC03; FR04, FR05.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad04-activity-p01.png}
+\caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 1/4)}
+\label{fig:rp08-ad04}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p02.png}
+\caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 2/4)}
+\label{fig:rp08-ad04-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p03.png}
+\caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 3/4)}
+\label{fig:rp08-ad04-p03}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p04.png}
+\caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 4/4)}
+\label{fig:rp08-ad04-p04}
+\end{figure}
+
+\clearpage
+\paragraph{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên} Nhận định được lập theo điều kiện quan sát của tiêu chí trên các phiên bản đầu vào xác định. Luồng mở nhận định cũ không bắt chạy AI lại; thiếu tiêu chí, thiếu căn cứ hiện hành hoặc lỗi được nêu rõ trước khi chọn ưu tiên hay ghi phản biện. Phạm vi: UC03, UC04; FR03, FR06, FR07.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad05-activity-p01.png}
+\caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 1/3)}
+\label{fig:rp08-ad05}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p02.png}
+\caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 2/3)}
+\label{fig:rp08-ad05-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p03.png}
+\caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 3/3)}
+\label{fig:rp08-ad05-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi} Kế hoạch có thể được nhập thủ công hoặc phát triển từ gợi ý. Người dùng xem việc làm, đầu ra và phần thay đổi trước khi giữ hoặc sửa kế hoạch; lỗi giữ công việc đang làm. Phản hồi về phiên bản đã có là một thao tác độc lập và không bắt tạo kế hoạch mới. Phạm vi: UC05; FR08, FR10, FR12.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad06-activity-p01.png}
+\caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 1/5)}
+\label{fig:rp08-ad06}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p02.png}
+\caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 2/5)}
+\label{fig:rp08-ad06-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p03.png}
+\caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 3/5)}
+\label{fig:rp08-ad06-p03}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p04.png}
+\caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 4/5)}
+\label{fig:rp08-ad06-p04}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p05.png}
+\caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 5/5)}
+\label{fig:rp08-ad06-p05}
+\end{figure}
+
+\clearpage
+\paragraph{AD07 -- Rà soát quá trình và tiếp tục mục tiêu} Khi quay lại, người dùng có thể tiếp tục từ công việc đã lưu bằng một bản rà soát ngắn, kể cả khi chưa có minh chứng mới. Giữ kế hoạch, chỉnh sửa, đánh giá lại, so sánh hoặc đổi trạng thái mục tiêu là các lựa chọn riêng; sự quay lại không tự chứng minh tăng năng lực. Phạm vi: UC06; FR02, FR06, FR08, FR09, FR10, FR11, FR13, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad07-activity-p01.png}
+\caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 1/3)}
+\label{fig:rp08-ad07}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p02.png}
+\caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 2/3)}
+\label{fig:rp08-ad07-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p03.png}
+\caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 3/3)}
+\label{fig:rp08-ad07-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí} Người vận hành chỉ quản lý bộ tiêu chí, không được mở hồ sơ riêng tư. Công bố đòi hỏi định danh, điều kiện, nguồn và rà soát nội dung thực tế; phiên bản đã công bố giữ nguyên ý nghĩa, còn ngừng lựa chọn mới không xóa lịch sử được phép. Phạm vi: UC07; FR15.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad08-activity-p01.png}
+\caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 1/3)}
+\label{fig:rp08-ad08}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p02.png}
+\caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 2/3)}
+\label{fig:rp08-ad08-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p03.png}
+\caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 3/3)}
+\label{fig:rp08-ad08-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD09 -- Thiết lập và gửi lời nhắc rà soát} Mốc rà soát trong ứng dụng độc lập với email mặc định tắt. Khi đến hạn, quyền, mục tiêu, lịch và sự đồng ý được kiểm tra lại; dịch vụ email trả trạng thái bàn giao để hệ thống ghi nhận, đối soát và tránh gửi trùng. Mở lời nhắc đưa về đúng công việc còn được phép. Phạm vi: UC08a; FR13.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad09-activity-p01.png}
+\caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 1/4)}
+\label{fig:rp08-ad09}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p02.png}
+\caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 2/4)}
+\label{fig:rp08-ad09-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p03.png}
+\caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 3/4)}
+\label{fig:rp08-ad09-p03}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p04.png}
+\caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 4/4)}
+\label{fig:rp08-ad09-p04}
+\end{figure}
+
+\clearpage
+\paragraph{AD10 -- Xuất và tải dữ liệu cá nhân} Xuất dữ liệu và tải tệp là hai thời điểm kiểm tra quyền riêng. Nội dung xuất có cấu trúc và bản tóm tắt, có thời hạn; nguồn thay đổi, xóa hoặc mất quyền không được làm lộ tệp cũ. Phạm vi: UC09; FR01.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad10-activity-p01.png}
+\caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 1/3)}
+\label{fig:rp08-ad10}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p02.png}
+\caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 2/3)}
+\label{fig:rp08-ad10-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p03.png}
+\caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 3/3)}
+\label{fig:rp08-ad10-p03}
+\end{figure}
+
+\clearpage
+\paragraph{AD11 -- Xóa dữ liệu và kiểm soát khôi phục} Xác nhận xóa chặn truy cập ngay trước khi dọn nội dung hoạt động, nội dung suy ra và tệp xuất. Nhánh khôi phục là sự kiện vận hành có thể phát sinh về sau, không phải bước người dùng buộc phải làm sau xóa; dấu xóa phải được áp lại trước khi mở dữ liệu. Phạm vi: UC09; FR01, FR04.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad11-activity-p01.png}
+\caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 1/3)}
+\label{fig:rp08-ad11}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p02.png}
+\caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 2/3)}
+\label{fig:rp08-ad11-p02}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p03.png}
+\caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 3/3)}
+\label{fig:rp08-ad11-p03}
+\end{figure}
+
+\subsection{Sơ đồ trình tự mức phân tích}\label{sec:rp08-sequence}
+Các sơ đồ SD01--SD11 ghi lại tương tác quan sát được ở mức phân tích. Sơ đồ trình tự thiết kế sẽ cụ thể hóa vai trò của giao diện, backend, lưu trữ và dịch vụ phụ thuộc theo các hợp đồng đã chốt của từng luồng.
+Interaction mô tả trao đổi thông tin giữa các lifeline; sequence biểu diễn thứ tự message và fragment điều kiện. Nhóm dùng system sequence để giữ nền tảng là một hộp đen trước khi chọn thành phần kiến trúc\cite{eclipse-uml-interaction,vp-sequence}. Người dùng hoặc người vận hành tương tác với nền tảng; dịch vụ suy luận và email chỉ xuất hiện ở luồng có sử dụng tương ứng. Mũi tên liền tô đặc là call, mũi tên hở liền là handoff bất đồng bộ, nét đứt là reply; self-message biểu diễn trách nhiệm của hệ thống.
+
+Fragment alt chọn một operand, opt là lựa chọn có thể bỏ qua; ref gọi đúng một interaction đã đặt tên. Các self-message không mặc định có service, database, queue hoặc worker riêng. Quyền, phiên bản và thời hạn được kiểm tra trước khi lưu kết quả, bàn giao email hoặc tải dữ liệu. Lỗi kết thúc trong nhánh lỗi hoặc phục hồi đã nêu; không tự đi tiếp sang lưu thành công. Các tương tác theo component sẽ được thiết kế cùng kiến trúc.
+
+\clearpage
+\paragraph{SD01 -- Truy cập và khôi phục tài khoản} Tương tác xác định khi nào thông tin truy cập hoặc bằng chứng khôi phục được kiểm tra và khi nào phiên truy cập mới được mở hoặc thu hồi. Phạm vi: UC00; FR01.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd01-sequence.png}
+\caption{SD01 -- Truy cập và khôi phục tài khoản}
+\label{fig:rp08-sd01}
+\end{figure}
+
+\clearpage
+\paragraph{SD02 -- Thiết lập mục tiêu và tiêu chí} Tương tác tách thay đổi mục tiêu, lựa chọn phiên bản tiêu chí và quản lý tiêu chí cá nhân; bản nháp và dữ liệu đã lưu được bảo toàn khi có lỗi. Phạm vi: UC01, UC11; FR02, FR03, FR12.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd02-sequence.png}
+\caption{SD02 -- Thiết lập mục tiêu và tiêu chí}
+\label{fig:rp08-sd02}
+\end{figure}
+
+\clearpage
+\paragraph{SD03 -- Lưu và chọn nội dung cá nhân} Tương tác ghi nguồn và phiên bản của nội dung trước khi chọn phân tích; tự phản ánh và ý kiến được thuật lại không trở thành nhận xét đã được xác minh từ bên ngoài. Phạm vi: UC02, UC10; FR04, FR11.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd03-sequence.png}
+\caption{SD03 -- Lưu và chọn nội dung cá nhân}
+\label{fig:rp08-sd03}
+\end{figure}
+
+\clearpage
+\paragraph{SD04 -- Đối sánh và rà soát đề xuất} Tương tác với dịch vụ suy luận chỉ dùng đầu vào đã chọn và được phép. Kiểm tra cấu trúc, trích dẫn, thời hạn, quyền và phiên bản diễn ra trước khi lưu đề xuất; quyết định của người dùng được lưu riêng. Phạm vi: UC03; FR04, FR05.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd04-sequence.png}
+\caption{SD04 -- Đối sánh và rà soát đề xuất}
+\label{fig:rp08-sd04}
+\end{figure}
+
+\clearpage
+\paragraph{SD05 -- Nhận định, khoảng trống và ưu tiên} Tương tác phân biệt yêu cầu nhận định, mở khoảng trống, thiếu tiêu chí và kết quả insufficient hợp lệ. Việc chọn ưu tiên hoặc ghi phản biện không làm thay đổi căn cứ gốc. Phạm vi: UC03, UC04; FR03, FR06, FR07.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd05-sequence.png}
+\caption{SD05 -- Nhận định, khoảng trống và ưu tiên}
+\label{fig:rp08-sd05}
+\end{figure}
+
+\clearpage
+\paragraph{SD06 -- Lập kế hoạch và ghi phản hồi} Tương tác lập kế hoạch thủ công hoặc qua suy luận có kiểm tra, sau đó hiển thị thay đổi cho người dùng quyết định. Chỉ thay đổi được lưu hợp lệ mới trở thành phiên bản kế hoạch; phản hồi tùy chọn gắn đúng phiên bản. Phạm vi: UC05; FR08, FR10, FR12.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd06-sequence.png}
+\caption{SD06 -- Lập kế hoạch và ghi phản hồi}
+\label{fig:rp08-sd06}
+\end{figure}
+
+\clearpage
+\paragraph{SD07 -- Rà soát và tiếp tục mục tiêu} Tương tác quay lại khôi phục công việc được phép, nhận rà soát ngắn và phân nhánh theo lựa chọn. So sánh các nhận định đã có không mặc định gọi mô hình; thay đổi phương pháp phải được thông báo. Phạm vi: UC06; FR02, FR06, FR08, FR09, FR10, FR11, FR13, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd07-sequence.png}
+\caption{SD07 -- Rà soát và tiếp tục mục tiêu}
+\label{fig:rp08-sd07}
+\end{figure}
+
+\clearpage
+\paragraph{SD08 -- Công bố phiên bản tiêu chí} Tương tác công bố hoặc ngừng lựa chọn phiên bản chỉ dành cho quyền vận hành bộ tiêu chí. Yêu cầu thiếu dữ liệu hoặc chưa có rà soát thực tế không đi tiếp sang công bố. Phạm vi: UC07; FR15.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd08-sequence.png}
+\caption{SD08 -- Công bố phiên bản tiêu chí}
+\label{fig:rp08-sd08}
+\end{figure}
+
+\clearpage
+\paragraph{SD09 -- Nhắc rà soát và quay lại công việc} Tương tác tách thời điểm đặt lịch, kiểm tra lúc đến hạn, bàn giao cho email và mở đường quay lại. Trạng thái chưa rõ được đối soát trước khi thử gửi lại, còn đăng nhập không tự hoàn thành công việc. Phạm vi: UC08a; FR13.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd09-sequence.png}
+\caption{SD09 -- Nhắc rà soát và quay lại công việc}
+\label{fig:rp08-sd09}
+\end{figure}
+
+\clearpage
+\paragraph{SD10 -- Xuất và tải dữ liệu cá nhân} Tương tác cố định phạm vi xuất được phép, tạo tệp, cung cấp đường tải và kiểm tra lại khi tải. Nhánh không có quyền kết thúc trước khi tạo hoặc trả nội dung riêng tư. Phạm vi: UC09; FR01.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd10-sequence.png}
+\caption{SD10 -- Xuất và tải dữ liệu cá nhân}
+\label{fig:rp08-sd10}
+\end{figure}
+
+\clearpage
+\paragraph{SD11 -- Xóa dữ liệu và kiểm soát khôi phục} Tương tác xóa tách xác nhận, chặn truy cập, dọn nội dung và khả năng khôi phục về sau. Lỗi dọn dữ liệu không khôi phục quyền đã bị chặn; chỉ mở lại dịch vụ sau kiểm tra quyền, dấu xóa và tính hiện hành. Phạm vi: UC09; FR01, FR04.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/sd11-sequence.png}
+\caption{SD11 -- Xóa dữ liệu và kiểm soát khôi phục}
+\label{fig:rp08-sd11}
+\end{figure}
+
+\subsection{Sơ đồ trạng thái và vòng đời}\label{sec:rp08-state}
+Transition nối source và target, có thể kèm event, guard và effect; state machine kiểm tra thay đổi trạng thái theo sự kiện thay vì suy ra từ thứ tự màn hình\cite{eclipse-uml-transition,vp-state}. Nhãn đọc theo dạng event [guard] / effect. Initial pseudostate có một cạnh ra vô điều kiện; việc tạo đối tượng hoặc tiếp nhận yêu cầu thuộc tiền điều kiện của vòng đời. Đối tượng có thể mở lại không bắt buộc có final; composite Open chỉ nhóm các trạng thái hành động chưa kết thúc, không tạo thêm trạng thái giao diện.
+
+Nhóm tách trạng thái chạy suy luận, tính hiện hành của nhận định và mức hỗ trợ tiêu chí. Supported/partial/insufficient/conflicting không phải các giai đoạn phải đi qua. Thay đổi thời gian có thể dành cho mục tiêu không tự thay đổi căn cứ kỹ năng; hoàn thành công việc hoặc mở lời nhắc cũng không tự tạo kết luận mastery. Các vòng đời sau giữ rõ lựa chọn tiếp tục, mở lại, quá hạn và ngừng bàn giao, với lịch sử cần thiết để giải thích thay đổi.
+
+\clearpage
+\paragraph{ST01 -- Vòng đời mục tiêu} Mục tiêu có các trạng thái active, paused và closed. Người dùng có thể mở lại mục tiêu đóng; tạm dừng hoặc đóng ngừng nhắc đang hoạt động và không tạo kết luận suy giảm kỹ năng. Phạm vi: UC01, UC06; FR02, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st01-state.png}
+\caption{ST01 -- Vòng đời mục tiêu}
+\label{fig:rp08-st01}
+\end{figure}
+
+\clearpage
+\paragraph{ST02 -- Vòng đời hành động và lịch sử kết quả} Hành động có các trạng thái planned, in\_progress, blocked, paused, completed và skipped. Hoàn thành cần ghi chú kết quả hoặc tham chiếu được phép; mở lại về planned và giữ lịch sử, còn tiếp tục từ paused khôi phục trạng thái trước khi tạm dừng sau kiểm tra bối cảnh. Phạm vi: UC05, UC06; FR08, FR09, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st02-state.png}
+\caption{ST02 -- Vòng đời hành động và lịch sử kết quả}
+\label{fig:rp08-st02}
+\end{figure}
+
+\clearpage
+\paragraph{ST03 -- Vòng đời lần suy luận} Lần suy luận tồn tại sau khi được tiếp nhận hợp lệ, rồi kết thúc ở succeeded, failed hoặc canceled. Quá hạn hiển thị nguyên nhân timed\_out của failed; thử lại sau kết thúc tạo danh tính mới và kết quả đến muộn không làm sống lại lần cũ. Phạm vi: UC03, UC05, UC06; FR05, FR06, FR08, FR09.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st03-state.png}
+\caption{ST03 -- Vòng đời lần suy luận}
+\label{fig:rp08-st03}
+\end{figure}
+
+\clearpage
+\paragraph{ST04 -- Quyết định rà soát đề xuất} Trạng thái quyết định mới nhất của người dùng được tách khỏi đề xuất gốc: unreviewed, confirmed, corrected hoặc rejected. Mỗi quyết định hợp lệ thêm một phiên bản lịch sử; chỉ mở hoặc hủy giao diện rà soát không đổi trạng thái. Phạm vi: UC03; FR05, FR06.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st04-state.png}
+\caption{ST04 -- Quyết định rà soát đề xuất}
+\label{fig:rp08-st04}
+\end{figure}
+
+\clearpage
+\paragraph{ST05 -- Tính hiện hành của nhận định} Tính hiện hành gồm current, stale, historical và redacted, độc lập với mức hỗ trợ tiêu chí. Thay đổi căn cứ không tự làm kết quả cũ hiện hành trở lại; đánh giá lại tạo nhận định mới và nội dung đã che vì xóa không được khôi phục từ đầu ra cũ. Phạm vi: UC03, UC04, UC06, UC09; FR04, FR05, FR06, FR07, FR09.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st05-state.png}
+\caption{ST05 -- Tính hiện hành của nhận định}
+\label{fig:rp08-st05}
+\end{figure}
+
+\clearpage
+\paragraph{ST06 -- Vòng đời phiên bản tiêu chí} Phiên bản tiêu chí đi từ draft đến published rồi có thể retired. Rà soát thực tế và trường bắt buộc là điều kiện công bố; sửa nội dung đã công bố tạo bản nháp phiên bản khác thay vì ghi đè ý nghĩa cũ. Phạm vi: UC07; FR03, FR15.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st06-state.png}
+\caption{ST06 -- Vòng đời phiên bản tiêu chí}
+\label{fig:rp08-st06}
+\end{figure}
+
+\clearpage
+\paragraph{ST07 -- Trạng thái mốc rà soát} Trạng thái enabled, paused hoặc disabled của mốc rà soát được tách khỏi lựa chọn email. Đổi lịch thay công việc chờ theo lịch mới; mục tiêu không còn hoạt động vẫn phải bị chặn ở bước gửi. Phạm vi: UC08a, UC06; FR13, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st07-state.png}
+\caption{ST07 -- Trạng thái mốc rà soát}
+\label{fig:rp08-st07}
+\end{figure}
+
+\clearpage
+\paragraph{ST08 -- Trạng thái bàn giao lời nhắc} Một lần nhắc theo lịch có danh tính logic chung cho các lần thử bàn giao. Pending có thể thành submitted, failed, unknown hoặc bị ngừng trước bàn giao; unknown phải được đối soát và submitted chỉ xác nhận nhà cung cấp đã nhận yêu cầu. Phạm vi: UC08a; FR13.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st08-state.png}
+\caption{ST08 -- Trạng thái bàn giao lời nhắc}
+\label{fig:rp08-st08}
+\end{figure}
+
+\clearpage
+\paragraph{ST09 -- Vòng đời nội dung sau yêu cầu xóa} Nội dung đi từ được phép truy cập sang chặn truy cập, dọn nội dung hoạt động và chỉ còn dấu lịch sử không chứa nội dung. Xác nhận xóa không đảo ngược vì dọn lỗi; phục hồi từ bản sao lưu phải giữ nguyên ràng buộc xóa. Phạm vi: UC09, UC02, UC10, UC11; FR01, FR04, FR11, FR12.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/st09-state.png}
+\caption{ST09 -- Vòng đời nội dung sau yêu cầu xóa}
+\label{fig:rp08-st09}
+\end{figure}
+
+\subsection{Mô hình miền và quan hệ}\label{sec:modeling}
+Association diễn tả liên kết giữa đối tượng có kiểu; ở góc nhìn khái niệm, class diagram mô tả nghiệp vụ và multiplicity trước khi chọn lược đồ vật lý\cite{eclipse-uml-association,vp-class}. Bội số ở một đầu đếm số đối tượng tại đầu đó với một đối tượng ở đầu đối diện: 1 là đúng một, 0..1 là tùy chọn một, 0..* là không hoặc nhiều, 1..* là ít nhất một. Association không mũi tên không áp đặt hướng truy cập; tam giác rỗng hướng về khái niệm tổng quát, tên in nghiêng biểu diễn khái niệm trừu tượng.
+
+Bốn view chia theo nội dung đọc nhưng giữ cùng danh tính Goal/Owner và các tham chiếu phiên bản. Chúng chưa chọn bảng, khóa vật lý, ORM hoặc sản phẩm feature store. Mỗi thao tác cố định phạm vi đầu vào riêng; quyết định người dùng tách đề xuất và chỉ tham gia thao tác sau khi được chọn. Phiên bản tiêu chí đã công bố không bị ghi đè ý nghĩa; dấu lịch sử sau xóa không giữ nội dung đã xóa. Kế hoạch thủ công vẫn hợp lệ khi chưa có nhận định hoặc khoảng trống hiện hành.
+
+\clearpage
+\paragraph{DM01 -- Mục tiêu, tiêu chí và nguồn tham khảo} Mô hình phân biệt người sở hữu, mục tiêu và các phiên bản, lựa chọn tiêu chí, tiêu chí chung hoặc cá nhân, nguồn và bản rà soát nội dung. Phiên bản chung được công bố cần ít nhất một nguồn và rà soát thực tế; tiêu chí cá nhân không tự tương đương tiêu chí chung. Phạm vi: UC01, UC07, UC11; FR01, FR02, FR03, FR12, FR15.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/dm01-domain.png}
+\caption{DM01 -- Mục tiêu, tiêu chí và nguồn tham khảo}
+\label{fig:rp08-dm01}
+\end{figure}
+
+\clearpage
+\paragraph{DM02 -- Minh chứng, suy luận và nhận định} Mô hình nối minh chứng, phiên bản và vị trí trích dẫn với phạm vi đầu vào bất biến của từng thao tác, lần suy luận, đề xuất, quyết định và nhận định theo tiêu chí. Sửa đề xuất lưu tham chiếu hiệu chỉnh riêng; xóa có thể giữ dấu nhận dạng được phép nhưng không giữ nội dung đã xóa. Phạm vi: UC02, UC03, UC10; FR04, FR05, FR06, FR11.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/dm02-domain.png}
+\caption{DM02 -- Minh chứng, suy luận và nhận định}
+\label{fig:rp08-dm02}
+\end{figure}
+
+\clearpage
+\paragraph{DM03 -- Kế hoạch, kết quả, rà soát và phản hồi} Mô hình nối mục tiêu với kế hoạch, phiên bản hành động, kết quả, rà soát và phản hồi. Một kế hoạch có thể dựa trên nhiều lần rà soát; mỗi phản hồi trỏ đúng một phiên bản hành động hoặc đề xuất của cùng người sở hữu. Phạm vi: UC04, UC05, UC06; FR07, FR08, FR09, FR10, FR16.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/dm03-domain.png}
+\caption{DM03 -- Kế hoạch, kết quả, rà soát và phản hồi}
+\label{fig:rp08-dm03}
+\end{figure}
+
+\clearpage
+\paragraph{DM04 -- Lời nhắc, xuất dữ liệu và vòng đời xóa} Mô hình tách mốc rà soát, đối tượng được nhắc, lần nhắc logic và các lần bàn giao, tệp xuất, dấu xóa và bản sao lưu. Quan hệ chỉ mô tả nghiệp vụ: không mặc định chọn bảng dữ liệu, khóa vật lý hoặc cơ chế khôi phục. Phạm vi: UC08a, UC09; FR01, FR04, FR13.
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/dm04-domain.png}
+\caption{DM04 -- Lời nhắc, xuất dữ liệu và vòng đời xóa}
+\label{fig:rp08-dm04}
+\end{figure}
+
+\paragraph{Ràng buộc xuyên mô hình và kiểm chứng.}
+Mọi tham chiếu riêng tư phải thuộc người dùng được phép. Đề xuất chưa rà soát giữ nhãn tạm thời; liên kết bị từ chối không trở thành căn cứ đã xác nhận. Thiếu minh chứng có thể tạo nhận định insufficient hợp lệ khi tiêu chí dùng được; thiếu tiêu chí phù hợp phải được nêu như giới hạn phạm vi và cho làm thủ công. Lỗi suy luận là kết quả xử lý khác với hai trường hợp này.
+
+Kết quả suy luận thành công vẫn phải kiểm tra quyền và tính hiện hành. Đánh giá lại tạo nhận định mới với đầu vào và phương pháp rõ, không làm mới ngầm kết quả cũ. Phản hồi gắn đúng một phiên bản hành động hoặc đề xuất của cùng người sở hữu; hoàn thành công việc cần kết quả được ghi nhận nhưng chưa chứng minh tăng năng lực.
+
+Email mặc định tắt, còn mốc rà soát trong ứng dụng vẫn dùng độc lập. Submitted chỉ xác nhận bàn giao, unknown cần đối soát trước thử lại. Xác nhận xóa chặn truy cập và tái sử dụng trước khi dọn nội dung, bao gồm văn bản suy ra từ nhiều nguồn và tệp xuất; khôi phục phải áp lại dấu xóa trước khi mở dữ liệu.
+
+Các mô hình đối chiếu 108 bước của 12 nhóm ca sử dụng trong phạm vi và 82 điều kiện FR. Cả 42 điều kiện NFR được giữ nguyên, nhưng mã hóa, accessibility, workload, latency, chi phí, chất lượng trên dữ liệu gán nhãn và usability còn cần kiểm tra hoặc đo thực tế. Sơ đồ thể hiện hành vi thiết kế, không thay cho bằng chứng đạt các target đó. Component, API, schema và cơ chế triển khai được làm rõ ở phần thiết kế tiếp theo.
 
 \clearpage
 \section{Thiết kế hệ thống}
 \label{sec:architecture}
 \subsection{Kiến trúc và trách nhiệm thành phần}
 % RP09: context/container/component, driver FR/NFR, phương án, trust boundary và lý do.
-Thiết kế sẽ mô tả ranh giới, trách nhiệm và luồng dữ liệu của sản phẩm đầy đủ. Phương án dưới đây mới giải thích một phần inference; nó không chốt kiến trúc tổng thể hoặc cách triển khai service.
+Nhóm chọn kiến trúc web ba tầng với backend nguyên khối mô-đun và tác vụ nền lưu bền vững. Phương pháp ADD của SEI hướng dẫn chọn kiểu kiến trúc và chiến thuật theo các thuộc tính chất lượng chi phối thiết kế~\cite{rp09-add}. Trong dự án, các yếu tố quyết định là độ trễ và cô lập lỗi khi gọi model (NFR03/06), quyền và độ mới khi xử lý dữ liệu đã sửa hoặc xóa (NFR01/02/04/07), cùng khả năng thay adapter và kiểm thử hợp đồng (NFR08/09).
+
+Phương án web ba tầng giúp giữ quyền, phiên bản và trạng thái nghiệp vụ trong một ranh giới dữ liệu. Web--Queue--Worker cho phép vận hành web và worker độc lập, đồng thời cần bảo đảm nhất quán khi ghi dữ liệu và bàn giao qua broker~\cite{rp09-wqw}. Microservices cho phép phát hành theo từng miền và đặt quyền sở hữu dữ liệu tại từng dịch vụ, đồng thời tăng công việc điều phối quyền, xóa và khôi phục xuyên dịch vụ~\cite{rp09-ms}. Với phạm vi hiện tại, nhóm ưu tiên phương án ba tầng để giới hạn các điểm bàn giao phân tán.
+
+\begin{itemize}
+\item \textbf{Tầng trình bày.} Web UI cho owner và người vận hành catalog. UI gửi yêu cầu nghiệp vụ và theo dõi tiến độ theo mã thao tác do API trả về.
+\item \textbf{Tầng ứng dụng.} Một tiến trình backend chạy API và bộ xử lý nền. Các mô-đun tài khoản, catalog, mục tiêu, minh chứng, nhận định, kế hoạch và rà soát thực thi quy tắc nghiệp vụ. Adapter kết nối endpoint mô hình và dịch vụ email qua biên tin cậy. Model chạy trên hạ tầng của nhà cung cấp.
+\item \textbf{Tầng dữ liệu.} Cơ sở dữ liệu quan hệ lưu phiên bản, tham chiếu nguồn, trạng thái job, kết quả, lịch và dấu xóa. API kiểm soát quyền đọc theo tài nguyên. Backend kiểm tra lại quyền và độ mới trước khi công bố kết quả.
+\end{itemize}
+
+API ghi nhận yêu cầu hợp lệ vào kho job và phản hồi để UI theo dõi trạng thái. Cách phản hồi tách biệt với xử lý dài dựa trên mẫu Asynchronous Request-Reply~\cite{rp09-async}. Trong W2, backend nhận tối đa hai lượt inference đồng thời theo giới hạn ngân sách và quota. Mỗi lượt ghép ngữ cảnh từ mục tiêu, minh chứng và phiên bản tiêu chí được phép, gọi model qua adapter rồi kiểm tra output trước khi lưu. Với dữ liệu đầu vào đã định danh, nhóm chọn truy xuất theo quyền và phiên bản trong DB. Giá trị của RAG hoặc Feature Store cần được đánh giá nếu số đo chỉ ra thiếu căn cứ khi chọn nguồn hoặc nhu cầu phục vụ đặc trưng dùng chung~\cite{rp09-rag,feast-inference}.
+
+Kiến trúc được đánh giá bằng W1 chạy đồng thời W2, lỗi provider, khởi động lại giữa job và sửa hoặc xóa minh chứng trong lúc inference. Nếu chạy nền trong cùng tiến trình gây vi phạm mục tiêu tương tác sau khi giới hạn tài nguyên, nhóm sẽ so sánh cấu hình worker riêng. Nếu cơ chế nhận job qua DB là điểm nghẽn được đo, nhóm sẽ xem xét bàn giao qua broker. Các mục tiêu độ trễ, tỷ lệ hoàn tất và khả năng phục hồi được kiểm chứng trên cấu hình thực thi.
 
 \subsection{Thiết kế dữ liệu}
 % RP10: entity/attribute/relationship, schema, khóa/ràng buộc/index theo truy vấn; revision, trạng thái, xóa và lịch sử.
-Thiết kế dữ liệu phải thể hiện được chu trình mục tiêu, minh chứng, nhận định, hoạt động và review. Dữ liệu nguồn, thông tin đã chuẩn bị, đề xuất của mô hình và quyết định người dùng cần được phân biệt trước khi chọn cách lưu trữ.
+Mô hình quan hệ giữ định danh ổn định cho mục tiêu, minh chứng và hành động, đồng thời lưu phiên bản riêng cho nội dung thay đổi. Một lượt suy luận ghi lại phiên bản mục tiêu, đoạn minh chứng, tiêu chí và cấu hình đã dùng. Đề xuất của mô hình, quyết định người dùng và nhận định được lưu riêng. Mỗi nhận định giữ trạng thái hỗ trợ và độ mới độc lập. Quan hệ nguồn và quá trình tạo kết quả được mô tả theo nguyên tắc truy vết của PROV-O~\cite{w3c-prov-o}.
+
+Ba hình sau trình bày mô hình quan hệ logic. Các thực thể cùng tên ở nhiều hình biểu diễn cùng một thực thể. Quan hệ riêng tư kiểm tra khóa sở hữu tại cơ sở dữ liệu và quyền ở tầng ứng dụng. Chỉ mục phục vụ các truy vấn danh sách theo owner, lịch sử theo revision, job đến hạn và tra ngược kết quả phụ thuộc khi xóa nguồn.
+
+Khi nhận yêu cầu suy luận, ứng dụng ghi receipt, run, tham chiếu đầu vào, khoản dành trước và job trong một giao dịch. Bộ xử lý nền nhận việc bằng claim có thời hạn, kết thúc giao dịch claim trước khi gọi nhà cung cấp. Lúc lưu kết quả, ứng dụng kiểm tra claim hiện hành, thời hạn, quyền, dấu xóa và các phiên bản liên quan. Xác nhận xóa ghi dấu và chặn truy cập trước khi báo nhận. Quy trình phục hồi áp lại dấu xóa trước khi mở truy cập.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-01.png}
+\caption{Mô hình dữ liệu mục tiêu, minh chứng và tiêu chí}
+\label{fig:rp10-erd-01}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-02.png}
+\caption{Mô hình dữ liệu lượt suy luận và căn cứ đánh giá}
+\label{fig:rp10-erd-02}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-03.png}
+\caption{Mô hình dữ liệu kế hoạch, rà soát và vòng đời}
+\label{fig:rp10-erd-03}
+\end{figure}
 
 \subsection{Thiết kế đối sánh, nhận định và gợi ý hành động}
 \label{sec:inference-design}
 \subsubsection{Hợp đồng suy luận}
 
-Thiết kế đề xuất dùng một endpoint mô hình có sẵn. Thành phần xử lý kiểm tra quyền, lấy các phiên bản minh chứng được chọn và chuẩn bị ngữ cảnh. Mô hình trả gợi ý có cấu trúc gồm mã tiêu chí, mã đoạn, trích dẫn, trạng thái và lý do. Ứng dụng kiểm tra cấu trúc, mã tiêu chí và trích dẫn trước khi ghi kết quả; quyết định của người dùng được lưu riêng với gợi ý mô hình. Không huấn luyện, fine-tune, phát hành mô hình hoặc xây model registry.
+Hệ thống dùng endpoint mô hình có sẵn cho ba loại tác vụ theo yêu cầu. \textbf{Đối sánh} nhận mục tiêu, minh chứng và tập tiêu chí ứng viên, rồi đề xuất liên kết để người dùng rà soát. \textbf{Nhận định và phân tích khoảng trống} đối chiếu từng điều kiện bắt buộc với minh chứng và các quyết định đối sánh còn áp dụng. \textbf{Lập kế hoạch và tiếp tục} dùng mục tiêu, thời gian, trở ngại và lịch sử liên quan để đề xuất bước tiếp theo có đầu ra quan sát được. Mỗi lượt ưu tiên một lời gọi model. Retry nằm trong giới hạn thời gian, số lần thử và chi phí của lượt đã nhận.
 \subsubsection{Áp dụng rubric vào diễn giải và bước tiếp theo}
 Quy trình ngữ nghĩa đề xuất chọn goal/context và criterion version, lấy các đoạn evidence được cung cấp, xác định provenance/đóng góp, rồi đối chiếu từng điều kiện bắt buộc trước khi đưa support và lý do. Mỗi kết luận phải có locator và giới hạn; nếu không xác định được điều kiện hoặc đóng góp thì cần làm rõ. Nhãn do mô hình đề xuất và quyết định owner được ghi riêng; không biến sự đồng ý thành bằng chứng đúng kỹ thuật. Cơ sở truy vết dựa trên các quan hệ đầu vào/hoạt động/kết quả của PROV-O~\cite{w3c-prov-o}.
 
-Thiếu dữ liệu dẫn tới yêu cầu một đoạn minh chứng nhỏ hoặc giải thích thêm; nhu cầu phát triển được xác định dẫn tới thực hành phù hợp; mâu thuẫn dẫn tới đối chiếu revision/điều kiện; đủ hỗ trợ cho task hiện tại có thể dẫn tới task khác theo lựa chọn của người dùng. Không mặc định insufficient là cần học lại. Khi quay lại sau gián đoạn, review tính khả thi/context và sửa next step; không suy giảm kỹ năng từ lịch truy cập. Mục tiêu là hỗ trợ tự theo dõi và điều chỉnh kế hoạch, phù hợp cơ sở tự điều chỉnh việc học~\cite{panadero2017}. Schema/API, prompt, provider và validation chi tiết được thiết kế sau khi hợp đồng ngữ nghĩa được duyệt.
+Backend tổng hợp mức hỗ trợ theo các điều kiện đã kiểm tra. Mâu thuẫn áp dụng chưa được giải quyết cho kết quả \textit{conflicting}. Các trường hợp còn lại dùng \textit{supported}, \textit{partial} hoặc \textit{insufficient} tùy số điều kiện bắt buộc có căn cứ. Tiêu chí chưa đủ điều kiện quan sát dẫn tới giới hạn phạm vi và lựa chọn thủ công. Khi quay lại sau gián đoạn, người dùng có thể xem lại việc đang làm và điều chỉnh theo bối cảnh mới. Mục tiêu là hỗ trợ tự theo dõi và điều chỉnh kế hoạch, phù hợp cơ sở tự điều chỉnh việc học~\cite{panadero2017}.
 
 \subsubsection{Chuẩn bị và tái sử dụng đầu vào}
-Một lớp dữ liệu phục vụ inference lưu các đoạn đã chuẩn hóa và tín hiệu hỗ trợ chọn tiêu chí theo chủ sở hữu, phiên bản minh chứng và phiên bản xử lý. Trường phụ thuộc rubric mang thêm phiên bản rubric. Trước khi dùng lại, hệ thống kiểm tra quyền và độ mới; chỉnh sửa hoặc xóa nguồn làm dữ liệu suy ra cũ không còn được dùng. Lớp này lưu đầu vào đã chuẩn bị, không lưu điểm dự đoán để trả thay kết quả mới. Phương án lấy cảm hứng từ cách phục vụ đặc trưng cho inference~\cite{feast-inference}, với phạm vi hẹp hơn một Feature Store đầy đủ.
+Baseline chuẩn bị ngữ cảnh từ các bản ghi được phép theo từng lượt suy luận. Nếu số đo cho thấy có lợi khi tái sử dụng các đoạn đã chuẩn hóa, nhóm có thể lưu chúng theo chủ sở hữu, phiên bản minh chứng và phiên bản xử lý. Trường phụ thuộc rubric mang thêm phiên bản rubric. Mỗi lần dùng lại kiểm tra quyền, độ mới và dấu xóa. Các phép đo về chi phí, độ trễ và vòng đời dữ liệu sẽ quyết định có cần mở rộng cách phục vụ đầu vào hay không~\cite{feast-inference}.
 \subsubsection{Kiểm tra căn cứ, trạng thái và tính nhất quán}
-Lần suy luận ghim phiên bản minh chứng, rubric, mẫu yêu cầu, schema và cấu hình mô hình. Mã đoạn phải định danh ổn định và vị trí trích dẫn phải quy chiếu được về văn bản hiển thị. Trích dẫn phải khớp duy nhất trong đoạn đã ghim. Kiểm tra này chỉ xác nhận nguồn trích dẫn. Mức độ hỗ trợ tiêu chí được đánh giá riêng trên tập gán nhãn.
+Lần suy luận ghim phiên bản mục tiêu, minh chứng, rubric, quyết định đối sánh liên quan, mẫu yêu cầu, schema và cấu hình mô hình. Backend cấp mã đoạn ổn định và lưu tọa độ theo Unicode code point trên văn bản đã chuẩn hóa, bắt đầu từ 0 với khoảng nửa mở. Đầu ra chỉ được tham chiếu các mã đã cấp. Backend lấy đoạn gốc để hiển thị và chỉ thu hẹp tọa độ khi trích dẫn khớp duy nhất. Kiểm tra cấu trúc dựa trên JSON Schema~\cite{rp11-schema}. Độ đúng của diễn giải và mức hỗ trợ tiêu chí được đánh giá riêng trên tập gán nhãn~\cite{nist-genai-profile}.
 
 Ứng dụng kiểm tra lại chủ sở hữu và phiên bản ngay trước khi công bố kết quả. Nếu đầu vào đã xóa hoặc không còn hiện hành, kết quả trả muộn không được dùng cho trạng thái hiện tại. Nhật ký có thể giữ mã lượt chạy, phiên bản cấu hình, thời gian từng bước, trạng thái kiểm tra, thông tin tái sử dụng và số token do nhà cung cấp trả nếu có.
 \subsubsection{Quy tắc từ khoảng trống đến hoạt động và review}
-% RP05/RP11: chỉ rõ input, đầu ra, thứ tự ưu tiên, dữ liệu thiếu và tiêu chí hoàn thành; không tự đặt công thức mastery.
+Ví dụ minh họa với tiêu chí SWE-TST-02: người dùng nộp một ca kiểm thử yêu cầu từ chối đầu vào 0 và giải thích rằng lỗi kiểm tra biên dưới sẽ khiến assertion thất bại. Hai đoạn này hỗ trợ R1 và R2. Vì người dùng chưa giải thích giới hạn của assertion theo R3, kết quả là \texttt{partial}. Với 15 phút có sẵn, hệ thống có thể gợi ý thêm vài câu giải thích rằng ca này kiểm tra biên dưới, còn biên trên và đầu vào không nguyên cần các ca khác. Người dùng chọn, sửa hoặc bỏ gợi ý. Khi lưu phiên bản minh chứng mới, nhận định cũ mất hiệu lực hiện hành theo phạm vi phụ thuộc và người dùng có thể chủ động đánh giá lại.
+
+Ca sai schema, tham chiếu ngoài phạm vi, timeout hoặc hủy trả trạng thái xử lý tương ứng. Khi thiếu căn cứ, hệ thống nêu khoảng trống hoặc mở đường tiếp tục thủ công. Nhóm kiểm chứng hợp đồng bằng fixture và kiểm chứng riêng độ đúng ngữ nghĩa, tải hỗn hợp W1/W2 và chi phí theo hồ sơ đo đã xác định.
 
 \subsection{Thiết kế giao tiếp và API}
-% RP10: request/response/error/quyền; mapping UC; version/idempotency/cancellation khi có nhu cầu.
+API HTTP JSON tổ chức tài nguyên theo chu trình tài khoản, mục tiêu, minh chứng, nhận định, kế hoạch, rà soát, nhắc và vòng đời dữ liệu. Owner chỉ truy cập tài nguyên được cấp quyền. Operator có quyền quản lý catalog theo vai trò. Phản hồi \texttt{201} dùng cho tạo tài nguyên đồng bộ. Phản hồi \texttt{202} dùng cho tác vụ dài đã được ghi nhận, có \texttt{Location} để theo dõi theo quyền hiện tại~\cite{rp10-http,rp09-async}.
+
+Yêu cầu inference nhận loại tác vụ và danh sách ID phiên bản đầu vào. Phản hồi chứa mã lượt chạy, trạng thái, phạm vi được nhận và deadline. Khi polling một lượt timeout, API trả trạng thái \texttt{failed} và lý do \texttt{timed\_out}. Khóa idempotency giúp nhận lại mã lượt đã tạo khi gửi lại cùng nội dung. Khi sửa dữ liệu dựa trên phiên bản cũ, điều kiện \texttt{If-Match} dẫn tới phản hồi \texttt{412} để ứng dụng tải lại dữ liệu~\cite{rp10-http}. Lỗi HTTP trả theo Problem Details với mã nghiệp vụ ổn định~\cite{rp10-problem}.
+
+Backend tạo \texttt{X-Correlation-ID} cho từng request và trả mã này trên phản hồi. Job giữ mã gốc để liên kết log nhận việc, retry và hoàn tất. Phần log chỉ lưu metadata vận hành cần thiết. Chuẩn W3C Trace Context có thể dùng khi triển khai trace xuyên dịch vụ~\cite{rp10-trace}. Hợp đồng OpenAPI và kiểm thử contract được hoàn thiện ở giai đoạn hiện thực.
 
 \subsection{Thiết kế giao diện người dùng}
 % RP12: user flow, wireframe và từng màn hình; empty/loading/error/stale; gợi ý/sửa/từ chối/căn cứ.
@@ -1621,6 +2172,53 @@ Eclipse Foundation. \emph{UML2 UseCase, version 5.5.0 documentation}, giới thi
 \bibitem{vp-usecase}
 Visual Paradigm. \emph{What is Use Case Diagram?}, phần giới thiệu, actor/boundary và Use Case Relationships. Truy cập 12/12/2026. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-use-case-diagram/}.
 
+
+% RP08: notation sources; they do not validate project-specific business policies.
+\bibitem{eclipse-uml-activity}
+Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Activity}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Activity.html}. Truy cập ngày 13/12/2026.
+
+\bibitem{eclipse-uml-interaction}
+Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Interaction}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Interaction.html}. Truy cập ngày 13/12/2026.
+
+\bibitem{eclipse-uml-transition}
+Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Transition}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Transition.html}. Truy cập ngày 13/12/2026.
+
+\bibitem{eclipse-uml-association}
+Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Association}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Association.html}. Truy cập ngày 13/12/2026.
+
+\bibitem{vp-activity}
+Visual Paradigm, \textit{What is an activity diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-activity-diagram/}. Truy cập ngày 13/12/2026.
+
+\bibitem{vp-sequence}
+Visual Paradigm, \textit{What is a sequence diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-sequence-diagram/}. Truy cập ngày 13/12/2026.
+
+\bibitem{vp-state}
+Visual Paradigm, \textit{What is a state-machine diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-state-machine-diagram/}. Truy cập ngày 13/12/2026.
+
+\bibitem{vp-class}
+Visual Paradigm, \textit{What is a class diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-class-diagram/}. Truy cập ngày 13/12/2026.
+
+\bibitem{eclipse-uml-partition}
+Eclipse Foundation, \textit{Eclipse UML2 5.5.0: ActivityPartition}, class description, Node/Represents/Edge. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/ActivityPartition.html}. Truy cập ngày 13/12/2026.
+
+\bibitem{rp09-add}
+R. Wojcik và cộng sự, \textit{Attribute-Driven Design (ADD), Version 2.0}. CMU/SEI-2006-TR-023, 2006. \url{https://doi.org/10.1184/R1/6572066.v1}.
+\bibitem{rp09-wqw}
+Microsoft, \textit{Web-Queue-Worker architecture style}. \url{https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker}.
+\bibitem{rp09-ms}
+Microsoft, \textit{Microservices architecture style}. \url{https://learn.microsoft.com/azure/architecture/guide/architecture-styles/microservices}.
+\bibitem{rp09-async}
+Microsoft, \textit{Asynchronous Request-Reply pattern}. \url{https://learn.microsoft.com/en-gb/azure/architecture/patterns/asynchronous-request-reply}.
+\bibitem{rp09-rag}
+P. Lewis và cộng sự, \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020. \url{https://arxiv.org/abs/2005.11401}.
+\bibitem{rp10-http}
+IETF, \textit{HTTP Semantics}, RFC 9110, 2022. \url{https://www.rfc-editor.org/rfc/rfc9110.html}.
+\bibitem{rp10-problem}
+IETF, \textit{Problem Details for HTTP APIs}, RFC 9457, 2023. \url{https://www.rfc-editor.org/rfc/rfc9457.html}.
+\bibitem{rp10-trace}
+W3C, \textit{Trace Context}, 2021. \url{https://www.w3.org/TR/trace-context/}.
+\bibitem{rp11-schema}
+JSON Schema, \textit{A Vocabulary for Structural Validation of JSON}, draft 2020-12. \url{https://json-schema.org/draft/2020-12/json-schema-validation}.
 \end{thebibliography}
 
 % Phụ lục chỉ thêm khi thực sự hỗ trợ tra cứu hoặc kiểm chứng.

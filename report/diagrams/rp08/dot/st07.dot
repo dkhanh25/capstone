@@ -1,0 +1,18 @@
+digraph ST07 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"E" [shape=box,style=rounded,label="enabled checkpoint"];
+"P" [shape=box,style=rounded,label="paused preference"];
+"D" [shape=box,style=rounded,label="disabled preference"];
+"K" [shape=note,label="Email opt-in la chieu rieng, mac dinh false.\nDispatch recheck owner/target/due/consent.\nSnooze thay lich; khong task debt.",fontsize=11,margin=".12,.10"];
+"I" -> "E" [arrowhead=vee];
+"E" -> "E" [arrowhead=vee,label="snooze/reschedule / replace\npending schedule"];
+"E" -> "P" [arrowhead=vee,label="pause / suppress chua handoff"];
+"P" -> "E" [arrowhead=vee,label="resume [owner xac nhan lich]"];
+"E" -> "D" [arrowhead=vee,label="disable / suppress chua\nhandoff"];
+"P" -> "D" [arrowhead=vee,label="disable"];
+"D" -> "E" [arrowhead=vee,label="enable [owner chon lich moi]"];
+"K" -> "E" [style=dashed,arrowhead=none,constraint=false];
+}

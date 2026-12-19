@@ -1,0 +1,9 @@
+{
+  "name": "capstone-rp08-diagrams",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Documentation-only UML diagram rendering; not application implementation",
+  "scripts": { "sync": "node sync.mjs", "render": "node render.mjs", "check": "node check.mjs", "bundle": "node prepare-prism.mjs" },
+  "dependencies": { "@viz-js/viz": "3.32.0", "@resvg/resvg-js": "2.6.2" }
+}

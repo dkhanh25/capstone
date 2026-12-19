@@ -4,7 +4,7 @@ title: "RP07 — Sơ đồ và đặc tả ca sử dụng"
 description: "Mười hai nhóm UC, actor/boundary, luồng chính/thay thế/lỗi và truy vết đến AC."
 tags: ["requirements", "RP07"]
 status: "draft"
-generated: {"by": "codex/gpt-6", "at": "2026-12-12T07:37:02Z"}
+generated: {"by": "codex/gpt-6", "at": "2026-12-13T08:33:30+00:00"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "reviewed"
@@ -14,7 +14,7 @@ sources: [{"id": "D25", "resource": "/docs/decisions/d25.md", "title": "RP06 app
 
 # RP07 — Sơ đồ và đặc tả ca sử dụng
 
-**Trạng thái:** RP06 được duyệt làm baseline theo D25. RP07 được duyệt theo [D27](../../docs/decisions/d27.md); RP08 đang dừng, không thay 82 FR AC hoặc 42 NFR AC đã duyệt. Nếu implementation không đạt baseline, lưu kết quả, lý do và phạm vi thay đổi; người dùng đã cho phép cân nhắc giảm điều kiện sau này, không phải tự hạ ngay bây giờ.
+**Trạng thái:** RP06 được duyệt làm baseline theo D25. RP07 được duyệt theo [D27](../../docs/decisions/d27.md); RP08 được mở lại theo [D28](../../docs/decisions/d28.md), các [mô hình phân tích](rp08-diagram-review.md) chờ review từng hình; không thay 82 FR AC hoặc 42 NFR AC đã duyệt. Nếu implementation không đạt baseline, lưu kết quả, lý do và phạm vi thay đổi; người dùng đã cho phép cân nhắc giảm điều kiện sau này, không phải tự hạ ngay bây giờ.
 
 ## A. Các điểm cần review trước
 

@@ -1,0 +1,21 @@
+digraph ST04 {
+graph [rankdir=TB,compound=true,bgcolor="white",fontname="Arial",fontsize=15,pad=.25,nodesep=.40,ranksep=.48,splines=polyline,outputorder=edgesfirst];
+node [fontname="Arial",fontsize=14,color="black",fontcolor="black",penwidth=1.25,margin=".15,.09"];
+edge [fontname="Arial",fontsize=11,color="black",fontcolor="black",arrowsize=.7,penwidth=1.1];
+"I" [shape=point,width=.13,label=""];
+"U" [shape=box,style=rounded,label="unreviewed / provisional"];
+"C" [shape=box,style=rounded,label="confirmed"];
+"M" [shape=box,style=rounded,label="corrected"];
+"R" [shape=box,style=rounded,label="rejected"];
+"Q" [shape=diamond,label="Decision choice",margin=".06,.04"];
+"K" [shape=note,label="Latest-decision view, khong sua proposal.\nMo/huy UI hoac invalid request giu state.\nMoi valid submit them decision revision.",fontsize=11,margin=".12,.10"];
+"I" -> "U" [arrowhead=vee];
+"U" -> "Q" [arrowhead=vee,label="submitDecision [owner/refs\nvalid]"];
+"C" -> "Q" [arrowhead=vee,label="submitDecision [owner/refs\nvalid]"];
+"M" -> "Q" [arrowhead=vee,label="submitDecision [owner/refs\nvalid]"];
+"R" -> "Q" [arrowhead=vee,label="submitDecision [owner/refs\nvalid]"];
+"Q" -> "C" [arrowhead=vee,label="[choice=confirm] / append\ndecision"];
+"Q" -> "M" [arrowhead=vee,label="[choice=correct] / append\ncorrected refs"];
+"Q" -> "R" [arrowhead=vee,label="[choice=reject] / exclude from\nbasis"];
+"K" -> "Q" [style=dashed,arrowhead=none,constraint=false];
+}
