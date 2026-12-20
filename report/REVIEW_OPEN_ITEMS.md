@@ -25,7 +25,7 @@
 | Mã | File / Dòng / Trang PDF | Nhóm | Mức độ | Công sức | Trích nguyên văn | Vấn đề & Đề xuất |
 | --- | --- | --- | --- | :---: | --- | --- |
 | O10 | `main.tex:1448–1760` (PDF p.62+) | B / C | Quan trọng | Vừa | Caption `AD04` p02: `AD04 – Mapping minh chứng và Review đề xuất` vs hình: `AD04 — Đối sánh minh chứng và rà soát đề xuất` | Sẽ rà đầy đủ ở Pha 2 Chương 2; cần tác giả chốt chọn cách gọi trong caption khớp tuyệt đối với tiêu đề bên trong hình vector. |
-| O11 | `main.tex:2563–2577` (Ch.8) | E | Vừa | Nhỏ | ~~Bảng `tab:eterate-next-phase` (mốc `15/11/2026–09/01/2027`)~~ | **Đã xử lý (E029):** canh lại 4 sprint (`15/11–26/11`, `27/11–08/12`, `09/12–21/12`, `22/12/2026–04/01/2027`) khớp hạn nộp `21/12/2026` và ngày bảo vệ `05/01/2027`. |
+| O11 | `main.tex:2563–2577` (Ch.8) | E | Vừa | Nhỏ | Bảng `tab:eterate-next-phase` (mốc `15/11/2026–09/01/2027`) | **Đã xác nhận giữ nguyên lịch gốc:** đây là kế hoạch hướng phát triển tiếp theo nên giữ nguyên mốc `15/11–28/11`, `29/11–12/12`, `13/12–26/12`, `27/12/2026–09/01/2027` (`E029`). |
 
 ---
 
