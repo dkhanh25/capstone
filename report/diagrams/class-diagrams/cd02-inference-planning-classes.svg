@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1225" viewBox="0 0 1140 1225">
+<rect x="0" y="0" width="1140" height="1225" fill="#FFFFFF"/>
+<text x="570.0" y="30" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="18" font-weight="bold" fill="#000000">Class Diagram: Inference, Assessment, Planning and Lifecycle</text>
+<g id="edges">
+<polyline points="362.0,152.0 276.0,152.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="378.0,152.0 370.0,146.5 362.0,152.0 370.0,157.5" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+<text x="358.0" y="142.0" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="295.0" y="143.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1..*</text>
+<polyline points="618.0,152.0 720.0,152.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="602.0,152.0 610.0,146.5 618.0,152.0 610.0,157.5" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+<text x="622.0" y="142.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="706.0" y="143.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="159.0,284.0 159.0,340.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<text x="171.0" y="302.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<text x="171.0" y="332.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">0..1</text>
+<polyline points="34.0,749.0 18.0,749.0 18.0,514.0 159.0,514.0 159.0,479.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polyline points="34.0,613.0 18.0,613.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="159.0,466.0 152.0,479.0 166.0,479.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.25"/>
+<polyline points="490.0,268.0 490.0,334.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<text x="502.0" y="286.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">0..1</text>
+<text x="502.0" y="326.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="846.0,224.0 846.0,334.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="846.0,208.0 851.5,216.0 846.0,224.0 840.5,216.0" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+<text x="858.0" y="227.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="858.0" y="326.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="489.0,540.0 489.0,590.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="489.0,524.0 494.5,532.0 489.0,540.0 483.5,532.0" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+<text x="477.0" y="543.0" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="477.0" y="582.0" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="582.0,524.0 582.0,546.0 846.0,546.0 846.0,590.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<text x="593.0" y="542.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="858.0" y="582.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="248.0,933.0 316.0,933.0 316.0,546.0 402.0,546.0 402.0,524.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<text x="262.0" y="925.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<text x="390.0" y="542.0" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="846.0,732.0 846.0,820.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<text x="858.0" y="750.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">0..1</text>
+<text x="858.0" y="812.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="716.0,880.0 628.0,880.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="732.0,880.0 724.0,874.5 716.0,880.0 724.0,885.5" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+<text x="712.0" y="870.0" text-anchor="end" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="642.0" y="871.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+<polyline points="500.0,1010.0 500.0,1066.0" fill="none" stroke="#000000" stroke-width="1.2" stroke-linejoin="miter"/>
+<polygon points="500.0,994.0 505.5,1002.0 500.0,1010.0 494.5,1002.0" fill="#000000" stroke="#000000" stroke-width="1.2"/>
+<text x="512.0" y="1013.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">1</text>
+<text x="512.0" y="1058.0" text-anchor="start" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">*</text>
+</g>
+<g id="classes">
+<rect x="42.0" y="62.0" width="234.0" height="222.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="42.0" y1="92.0" x2="276.0" y2="92.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="42.0" y1="204.0" x2="276.0" y2="204.0" stroke="#000000" stroke-width="1.1"/>
+<text x="159.0" y="82.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">BackgroundJob</text>
+<text x="53.0" y="112.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- jobId: UUID</text>
+<text x="53.0" y="128.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- kind: String</text>
+<text x="53.0" y="144.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- state: String</text>
+<text x="53.0" y="160.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- claimGeneration: long</text>
+<text x="53.0" y="176.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- leaseUntil: Instant</text>
+<text x="53.0" y="192.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- originCorrelationId: UUID</text>
+<text x="53.0" y="224.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ claimSkipLocked(): boolean</text>
+<text x="53.0" y="240.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ renewLease(): void</text>
+<text x="53.0" y="256.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ commitIfValid(): boolean</text>
+<text x="53.0" y="272.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ markTimedOut(): void</text>
+<rect x="378.0" y="62.0" width="224.0" height="206.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="378.0" y1="92.0" x2="602.0" y2="92.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="378.0" y1="188.0" x2="602.0" y2="188.0" stroke="#000000" stroke-width="1.1"/>
+<text x="490.0" y="82.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">InferenceRun</text>
+<text x="389.0" y="112.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- runId: UUID</text>
+<text x="389.0" y="128.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- taskKind: String</text>
+<text x="389.0" y="144.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- state: String</text>
+<text x="389.0" y="160.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- deadlineAt: Instant</text>
+<text x="389.0" y="176.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- methodVersion: String</text>
+<text x="389.0" y="208.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ submit(): void</text>
+<text x="389.0" y="224.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ cancel(): void</text>
+<text x="389.0" y="240.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ isExpired(): boolean</text>
+<text x="389.0" y="256.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ getStatus(): RunStatus</text>
+<rect x="720.0" y="82.0" width="254.0" height="126.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="720.0" y1="112.0" x2="974.0" y2="112.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="720.0" y1="176.0" x2="974.0" y2="176.0" stroke="#000000" stroke-width="1.1"/>
+<text x="847.0" y="102.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">MappingProposal</text>
+<text x="731.0" y="132.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- proposalId: UUID</text>
+<text x="731.0" y="148.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- criterionVersionId: UUID</text>
+<text x="731.0" y="164.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- rationale: String</text>
+<text x="731.0" y="196.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ recordDecision(): MappingDecision</text>
+<rect x="48.0" y="340.0" width="222.0" height="126.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="48.0" y1="370.0" x2="270.0" y2="370.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="48.0" y1="418.0" x2="270.0" y2="418.0" stroke="#000000" stroke-width="1.1"/>
+<text x="159.0" y="360.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" font-style="italic" fill="#000000">InferenceAdapter</text>
+<text x="59.0" y="390.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- timeout: Duration</text>
+<text x="59.0" y="406.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- schemaVersion: String</text>
+<text x="59.0" y="438.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ invoke(): RawResponse</text>
+<text x="59.0" y="454.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ validateSchema(): boolean</text>
+<rect x="374.0" y="334.0" width="246.0" height="190.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="374.0" y1="364.0" x2="620.0" y2="364.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="374.0" y1="444.0" x2="620.0" y2="444.0" stroke="#000000" stroke-width="1.1"/>
+<text x="497.0" y="354.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Assessment</text>
+<text x="385.0" y="384.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- assessmentId: UUID</text>
+<text x="385.0" y="400.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- supportLevel: String</text>
+<text x="385.0" y="416.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- currentness: String</text>
+<text x="385.0" y="432.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- methodVersion: String</text>
+<text x="385.0" y="464.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ aggregateSupport(): String</text>
+<text x="385.0" y="480.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ listGaps(): List</text>
+<text x="385.0" y="496.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ markHistorical(): void</text>
+<text x="385.0" y="512.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ addDispute(): AssessmentDispute</text>
+<rect x="736.0" y="334.0" width="220.0" height="174.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="736.0" y1="364.0" x2="956.0" y2="364.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="736.0" y1="444.0" x2="956.0" y2="444.0" stroke="#000000" stroke-width="1.1"/>
+<text x="846.0" y="354.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">MappingDecision</text>
+<text x="747.0" y="384.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- decisionId: UUID</text>
+<text x="747.0" y="400.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- decisionNo: int</text>
+<text x="747.0" y="416.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- choice: String</text>
+<text x="747.0" y="432.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- reason: String</text>
+<text x="747.0" y="464.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ confirm(): void</text>
+<text x="747.0" y="480.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ correct(): void</text>
+<text x="747.0" y="496.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ reject(): void</text>
+<rect x="34.0" y="566.0" width="206.0" height="94.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="34.0" y1="596.0" x2="240.0" y2="596.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="34.0" y1="628.0" x2="240.0" y2="628.0" stroke="#000000" stroke-width="1.1"/>
+<text x="137.0" y="586.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">FakeInferenceAdapter</text>
+<text x="45.0" y="616.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- fixtureId: String</text>
+<text x="45.0" y="648.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ invoke(): RawResponse</text>
+<rect x="34.0" y="686.0" width="234.0" height="126.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="34.0" y1="716.0" x2="268.0" y2="716.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="34.0" y1="764.0" x2="268.0" y2="764.0" stroke="#000000" stroke-width="1.1"/>
+<text x="151.0" y="706.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">ExternalLlmAdapter</text>
+<text x="45.0" y="736.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- primaryModel: String</text>
+<text x="45.0" y="752.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- fallbackModel: String</text>
+<text x="45.0" y="784.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ invoke(): RawResponse</text>
+<text x="45.0" y="800.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ fallbackOnError(): RawResponse</text>
+<rect x="374.0" y="590.0" width="230.0" height="142.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="374.0" y1="620.0" x2="604.0" y2="620.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="374.0" y1="700.0" x2="604.0" y2="700.0" stroke="#000000" stroke-width="1.1"/>
+<text x="489.0" y="610.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">AssessmentDispute</text>
+<text x="385.0" y="640.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- disputeId: UUID</text>
+<text x="385.0" y="656.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- reason: String</text>
+<text x="385.0" y="672.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- reviewTarget: String</text>
+<text x="385.0" y="688.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- createdAt: Instant</text>
+<text x="385.0" y="720.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ getReviewDestination(): String</text>
+<rect x="736.0" y="590.0" width="220.0" height="142.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="736.0" y1="620.0" x2="956.0" y2="620.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="736.0" y1="700.0" x2="956.0" y2="700.0" stroke="#000000" stroke-width="1.1"/>
+<text x="846.0" y="610.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">PrioritySelection</text>
+<text x="747.0" y="640.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- priorityId: UUID</text>
+<text x="747.0" y="656.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- gapId: String</text>
+<text x="747.0" y="672.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- reason: String</text>
+<text x="747.0" y="688.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- createdAt: Instant</text>
+<text x="747.0" y="720.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ isCurrentBasis(): boolean</text>
+<rect x="34.0" y="854.0" width="214.0" height="158.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="34.0" y1="884.0" x2="248.0" y2="884.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="34.0" y1="964.0" x2="248.0" y2="964.0" stroke="#000000" stroke-width="1.1"/>
+<text x="141.0" y="874.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">DeletionMarker</text>
+<text x="45.0" y="904.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- markerId: UUID</text>
+<text x="45.0" y="920.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- ownerId: UUID</text>
+<text x="45.0" y="936.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- targetScope: String</text>
+<text x="45.0" y="952.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- requestedAt: Instant</text>
+<text x="45.0" y="984.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ blockAccess(): void</text>
+<text x="45.0" y="1000.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ replayOnRestore(): void</text>
+<rect x="374.0" y="820.0" width="254.0" height="174.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="374.0" y1="850.0" x2="628.0" y2="850.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="374.0" y1="930.0" x2="628.0" y2="930.0" stroke="#000000" stroke-width="1.1"/>
+<text x="501.0" y="840.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">Action</text>
+<text x="385.0" y="870.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- actionId: UUID</text>
+<text x="385.0" y="886.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- title: String</text>
+<text x="385.0" y="902.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- expectedOutput: String</text>
+<text x="385.0" y="918.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- state: String</text>
+<text x="385.0" y="950.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ edit(): void</text>
+<text x="385.0" y="966.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ completeWithResult(): ActionResult</text>
+<text x="385.0" y="982.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ pause(): void</text>
+<rect x="732.0" y="820.0" width="236.0" height="158.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="732.0" y1="850.0" x2="968.0" y2="850.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="732.0" y1="930.0" x2="968.0" y2="930.0" stroke="#000000" stroke-width="1.1"/>
+<text x="850.0" y="840.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">PlanRevision</text>
+<text x="743.0" y="870.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- planRevisionId: UUID</text>
+<text x="743.0" y="886.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- versionNo: int</text>
+<text x="743.0" y="902.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- authoredBy: String</text>
+<text x="743.0" y="918.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- sourceAssessmentId: UUID</text>
+<text x="743.0" y="950.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ appendStep(): Action</text>
+<text x="743.0" y="966.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ getActions(): List</text>
+<rect x="392.0" y="1066.0" width="216.0" height="142.0" fill="#FFFFFF" stroke="#000000" stroke-width="1.3"/>
+<line x1="392.0" y1="1096.0" x2="608.0" y2="1096.0" stroke="#000000" stroke-width="1.1"/>
+<line x1="392.0" y1="1176.0" x2="608.0" y2="1176.0" stroke="#000000" stroke-width="1.1"/>
+<text x="500.0" y="1086.0" text-anchor="middle" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="13.5" font-weight="bold" fill="#000000">ActionResult</text>
+<text x="403.0" y="1116.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- resultId: UUID</text>
+<text x="403.0" y="1132.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- note: String</text>
+<text x="403.0" y="1148.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- reference: String</text>
+<text x="403.0" y="1164.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">- recordedAt: Instant</text>
+<text x="403.0" y="1196.5" font-family="Liberation Sans, Arial, Helvetica, sans-serif" font-size="11.0" fill="#000000">+ getSummary(): String</text>
+</g>
+</svg>

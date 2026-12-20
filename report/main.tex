@@ -1950,7 +1950,7 @@ Nhóm tách trạng thái chạy suy luận, tính hiện hành của nhận đ�
 \label{fig:rp08-st09}
 \end{figure}
 
-\subsection{Domain model}\label{sec:modeling}
+\subsection{Domain model (Class diagram mức phân tích)}\label{sec:modeling}
 Association diễn tả liên kết giữa đối tượng có kiểu; ở góc nhìn khái niệm, class diagram mô tả nghiệp vụ và multiplicity trước khi chọn lược đồ vật lý~\citep{eclipse-uml-association,vp-class}. Bội số ở một đầu đếm số đối tượng tại đầu đó với một đối tượng ở đầu đối diện: 1 là đúng một, 0..1 là tùy chọn một, 0..* là không hoặc nhiều, 1..* là ít nhất một. Association không mũi tên không áp đặt hướng truy cập; tam giác rỗng hướng về khái niệm tổng quát, tên in nghiêng biểu diễn khái niệm trừu tượng.
 
 Bốn view chia theo nội dung đọc nhưng giữ cùng danh tính Goal/Owner và các tham chiếu phiên bản. Chúng chưa chọn bảng, khóa vật lý, ORM hoặc sản phẩm feature store. Mỗi thao tác cố định phạm vi đầu vào riêng; quyết định người dùng tách đề xuất và chỉ tham gia thao tác sau khi được chọn. Phiên bản tiêu chí đã công bố không bị ghi đè ý nghĩa; dấu lịch sử sau xóa không giữ nội dung đã xóa. Kế hoạch thủ công vẫn hợp lệ khi chưa có nhận định hoặc khoảng trống minh chứng hiện hành.
@@ -2196,6 +2196,30 @@ Alert, Skeleton & Phân biệt đang xử lý, lỗi kỹ thuật và chưa đ�
 \bottomrule
 \end{tabularx}
 \end{table}
+
+\clearpage
+\subsection{Thiết kế lớp (Class diagram mức thiết kế)}
+\label{sec:design-class-diagram}
+Trong khi mô hình miền ở Mục~\ref{sec:modeling} mô tả các khái niệm nghiệp vụ ở góc nhìn phân tích, hai sơ đồ lớp mức thiết kế dưới đây cụ thể hóa cấu trúc hướng đối tượng cho phần mềm Eterate theo đúng ranh giới dữ liệu và hợp đồng đã thiết lập ở Mục~3.2 và Mục~3.4. Mỗi lớp được trình bày theo ba ngăn chuẩn UML gồm tên lớp (in nghiêng đậm cho lớp trừu tượng), thuộc tính kèm kiểu dữ liệu và các phương thức chính, giúp truy vết trực tiếp từ mã nguồn sang mô hình dữ liệu quan hệ PostgreSQL và sơ đồ trình tự thành phần ở Mục~\ref{sec:component-sequences}.
+
+Hình~\ref{fig:design-cd01} (\texttt{CD01}) trình bày nhóm lớp tài khoản, mục tiêu, danh mục tiêu chí và minh chứng. Hệ thống áp dụng quan hệ kế thừa từ hai lớp trừu tượng \texttt{Account} (tách \texttt{Learner} và \texttt{CatalogOperator} nhằm cô lập quyền quản trị danh mục khỏi dữ liệu cá nhân theo NFR01) và \texttt{Criterion} (tách \texttt{SharedCriterion} dùng chung với \texttt{PersonalCriterion} của từng người dùng). Các thực thể có thay đổi nội dung gồm \texttt{Goal}, \texttt{Criterion} và \texttt{Evidence} đều áp dụng quan hệ hợp thành (\emph{composition}) với các lớp phiên bản bất biến (\texttt{GoalRevision}, \texttt{CriterionVersion}, \texttt{EvidenceRevision} và đoạn trích \texttt{EvidenceSpan}), bảo đảm mọi nhận định đều ghim đúng phiên bản đầu vào và không bị ghi đè ngầm.
+
+Hình~\ref{fig:design-cd02} (\texttt{CD02}) trình bày nhóm lớp điều phối suy luận, đối sánh, nhận định, lập kế hoạch và vòng đời xóa dữ liệu. Mỗi lượt chạy \texttt{InferenceRun} gắn với một hoặc nhiều \texttt{BackgroundJob} giữ \texttt{claimGeneration}, \texttt{leaseUntil} và \texttt{originCorrelationId} phục vụ khôi phục và quan sát. Tính đa hình được thể hiện qua lớp trừu tượng \texttt{InferenceAdapter} với hai hiện thực \texttt{FakeInferenceAdapter} và \texttt{ExternalLlmAdapter}, cho phép chuyển đổi giữa chế độ giả lập và nhà cung cấp LLM thật theo NFR08 mà không sửa đổi logic điều phối. Chuỗi truy vết kết thúc qua các lớp \texttt{MappingProposal}, \texttt{MappingDecision}, \texttt{Assessment}, phản biện ghi bổ sung \texttt{AssessmentDispute}, lựa chọn ưu tiên \texttt{PrioritySelection}, \texttt{PlanRevision}, \texttt{Action}, \texttt{ActionResult} và dấu xóa \texttt{DeletionMarker} bảo đảm áp lại yêu cầu xóa trước khi mở lại dữ liệu sau khôi phục.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/class-diagrams/cd01-core-classes.pdf}
+  \caption{CD01 -- Class diagram nhóm lớp tài khoản, mục tiêu, danh mục tiêu chí và minh chứng}
+  \label{fig:design-cd01}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.82\textheight,keepaspectratio]{images/class-diagrams/cd02-inference-planning-classes.pdf}
+  \caption{CD02 -- Class diagram nhóm lớp suy luận, nhận định, kế hoạch và vòng đời dữ liệu}
+  \label{fig:design-cd02}
+\end{figure}
 
 \clearpage
 \subsection{Sequence diagram ở mức thành phần}
