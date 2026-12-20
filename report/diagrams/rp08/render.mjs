@@ -143,11 +143,16 @@ function sequence(d){
 
 let rendered=[];
 const only=process.argv.find(a=>a.startsWith('--only='))?.slice(7).split(',');
+const svgOnly=process.argv.includes('--svg-only');
 const previous=fs.existsSync(path.join(here,'render-manifest.json'))?JSON.parse(fs.readFileSync(path.join(here,'render-manifest.json'),'utf8')).diagrams:[];
 function emit(d,svg,file){
  svg=svg.replace('<svg ','<svg role="img" aria-label="'+esc(d.id+' '+d.title)+'" ');
  svg=svg.replace(/(<svg[^>]*>)/,`$1<title>${esc(d.id+' — '+d.title)}</title><desc>${esc(d.focus)}</desc>`);
  fs.writeFileSync(path.join(out,file+'.svg'),svg);
+ if(svgOnly){
+  const png=fs.readFileSync(path.join(out,file+'.png'));
+  return {file,width:png.readUInt32BE(16),height:png.readUInt32BE(20)};
+ }
  const image=new Resvg(svg,{background:'white',font:fontConfig,fitTo:{mode:'width',value:2400}}).render();
  fs.writeFileSync(path.join(out,file+'.png'),image.asPng());
  return {file,width:image.width,height:image.height};

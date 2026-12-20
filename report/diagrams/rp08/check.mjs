@@ -71,7 +71,11 @@ for(const d of ds){
  const svg=read('report/images/rp08/'+d.file+'.svg');assert.ok(svg.includes('<title>'+d.id));assert.ok(!/<script|<image\b|<foreignObject/i.test(svg));
  for(const color of svg.matchAll(/(?:fill|stroke)="([^"]+)"/g))assert.ok(['white','black','none','transparent','#000000','#ffffff'].includes(color[1].toLowerCase()),d.id+' non-monochrome '+color[1]);
  const panelFiles=d.kind==='activity'?r.pages.map(p=>p.file):[d.file];
- for(const file of panelFiles)assert.equal(tex.split('{images/rp08/'+file+'.png}').length-1,1,d.id+' report panel missing/duplicated: '+file);
+ for(const file of panelFiles){
+  const extension=d.kind==='activity'?'.pdf':'.png';
+  assert.equal(tex.split('{images/rp08/'+file+extension+'}').length-1,1,d.id+' report panel missing/duplicated: '+file);
+  if(d.kind==='activity')assert.equal(read('report/images/rp08/'+file+'.pdf').slice(0,5),'%PDF-');
+ }
  if(d.kind==='activity'){
   assert.ok(d.lanes?.length>=2);const laneIds=new Set(d.lanes.map(l=>l.id));assert.equal(laneIds.size,d.lanes.length);
   for(const n of d.nodes)assert.ok(laneIds.has(n.lane),d.id+' unmapped responsibility '+n.id);
@@ -98,7 +102,24 @@ for(const d of ds){
    }
   }
   for(const page of r.pages)for(const boundary of ['top','bottom']){const mm=layout.crossing.filter(x=>x.page===page.page&&x.boundary===boundary);for(let i=0;i<mm.length;i++)for(let j=i+1;j<mm.length;j++)assert.ok(Math.hypot(mm[i].x-mm[j].x,mm[i].y-mm[j].y)>=38,d.id+' continuation labels overlap');}
-  for(const page of r.pages){const png=fs.readFileSync(path.join(root,'report/images/rp08',page.file+'.png'));assert.equal(png.readUInt32BE(16),2400);assert.equal(png.readUInt32BE(20),page.height);const svg=read('report/images/rp08/'+page.file+'.svg');for(const lane of d.lanes)assert.ok(svg.includes(lane.title.split(' ').slice(0,2).join(' ')),d.id+' missing repeated lane heading');assert.ok(svg.includes('Phần '+page.page+'/'+page.total));}
+  const arrowEdges=[];
+  for(const page of r.pages){
+   const png=fs.readFileSync(path.join(root,'report/images/rp08',page.file+'.png'));
+   assert.equal(png.readUInt32BE(16),2400);assert.equal(png.readUInt32BE(20),page.height);
+   const svg=read('report/images/rp08/'+page.file+'.svg');
+   for(const lane of d.lanes)assert.ok(svg.includes(lane.title.split(' ').slice(0,2).join(' ')),d.id+' missing repeated lane heading');
+   assert.ok(svg.includes('Phần '+page.page+'/'+page.total));
+   assert.ok(!svg.includes('marker-end='));
+   for(const [,edge,route,tip] of svg.matchAll(/<path data-edge="e(\d+)" d="([^"]+)"[^>]*\/><polygon data-arrow="e\1" points="([^"]+)"/g)){
+    const points=[...route.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map(p=>p.slice(1).map(Number));
+    const [x,y]=points.at(-1),[px,py]=points.at(-2);
+    const [tx,ty,bx,by,cx,cy]=tip.split(/[ ,]+/).map(Number);
+    assert.deepEqual([tx,ty],[x,y],d.id+' arrow tip detached from its endpoint');
+    assert.ok((tx-(bx+cx)/2)*(x-px)+(ty-(by+cy)/2)*(y-py)>0,d.id+' arrow points away from its endpoint');
+    arrowEdges.push(Number(edge));
+   }
+  }
+  assert.deepEqual(arrowEdges.sort((a,b)=>a-b),layout.routes.map(route=>route.edge+1).sort((a,b)=>a-b),d.id+' needs one arrow per destination');
  }
 }
 assert.deepEqual(cov.uc_steps,actual,'Coverage paths stale');assert.ok(Object.values(actual).every(a=>a.length));

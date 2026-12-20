@@ -323,16 +323,16 @@ Phát triển kỹ năng Software Engineering được đề tài tiếp cận n
 Việc đặt mục tiêu cần được nghiên cứu cùng cách chuyển mục tiêu thành hành động và theo dõi kết quả. Harkin và cộng sự tổng hợp bằng chứng về can thiệp theo dõi tiến độ; Gollwitzer nghiên cứu cách gắn hành động dự định với tình huống thực hiện. Đối với đề tài, các công trình này tạo cơ sở xem xét bước tiếp theo cụ thể và cơ chế review kết quả. Chúng không xác nhận hiệu quả của một nền tảng phát triển kỹ năng SWE, cũng không quy định lịch sử dụng chung cho mọi người~\citep{harkin2016,gollwitzer1999}.
 
 \subsection{Giải pháp và cách làm hiện có}
-Đối chiếu ngày 09/12/2026 dựa trên tài liệu chính thức, chưa phải thử nghiệm tài khoản hoặc benchmark chất lượng. Bốn nhóm dưới đây được chọn để xem xét từng phần của chu trình mục tiêu, thực hiện, phản hồi và tiếp tục. Các đặc tính không tìm thấy trong nguồn được xem là chưa kiểm tra, không tự kết luận là không tồn tại.
+Phần này đối chiếu bốn nhóm giải pháp dựa trên tài liệu chính thức đã trích dẫn. Mỗi nhóm hỗ trợ một phần của quá trình đặt mục tiêu, thực hành, nhận phản hồi hoặc tiếp tục công việc.
 
 \begin{longtable}{@{}L{.18\textwidth}L{.36\textwidth}L{.39\textwidth}@{}}
 \caption{Giải pháp liên quan và hướng đối chiếu}\label{tab:related-solutions}\\
 \toprule
-\textbf{Nhóm} & \textbf{Khả năng có nguồn xác nhận} & \textbf{Điều cần đánh giá}\\
+\textbf{Giải pháp} & \textbf{Tính năng liên quan} & \textbf{Điểm cần làm rõ cho Eterate}\\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Nhóm} & \textbf{Khả năng có nguồn xác nhận} & \textbf{Điều cần đánh giá}\\
+\textbf{Giải pháp} & \textbf{Tính năng liên quan} & \textbf{Điểm cần làm rõ cho Eterate}\\
 \midrule
 \endhead
 \bottomrule
@@ -345,7 +345,7 @@ Duolingo, pattern tham khảo & Giảm rào cản tiếp tục và nghiên cứu
 
 Do đó, AI, roadmap, feedback, memory hoặc reminder riêng lẻ chưa đủ để xác lập khác biệt. Hướng nghiên cứu của đề tài là liên kết có thể kiểm tra giữa mục tiêu, căn cứ, hành động, kết quả và lần điều chỉnh kế hoạch. Trợ lý tổng quát có thể được cấu hình để làm tương tự; cần đánh giá công sức tổ chức, sửa và truy lại căn cứ thay vì khẳng định một khoảng trống thị trường chưa được chứng minh.
 
-Tác vụ đối chiếu đề xuất dùng cùng mục tiêu kỹ năng SWE, kinh nghiệm/minh chứng, thay đổi thời gian khả dụng, kết quả hoạt động và tình huống quay lại. Đầu ra được xem xét theo căn cứ, tính khả thi của bước tiếp theo, khả năng sửa và tính liên tục. Định hướng kiểm tra theo hành vi cụ thể tham khảo CheckList~\citep{checklist2020}; chưa có kết quả chạy tác vụ hoặc đánh giá người dùng.
+Tác vụ đối chiếu đề xuất dùng cùng mục tiêu kỹ năng SWE, kinh nghiệm/minh chứng, thay đổi thời gian khả dụng, kết quả hoạt động và tình huống quay lại. Đầu ra được xem xét theo căn cứ, tính khả thi của bước tiếp theo, khả năng sửa và tính liên tục. Định hướng kiểm tra theo hành vi cụ thể tham khảo CheckList~\citep{checklist2020}.
 % RP02 đã duyệt; tài liệu công cụ vẫn không phải benchmark đã chạy.
 
 \subsection{Phát biểu vấn đề}
@@ -373,7 +373,7 @@ Các nhóm quan sát gồm truy vết tới phiên bản đầu vào, thay đổ
 % RP04–RP06: chốt catalog, FR/NFR và giao thức đánh giá.
 
 \subsection{Bố cục báo cáo}
-Chương 2 phân tích yêu cầu và hành vi; Chương 3 trình bày thiết kế; Chương 4 giải thích lựa chọn công nghệ và quyết định. Chương 5 ghi nhận hiện thực theo các lát cắt công việc. Chương 6 đánh giá bằng phương pháp và kết quả kiểm chứng; Chương 7 mô tả triển khai và tái hiện; Chương 8 kết luận dựa trên kết quả thực tế. Những phần chưa thực hiện được giữ ở trạng thái kế hoạch, không mô tả như đã hoàn thành.
+Chương 2 phân tích yêu cầu và hành vi; Chương 3 trình bày thiết kế; Chương 4 giải thích lựa chọn công nghệ và quyết định. Chương 5 ghi nhận hiện thực theo các lát cắt công việc. Chương 6 trình bày kế hoạch kiểm thử và đánh giá; Chương 7 mô tả triển khai và tái hiện; Chương 8 tổng kết thiết kế và trình bày kế hoạch phát triển.
 
 \clearpage
 \section{Phân tích hệ thống}
@@ -582,7 +582,7 @@ Yêu cầu được tổ chức theo actor, trigger/input, output và điều ki
 Các lựa chọn đã thống nhất gồm nhiều mục tiêu độc lập; reflection/ý kiến ngoài do owner nhập; tiêu chí riêng tách catalog; checkpoint trong app và email opt-in. Import tự động không được chọn cho phạm vi đã thống nhất, không phải lời hứa ở sprint sau. Actor/quyền và attribution dựa trên hợp đồng nghiệp vụ đã thống nhất, với cơ sở tham khảo OWASP và PROV-O~\citep{owasp-authorization,w3c-prov-o}.
 
 \begin{longtable}{@{}L{.10\textwidth}L{.44\textwidth}L{.23\textwidth}L{.13\textwidth}@{}}
-\caption{Disposition toàn bộ chức năng ở RP04}\label{tab:functional-disposition}\\
+\caption{Phạm vi yêu cầu chức năng}\label{tab:functional-disposition}\\
 \toprule
 \textbf{Mã} & \textbf{Chức năng} & \textbf{Phạm vi} & \textbf{AC}\\
 \midrule
@@ -593,28 +593,28 @@ Các lựa chọn đã thống nhất gồm nhiều mục tiêu độc lập; re
 \endhead
 \bottomrule
 \endfoot
-FR01 & Không gian cá nhân và vòng đời tài khoản & Giữ và sửa & 5\\
-FR02 & Mục tiêu phát triển và bối cảnh cá nhân & Giữ và sửa & 7\\
-FR03 & Tra cứu tiêu chí kỹ năng và căn cứ nguồn & Giữ và sửa & 5\\
-FR04 & Quản lý minh chứng, nguồn và phiên bản & Giữ và sửa & 6\\
-FR05 & Đối sánh minh chứng–tiêu chí có rà soát & Giữ và sửa & 5\\
-FR06 & Nhận định kỹ năng có giới hạn và căn cứ & Giữ và sửa & 6\\
-FR07 & Giải thích khoảng trống và lựa chọn ưu tiên & Giữ và sửa & 5\\
-FR08 & Kế hoạch phát triển điều chỉnh theo bối cảnh & Giữ và sửa & 6\\
-FR09 & Review kết quả, lịch sử và nhận định lại & Giữ và sửa & 6\\
-FR10 & Phản hồi về mức hữu ích của gợi ý & Giữ và sửa & 4\\
-FR11 & Tự phản ánh và ghi nhận ý kiến bên ngoài & Bổ sung có giới hạn & 4\\
-FR12 & Tiêu chí phát triển cá nhân & Bổ sung có giới hạn & 5\\
-FR13 & Nhắc review do người dùng kiểm soát & Giữ và sửa & 6\\
-FR14 & Import và đồng bộ minh chứng tự động & Không chọn & 0; 3 SC\\
-FR15 & Quản lý và công bố catalog tiêu chí & Giữ và sửa & 6\\
-FR16 & Tiếp tục và quay lại sau gián đoạn & Giữ và sửa & 6\\
+FR01 & Không gian cá nhân và vòng đời tài khoản & Trong phạm vi & 5\\
+FR02 & Mục tiêu phát triển và bối cảnh cá nhân & Trong phạm vi & 7\\
+FR03 & Tra cứu tiêu chí kỹ năng và căn cứ nguồn & Trong phạm vi & 5\\
+FR04 & Quản lý minh chứng, nguồn và phiên bản & Trong phạm vi & 6\\
+FR05 & Đối sánh minh chứng–tiêu chí có rà soát & Trong phạm vi & 5\\
+FR06 & Nhận định kỹ năng có giới hạn và căn cứ & Trong phạm vi & 6\\
+FR07 & Giải thích khoảng trống và lựa chọn ưu tiên & Trong phạm vi & 5\\
+FR08 & Kế hoạch phát triển điều chỉnh theo bối cảnh & Trong phạm vi & 6\\
+FR09 & Review kết quả, lịch sử và nhận định lại & Trong phạm vi & 6\\
+FR10 & Phản hồi về mức hữu ích của gợi ý & Trong phạm vi & 4\\
+FR11 & Tự phản ánh và ghi nhận ý kiến bên ngoài & Trong phạm vi & 4\\
+FR12 & Tiêu chí phát triển cá nhân & Trong phạm vi & 5\\
+FR13 & Nhắc review do người dùng kiểm soát & Trong phạm vi & 6\\
+FR14 & Import và đồng bộ minh chứng tự động & Ngoài phạm vi & 0; 3 SC\\
+FR15 & Quản lý và công bố catalog tiêu chí & Trong phạm vi & 6\\
+FR16 & Tiếp tục và quay lại sau gián đoạn & Trong phạm vi & 6\\
 \end{longtable}
 Các điều kiện sau là acceptance chức năng; ngưỡng định lượng và điều kiện chất lượng được đặc tả riêng ở NFR. Không kế thừa quota, cadence, số criterion hoặc retention tùy ý của các bản làm việc trước.
 
 \subsubsection{FR01 -- Không gian cá nhân và vòng đời tài khoản}
 \label{fr:fr01}
-\textbf{Phạm vi:} Giữ và sửa. Bao gồm truy cập, khôi phục, xuất và xóa dữ liệu.
+\textbf{Phạm vi:} Bao gồm truy cập, khôi phục, xuất và xóa dữ liệu.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR06, BR15. \textbf{UC dự kiến:} UC00, UC09.
 
@@ -630,7 +630,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR02 -- Mục tiêu phát triển và bối cảnh cá nhân}
 \label{fr:fr02}
-\textbf{Phạm vi:} Giữ và sửa. Bỏ giới hạn một goal và một role; không thêm bộ tối ưu lịch đa mục tiêu.
+\textbf{Phạm vi:} Bỏ giới hạn một goal và một role; không thêm bộ tối ưu lịch đa mục tiêu.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR05, BR11, BR12, BR16. \textbf{UC dự kiến:} UC01, UC06.
 
@@ -648,7 +648,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR03 -- Tra cứu tiêu chí kỹ năng và căn cứ nguồn}
 \label{fr:fr03}
-\textbf{Phạm vi:} Giữ và sửa. Bỏ danh mục cố định; giữ tiêu chí chung khác criterion cá nhân.
+\textbf{Phạm vi:} Bỏ danh mục cố định; giữ tiêu chí chung khác criterion cá nhân.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR05, BR10, BR13, BR16. \textbf{UC dự kiến:} UC01, UC04.
 
@@ -664,7 +664,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR04 -- Quản lý minh chứng, nguồn và phiên bản}
 \label{fr:fr04}
-\textbf{Phạm vi:} Giữ và sửa. Giữ nhập thủ công và reference URL; không fetch, upload nhị phân hoặc chạy code.
+\textbf{Phạm vi:} Giữ nhập thủ công và reference URL; không fetch, upload nhị phân hoặc chạy code.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR01, BR03, BR06, BR12, BR15. \textbf{UC dự kiến:} UC02, UC09.
 
@@ -681,7 +681,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR05 -- Đối sánh minh chứng–tiêu chí có rà soát}
 \label{fr:fr05}
-\textbf{Phạm vi:} Giữ và sửa. Giữ review và kiểm tra tham chiếu; quote khớp không tự bảo đảm ngữ nghĩa đúng.
+\textbf{Phạm vi:} Giữ review và kiểm tra tham chiếu; quote khớp không tự bảo đảm ngữ nghĩa đúng.
 
 \textbf{Actor:} A01, A03. \textbf{Rule:} BR02, BR03, BR04, BR12. \textbf{UC dự kiến:} UC03.
 
@@ -697,7 +697,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR06 -- Nhận định kỹ năng có giới hạn và căn cứ}
 \label{fr:fr06}
-\textbf{Phạm vi:} Giữ và sửa. Không điểm mastery toàn cục hay chứng nhận; rubric/level cụ thể chốt ở RP05.
+\textbf{Phạm vi:} Không điểm mastery toàn cục hay chứng nhận; rubric/level cụ thể chốt ở RP05.
 
 \textbf{Actor:} A01, A03. \textbf{Rule:} BR01, BR02, BR03, BR06, BR07, BR08, BR10, BR12, BR13. \textbf{UC dự kiến:} UC03, UC06.
 
@@ -714,7 +714,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR07 -- Giải thích khoảng trống và lựa chọn ưu tiên}
 \label{fr:fr07}
-\textbf{Phạm vi:} Giữ và sửa. Thiếu evidence không bị coi là không có khả năng.
+\textbf{Phạm vi:} Thiếu evidence không bị coi là không có khả năng.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR02, BR08, BR11, BR12, BR16. \textbf{UC dự kiến:} UC04.
 
@@ -730,7 +730,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR08 -- Kế hoạch phát triển điều chỉnh theo bối cảnh}
 \label{fr:fr08}
-\textbf{Phạm vi:} Giữ và sửa. Giữ cả đường thủ công; bỏ trần số action tùy ý và tối ưu lịch đời sống.
+\textbf{Phạm vi:} Giữ cả đường thủ công; bỏ trần số action tùy ý và tối ưu lịch đời sống.
 
 \textbf{Actor:} A01, A03. \textbf{Rule:} BR04, BR07, BR11, BR12, BR16. \textbf{UC dự kiến:} UC05, UC06.
 
@@ -747,7 +747,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR09 -- Review kết quả, lịch sử và nhận định lại}
 \label{fr:fr09}
-\textbf{Phạm vi:} Giữ và sửa. Completion, evidence coverage, satisfaction và nhận định kỹ năng được tách riêng.
+\textbf{Phạm vi:} Completion, evidence coverage, satisfaction và nhận định kỹ năng được tách riêng.
 
 \textbf{Actor:} A01, A03. \textbf{Rule:} BR03, BR06, BR07, BR09, BR11, BR12, BR13. \textbf{UC dự kiến:} UC06.
 
@@ -764,7 +764,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR10 -- Phản hồi về mức hữu ích của gợi ý}
 \label{fr:fr10}
-\textbf{Phạm vi:} Giữ và sửa. Giữ input nhẹ cho cá nhân hóa, không thêm training/recommender optimization.
+\textbf{Phạm vi:} Giữ input nhẹ cho cá nhân hóa, không thêm training/recommender optimization.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR03, BR07, BR11. \textbf{UC dự kiến:} UC05, UC06.
 
@@ -810,7 +810,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR13 -- Nhắc review do người dùng kiểm soát}
 \label{fr:fr13}
-\textbf{Phạm vi:} Giữ và sửa. Đề xuất in-app + email; không weekly default hay ML chọn notification.
+\textbf{Phạm vi:} Đề xuất in-app + email; không weekly default hay ML chọn notification.
 
 \textbf{Actor:} A01, A04. \textbf{Rule:} BR09, BR14, BR15. \textbf{UC dự kiến:} UC08a, UC06.
 
@@ -841,7 +841,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR15 -- Quản lý và công bố catalog tiêu chí}
 \label{fr:fr15}
-\textbf{Phạm vi:} Giữ và sửa. Giữ workflow vận hành, không bắt UI admin hay bộ tiêu chí cố định; không đọc hồ sơ user.
+\textbf{Phạm vi:} Giữ workflow vận hành, không bắt UI admin hay bộ tiêu chí cố định; không đọc hồ sơ user.
 
 \textbf{Actor:} A02. \textbf{Rule:} BR04, BR05, BR10, BR13, BR15. \textbf{UC dự kiến:} UC07.
 
@@ -858,7 +858,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR16 -- Tiếp tục và quay lại sau gián đoạn}
 \label{fr:fr16}
-\textbf{Phạm vi:} Giữ và sửa. Không bắt vào hằng ngày, không hạ skill vì vắng và không giả định thấy việc làm bên ngoài.
+\textbf{Phạm vi:} Không bắt vào hằng ngày, không hạ skill vì vắng và không giả định thấy việc làm bên ngoài.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR02, BR07, BR09, BR11, BR14, BR16. \textbf{UC dự kiến:} UC06.
 
@@ -899,7 +899,7 @@ Chi phí dùng bound mỗi run/kỳ do operator có quyền cấu hình, kèm cu
 
 \subsubsection{NFR01 -- Riêng tư và cô lập truy cập}
 \label{nfr:nfr01}
-\textbf{Kích thích:} Owner, client chưa đăng nhập, operator hoặc nội dung evidence yêu cầu dữ liệu/thao tác được bảo vệ. \textbf{Môi trường:} Mọi đọc/ghi riêng tư, export, dữ liệu suy ra/tái sử dụng, recovery link và biên provider/delivery. \textbf{Phản hồi:} Kiểm tra ownership/quyền độc lập với model, giới hạn dữ liệu gửi đi và ngăn lộ bí mật.
+\textbf{Tình huống:} Owner, client chưa đăng nhập, operator hoặc nội dung evidence yêu cầu dữ liệu/thao tác được bảo vệ. \textbf{Môi trường:} Mọi đọc/ghi riêng tư, export, dữ liệu suy ra/tái sử dụng, recovery link và biên provider/delivery. \textbf{Phản hồi:} Kiểm tra ownership/quyền độc lập với model, giới hạn dữ liệu gửi đi và ngăn lộ bí mật.
 
 Quyền và bảo vệ dữ liệu phải áp dụng cả dữ liệu suy ra, không chỉ màn hình nhập liệu. OWASP hỗ trợ nguyên tắc kiểm tra quyền, hạn chế dữ liệu log và nhận diện prompt injection; việc model nhận chỉ dẫn không được cấp thêm quyền ứng dụng~\citep{owasp-authorization,owasp-logging,owasp-prompt-injection}.
 
@@ -914,7 +914,7 @@ Quyền và bảo vệ dữ liệu phải áp dụng cả dữ liệu suy ra, kh
 
 \subsubsection{NFR02 -- Truy vết và giải thích kết quả}
 \label{nfr:nfr02}
-\textbf{Kích thích:} Owner xem hoặc phản biện nhận định sinh ra/đã sửa tay. \textbf{Môi trường:} Mapping, nhận định, gap và action đã lưu, kể cả nguồn không còn khả dụng. \textbf{Phản hồi:} Hiển thị đầy đủ input/phương pháp và lý do có giới hạn; không yêu cầu hidden chain-of-thought.
+\textbf{Tình huống:} Owner xem hoặc phản biện nhận định sinh ra/đã sửa tay. \textbf{Môi trường:} Mapping, nhận định, gap và action đã lưu, kể cả nguồn không còn khả dụng. \textbf{Phản hồi:} Hiển thị đầy đủ input/phương pháp và lý do có giới hạn; không yêu cầu hidden chain-of-thought.
 
 Nhận định cần có thể phản biện bằng input và phiên bản cụ thể. Provenance hỗ trợ truy vết; đánh giá nguồn/căn cứ của AI vẫn cần kiểm tra ngữ nghĩa riêng. Locator đúng không tự chứng minh claim đúng~\citep{w3c-prov-o,nist-genai-profile}.
 
@@ -928,7 +928,7 @@ Nhận định cần có thể phản biện bằng input và phiên bản cụ 
 
 \subsubsection{NFR03 -- Khôi phục lỗi và giới hạn xử lý}
 \label{nfr:nfr03}
-\textbf{Kích thích:} Dịch vụ model/delivery timeout, từ chối, trả dữ liệu sai hoặc request bị lặp/hủy. \textbf{Môi trường:} W1/W2 bình thường và lỗi phụ thuộc được tiêm; dịch vụ dữ liệu đã lưu vẫn hoạt động. \textbf{Phản hồi:} Giữ input đã commit, hiển thị trạng thái cuối đúng và duy trì việc không cần AI; giới hạn chờ.
+\textbf{Tình huống:} Dịch vụ model/delivery timeout, từ chối, trả dữ liệu sai hoặc request bị lặp/hủy. \textbf{Môi trường:} W1/W2 bình thường và lỗi phụ thuộc được tiêm; dịch vụ dữ liệu đã lưu vẫn hoạt động. \textbf{Phản hồi:} Giữ input đã commit, hiển thị trạng thái cuối đúng và duy trì việc không cần AI; giới hạn chờ.
 
 Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ; cần đo deadline và tính duy nhất của thao tác logic. Mục tiêu nhắc được đo ở handoff, không ở inbox; provider lỗi không làm mất công việc thủ công~\citep{aws-retry,sre-objectives}.
 
@@ -943,7 +943,7 @@ Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ
 
 \subsubsection{NFR04 -- Độ mới và nhất quán lịch sử}
 \label{nfr:nfr04}
-\textbf{Kích thích:} Input, mapping, goal, criterion, method hoặc context đổi khi đã có kết quả. \textbf{Môi trường:} Record đã lưu, input chuẩn bị/tái sử dụng, run đồng thời/muộn và lịch sử restore. \textbf{Phản hồi:} Giữ lịch sử và làm cũ đúng phần phụ thuộc trước khi phục vụ như current.
+\textbf{Tình huống:} Input, mapping, goal, criterion, method hoặc context đổi khi đã có kết quả. \textbf{Môi trường:} Record đã lưu, input chuẩn bị/tái sử dụng, run đồng thời/muộn và lịch sử restore. \textbf{Phản hồi:} Giữ lịch sử và làm cũ đúng phần phụ thuộc trước khi phục vụ như current.
 
 Độ mới là tính áp dụng của dữ liệu/phương pháp, không phải suy giảm kỹ năng theo thời gian. Truy vết và đánh giá theo bối cảnh hỗ trợ việc phân biệt diễn giải lại với tiến bộ thực tế~\citep{w3c-prov-o,nist-genai-profile}.
 
@@ -957,7 +957,7 @@ Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ
 
 \subsubsection{NFR05 -- Dễ sử dụng và trình bày tiếp cận được}
 \label{nfr:nfr05}
-\textbf{Kích thích:} Người phát triển kỹ năng SWE nhập evidence, đọc nhận định bất định, quay lại plan; operator quản lý catalog. \textbf{Môi trường:} Giao diện tiếng Việt; Chrome/Edge ghi rõ version trên desktop và bề rộng mobile/reflow; thao tác bàn phím. \textbf{Phản hồi:} Thực hiện được các task/điều khiển cốt lõi, hiểu bất định và ý nghĩa của action.
+\textbf{Tình huống:} Người phát triển kỹ năng SWE nhập evidence, đọc nhận định bất định, quay lại plan; operator quản lý catalog. \textbf{Môi trường:} Giao diện tiếng Việt; Chrome/Edge ghi rõ version trên desktop và bề rộng mobile/reflow; thao tác bàn phím. \textbf{Phản hồi:} Thực hiện được các task/điều khiển cốt lõi, hiểu bất định và ý nghĩa của action.
 
 Keyboard, trạng thái không chỉ dùng màu và reflow là các mục tiêu tiếp cận được chọn có phạm vi. Đo task success/thời gian/lỗi giúp kiểm tra usability; năm người và các mốc 15/3 phút là lựa chọn formative của nhóm, không ước lượng thống kê cho toàn thị trường~\citep{wcag-keyboard,wcag-color,wcag-reflow,usability-metrics}.
 
@@ -971,7 +971,7 @@ Keyboard, trạng thái không chỉ dùng màu và reflow là các mục tiêu 
 
 \subsubsection{NFR06 -- Độ trễ, tải và chi phí vận hành}
 \label{nfr:nfr06}
-\textbf{Kích thích:} Request W1/W2 bình thường, quá tải xác định hoặc submit đồng thời gần giới hạn chi phí cấu hình. \textbf{Môi trường:} Profile tham chiếu trong hợp đồng đo, deployment/network/model ghi nhận; không SLA cho quy mô thị trường. \textbf{Phản hồi:} Đáp ứng trong budget đã nêu, báo giới hạn rõ và ghi usage không âm thầm vượt chi phí.
+\textbf{Tình huống:} Request W1/W2 bình thường, quá tải xác định hoặc submit đồng thời gần giới hạn chi phí cấu hình. \textbf{Môi trường:} Profile tham chiếu trong hợp đồng đo, deployment/network/model ghi nhận; không SLA cho quy mô thị trường. \textbf{Phản hồi:} Đáp ứng trong budget đã nêu, báo giới hạn rõ và ghi usage không âm thầm vượt chi phí.
 
 Phải đo đồng thời latency, error/completion và resource/cost để tránh hệ thống trông nhanh chỉ vì từ chối hoặc luôn thất bại. Các tỷ lệ 99\%/90\% là target cục bộ dưới tải tham chiếu; không phải availability tháng hoặc thuộc tính mặc định của provider~\citep{sre-objectives,aws-retry}.
 
@@ -986,7 +986,7 @@ Phải đo đồng thời latency, error/completion và resource/cost để trá
 
 \subsubsection{NFR07 -- Export, xóa, backup và phục hồi}
 \label{nfr:nfr07}
-\textbf{Kích thích:} Owner export/xóa nội dung/tài khoản hoặc hệ thống restore sau incident xác định. \textbf{Môi trường:} Storage active/suy ra, file export được bảo vệ, backup, job model/delivery chờ và biên provider. \textbf{Phản hồi:} Export đủ dữ liệu được phép, ngừng lộ khi xóa và phục hồi không hồi sinh nội dung đã gỡ.
+\textbf{Tình huống:} Owner export/xóa nội dung/tài khoản hoặc hệ thống restore sau incident xác định. \textbf{Môi trường:} Storage active/suy ra, file export được bảo vệ, backup, job model/delivery chờ và biên provider. \textbf{Phản hồi:} Export đủ dữ liệu được phép, ngừng lộ khi xóa và phục hồi không hồi sinh nội dung đã gỡ.
 
 Dữ liệu do người dùng tích lũy cần xuất được, xóa được và phục hồi có giới hạn. Recovery phải kiểm tra cả nội dung đã xóa và quan hệ nguồn; backup không trở thành đường truy cập riêng. RPO/RTO chỉ được tuyên bố đạt sau một drill có bằng chứng~\citep{aws-recovery-objectives,w3c-prov-o}.
 
@@ -1001,7 +1001,7 @@ Dữ liệu do người dùng tích lũy cần xuất được, xóa được v�
 
 \subsubsection{NFR08 -- Khả năng bảo trì hợp đồng nghiệp vụ}
 \label{nfr:nfr08}
-\textbf{Kích thích:} Model config, version catalog hoặc phương pháp chuẩn bị inference đổi. \textbf{Môi trường:} Cùng bộ rule ownership, lifecycle và rubric đã duyệt qua các tích hợp được kiểm soát. \textbf{Phản hồi:} Giữ ý nghĩa nghiệp vụ quan sát được ổn định và thay đổi có thể tái hiện/truy vết.
+\textbf{Tình huống:} Model config, version catalog hoặc phương pháp chuẩn bị inference đổi. \textbf{Môi trường:} Cùng bộ rule ownership, lifecycle và rubric đã duyệt qua các tích hợp được kiểm soát. \textbf{Phản hồi:} Giữ ý nghĩa nghiệp vụ quan sát được ổn định và thay đổi có thể tái hiện/truy vết.
 
 Khả năng bảo trì được kiểm chứng qua thay đổi và tái hiện hợp đồng, thay vì số service hoặc một code-coverage tùy ý. Nội dung catalog/phương pháp có version phải thay đổi mà không viết lại lịch sử không liên quan~\citep{google-review,w3c-prov-o}.
 
@@ -1015,7 +1015,7 @@ Khả năng bảo trì được kiểm chứng qua thay đổi và tái hiện h
 
 \subsubsection{NFR09 -- Chất lượng AI có căn cứ}
 \label{nfr:nfr09}
-\textbf{Kích thích:} Owner yêu cầu mapping, nhận định theo điều kiện hoặc next action từ dữ liệu được phép. \textbf{Môi trường:} Criterion version đã review; đánh giá held-out đóng băng tách khỏi calibration/development RP05; model/prompt/config xác định. \textbf{Phản hồi:} Kiểm tra reference, đo alignment ngữ nghĩa và chất lượng action, công bố bất định/giới hạn bao phủ.
+\textbf{Tình huống:} Owner yêu cầu mapping, nhận định theo điều kiện hoặc next action từ dữ liệu được phép. \textbf{Môi trường:} Criterion version đã review; đánh giá held-out đóng băng tách khỏi calibration/development RP05; model/prompt/config xác định. \textbf{Phản hồi:} Kiểm tra reference, đo alignment ngữ nghĩa và chất lượng action, công bố bất định/giới hạn bao phủ.
 
 NIST khuyến nghị đánh giá thực nghiệm theo bối cảnh và kiểm tra nguồn/citation; CheckList định hướng các tình huống hành vi. Nhóm chọn precision cao hơn recall để hạn chế gán nhầm, dùng macro-F1 tránh che lỗi trạng thái hiếm và chấm action theo từng điều kiện. Các cutoff chưa được thực nghiệm xác nhận~\citep{nist-genai-profile,checklist2020}.
 
@@ -1029,12 +1029,10 @@ NIST khuyến nghị đánh giá thực nghiệm theo bối cảnh và kiểm tr
 \end{itemize}
 \textbf{Truy vết và kiểm chứng:} FR03\slash 05\slash 06\slash 07\slash 08\slash 09\slash 10\slash 12\slash 16; BR01\slash 02\slash 03\slash 04\slash 07\slash 08\slash 09\slash 10\slash 13\slash 16; nhóm VQ09. Ghi TP/FP/FN và confusion matrix trước owner correction; precision có mẫu số zero là undefined. Đánh giá plan theo năm check, chỉ pass nếu đủ cả năm. Công bố case chưa thống nhất, nguồn synthetic/real được phép và coverage; thiếu reviewer hoặc dữ liệu thì trạng thái chưa xác minh, không tự pass.
 
-\subsubsection{Đánh giá, thay đổi mục tiêu và giới hạn kết luận}
-Với mapping, công bố precision=TP/(TP+FP), recall=TP/(TP+FN), candidate universe và số lượng từng criterion; abstention bỏ sót relevant criterion được tính FN. Run lỗi không bị loại khỏi mẫu ngữ nghĩa: mapping không trả về tính FN cho relevant target; support thiếu/sai format có cột abstention/error và tính FN cho trạng thái đúng. Support dùng confusion matrix bốn trạng thái và macro-F1 không trọng số; báo per-state counts và các mẫu số không xác định. Chấm plan/re-entry theo đúng context, căn cứ, giới hạn, scope khả thi và expected output. Thiếu evidence có thể dẫn tới xin làm rõ, không mặc định giao học lại.
+\subsubsection{Cách kiểm chứng và giới hạn diễn giải}
+Khi mục tiêu, tiêu chí hoặc minh chứng thay đổi, hệ thống giữ nhận định cũ cùng phạm vi ban đầu và kiểm tra kết quả đó còn áp dụng cho mục tiêu hiện tại hay không. Người dùng có thể chủ động yêu cầu nhận định mới. Việc so sánh hai lần nhận định cần nêu rõ những thay đổi về đầu vào; mức khớp với tiêu chí chỉ mô tả minh chứng đã xem trong lần đó.
 
-Hai lượt đọc độc lập dự kiến đánh dấu mapping/required-condition support, ghi background reviewer, bất đồng và adjudication; chưa có người được phân công. Đóng băng hướng dẫn/criterion/data trước final evaluation, tách RP05 calibration và near-duplicate khỏi held-out. Nếu đã tune từ test lỗi, điểm chạy lại là diagnostic trên bộ tái dùng; cần case held-out mới cho claim khái quát mới. Không dùng owner correction như ground truth và không suy true proficiency từ alignment với rubric. NIST lưu ý giới hạn của đánh giá hẹp và khả năng khái quát theo bối cảnh~\citep{nist-genai-profile}.
-
-Các nhóm VQ01--VQ09 lần lượt kiểm chứng quyền/privacy, truy vết, phục hồi lỗi/nhắc, currentness, usability, hiệu năng/chi phí, lifecycle, thay đổi/tái hiện và AI. Mỗi case cần ID AC, stimulus/data/config, expected response/measure, actual observation, pass/fail/unknown và bằng chứng. Kiểm tra source tài liệu không phải chạy các nhóm VQ. Nếu target chưa khả thi, giữ kết quả lỗi và sửa có review/rationale; chỉ thay đổi ngưỡng sau khi ghi lại căn cứ và duyệt thay đổi. Triển khai, dataset, reviewer, ngân sách/provider terms và số đo thực tế vẫn là nghĩa vụ thiết kế/đánh giá còn phải hoàn thành.
+Các nhóm VQ01--VQ09 nối từng điều kiện chấp nhận với kịch bản, kết quả kỳ vọng và bằng chứng cần thu. Cách chấm đối sánh, nhận định và bước tiếp theo được trình bày trong Mục~\ref{sec:evaluation}.
 
 \subsection{Nguyên tắc duy trì và tiếp tục quá trình phát triển}
 Theo dõi kết quả và diễn đạt hành động cụ thể cung cấp cơ sở nghiên cứu hỗ trợ tiếp tục kế hoạch~\citep{harkin2016,gollwitzer1999}. Khi chưa có minh chứng mới, người dùng vẫn có thể mở hoạt động đã lưu, làm rõ kinh nghiệm hoặc phản hồi trở ngại. Khi quay lại sau gián đoạn, hệ thống giữ lịch sử, cho xem lại ngữ cảnh và hỗ trợ giữ, thu nhỏ, đổi hoặc tạm dừng kế hoạch. Nếu chưa có tín hiệu mới, nhận định trước được giữ cùng thời điểm và giới hạn của nó.
@@ -1044,7 +1042,7 @@ Duolingo cung cấp các pattern tham khảo: tách mức tối thiểu để ti
 Nghiên cứu của Yancey và Settles đánh giá lựa chọn nội dung nhắc việc trong Duolingo~\citep{yancey2020}. Đây là căn cứ để xem nhắc việc như thành phần có thể kiểm chứng; đề tài chưa lựa chọn bandit hoặc huấn luyện mô hình notification. Kết quả engagement trong nguồn không được chuyển thành dự báo hiệu quả của hệ thống. FR13 và NFR03 quy định điều kiện nhắc, quyền tắt hoặc hoãn và cách đo bàn giao.
 % RP03–RP06: chuyển thành business rules và FR/NFR/AC; không tự duyệt AC lịch sử.
 
-\subsection{Sơ đồ ca sử dụng}
+\subsection{Use case diagram}
 \label{sec:use-case-diagrams}
 Các hình trong mục này định vị actor, biên hệ thống và các nghiệp vụ. Dùng mã UC để đọc mô tả đường chính và ngoại lệ. Activity ở Mục~\ref{sec:rp08-activity} cho biết bên nào thực hiện từng bước. Sequence thành phần ở Mục~\ref{sec:component-sequences} chỉ ra endpoint, thành phần và dữ liệu được ghi.
 \label{sec:use-cases}
@@ -1447,7 +1445,7 @@ UC11-E01 & M02/M04: Condition không quan sát được, target sai quyền ho�
 Ca sử dụng được truy vết tới các điều kiện FR ngay tại từng bước; NFR cung cấp điều kiện đo xuyên luồng. Các bảng chưa xác định API, cơ chế xác thực, schema/transaction, queue hoặc provider. Activity, sequence và state/domain tiếp tục làm rõ động học ở phần phân tích tiếp theo; mô tả luồng không chứng minh đã hiện thực hoặc kiểm thử.
 
 % RP08: report-ready output for platform compilation and review under D30.
-\subsection{Sơ đồ hoạt động}\label{sec:rp08-activity}
+\subsection{Activity diagram}\label{sec:rp08-activity}
 Activity mô tả sự điều phối hành động qua các luồng điều khiển; partition nhóm những node có đặc điểm chung, được dùng ở đây để chỉ rõ trách nhiệm người dùng, nền tảng và dịch vụ bên ngoài. Ký pháp hoạt động và swimlane được tham khảo từ Eclipse UML2 và hướng dẫn Visual Paradigm\citep{eclipse-uml-activity,eclipse-uml-partition,vp-activity}. Nhóm dùng tên hành động tiếng Việt đầy đủ và luồng chính từ trên xuống; đường quay lại đi ở phía ngoài để phân biệt với tiến trình bình thường.
 
 Mỗi hình có mã, tên nghiệp vụ và tiêu đề cột trách nhiệm. Decision dùng câu hỏi với guard trong ngoặc vuông; merge chỉ hợp các nhánh thay thế, không đồng bộ công việc song song. Điểm đầu là chấm đặc; bullseye kết thúc lần thực hiện. Các nhánh thiếu căn cứ, lỗi xử lý, thay đổi quyền và xóa đều có kết quả rõ, không bị ép sang nhánh thành công.
@@ -1458,7 +1456,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD01 -- Truy cập và khôi phục tài khoản} Phân biệt đăng ký, đăng nhập và khôi phục quyền kiểm soát tài khoản. Chỉ thông tin hợp lệ mới mở không gian riêng; các nhánh hủy, lỗi, thử lại và đăng xuất có kết thúc rõ. Phạm vi: UC00; FR01.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad01-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad01-activity-p01.pdf}
 \caption{AD01 -- Truy cập và khôi phục tài khoản (phần 1/3)}
 \label{fig:rp08-ad01}
 \end{figure}
@@ -1466,7 +1464,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p02.pdf}
 \caption{AD01 -- Truy cập và khôi phục tài khoản (phần 2/3)}
 \label{fig:rp08-ad01-p02}
 \end{figure}
@@ -1474,7 +1472,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad01-activity-p03.pdf}
 \caption{AD01 -- Truy cập và khôi phục tài khoản (phần 3/3)}
 \label{fig:rp08-ad01-p03}
 \end{figure}
@@ -1483,7 +1481,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí} Người dùng xác định kết quả mong muốn và bối cảnh, chọn tiêu chí đã công bố hoặc tiêu chí cá nhân. Khi bộ tiêu chí chưa phủ mục tiêu, hệ thống nêu giới hạn và vẫn cho làm thủ công; cập nhật, lưu trữ và xóa giữ đúng vòng đời dữ liệu. Phạm vi: UC01, UC11; FR02, FR03, FR12.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad02-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad02-activity-p01.pdf}
 \caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 1/3)}
 \label{fig:rp08-ad02}
 \end{figure}
@@ -1491,7 +1489,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p02.pdf}
 \caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 2/3)}
 \label{fig:rp08-ad02-p02}
 \end{figure}
@@ -1499,7 +1497,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad02-activity-p03.pdf}
 \caption{AD02 -- Thiết lập mục tiêu và lựa chọn tiêu chí (phần 3/3)}
 \label{fig:rp08-ad02-p03}
 \end{figure}
@@ -1508,7 +1506,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài} Minh chứng, ghi chú, tự phản ánh và ý kiến bên ngoài do người dùng thuật lại được giữ đúng loại nguồn. Lưu nội dung không tự nâng mức kỹ năng; việc chọn phiên bản để phân tích và yêu cầu xóa là những lựa chọn có kiểm tra quyền riêng. Phạm vi: UC02, UC10; FR04, FR11.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad03-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad03-activity-p01.pdf}
 \caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 1/3)}
 \label{fig:rp08-ad03}
 \end{figure}
@@ -1516,7 +1514,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p02.pdf}
 \caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 2/3)}
 \label{fig:rp08-ad03-p02}
 \end{figure}
@@ -1524,7 +1522,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad03-activity-p03.pdf}
 \caption{AD03 -- Quản lý minh chứng, tự phản ánh và ý kiến bên ngoài (phần 3/3)}
 \label{fig:rp08-ad03-p03}
 \end{figure}
@@ -1533,7 +1531,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD04 -- Đối sánh minh chứng và rà soát đề xuất} Người dùng chủ động yêu cầu đối sánh. Hệ thống kiểm tra quyền và giới hạn trước khi gửi dữ liệu, kiểm tra đầu ra và nguồn sau suy luận, rồi giữ quyết định của người dùng tách đề xuất gốc. Lỗi xử lý khác với không có liên kết phù hợp và khác với nguồn đã mất hiệu lực. Phạm vi: UC03; FR04, FR05.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad04-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad04-activity-p01.pdf}
 \caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 1/4)}
 \label{fig:rp08-ad04}
 \end{figure}
@@ -1541,7 +1539,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p02.pdf}
 \caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 2/4)}
 \label{fig:rp08-ad04-p02}
 \end{figure}
@@ -1549,7 +1547,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p03.pdf}
 \caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 3/4)}
 \label{fig:rp08-ad04-p03}
 \end{figure}
@@ -1557,7 +1555,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p04.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad04-activity-p04.pdf}
 \caption{AD04 -- Đối sánh minh chứng và rà soát đề xuất (phần 4/4)}
 \label{fig:rp08-ad04-p04}
 \end{figure}
@@ -1566,7 +1564,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên} Nhận định được lập theo điều kiện quan sát của tiêu chí trên các phiên bản đầu vào xác định. Luồng mở nhận định cũ không bắt chạy AI lại; thiếu tiêu chí, thiếu căn cứ hiện hành hoặc lỗi được nêu rõ trước khi chọn ưu tiên hay ghi phản biện. Phạm vi: UC03, UC04; FR03, FR06, FR07.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad05-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad05-activity-p01.pdf}
 \caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 1/3)}
 \label{fig:rp08-ad05}
 \end{figure}
@@ -1574,7 +1572,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p02.pdf}
 \caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 2/3)}
 \label{fig:rp08-ad05-p02}
 \end{figure}
@@ -1582,7 +1580,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad05-activity-p03.pdf}
 \caption{AD05 -- Đánh giá theo tiêu chí và lựa chọn ưu tiên (phần 3/3)}
 \label{fig:rp08-ad05-p03}
 \end{figure}
@@ -1591,7 +1589,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi} Kế hoạch có thể được nhập thủ công hoặc phát triển từ gợi ý. Người dùng xem việc làm, đầu ra và phần thay đổi trước khi giữ hoặc sửa kế hoạch; lỗi giữ công việc đang làm. Phản hồi về phiên bản đã có là một thao tác độc lập và không bắt tạo kế hoạch mới. Phạm vi: UC05; FR08, FR10, FR12.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad06-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad06-activity-p01.pdf}
 \caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 1/5)}
 \label{fig:rp08-ad06}
 \end{figure}
@@ -1599,7 +1597,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p02.pdf}
 \caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 2/5)}
 \label{fig:rp08-ad06-p02}
 \end{figure}
@@ -1607,7 +1605,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p03.pdf}
 \caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 3/5)}
 \label{fig:rp08-ad06-p03}
 \end{figure}
@@ -1615,7 +1613,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p04.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p04.pdf}
 \caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 4/5)}
 \label{fig:rp08-ad06-p04}
 \end{figure}
@@ -1623,7 +1621,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p05.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad06-activity-p05.pdf}
 \caption{AD06 -- Lập kế hoạch, quản lý hành động và ghi phản hồi (phần 5/5)}
 \label{fig:rp08-ad06-p05}
 \end{figure}
@@ -1632,7 +1630,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD07 -- Rà soát quá trình và tiếp tục mục tiêu} Khi quay lại, người dùng có thể tiếp tục từ công việc đã lưu bằng một bản rà soát ngắn, kể cả khi chưa có minh chứng mới. Giữ kế hoạch, chỉnh sửa, đánh giá lại, so sánh hoặc đổi trạng thái mục tiêu là các lựa chọn riêng; sự quay lại không tự chứng minh tăng năng lực. Phạm vi: UC06; FR02, FR06, FR08, FR09, FR10, FR11, FR13, FR16.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad07-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad07-activity-p01.pdf}
 \caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 1/3)}
 \label{fig:rp08-ad07}
 \end{figure}
@@ -1640,7 +1638,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p02.pdf}
 \caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 2/3)}
 \label{fig:rp08-ad07-p02}
 \end{figure}
@@ -1648,7 +1646,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad07-activity-p03.pdf}
 \caption{AD07 -- Rà soát quá trình và tiếp tục mục tiêu (phần 3/3)}
 \label{fig:rp08-ad07-p03}
 \end{figure}
@@ -1657,7 +1655,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí} Người vận hành chỉ quản lý bộ tiêu chí, không được mở hồ sơ riêng tư. Công bố đòi hỏi định danh, điều kiện, nguồn và rà soát nội dung thực tế; phiên bản đã công bố giữ nguyên ý nghĩa, còn ngừng lựa chọn mới không xóa lịch sử được phép. Phạm vi: UC07; FR15.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad08-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad08-activity-p01.pdf}
 \caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 1/3)}
 \label{fig:rp08-ad08}
 \end{figure}
@@ -1665,7 +1663,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p02.pdf}
 \caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 2/3)}
 \label{fig:rp08-ad08-p02}
 \end{figure}
@@ -1673,7 +1671,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad08-activity-p03.pdf}
 \caption{AD08 -- Soạn, công bố và ngừng sử dụng phiên bản tiêu chí (phần 3/3)}
 \label{fig:rp08-ad08-p03}
 \end{figure}
@@ -1682,7 +1680,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD09 -- Thiết lập và gửi lời nhắc rà soát} Mốc rà soát trong ứng dụng độc lập với email mặc định tắt. Khi đến hạn, quyền, mục tiêu, lịch và sự đồng ý được kiểm tra lại; dịch vụ email trả trạng thái bàn giao để hệ thống ghi nhận, đối soát và tránh gửi trùng. Mở lời nhắc đưa về đúng công việc còn được phép. Phạm vi: UC08a; FR13.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad09-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad09-activity-p01.pdf}
 \caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 1/4)}
 \label{fig:rp08-ad09}
 \end{figure}
@@ -1690,7 +1688,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p02.pdf}
 \caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 2/4)}
 \label{fig:rp08-ad09-p02}
 \end{figure}
@@ -1698,7 +1696,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p03.pdf}
 \caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 3/4)}
 \label{fig:rp08-ad09-p03}
 \end{figure}
@@ -1706,7 +1704,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p04.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad09-activity-p04.pdf}
 \caption{AD09 -- Thiết lập và gửi lời nhắc rà soát (phần 4/4)}
 \label{fig:rp08-ad09-p04}
 \end{figure}
@@ -1715,7 +1713,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD10 -- Xuất và tải dữ liệu cá nhân} Xuất dữ liệu và tải tệp là hai thời điểm kiểm tra quyền riêng. Nội dung xuất có cấu trúc và bản tóm tắt, có thời hạn; nguồn thay đổi, xóa hoặc mất quyền không được làm lộ tệp cũ. Phạm vi: UC09; FR01.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad10-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad10-activity-p01.pdf}
 \caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 1/3)}
 \label{fig:rp08-ad10}
 \end{figure}
@@ -1723,7 +1721,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p02.pdf}
 \caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 2/3)}
 \label{fig:rp08-ad10-p02}
 \end{figure}
@@ -1731,7 +1729,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad10-activity-p03.pdf}
 \caption{AD10 -- Xuất và tải dữ liệu cá nhân (phần 3/3)}
 \label{fig:rp08-ad10-p03}
 \end{figure}
@@ -1740,7 +1738,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \paragraph{AD11 -- Xóa dữ liệu và kiểm soát khôi phục} Xác nhận xóa chặn truy cập ngay trước khi dọn nội dung hoạt động, nội dung suy ra và tệp xuất. Nhánh khôi phục là sự kiện vận hành có thể phát sinh về sau, không phải bước người dùng buộc phải làm sau xóa; dấu xóa phải được áp lại trước khi mở dữ liệu. Phạm vi: UC09; FR01, FR04.
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad11-activity-p01.png}
+\includegraphics[width=\linewidth,height=.74\textheight,keepaspectratio]{images/rp08/ad11-activity-p01.pdf}
 \caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 1/3)}
 \label{fig:rp08-ad11}
 \end{figure}
@@ -1748,7 +1746,7 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p02.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p02.pdf}
 \caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 2/3)}
 \label{fig:rp08-ad11-p02}
 \end{figure}
@@ -1756,12 +1754,12 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 \clearpage
 \begin{figure}[H]
 \centering
-\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p03.png}
+\includegraphics[width=\linewidth,height=.84\textheight,keepaspectratio]{images/rp08/ad11-activity-p03.pdf}
 \caption{AD11 -- Xóa dữ liệu và kiểm soát khôi phục (phần 3/3)}
 \label{fig:rp08-ad11-p03}
 \end{figure}
 
-\subsection{Sơ đồ trình tự mức phân tích}\label{sec:rp08-sequence}
+\subsection{Sequence diagram ở mức phân tích}\label{sec:rp08-sequence}
 Các sơ đồ SD01--SD11 ghi lại tương tác quan sát được ở mức phân tích. Sơ đồ trình tự thiết kế sẽ cụ thể hóa vai trò của giao diện, backend, lưu trữ và dịch vụ phụ thuộc theo các hợp đồng đã chốt của từng luồng.
 Interaction mô tả trao đổi thông tin giữa các lifeline; sequence biểu diễn thứ tự message và fragment điều kiện. Nhóm dùng system sequence để giữ nền tảng là một hộp đen trước khi chọn thành phần kiến trúc\citep{eclipse-uml-interaction,vp-sequence}. Người dùng hoặc người vận hành tương tác với nền tảng; dịch vụ suy luận và email chỉ xuất hiện ở luồng có sử dụng tương ứng. Mũi tên liền tô đặc là call, mũi tên hở liền là handoff bất đồng bộ, nét đứt là reply; self-message biểu diễn trách nhiệm của hệ thống.
 
@@ -2200,7 +2198,7 @@ Alert, Skeleton & Phân biệt đang xử lý, lỗi kỹ thuật và chưa đ�
 \end{table}
 
 \clearpage
-\subsection{Sơ đồ trình tự mức thành phần}
+\subsection{Sequence diagram ở mức thành phần}
 \label{sec:component-sequences}
 Các sơ đồ sau dùng lại mã SD để truy vết đến tương tác mức phân tích ở Mục~\ref{sec:rp08-sequence}. Web UI gọi Spring Boot qua các endpoint có tiền tố \texttt{/api/v1}, được lược trên mũi tên. PostgreSQL giữ trạng thái bền vững. Lifeline Xử lý nền biểu diễn trách nhiệm khác trong cùng tiến trình Spring Boot. Adapter model và provider tách riêng ở luồng thực thi inference. Mũi tên nét đứt là phản hồi. Các khung \texttt{alt}, \texttt{opt}, \texttt{loop}, \texttt{par} và tham chiếu \texttt{ref} mô tả nhánh, thao tác tùy chọn, lặp, hoạt động độc lập và tương tác dùng lại.
 
@@ -2401,6 +2399,10 @@ Luồng đầu-cuối đầu tiên dùng AI giả lập để đi từ minh ch�
 Spring Boot cung cấp cơ chế kiểm thử theo lát cắt và nạp toàn bộ ngữ cảnh ứng dụng. Playwright cung cấp assertion chờ trạng thái giao diện, phù hợp với luồng nhận định cập nhật bất đồng bộ~\citep{spring-testing,playwright-assertions}. Đây là công cụ dự kiến cho kế hoạch kiểm thử.
 \subsection{Dữ liệu và giao thức đánh giá AI}
 Các ứng viên dùng cùng bộ ca và rubric. Bộ chấm được tách khỏi dữ liệu dùng để chỉnh prompt. Kết quả cần ghi cấu hình model, mẫu số, lỗi về căn cứ và tính hợp lệ của đầu ra trước khi so sánh độ trễ và chi phí. Nhóm chỉ chốt model chính và dự phòng sau khi có số liệu.
+Đối sánh được đo bằng precision và recall theo tập tiêu chí ứng viên. Nếu hệ thống bỏ sót tiêu chí phù hợp, kể cả khi không trả kết quả, trường hợp đó được tính là âm tính giả. Với nhận định, dùng ma trận nhầm lẫn cho bốn mức hỗ trợ và báo macro-F1 cùng số mẫu từng mức. Lỗi định dạng hoặc lượt không trả kết quả được ghi riêng và vẫn tính vào mẫu số đánh giá. Một bước đề xuất được chấm theo năm tiêu chí: đúng bối cảnh, có căn cứ, nêu giới hạn, khả thi và có đầu ra quan sát được.
+
+Hai người rà soát gán nhãn độc lập và ghi lại bất đồng trước khi thống nhất. Bộ đánh giá giữ riêng với các mẫu dùng để hiệu chỉnh tiêu chí và prompt. Nếu dùng một ca lỗi để chỉnh prompt, kết quả chạy lại ca đó chỉ dùng để chẩn đoán. Phương pháp báo cáo phạm vi và giới hạn của phép đo tham khảo NIST~\citep{nist-genai-profile}.
+
 \subsection{Thử nghiệm chất lượng và hiệu quả kỹ thuật}
 \begin{itemize}
 \item \textbf{Chất lượng đối sánh:} so sánh đưa toàn bộ rubric tham chiếu với chọn trước nhóm tiêu chí liên quan, dùng cùng đầu vào đã gán nhãn và cùng cấu hình mô hình. Dùng rubric đầy đủ làm phương án dự phòng khi không tìm được tiêu chí phù hợp để chọn trước. Ghi nhận lần chuyển phương án. Đo precision/recall, tiêu chí bị bỏ sót, tính hợp lệ của đoạn dẫn, lỗi khi chưa đủ căn cứ, độ trễ và token.

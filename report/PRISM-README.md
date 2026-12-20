@@ -1,6 +1,6 @@
 # Gói nguồn báo cáo cho Prism
 
-Upload `exports/eterate-prism-source.zip` lên Prism và dùng `main.tex` làm root document. Gói chứa nguồn LaTeX và 90 PNG, gồm bốn frame [Eterate](images/eterate/index.md), ba hình hợp đồng API và hình tham chiếu Microsoft. Giữ nguyên đường dẫn tương đối khi thay tài sản.
+Upload `exports/eterate-prism-source.zip` lên Prism và dùng `main.tex` làm root document. Gói chứa nguồn LaTeX, 53 PNG và 37 PDF vector xuất từ SVG của Activity diagram. LaTeX nhúng trực tiếp PDF vector bằng `graphicx`. Giữ nguyên đường dẫn tương đối khi thay tài sản.
 
 Thư mục này không cần Node, node_modules, nguồn DOT/JSON, TeX local hoặc report PDF. Nó là bản copy để upload; nguồn chỉnh sửa chuẩn vẫn ở `report/main.tex`, `report/images/` và `report/diagrams/rp08/`.
 

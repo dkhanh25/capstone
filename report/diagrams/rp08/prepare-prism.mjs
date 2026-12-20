@@ -23,4 +23,4 @@ for(const relative of ['main.tex',...images]){
 }
 const readme=path.join(report,'PRISM-README.md');if(fs.existsSync(readme))fs.copyFileSync(readme,path.join(bundle,'README.md'));
 fs.writeFileSync(path.join(bundle,'source-manifest.json'),JSON.stringify({root_document:'main.tex',compiled:false,files:records},null,2)+'\n');
-console.log(JSON.stringify({bundle,root_document:'main.tex',png_images:images.length,compiled:false},null,2));
+console.log(JSON.stringify({bundle,root_document:'main.tex',images:images.length,vector_pdfs:images.filter(file=>file.endsWith('.pdf')).length,compiled:false},null,2));

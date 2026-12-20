@@ -135,11 +135,18 @@ export function activity(d){
   for(const lane of positions.values()){s+=text(lane.title,lane.cx,174,{bold:true,size:20,limit:Math.floor(lane.width/11)});if(lane.x>20)s+=`<line x1="${lane.x}" y1="145" x2="${lane.x}" y2="${H-20}" stroke="black" stroke-width="1.2"/>`;}
   return s;
  };
- const lineSvg=r=>`<path data-edge="e${r.edge+1}" d="${path(r.points)}" fill="none" stroke="black" stroke-width="1.7" marker-end="url(#arrow)"/>`;
+ const lineSvg=(r, points=r.points, terminal=true)=>{
+  const line=`<path data-edge="e${r.edge+1}" d="${path(points)}" fill="none" stroke="black" stroke-width="1.7"/>`;
+  if(!terminal)return line;
+  const [x,y]=points.at(-1);
+  const [px,py]=points.at(-2);
+  const dx=Math.sign(x-px),dy=Math.sign(y-py);
+  const bx=x-12*dx,by=y-12*dy;
+  return line+`<polygon data-arrow="e${r.edge+1}" points="${x},${y} ${bx+5*dy},${by-5*dx} ${bx-5*dy},${by+5*dx}" fill="black"/>`;
+ };
  const labelSvg=l=>`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" fill="white"/>`+text(l.text,l.x+l.w/2,l.y+l.size+3,{size:l.size,limit:l.limit});
- const scene=routes.map(lineSvg).join('')+labels.map(labelSvg).join('')+allNodes.map(shape).join('');
- const defs='<defs><marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="black"/></marker></defs>';
- const svg=(h,content)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}">${defs}<rect width="100%" height="100%" fill="white"/>${content}</svg>`;
+ const scene=routes.map(route=>lineSvg(route)).join('')+labels.map(labelSvg).join('')+allNodes.map(shape).join('');
+ const svg=(h,content)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}" viewBox="0 0 ${W} ${h}"><rect width="100%" height="100%" fill="white"/>${content}</svg>`;
  // Pick page boundaries in whitespace. No action, decision, final or guard label
  // may be cut. A pair of labelled Cxx marks every edge crossing a page boundary.
  const cuts=[220];let last=220;
@@ -169,7 +176,7 @@ export function activity(d){
     if(a[0]===b[0]&&a[1]===b[1])continue;
     if(piece.length&&piece.at(-1)[0]===a[0]&&piece.at(-1)[1]===a[1])piece.push(b);else{if(piece.length)pieces.push(piece);piece=[a,b];}
    }if(piece.length)pieces.push(piece);
-   for(const pp of pieces){const last=pp.at(-1),dest=r.points.at(-1),isTarget=last[0]===dest[0]&&last[1]===dest[1];content+=`<path data-edge="e${r.edge+1}" d="${path(pp.map(([x,y])=>[x,y+shift]))}" fill="none" stroke="black" stroke-width="1.7"${isTarget?' marker-end="url(#arrow)"':''}/>`;}
+   for(const pp of pieces){const last=pp.at(-1),dest=r.points.at(-1),isTarget=last[0]===dest[0]&&last[1]===dest[1];content+=lineSvg(r,pp.map(([x,y])=>[x,y+shift]),isTarget);}
   }
   for(const l of labels.filter(l=>l.y>=from&&l.y+l.h<=to))content+=labelSvg({...l,y:l.y+shift});
   for(const n of allNodes.filter(n=>n.y>=from&&n.y+n.h<=to))content+=shape({...n,y:n.y+shift,cy:n.cy+shift});
