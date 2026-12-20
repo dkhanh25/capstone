@@ -2054,25 +2054,25 @@ Hình~\ref{fig:reference-azure-async} là ví dụ Azure Functions dùng hàng �
 % RP10: entity/attribute/relationship, schema, khóa/ràng buộc/index theo truy vấn; revision, trạng thái, xóa và lịch sử.
 Mô hình quan hệ giữ định danh ổn định cho mục tiêu, minh chứng và hành động, đồng thời lưu phiên bản riêng cho nội dung thay đổi. Một lượt suy luận ghi lại phiên bản mục tiêu, đoạn minh chứng, tiêu chí và cấu hình đã dùng. Đề xuất của mô hình, quyết định người dùng và nhận định được lưu riêng. Mỗi nhận định giữ trạng thái hỗ trợ và độ mới độc lập. Quan hệ nguồn và quá trình tạo kết quả được mô tả theo nguyên tắc truy vết của PROV-O~\citep{w3c-prov-o}.
 
-Ba hình sau trình bày sơ đồ thực thể--liên kết (ERD) ở mức logic. Các thực thể cùng tên ở nhiều hình biểu diễn cùng một thực thể. Quan hệ riêng tư kiểm tra khóa sở hữu tại cơ sở dữ liệu và quyền ở tầng ứng dụng. Chỉ mục phục vụ các truy vấn danh sách theo owner, lịch sử theo revision, job đến hạn và tra ngược kết quả phụ thuộc khi xóa nguồn.
+Ba hình sau trình bày sơ đồ thực thể--liên kết (ERD) theo ký hiệu Chen (thực thể mạnh\slash yếu, quan hệ định danh viền kép, ràng buộc tham gia đường đơn\slash kép và lực lượng 1, N, M). Các thực thể cùng tên ở nhiều hình biểu diễn cùng một thực thể. Quan hệ riêng tư kiểm tra khóa sở hữu tại cơ sở dữ liệu và quyền ở tầng ứng dụng. Chỉ mục phục vụ các truy vấn danh sách theo owner, lịch sử theo revision, job đến hạn và tra ngược kết quả phụ thuộc khi xóa nguồn.
 
 Khi nhận yêu cầu suy luận, ứng dụng ghi receipt, run, tham chiếu đầu vào, khoản dành trước và job trong một giao dịch. bộ xử lý nền nhận việc bằng claim có thời hạn, kết thúc giao dịch claim trước khi gọi nhà cung cấp. Lúc lưu kết quả, ứng dụng kiểm tra claim hiện hành, thời hạn, quyền, dấu xóa và các phiên bản liên quan. Xác nhận xóa ghi dấu và chặn truy cập trước khi báo nhận. Quy trình phục hồi áp lại dấu xóa trước khi mở truy cập.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-01.png}
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-01-chen.pdf}
 \caption{Mô hình dữ liệu mục tiêu, minh chứng và tiêu chí}
 \label{fig:rp10-erd-01}
 \end{figure}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-02.png}
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-02-chen.pdf}
 \caption{Mô hình dữ liệu lượt suy luận và căn cứ đánh giá}
 \label{fig:rp10-erd-02}
 \end{figure}
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-03.png}
+\includegraphics[width=\linewidth,height=.65\textheight,keepaspectratio]{images/rp10/erd-03-chen.pdf}
 \caption{Mô hình dữ liệu kế hoạch, rà soát và vòng đời}
 \label{fig:rp10-erd-03}
 \end{figure}

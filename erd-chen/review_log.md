@@ -1,0 +1,4 @@
+# Review Log (`review_log.md`)
+
+Vòng 1: 4/6 PASS | FAIL: #3 nhãn cardinality (1/N/M) bị ẩn trắng hoàn toàn do PyMuPDF xử lý sai `paint-order="stroke" stroke="#FFFFFF"`; #5 hai cảnh báo sát/chạm nhẹ viền ở `erd-02-chen` (`EVIDENCE_REVISION`–`revisionNo`) và `erd-03-chen` (`PLAN_REVISION`–`versionNo`) | Đã sửa: bỏ `paint-order`/`stroke="#FFFFFF"` khỏi `card_label_svg`, tăng khoảng lệch vuông góc để chữ `1`/`N`/`M` đen rõ nét trên nền trắng; nới biên trái và dịch chuyển oval `id`/`revisionNo`/`versionNo` ở `erd-02-chen` và `erd-03-chen`, dịch `card` của `RUN_CRITERION` ra khỏi viền `CRITERION_VERSION`.
+Vòng 2: 6/6 PASS | FAIL: không có | Đã sửa: đã kiểm tra bằng mắt cả 3 ảnh (`erd-01-chen.png`, `erd-02-chen.png`, `erd-03-chen.png`) — 0 đường cắt nhau, 0 overlap, đủ 100% nhãn `1`/`N`/`M`, đúng đường kép total participation, đúng hình chữ nhật kép / thoi kép / gạch chân nét liền & nét đứt.
