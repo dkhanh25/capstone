@@ -1,6 +1,8 @@
-# Thuật ngữ chờ chọn cho báo cáo
+# Thuật ngữ báo cáo
 
-Ba tên **Use case diagram**, **Activity diagram** và **Sequence diagram** đã đổi theo yêu cầu. Các mục bên dưới chỉ là phương án để Khánh chọn. Nội dung báo cáo vẫn giữ cách gọi hiện tại ở những chỗ đó.
+Các thuật ngữ đã chọn cho báo cáo gồm **Use case diagram**, **Activity diagram**, **Sequence diagram**, **Domain model**, **State diagram**, **Deployment diagram**, **Acceptance criteria (AC)**, **Actor**, **Mapping**, **Nhận định**, **Tính hiện hành**, **Evidence gap**, **Review**, **Re-entry**, **Inference**, **Background worker**, **API contract**, **Traceability** và **Hiện thực hệ thống**. Nhãn UI trích trực tiếp, trích dẫn và nội dung các AC đã duyệt được giữ theo nguồn.
+
+Bảng dưới lưu các phương án từng được cân nhắc.
 
 | Hiện tại hoặc đang dùng lẫn | Phương án tiếng Anh | Phương án tiếng Việt | Gợi ý để chọn |
 | --- | --- | --- | --- |
