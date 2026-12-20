@@ -26,3 +26,5 @@ node_modules/
 
 # Reproducible source-only platform upload copy.
 /exports/prism-report/
+
+.archify/
