@@ -13,10 +13,10 @@
 | O03 | `main.tex:825` (PDF ~p.32) | E | Quan trọng | Nhỏ | `...tolerance thời gian, retries và capacity chốt ở RP06.` | Mã nội bộ `RP06` + từ tiếng Anh `tolerance`/`retries`/`capacity`. **Đề xuất:** đổi thành `Mục~\ref{sec:quality-requirements}` (và Việt hóa tự nhiên nếu tác giả đồng ý). |
 | O04 | `main.tex:1018` (PDF p.42) | E | Quan trọng | Nhỏ | `...đặc tả RP05...` | Mã nội bộ `RP05`. **Đề xuất:** đổi thành `Mục~\ref{sec:catalog-rubric}`. |
 | O05 | `main.tex:2207` (PDF p.142) | E | Quan trọng | Nhỏ | `Prototype Eterate tiếp tục được rà theo RP12.` | Mã nội bộ `RP12`. **Đề xuất:** đổi thành `Mục~\ref{sec:eterate-ui}` (hoặc bỏ ghi chú quá trình làm việc nội bộ). |
-| O06 | `main.tex:2320` (PDF p.152) | E | Quan trọng | Nhỏ | `RP03--RP08 sẽ làm rõ hành vi và acceptance trước khi lựa chọn kiến trúc...` | Vừa chứa 2 mã nội bộ `RP03`, `RP08`, vừa dùng thì tương lai dù Chương 2 đã hoàn tất đặc tả. **Đề xuất:** viết lại ở thì quá khứ/hiện tại trỏ `Chương~\ref{sec:requirements}`. |
-| O07 | `main.tex:2341` (PDF p.153) | E | Quan trọng | Nhỏ | `...sau đánh giá RP14 trên cùng bộ ca và rubric.` | Mã nội bộ `RP14`. **Đề xuất:** đổi thành `theo kế hoạch đánh giá ở Chương~\ref{sec:evaluation}`. |
-| O08 | `main.tex:2377` (PDF p.156) | E | Quan trọng | Nhỏ | `Kế hoạch RP14 bao phủ 82 AC chức năng và 42 AC chất lượng. ... Ngưỡng RP06 được giữ làm mốc.` | Chứa 2 mã nội bộ `RP14` và `RP06`. **Đề xuất:** đổi thành `Kế hoạch kiểm thử bao phủ...` và `Các ngưỡng ở Mục~\ref{sec:quality-requirements} được giữ làm mốc.` |
-| O09 | `main.tex:267` (PDF p.4), `main.tex:2368` (PDF ~p.155), `main.tex:2462–2488` | E | Nghiêm trọng | Vừa | `Ch.5`: *"Tại lần cập nhật nguồn này, nhóm đang chuẩn bị hiện thực."* vs `Ch.8` / `Tóm tắt` | Cần tác giả thống nhất một thông điệp trạng thái duy nhất (hiện đang ghi chuẩn bị hiện thực, và cụm `"Tại lần cập nhật nguồn này"` nghe giống ghi chú biên tập nội bộ hơn là văn phong luận văn) trước khi nộp. |
+| O06 | `main.tex:2320` (Ch.4) | E | Quan trọng | Nhỏ | ~~`RP03--RP08 sẽ làm rõ...`~~ | **Đã xử lý (E028):** viết lại ở thì hiện tại trỏ `Chương~\ref{sec:requirements}` và `Chương~\ref{sec:architecture}`. |
+| O07 | `main.tex:2341` (Ch.4) | E | Quan trọng | Nhỏ | ~~`...sau đánh giá RP14...`~~ | **Đã xử lý (E028):** thay bằng `theo đúng giao thức tại Chương~\ref{sec:evaluation}`. |
+| O08 | `main.tex:2377` (Ch.6) | E | Quan trọng | Nhỏ | ~~`Kế hoạch RP14... Ngưỡng RP06...`~~ | **Đã xử lý (E028):** thay bằng truy vết `VF01--VF16`, `VQ01--VQ09` và `Mục~\ref{sec:quality-requirements}`. |
+| O09 | `main.tex:267`, `Ch.5`, `Ch.8` | E | Nghiêm trọng | Vừa | `Ch.5`: *"Tại lần cập nhật nguồn này..."* vs `Ch.8` / `Tóm tắt` | **Đã xử lý phần văn phong Ch.5/Ch.8 (E028):** chuẩn hóa thông điệp nhất quán (hồ sơ thiết kế, hợp đồng OpenAPI, fixture và nguyên mẫu sẵn sàng hiện thực; chưa đưa số đo runtime). Tác giả cập nhật lại khi có bản build chạy thực tế. |
 
 ---
 
@@ -25,7 +25,7 @@
 | Mã | File / Dòng / Trang PDF | Nhóm | Mức độ | Công sức | Trích nguyên văn | Vấn đề & Đề xuất |
 | --- | --- | --- | --- | :---: | --- | --- |
 | O10 | `main.tex:1448–1760` (PDF p.62+) | B / C | Quan trọng | Vừa | Caption `AD04` p02: `AD04 – Mapping minh chứng và Review đề xuất` vs hình: `AD04 — Đối sánh minh chứng và rà soát đề xuất` | Sẽ rà đầy đủ ở Pha 2 Chương 2; cần tác giả chốt chọn cách gọi trong caption khớp tuyệt đối với tiêu đề bên trong hình vector. |
-| O11 | `main.tex:2467–2480` (Ch.8) | E | Vừa | Nhỏ | Bảng `tab:eterate-next-phase` (mốc `15/11/2026–09/01/2027`) | Kiểm tra lại mốc sprint 3 (`13/12–26/12/2026`) và sprint 4 (`27/12/2026–09/01/2027`) có khớp với lịch nộp 21/12/2026 và bảo vệ 05/01/2027 không. |
+| O11 | `main.tex:2563–2577` (Ch.8) | E | Vừa | Nhỏ | ~~Bảng `tab:eterate-next-phase` (mốc `15/11/2026–09/01/2027`)~~ | **Đã xử lý (E029):** canh lại 4 sprint (`15/11–26/11`, `27/11–08/12`, `09/12–21/12`, `22/12/2026–04/01/2027`) khớp hạn nộp `21/12/2026` và ngày bảo vệ `05/01/2027`. |
 
 ---
 
