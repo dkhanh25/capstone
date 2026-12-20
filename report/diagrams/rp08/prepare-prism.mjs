@@ -8,7 +8,12 @@ const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'
 const report=path.join(root,'report'),bundle=path.join(root,'exports/prism-report');
 assert.ok(bundle.startsWith(root+path.sep));
 const source=fs.readFileSync(path.join(report,'main.tex'),'utf8');
-const images=[...new Set([...source.matchAll(/\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}/g)].map(x=>x[1]))];
+const staticImages=[...source.matchAll(/\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}/g)]
+ .map(match=>match[1]).filter(relative=>relative!=='images/eterate/#1.png');
+const optionalFrames=[...source.matchAll(/\\EterateFrame\{([a-z0-9-]+)\}/g)]
+ .map(match=>'images/eterate/'+match[1]+'.png')
+ .filter(relative=>fs.existsSync(path.join(report,relative)));
+const images=[...new Set([...staticImages,...optionalFrames])];
 fs.mkdirSync(bundle,{recursive:true});const records=[];
 for(const relative of ['main.tex',...images]){
  const from=path.resolve(report,relative),to=path.resolve(bundle,relative);

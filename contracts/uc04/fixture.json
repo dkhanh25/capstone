@@ -1,0 +1,309 @@
+{
+  "fixtureVersion": 1,
+  "scenario": "SWE-TST-02 R3, following the partial assessment fixture.",
+  "readGaps": {
+    "request": {
+      "method": "GET",
+      "path": "/api/v1/assessments/as1/gaps"
+    },
+    "response": {
+      "status": 200,
+      "headers": {
+        "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000001",
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "assessmentId": "as1",
+        "goalId": "g1",
+        "currentness": "current",
+        "currentPriorityId": null,
+        "currentPlanRevisionId": "plan-r4",
+        "items": [
+          {
+            "basis": {
+              "gapId": "gap-r3-a1",
+              "assessmentId": "as1",
+              "criterionVersionId": "cv1",
+              "conditionRef": "R3",
+              "evidenceRevisionIds": [
+                "er8"
+              ]
+            },
+            "kind": "missing_evidence",
+            "expectedCondition": "Giải thích giới hạn và phạm vi ca kiểm thử.",
+            "observedSupport": "Chỉ giải thích ca biên dưới, chưa nêu biên trên.",
+            "citations": [],
+            "suggestedReason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+          }
+        ]
+      }
+    }
+  },
+  "selectPriority": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/goals/g1/priorities",
+      "headers": {
+        "Idempotency-Key": "select-r3-01"
+      },
+      "body": {
+        "gapId": "gap-r3-a1",
+        "expectedPriorityId": null,
+        "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+      }
+    },
+    "response": {
+      "status": 201,
+      "headers": {
+        "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000002",
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "goalId": "g1",
+        "priority": {
+          "id": "pr1",
+          "basis": {
+            "gapId": "gap-r3-a1",
+            "assessmentId": "as1",
+            "criterionVersionId": "cv1",
+            "conditionRef": "R3",
+            "evidenceRevisionIds": [
+              "er8"
+            ]
+          },
+          "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+        },
+        "basePlanRevisionId": "plan-r4"
+      }
+    }
+  },
+  "saveStep": {
+    "request": {
+      "method": "POST",
+      "path": "/api/v1/goals/g1/plan-revisions",
+      "headers": {
+        "Idempotency-Key": "save-r3-step-01"
+      },
+      "body": {
+        "priorityId": "pr1",
+        "expectedPlanRevisionId": "plan-r4",
+        "step": {
+          "task": "Viết một ca kiểm thử biên trên với đầu vào 6.",
+          "expectedOutput": "Ca kiểm thử có assertion kỳ vọng từ chối 6.",
+          "completionCondition": "Chạy ca kiểm thử và ghi vì sao đầu vào 0 không bao phủ biên trên.",
+          "estimatedMinutes": 15
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "headers": {
+        "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+        "Cache-Control": "no-store"
+      },
+      "body": {
+        "goalId": "g1",
+        "planRevisionId": "plan-r5",
+        "previousPlanRevisionId": "plan-r4",
+        "actionId": "act5",
+        "state": "planned",
+        "sourcePriority": {
+          "id": "pr1",
+          "basis": {
+            "gapId": "gap-r3-a1",
+            "assessmentId": "as1",
+            "criterionVersionId": "cv1",
+            "conditionRef": "R3",
+            "evidenceRevisionIds": [
+              "er8"
+            ]
+          },
+          "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+        },
+        "step": {
+          "task": "Viết một ca kiểm thử biên trên với đầu vào 6.",
+          "expectedOutput": "Ca kiểm thử có assertion kỳ vọng từ chối 6.",
+          "completionCondition": "Chạy ca kiểm thử và ghi vì sao đầu vào 0 không bao phủ biên trên.",
+          "estimatedMinutes": 15
+        }
+      }
+    }
+  },
+  "alternatives": {
+    "discardDraft": {
+      "after": "selectPriority",
+      "method": null,
+      "expected": {
+        "currentPriorityId": "pr1",
+        "currentPlanRevisionId": "plan-r4"
+      }
+    },
+    "obsoleteAssessment": {
+      "operation": "selectPriority",
+      "precondition": "as1 remains readable, but a newer assessment is current.",
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/assessment-changed",
+          "status": 409,
+          "code": "assessment_changed",
+          "title": "Assessment changed",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000004"
+        }
+      }
+    },
+    "staleBasisOnSave": {
+      "operation": "saveStep",
+      "precondition": "The basis of pr1 stopped being current while the draft was open.",
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/assessment-changed",
+          "status": 409,
+          "code": "assessment_changed",
+          "title": "Assessment changed",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000005"
+        }
+      }
+    },
+    "priorityChanged": {
+      "operation": "saveStep",
+      "precondition": "Another tab made pr2 current.",
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/priority-changed",
+          "status": 409,
+          "code": "priority_changed",
+          "title": "Priority changed",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000006"
+        }
+      }
+    },
+    "planChanged": {
+      "operation": "saveStep",
+      "precondition": "Another tab advanced the plan while pr1 remained current.",
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/plan-changed",
+          "status": 409,
+          "code": "plan_changed",
+          "title": "Plan changed",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000007"
+        }
+      }
+    },
+    "deletedBasis": {
+      "operation": "readGaps",
+      "precondition": "The pinned evidence was deleted and now blocks access.",
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "status": 404,
+          "code": "resource_not_found",
+          "title": "Resource not found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000008"
+        }
+      }
+    },
+    "replaySave": {
+      "operation": "saveStep",
+      "precondition": "The first response was lost after the save committed. Send the same key and body.",
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "previousPlanRevisionId": "plan-r4",
+          "actionId": "act5",
+          "state": "planned",
+          "sourcePriority": {
+            "id": "pr1",
+            "basis": {
+              "gapId": "gap-r3-a1",
+              "assessmentId": "as1",
+              "criterionVersionId": "cv1",
+              "conditionRef": "R3",
+              "evidenceRevisionIds": [
+                "er8"
+              ]
+            },
+            "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+          },
+          "step": {
+            "task": "Viết một ca kiểm thử biên trên với đầu vào 6.",
+            "expectedOutput": "Ca kiểm thử có assertion kỳ vọng từ chối 6.",
+            "completionCondition": "Chạy ca kiểm thử và ghi vì sao đầu vào 0 không bao phủ biên trên.",
+            "estimatedMinutes": 15
+          }
+        }
+      }
+    },
+    "manualSave": {
+      "operation": "saveStep",
+      "precondition": "After reviewing the stale-basis warning, the owner explicitly decides to save without that basis and uses a new key.",
+      "requestOverride": {
+        "headers": {
+          "Idempotency-Key": "save-manual-step-01"
+        },
+        "body": {
+          "priorityId": null,
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Viết một ca kiểm thử biên trên với đầu vào 6.",
+            "expectedOutput": "Ca kiểm thử có assertion kỳ vọng từ chối 6.",
+            "completionCondition": "Chạy ca kiểm thử và ghi vì sao đầu vào 0 không bao phủ biên trên.",
+            "estimatedMinutes": 15
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "previousPlanRevisionId": "plan-r4",
+          "actionId": "act5",
+          "state": "planned",
+          "sourcePriority": null,
+          "step": {
+            "task": "Viết một ca kiểm thử biên trên với đầu vào 6.",
+            "expectedOutput": "Ca kiểm thử có assertion kỳ vọng từ chối 6.",
+            "completionCondition": "Chạy ca kiểm thử và ghi vì sao đầu vào 0 không bao phủ biên trên.",
+            "estimatedMinutes": 15
+          }
+        }
+      }
+    }
+  }
+}

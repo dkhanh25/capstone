@@ -145,12 +145,16 @@ Mỗi RP là một đơn vị refinement có thể làm trong một hoặc vài 
 
 ### RP13 — Chốt công nghệ và các quyết định có căn cứ
 
+**Trạng thái:** Đã chốt stack, còn chờ lựa chọn model sau RP14. Xem [bàn giao](research/rp13-rp16-handoff.md#rp13--stack-đã-chốt).
+
 - **Mục:** Chương 4; giải thích quyết định tại mục thiết kế tương ứng. **Phụ thuộc:** RP09–RP12.
 - **Đầu ra cho mỗi quyết định:** vấn đề/driver → hai hoặc ba ứng viên liên quan → tiêu chí và nguồn → trade-off → lựa chọn và lý do → ảnh hưởng/điều kiện xem lại.
 - **Phạm vi:** frontend/backend, dữ liệu, provider/model/API, tác vụ nền, dữ liệu phục vụ inference, hosting/observability khi thực sự cần.
 - **Điều kiện chốt:** tính năng công cụ được dẫn tài liệu chính thức đúng phiên bản; hiệu năng/chi phí dùng điều kiện đo hoặc tài liệu giá tại thời điểm chọn. Trọng số do nhóm đặt được nói rõ. Không chép catalogue pattern hay “X tốt hơn Y” nếu không có căn cứ.
 
 ### RP14 — Thiết kế kiểm thử và đánh giá trước khi hiện thực
+
+**Trạng thái:** Đã chốt kế hoạch, chưa chạy. Ma trận chi tiết từng ca chưa được chuyển từ Dot. Xem [bàn giao](research/rp13-rp16-handoff.md#rp14--kế-hoạch-kiểm-thử-đã-chốt).
 
 - **Mục:** 6.1–6.5. **Phụ thuộc:** RP04–RP13.
 - **Đầu ra:** test matrix FR/NFR → test case/expected outcome; unit/integration/E2E; negative/failure cases; dataset protocol, cách gán nhãn và metric; usability và performance protocol.
@@ -159,11 +163,15 @@ Mỗi RP là một đơn vị refinement có thể làm trong một hoặc vài 
 
 ### RP15 — Thiết kế triển khai và chia công việc thực hiện
 
+**Trạng thái:** Đã chốt thiết kế, chưa triển khai. Xem [bàn giao](research/rp13-rp16-handoff.md#rp15--thiết-kế-triển-khai-đã-chốt).
+
 - **Mục:** Chương 7 ở dạng thiết kế; kế hoạch thực hiện phục vụ Chương 5. **Phụ thuộc:** RP13–RP14.
 - **Đầu ra:** môi trường dự kiến, cấu hình/bí mật, lưu trữ, health/logging, lỗi/provider downtime, quy trình build/deploy/tái hiện; sơ đồ dependency cho các lát cắt thực hiện.
 - **Điều kiện chốt:** triển khai phục vụ scope và khả năng nhóm; không nhập SLA production hoặc hạ tầng thừa. Không ghi lệnh, endpoint hay ảnh deploy chưa tồn tại như đã kiểm chứng.
 
 ### RP16 — Rà soát tính hoàn chỉnh và học thuật
+
+**Trạng thái:** Đã đồng bộ bản nguồn theo bàn giao. Rà độ bao phủ RP12, xuất hình từ Eterate và bổ sung bằng chứng sau hiện thực. Xem [bàn giao](research/rp13-rp16-handoff.md#rp16--bản-nguồn-và-phần-còn-thiếu).
 
 - **Mục:** toàn báo cáo, abstract, kết luận và references.
 - **Việc làm:** đối chiếu mục tiêu → FR/NFR → UC → design/decision → test protocol; kiểm tra claim/citation, thuật ngữ, sơ đồ, đánh số, caption, lỗi LaTeX và độ trùng nội dung.

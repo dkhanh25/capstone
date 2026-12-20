@@ -1,0 +1,350 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "assessment": {
+      "id": "as1",
+      "support": "partial",
+      "currentness": "current",
+      "goalId": "g1",
+      "goalRevisionId": "gr3",
+      "criterionVersionIds": [
+        "cv1"
+      ],
+      "evidenceRevisionIds": [
+        "er8"
+      ],
+      "mappingProposalIds": [
+        "mp1"
+      ],
+      "mappingDecisionIds": [
+        "md1"
+      ]
+    }
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/assessments/as1/disputes",
+    "headers": {
+      "Content-Type": "application/json",
+      "Idempotency-Key": "dispute-as1-01"
+    },
+    "body": {
+      "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+      "reviewTarget": "evidence"
+    }
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000001",
+      "Cache-Control": "no-store"
+    },
+    "body": {
+      "id": "disp1",
+      "assessmentId": "as1",
+      "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+      "createdAt": "2026-12-20T10:05:00Z",
+      "review": {
+        "target": "evidence",
+        "goalId": "g1",
+        "goalRevisionId": "gr3",
+        "criterionVersionIds": [
+          "cv1"
+        ],
+        "evidenceRevisionIds": [
+          "er8"
+        ],
+        "mappingProposalIds": [],
+        "mappingDecisionIds": []
+      }
+    }
+  },
+  "expectedEffects": {
+    "disputeCount": 1,
+    "assessmentSupport": "partial",
+    "assessmentCurrentness": "current",
+    "newInferenceRunCount": 0,
+    "changedEvidenceCount": 0,
+    "changedMappingDecisionCount": 0,
+    "changedPlanCount": 0
+  },
+  "alternatives": {
+    "mapping": {
+      "requestOverride": {
+        "body": {
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "reviewTarget": "mapping"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "disp1",
+          "assessmentId": "as1",
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "createdAt": "2026-12-20T10:05:00Z",
+          "review": {
+            "target": "mapping",
+            "goalId": "g1",
+            "goalRevisionId": "gr3",
+            "criterionVersionIds": [
+              "cv1"
+            ],
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "mappingProposalIds": [
+              "mp1"
+            ],
+            "mappingDecisionIds": [
+              "md1"
+            ]
+          }
+        }
+      }
+    },
+    "historical": {
+      "setupOverride": {
+        "assessment": {
+          "currentness": "historical"
+        },
+        "currentAssessmentId": "as2",
+        "currentEvidenceRevisionIds": [
+          "er9"
+        ]
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "disp1",
+          "assessmentId": "as1",
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "createdAt": "2026-12-20T10:05:00Z",
+          "review": {
+            "target": "evidence",
+            "goalId": "g1",
+            "goalRevisionId": "gr3",
+            "criterionVersionIds": [
+              "cv1"
+            ],
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "mappingProposalIds": [],
+            "mappingDecisionIds": []
+          }
+        }
+      },
+      "expectedAssessmentCurrentness": "historical"
+    },
+    "emptyEvidence": {
+      "setupOverride": {
+        "assessment": {
+          "support": "insufficient",
+          "evidenceRevisionIds": [],
+          "mappingProposalIds": [],
+          "mappingDecisionIds": []
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "disp1",
+          "assessmentId": "as1",
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "createdAt": "2026-12-20T10:05:00Z",
+          "review": {
+            "target": "evidence",
+            "goalId": "g1",
+            "goalRevisionId": "gr3",
+            "criterionVersionIds": [
+              "cv1"
+            ],
+            "evidenceRevisionIds": [],
+            "mappingProposalIds": [],
+            "mappingDecisionIds": []
+          }
+        }
+      }
+    },
+    "mappingUnavailable": {
+      "setupOverride": {
+        "assessment": {
+          "mappingProposalIds": [],
+          "mappingDecisionIds": []
+        }
+      },
+      "requestOverride": {
+        "body": {
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "reviewTarget": "mapping"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/mapping-review-unavailable",
+          "title": "Mapping review unavailable",
+          "status": 422,
+          "code": "mapping_review_unavailable",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000005"
+        }
+      },
+      "expectedDisputeCount": 0
+    },
+    "replay": {
+      "after": "base",
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "disp1",
+          "assessmentId": "as1",
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "createdAt": "2026-12-20T10:05:00Z",
+          "review": {
+            "target": "evidence",
+            "goalId": "g1",
+            "goalRevisionId": "gr3",
+            "criterionVersionIds": [
+              "cv1"
+            ],
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "mappingProposalIds": [],
+            "mappingDecisionIds": []
+          }
+        }
+      },
+      "expectedDisputeCount": 1
+    },
+    "keyConflict": {
+      "after": "base",
+      "requestOverride": {
+        "body": {
+          "reason": "Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.",
+          "reviewTarget": "mapping"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency key conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000007"
+        }
+      },
+      "expectedDisputeCount": 1
+    },
+    "deletedBasis": {
+      "after": "base",
+      "setupOverride": {
+        "assessment": {
+          "basisBlockedByDeletion": true
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000008"
+        }
+      }
+    },
+    "differentOwner": {
+      "setupOverride": {
+        "authenticatedOwnerId": "owner-2"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000009"
+        }
+      }
+    },
+    "invalidReason": {
+      "requestOverride": {
+        "body": {
+          "reason": "  ",
+          "reviewTarget": "evidence"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-dispute",
+          "title": "Invalid dispute",
+          "status": 422,
+          "code": "invalid_dispute",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000010"
+        }
+      },
+      "expectedDisputeCount": 0
+    },
+    "temporaryFailure": {
+      "precondition": "Storage is unavailable before commit.",
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000011"
+        }
+      },
+      "expectedDisputeCount": 0
+    }
+  }
+}

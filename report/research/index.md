@@ -29,4 +29,7 @@
 
 - [RP11 — Thiết kế inference và cá nhân hóa](rp11-inference.md) — Thiết kế inference đã duyệt theo D34.
 
-- [RP12 — Thiết kế giao diện và luồng tương tác](rp12-ui-ux.md) — So sánh thư viện và prototype Mạch để pair review.
+- [RP12 — Thiết kế giao diện và luồng tương tác](rp12-ui-ux.md) — Lựa chọn thư viện, bảng đối chiếu use case với canvas Eterate và review khả năng tự tìm đường.
+- [RP13–RP16 — Đồng bộ quyết định từ bàn giao](rp13-rp16-handoff.md) — Stack, kế hoạch test, thiết kế triển khai và các hạng mục còn chờ bằng chứng.
+- [Đối chiếu báo cáo với PDF mẫu](report-completeness-comparison.md) — Mức độ hoàn chỉnh theo chương và thứ tự walkthrough.
+- [RP16 — Rà hồ sơ trước khi nộp](rp16-final-review.md) — Câu hỏi giảng viên có thể đặt và bằng chứng còn cần bổ sung.

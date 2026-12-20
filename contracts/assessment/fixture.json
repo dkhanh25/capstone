@@ -1,0 +1,547 @@
+{
+  "fixtureVersion": 1,
+  "description": "Synthetic assessment scenario based on RP11 SWE-TST-02. Every scenario starts from the shared setup and runs independently.",
+  "setup": {
+    "clock": {
+      "submittedAt": "2026-12-20T10:00:00Z",
+      "deadlineAt": "2026-12-20T10:02:00Z"
+    },
+    "preconditions": {
+      "authenticatedOwner": "owner-1",
+      "differentOwner": "owner-2",
+      "goalId": "g1",
+      "scopeAuthorized": true,
+      "budgetAvailable": true
+    },
+    "post": {
+      "method": "POST",
+      "path": "/api/v1/goals/g1/inference-runs",
+      "headers": {
+        "Idempotency-Key": "assess-g1-gr3-01",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "taskKind": "assessment",
+        "goalRevisionId": "gr3",
+        "evidenceRevisionIds": [
+          "er8"
+        ],
+        "criterionVersionIds": [
+          "cv1"
+        ],
+        "mappingDecisionIds": [
+          "md1"
+        ]
+      }
+    },
+    "get": {
+      "method": "GET",
+      "path": "/api/v1/inference-runs/r1"
+    },
+    "http": {
+      "accepted": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000001",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/inference-runs/r1"
+        },
+        "body": {
+          "id": "r1",
+          "state": "pending",
+          "acceptedScope": {
+            "goalRevisionId": "gr3",
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "criterionVersionIds": [
+              "cv1"
+            ],
+            "mappingDecisionIds": [
+              "md1"
+            ]
+          },
+          "deadlineAt": "2026-12-20T10:02:00Z"
+        }
+      },
+      "pending": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "r1",
+          "state": "pending",
+          "reason": null,
+          "deadlineAt": "2026-12-20T10:02:00Z",
+          "resultRefs": []
+        }
+      }
+    },
+    "worker": {
+      "job": {
+        "jobId": "j1",
+        "runId": "r1",
+        "kind": "assessment",
+        "scope": {
+          "goalRevisionId": "gr3",
+          "evidenceRevisionIds": [
+            "er8"
+          ],
+          "criterionVersionIds": [
+            "cv1"
+          ],
+          "mappingDecisionIds": [
+            "md1"
+          ]
+        },
+        "originCorrelationId": "f8aeb000-bc8e-4b69-a8e4-000000000001",
+        "deadlineAt": "2026-12-20T10:02:00Z"
+      },
+      "initialClaim": {
+        "generation": 1,
+        "leaseUntil": "2026-12-20T10:00:30Z"
+      },
+      "providerInput": {
+        "criterionRef": "C1",
+        "conditionRefs": [
+          "R1",
+          "R2",
+          "R3"
+        ],
+        "segments": [
+          {
+            "ref": "S1",
+            "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+          },
+          {
+            "ref": "S2",
+            "text": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
+          }
+        ]
+      },
+      "referenceBindings": {
+        "criterionVersions": {
+          "C1": "cv1"
+        },
+        "evidenceRevisions": {
+          "S1": "er8",
+          "S2": "er8"
+        }
+      }
+    }
+  },
+  "scenarios": {
+    "partial": {
+      "worker": {
+        "providerOutcome": {
+          "type": "output",
+          "body": {
+            "criterionRef": "C1",
+            "conditions": [
+              {
+                "ref": "R1",
+                "finding": "supported",
+                "segmentRefs": [
+                  "S1"
+                ]
+              },
+              {
+                "ref": "R2",
+                "finding": "supported",
+                "segmentRefs": [
+                  "S2"
+                ]
+              },
+              {
+                "ref": "R3",
+                "finding": "missing",
+                "segmentRefs": []
+              }
+            ],
+            "limitation": "Minh chứng là lời giải thích về ca kiểm thử."
+          }
+        },
+        "finalizeAt": "2026-12-20T10:00:20Z",
+        "expectedCommit": {
+          "assessmentId": "as1",
+          "support": "partial",
+          "currentness": "current",
+          "resultCount": 1
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "succeeded",
+            "reason": null,
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": [
+              {
+                "assessmentId": "as1",
+                "currentness": "current"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "insufficient": {
+      "worker": {
+        "overrideProviderInputSegments": [
+          {
+            "ref": "S1",
+            "text": "Tôi có viết một bài test."
+          }
+        ],
+        "providerOutcome": {
+          "type": "output",
+          "body": {
+            "criterionRef": "C1",
+            "conditions": [
+              {
+                "ref": "R1",
+                "finding": "missing",
+                "segmentRefs": []
+              },
+              {
+                "ref": "R2",
+                "finding": "missing",
+                "segmentRefs": []
+              },
+              {
+                "ref": "R3",
+                "finding": "missing",
+                "segmentRefs": []
+              }
+            ],
+            "limitation": "Lời thuật lại chưa chỉ ra input, assertion hoặc phạm vi ca kiểm thử."
+          }
+        },
+        "finalizeAt": "2026-12-20T10:00:20Z",
+        "expectedCommit": {
+          "assessmentId": "as1",
+          "support": "insufficient",
+          "currentness": "current",
+          "resultCount": 1
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "succeeded",
+            "reason": null,
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": [
+              {
+                "assessmentId": "as1",
+                "currentness": "current"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "invalidOutput": {
+      "worker": {
+        "baseProviderOutcome": "partial",
+        "overrideSegmentRefs": {
+          "R1": [
+            "S99"
+          ]
+        },
+        "retryAvailable": false,
+        "expectedCommit": {
+          "resultCount": 0
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "failed",
+            "reason": "invalid_output",
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": []
+          }
+        }
+      }
+    },
+    "timeout": {
+      "worker": {
+        "providerOutcome": {
+          "type": "timeout"
+        },
+        "pollAt": "2026-12-20T10:02:00Z",
+        "lateOutputScenario": "partial",
+        "lateResponseAt": "2026-12-20T10:02:01Z",
+        "expectedCommit": {
+          "resultCount": 0
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "failed",
+            "reason": "timed_out",
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": []
+          }
+        }
+      }
+    },
+    "restart": {
+      "worker": {
+        "baseProviderOutcome": "partial",
+        "reclaimAt": "2026-12-20T10:00:31Z",
+        "nextClaim": {
+          "generation": 2,
+          "leaseUntil": "2026-12-20T10:01:01Z"
+        },
+        "oldFinalizeAt": "2026-12-20T10:00:32Z",
+        "newFinalizeAt": "2026-12-20T10:00:40Z",
+        "expectedCommit": {
+          "rejectedGeneration": 1,
+          "acceptedGeneration": 2,
+          "assessmentId": "as1",
+          "resultCount": 1
+        }
+      },
+      "http": {
+        "afterReclaim": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "pending",
+            "reason": null,
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": []
+          }
+        },
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000004",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "succeeded",
+            "reason": null,
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": [
+              {
+                "assessmentId": "as1",
+                "currentness": "current"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "historical": {
+      "worker": {
+        "baseProviderOutcome": "partial",
+        "evidenceRevisionChange": {
+          "newRevisionId": "er9",
+          "pinnedRevisionStillReadable": true,
+          "at": "2026-12-20T10:00:10Z"
+        },
+        "finalizeAt": "2026-12-20T10:00:20Z",
+        "expectedCommit": {
+          "assessmentId": "as1",
+          "support": "partial",
+          "currentness": "historical",
+          "resultCount": 1
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "succeeded",
+            "reason": null,
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": [
+              {
+                "assessmentId": "as1",
+                "currentness": "historical"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "canceled": {
+      "worker": {
+        "precondition": "Owner canceled through the separate RP10 cancellation operation.",
+        "canceledAt": "2026-12-20T10:00:10Z",
+        "lateOutputScenario": "partial",
+        "lateResponseAt": "2026-12-20T10:00:20Z",
+        "expectedCommit": {
+          "resultCount": 0
+        }
+      },
+      "http": {
+        "final": {
+          "status": 200,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "id": "r1",
+            "state": "canceled",
+            "reason": "canceled_by_owner",
+            "deadlineAt": "2026-12-20T10:02:00Z",
+            "resultRefs": []
+          }
+        }
+      }
+    },
+    "deleted": {
+      "worker": {
+        "pinnedRevisionDeletedAt": "2026-12-20T10:00:10Z",
+        "lateOutputScenario": "partial",
+        "lateResponseAt": "2026-12-20T10:00:20Z",
+        "expectedCommit": {
+          "resultCount": 0
+        }
+      },
+      "http": {
+        "final": {
+          "status": 404,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "type": "/problems/resource-not-found",
+            "title": "Resource not found",
+            "status": 404,
+            "code": "resource_not_found",
+            "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000003"
+          }
+        }
+      }
+    },
+    "replay": {
+      "request": "setup.post",
+      "expectedJobCount": 1,
+      "http": {
+        "repeated": {
+          "status": 202,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store",
+            "Location": "/api/v1/inference-runs/r1"
+          },
+          "body": {
+            "id": "r1",
+            "state": "pending",
+            "acceptedScope": {
+              "goalRevisionId": "gr3",
+              "evidenceRevisionIds": [
+                "er8"
+              ],
+              "criterionVersionIds": [
+                "cv1"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ]
+            },
+            "deadlineAt": "2026-12-20T10:02:00Z"
+          }
+        }
+      }
+    },
+    "keyConflict": {
+      "requestOverride": {
+        "body": {
+          "taskKind": "assessment",
+          "goalRevisionId": "gr3",
+          "evidenceRevisionIds": [
+            "er9"
+          ],
+          "criterionVersionIds": [
+            "cv1"
+          ],
+          "mappingDecisionIds": [
+            "md1"
+          ]
+        }
+      },
+      "expectedJobCount": 1,
+      "http": {
+        "repeated": {
+          "status": 409,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "type": "/problems/idempotency-conflict",
+            "title": "Idempotency key conflict",
+            "status": 409,
+            "code": "idempotency_conflict",
+            "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000003"
+          }
+        }
+      }
+    },
+    "differentOwner": {
+      "request": "setup.get",
+      "authenticatedOwner": "owner-2",
+      "http": {
+        "final": {
+          "status": 404,
+          "headers": {
+            "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+            "Cache-Control": "no-store"
+          },
+          "body": {
+            "type": "/problems/resource-not-found",
+            "title": "Resource not found",
+            "status": 404,
+            "code": "resource_not_found",
+            "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000003"
+          }
+        }
+      }
+    }
+  }
+}

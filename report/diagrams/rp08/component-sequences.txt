@@ -1,0 +1,356 @@
+# Lifelines: U user, O operator, W web UI, B Spring Boot API, D PostgreSQL,
+# J in-process job handler, I model adapter, L model provider, E email provider,
+# K backup artifact, R restore operator.
+# Message arrows: > call, < reply, ~ provider handoff. Routes omit /api/v1.
+
+@sd01 | Truy cập và khôi phục tài khoản | U W B D J E
+U > W : Đăng ký hoặc đăng nhập
+alt Tạo tài khoản
+W > B : POST /accounts
+B > D : Lưu tài khoản nếu hợp lệ
+B < W : Kết quả đăng ký
+else Đăng nhập
+W > B : POST /sessions
+B > D : Đọc tài khoản
+B < W : Phiên mới hoặc lỗi xác thực
+end
+opt Quên thông tin truy cập
+W > B : POST /recoveries
+B > D : Ghi challenge và việc gửi
+B < W : 202 · phản hồi chung
+J > D : Đọc việc gửi hợp lệ
+J ~ E : Gửi link khôi phục
+W > B : POST /recoveries/{id}/confirm
+alt Challenge còn hạn, chưa dùng
+B > D : Đổi thông tin và thu hồi phiên
+B < W : Khôi phục thành công
+else Challenge sai, hết hạn hoặc đã dùng
+B < W : 422 · yêu cầu link mới
+end
+end
+opt Đăng xuất
+W > B : DELETE /sessions/current
+B > D : Thu hồi phiên hiện tại
+B < W : Phiên đã kết thúc
+end
+
+@sd02 | Mục tiêu và tiêu chí cá nhân | U W B D
+U > W : Mở trình chỉnh mục tiêu
+W > B : GET /catalog/criteria
+B > D : Đọc tiêu chí và phiên bản được phép
+B < W : Tiêu chí đang dùng được
+opt Tạo tiêu chí cá nhân
+W > B : POST /personal-criteria
+B > D : Lưu điều kiện quan sát được và bản đầu
+B < W : Phiên bản riêng để chọn vào mục tiêu
+end
+opt Sửa tiêu chí cá nhân
+W > B : POST /personal-criteria/{id}/versions
+B > D : Tạo phiên bản riêng kế tiếp
+B < W : Phiên bản mới để chọn
+end
+alt Tạo mục tiêu
+W > B : POST /goals
+else Chỉnh mục tiêu đang có
+W > B : PATCH /goals/{id}
+end
+B > D : Kiểm tra phiên bản và quyền chọn
+alt Tiêu chí hợp lệ và cập nhật còn mới
+B > D : Lưu revision và vai trò tiêu chí
+B < W : Revision và ETag mới
+else Tiêu chí ngừng dùng hoặc ETag cũ
+B < W : 409 / 412 · giữ nội dung đang nhập
+end
+
+@sd03 | Minh chứng và nguồn được thuật lại | U W B D
+U > W : Nhập minh chứng, reflection hoặc lời thuật
+alt Thêm nguồn
+W > B : POST /goals/{id}/evidence
+else Sửa nguồn đã lưu
+W > B : PATCH /evidence/{id}
+end
+B > D : Kiểm tra owner, nguồn và revision
+alt Hợp lệ
+B > D : Lưu revision và cập nhật hiệu lực
+B < W : Revision và ETag
+W < U : Hiện nguồn và nhãn chưa xác minh
+else Revision cũ hoặc nguồn không hợp lệ
+B < W : 412 / 422 · giữ nội dung đang nhập
+end
+W > B : GET /evidence/{id}/revisions
+B > D : Đọc các revision còn được phép
+B < W : Danh sách revision
+U > W : Chọn đúng revision cho lượt phân tích
+
+@sd04 | Đối sánh và xác nhận liên kết | U W B D
+U > W : Chọn scope và yêu cầu đối sánh
+W > B : POST /goals/{id}/inference-runs
+B > D : Ghim scope và nhận job đối sánh
+alt Scope, quota và khóa gửi hợp lệ
+B < W : 202 · runId và Location
+par Xử lý nền
+ref SD04b · Thực thi job inference dùng chung
+else Theo dõi từ giao diện
+ref SD04c · Polling và hủy
+end
+alt Có đề xuất còn hiệu lực
+U > W : Xác nhận, sửa hoặc từ chối liên kết
+W > B : POST /mapping-proposals/{id}/decisions
+B > D : Lưu revision quyết định của owner
+B < W : Quyết định để dùng cho nhận định
+else Lỗi, bị hủy hoặc phiên bản đã đổi
+W < U : Tải lại, thử lại hoặc làm thủ công
+end
+else Yêu cầu bị từ chối
+B < W : 409 / 422 / 429
+end
+
+@sd04b | Thực thi job inference dùng chung | D J I L
+note Hai slot inference chạy cùng tiến trình Spring Boot
+loop Mỗi lượt hợp lệ trong hạn, quota và số lần thử
+J > D : Claim job và cấp lease
+D < J : runId, scope ghim và mã lượt
+J > D : Đọc đầu vào còn quyền
+alt Job đủ điều kiện xử lý
+J > I : Tạo projection và gọi model đã chọn
+I > L : Gửi yêu cầu suy luận
+L < I : Kết quả, lỗi hoặc hết giờ
+I < J : Phản hồi và metadata lượt gọi
+alt Output hợp lệ
+J > D : Commit có điều kiện theo lease và deadline
+D < J : Hiện hành, lịch sử hoặc từ chối ghi
+else Lỗi có thể thử lại
+J > D : Ghi attempt, đặt lại lịch nếu còn hạn
+else Lỗi cuối trước deadline
+J > D : Ghi lỗi cuối nếu lượt còn hiệu lực
+end
+else Đã hủy, mất quyền hoặc nguồn bị xóa
+J > D : Chặn công bố kết quả
+end
+end
+opt Job chưa kết thúc và đã tới deadline
+J > D : Đánh dấu failed · timed_out
+end
+note Sau restart, lease hết hạn cho phép nhận lại cùng job
+note Lượt xử lý cũ mất quyền ghi kết quả
+
+@sd04c | Theo dõi và hủy job inference | U W B D
+loop Khi job còn chạy và người dùng còn theo dõi
+W > B : GET /inference-runs/{id}
+B > D : Đọc trạng thái theo quyền hiện hành
+B < W : Trạng thái, kết quả hoặc lỗi
+end
+opt Owner yêu cầu hủy khi job còn chạy
+U > W : Hủy lượt xử lý
+W > B : POST /inference-runs/{id}/cancel
+B > D : Hủy nếu job chưa kết thúc
+B < W : Trạng thái sau khi xử lý hủy
+end
+
+@sd05 | Nhận định và chọn ưu tiên | U W B D
+U > W : Yêu cầu nhận định sau rà soát liên kết
+W > B : POST /goals/{id}/inference-runs
+B > D : Ghim tiêu chí, minh chứng và quyết định
+B < W : 202 · runId và Location
+par Xử lý nền
+ref SD04b · Xử lý job nhận định
+else Theo dõi từ giao diện
+ref SD04c · Polling và hủy
+end
+alt Nhận định hoàn tất hợp lệ
+alt Owner phản biện nhận định
+U > W : Nhập lý do và chọn nơi rà lại
+W > B : POST /assessments/{id}/disputes
+B > D : Lưu phản biện trên nhận định gốc
+alt Đích rà soát còn khả dụng
+B < W : 201 · phản biện và đích rà
+W < U : Mở rà minh chứng hoặc đối sánh
+else Phạm vi hoặc đích không khả dụng
+B < W : Lỗi · giữ nội dung đang nhập
+end
+else Owner xem khoảng trống
+W > B : GET /assessments/{id}/gaps
+B > D : Đọc điều kiện và căn cứ được phép
+B < W : gapId, điều kiện và căn cứ
+U > W : Chọn R3, sửa lý do, xác nhận
+W > B : POST /goals/{id}/priorities
+B > D : Kiểm gapId, căn cứ và ưu tiên hiện tại
+alt Căn cứ và ưu tiên còn khớp
+B > D : Lưu lựa chọn và lý do
+B < W : 201 · priorityId, căn cứ và mốc kế hoạch
+W < U : Mở bước nháp gắn ưu tiên
+else Căn cứ hoặc ưu tiên đã đổi
+B < W : 409 · assessment_changed / priority_changed
+W < U : Giữ lý do và cho rà lại
+end
+end
+else Lỗi, timeout hoặc mất hiệu lực
+W < U : Thử lại hoặc lập kế hoạch thủ công
+end
+
+@sd06 | Soạn bước, lưu kế hoạch và ghi kết quả | U W B D
+U > W : Soạn tay hoặc yêu cầu gợi ý có căn cứ
+opt Yêu cầu gợi ý
+W > B : POST /goals/{id}/inference-runs
+B > D : Ghim ưu tiên và nhận job gợi ý
+B < W : 202 · runId và Location
+par Xử lý nền
+ref SD04b · Xử lý job gợi ý
+else Theo dõi từ giao diện
+ref SD04c · Polling và hủy
+end
+W < U : Gợi ý chỉnh được hoặc đường soạn tay
+end
+alt Xác nhận lưu bản nháp
+W > B : POST /goals/{id}/plan-revisions
+B > D : Kiểm priorityId và mốc kế hoạch
+alt Căn cứ và mốc còn khớp
+B > D : Lưu bước và revision cùng giao dịch
+B < W : 201 · bước đã lưu và căn cứ
+else Căn cứ, ưu tiên hoặc kế hoạch đã đổi
+B < W : 409 · giữ bản nháp để rà lại
+end
+else Hủy bản nháp
+W < U : Giữ nguyên kế hoạch đã lưu
+end
+opt Ghi phản hồi về gợi ý
+W > B : POST /suggestions/{id}/feedback
+B > D : Lưu phản hồi hữu ích riêng
+B < W : Phản hồi đã lưu
+end
+opt Xác nhận hoàn thành bước
+W > B : POST /actions/{id}/transitions
+B > D : Lưu kết quả và hoàn thành cùng giao dịch
+B < W : 200 hoặc 412 / 422
+end
+
+@sd07 | Quay lại sau gián đoạn | U W B D
+U > W : Mở lại mục tiêu
+W > B : GET /goals/{id}/resume
+B > D : Đọc bước dở và bản nháp còn quyền
+B < W : Việc đang dở và trạng thái hiện tại
+opt Xem tiến độ trước khi quyết định
+W > B : GET /goals/{id}/history
+B > D : Đọc lịch sử có quyền và version
+B < W : Lịch sử có căn cứ so sánh
+end
+U > W : Ghi chưa làm, bị chặn hoặc bỏ qua
+W > B : POST /goals/{id}/reviews
+B > D : Lưu review, trở ngại và lựa chọn
+B < W : 201 · reviewId
+alt Muốn chỉnh kế hoạch
+ref SD06 · Sửa và tự lưu bản nháp
+else Giữ hướng hiện tại
+W < U : Giữ bước đang có
+end
+opt Owner chọn đánh giá lại
+ref SD05 · Gửi lượt nhận định mới
+end
+
+@sd08 | Rà soát và công bố catalog | O W B D
+O > W : Tạo phiên bản nháp
+W > B : POST /catalog/criteria/{id}/versions
+B > D : Kiểm tra quyền, lưu bản nháp
+B < W : Phiên bản và ETag
+opt Chỉnh nội dung bản nháp
+W > B : PATCH /catalog/versions/{id}
+B > D : Lưu revision mới và bỏ hiệu lực review cũ
+B < W : Nháp đã sửa hoặc ETag cũ
+end
+O > W : Rà điều kiện, nguồn và phiên bản
+W > B : POST /catalog/versions/{id}/reviews
+B > D : Lưu quyết định rà đúng revision
+alt Đủ điều kiện công bố
+W > B : POST /catalog/versions/{id}/publish
+B > D : Kiểm lại review, ETag và công bố
+B < W : Published hoặc lỗi review/ETag
+else Review chặn hoặc draft đã đổi
+W < O : Giữ nháp và hiển thị lý do
+end
+opt Ngừng dùng phiên bản đã công bố
+W > B : POST /catalog/versions/{id}/retire
+B > D : Chặn chọn mới, giữ tham chiếu lịch sử
+B < W : Retired
+end
+
+@sd09 | Nhắc rà soát và quay lại mục tiêu | U W B D J E
+U > W : Chọn lịch, múi giờ và kênh
+W > B : PUT /goals/{id}/reminder
+B > D : Lưu lịch và opt-in, mặc định tắt
+B < W : Lịch, trạng thái và ETag
+note Scheduler cùng tiến trình chỉ chạy khi app thức
+J > D : Đọc checkpoint và consent
+alt Email còn hạn và được bật
+J > D : Claim theo khóa checkpoint
+J ~ E : Gửi email kèm link mục tiêu
+E < J : Kết quả bàn giao
+J > D : Lưu trạng thái để đối soát
+else Đã hết hạn, hủy hoặc tắt email
+J > D : Bỏ qua bàn giao email
+end
+W > B : GET /reminders/{id}/deliveries
+B > D : Đọc trạng thái theo owner
+B < W : Trạng thái bàn giao
+opt Owner mở link
+ref SD07 · Kiểm quyền và mở đúng mục tiêu
+end
+
+@sd10 | Xuất dữ liệu và tải có kiểm quyền | U W B D J
+U > W : Chọn phạm vi export
+W > B : POST /exports
+B > D : Ghi snapshot và job export
+B < W : 202 · exportId
+J > D : Claim job, đọc dữ liệu còn quyền
+alt Phạm vi vẫn hợp lệ
+J > D : Ghi kết quả export và hạn tải
+else Lỗi hoặc quyền/phạm vi đổi
+J > D : Ghi lỗi hoặc chặn công bố
+end
+loop Khi đang chuẩn bị
+W > B : GET /exports/{id}
+B > D : Đọc tiến độ theo owner
+B < W : Pending, ready hoặc failed
+end
+opt Khi sẵn sàng, owner yêu cầu tải
+W > B : GET /exports/{id}/download
+B > D : Kiểm owner, hạn và nguồn bị xóa
+alt Còn quyền và còn hạn
+B < W : Tệp tải được
+else Hết hạn hoặc dữ liệu đã bị chặn
+B < W : 410 hoặc từ chối truy cập
+end
+end
+
+@sd11 | Xác nhận xóa và dọn dữ liệu | U W B D J
+U > W : Chọn phạm vi cần xóa
+W > B : POST /deletion-previews
+B > D : Đọc quyền và phạm vi ảnh hưởng
+B < W : Preview để xác nhận
+W > B : POST /deletion-requests
+B > D : Kiểm lại preview và quyền
+alt Preview còn hiệu lực
+B > D : Commit dấu xóa, chặn đọc và ghi job
+B < W : 202 · processing
+J > D : Claim và dọn dữ liệu liên quan
+J > D : Ghi kết quả dọn và giữ dấu xóa
+opt Phiên vẫn có quyền xem trạng thái
+W > B : GET /deletion-requests/{id}
+B > D : Đọc trạng thái tối thiểu
+B < W : Đang xử lý hoặc kết thúc
+end
+else Preview đổi hoặc chưa xác nhận
+B < W : 409 / 422 · yêu cầu xác nhận lại
+end
+ref SD11b · Khôi phục và áp lại dấu xóa
+
+@sd11b | Khôi phục trước khi mở ứng dụng | R K D B
+R > K : Lấy artifact mã hóa còn hạn
+R > D : Nạp vào PostgreSQL cách ly
+R > D : Áp dấu xóa mới hơn bản sao
+R > B : Kiểm quyền, độ mới và dữ liệu đã xóa
+B > D : Kiểm tra dữ liệu sau khôi phục
+alt Điều kiện khôi phục đạt
+R > B : Mở ứng dụng cho truy cập
+else Thiếu dấu xóa hoặc kiểm tra thất bại
+R > B : Giữ môi trường cách ly
+end

@@ -1,6 +1,6 @@
-# RP08 — Gói nguồn để zip và compile
+# Gói nguồn báo cáo cho Prism
 
-Zip **nội dung thư mục `exports/prism-report/`**, gồm `main.tex` và `images/`, rồi upload lên platform. Đặt `main.tex` làm root document. Giữ nguyên đường dẫn tương đối. Có 68 ảnh PNG được main.tex tham chiếu, gồm hình RP07, RP08 và ba ERD RP10 trong `images/rp10/`.
+Upload `exports/eterate-prism-source.zip` lên Prism và dùng `main.tex` làm root document. Gói chứa nguồn LaTeX và 90 PNG, gồm bốn frame [Eterate](images/eterate/index.md), ba hình hợp đồng API và hình tham chiếu Microsoft. Giữ nguyên đường dẫn tương đối khi thay tài sản.
 
 Thư mục này không cần Node, node_modules, nguồn DOT/JSON, TeX local hoặc report PDF. Nó là bản copy để upload; nguồn chỉnh sửa chuẩn vẫn ở `report/main.tex`, `report/images/` và `report/diagrams/rp08/`.
 

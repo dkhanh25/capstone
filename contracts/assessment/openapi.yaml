@@ -1,0 +1,338 @@
+openapi: 3.1.0
+info:
+  title: Eterate assessment runs
+  version: 1.0.0
+  description: >-
+    RP10 assessment-only contract for UC03. Both operations require a valid
+    application session and current owner access. Session transport is defined
+    by the account contract. The public run ID is distinct from the internal job ID.
+servers:
+  - url: /api/v1
+paths:
+  /goals/{id}/inference-runs:
+    post:
+      operationId: createAssessmentRun
+      summary: Admit an asynchronous assessment run
+      description: |
+        Resolve the owner from the session. Verify the goal revision, explicit
+        evidence and criterion revisions, and applicable mapping decisions.
+        Admit exactly the requested scope or reject it. Never add sources.
+        Commit the idempotency receipt, run, scope, reservation and job together
+        before replying. The application assigns the method version and deadline.
+
+        Within receipt retention, the same owner, operation and Idempotency-Key
+        with the same goal and normalized body replay the original 202 and
+        Location after checking current access. Array order is immaterial.
+        Replay does not reserve budget or enqueue again. A different goal or body
+        for that key yields 409. A deliberate retry after terminal failure uses
+        a fresh key. Every HTTP response has a new correlation ID.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Opaque client-generated key for one submission intent.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9._:-]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAssessmentRun'
+            example:
+              taskKind: assessment
+              goalRevisionId: gr3
+              evidenceRevisionIds: [er8]
+              criterionVersionIds: [cv1]
+              mappingDecisionIds: [md1]
+      responses:
+        '202':
+          description: Admission committed or its receipt replayed. Read Location for live state.
+          headers:
+            Location:
+              required: true
+              description: Relative status URI of the accepted run.
+              schema:
+                type: string
+                pattern: '^/api/v1/inference-runs/[A-Za-z0-9_-]+$'
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentAccepted'
+              example:
+                id: r1
+                state: pending
+                acceptedScope:
+                  goalRevisionId: gr3
+                  evidenceRevisionIds: [er8]
+                  criterionVersionIds: [cv1]
+                  mappingDecisionIds: [md1]
+                deadlineAt: '2026-12-20T10:02:00Z'
+          links:
+            status:
+              operationId: getAssessmentRun
+              parameters:
+                id: '$response.body#/id'
+        '400':
+          description: Malformed JSON or missing/invalid Idempotency-Key. Code invalid_request.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Same key with different request (idempotency_conflict) or configured budget unavailable (budget_unavailable).
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: Unsupported request media type. Code unsupported_media_type.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: Body violates the contract (invalid_input) or the authorized scope is incompatible or no longer eligible (invalid_scope).
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '429':
+          description: Temporary capacity or rate limit. Code admission_limited.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Retry-After: { $ref: '#/components/headers/RetryAfter' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          $ref: '#/components/responses/Unexpected'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /inference-runs/{id}:
+    get:
+      operationId: getAssessmentRun
+      summary: Read an assessment run by the accepted run ID
+      description: |
+        Recheck owner, access to the pinned scope and deletion markers on every
+        read. Do not include private input text or provider diagnostics. A later
+        revision can make a readable result historical. Revocation or deletion
+        that blocks the run produces the same 404 as an unknown ID.
+
+        A readable run is always HTTP 200, including failed/timed_out and
+        canceled. Keep state pending across claim and bounded automatic retries.
+        At the deadline a run that has not finished exposes failed/timed_out,
+        even if the handler has yet to persist that transition. The worker only
+        finalizes a result with a valid claim before the deadline.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Current status of the readable run.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssessmentRunStatus' }
+              examples:
+                succeeded:
+                  value:
+                    id: r1
+                    state: succeeded
+                    reason: null
+                    deadlineAt: '2026-12-20T10:02:00Z'
+                    resultRefs:
+                      - assessmentId: as1
+                        currentness: current
+                timedOut:
+                  value:
+                    id: r1
+                    state: failed
+                    reason: timed_out
+                    deadlineAt: '2026-12-20T10:02:00Z'
+                    resultRefs: []
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/Unexpected'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: { type: string, format: uuid }
+    NoStore:
+      required: true
+      schema: { type: string, const: no-store }
+    RetryAfter:
+      description: Optional delay in seconds before retrying.
+      schema: { type: string, pattern: '^[0-9]+$' }
+  responses:
+    Unauthenticated:
+      description: Missing, expired or invalid application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          description: Challenge defined by the application account/session contract.
+          schema: { type: string, minLength: 1 }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Target or referenced private resource missing or inaccessible. Code resource_not_found, with no detail revealing which reference failed.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unexpected:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: API cannot admit or read the run temporarily. Code service_unavailable. An admitted provider failure appears in the 200 status body.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        Retry-After: { $ref: '#/components/headers/RetryAfter' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id:
+      type: string
+      pattern: '^[A-Za-z0-9_-]+$'
+    RevisionSet:
+      type: array
+      uniqueItems: true
+      minItems: 1
+      items: { $ref: '#/components/schemas/Id' }
+    MappingDecisionSet:
+      type: array
+      uniqueItems: true
+      items: { $ref: '#/components/schemas/Id' }
+      description: >-
+        Immutable decision revision IDs from mapping review. Empty means
+        none selected. Do not auto-select a later decision. An unreviewed
+        association remains provisional and a rejected one is not used.
+    CreateAssessmentRun:
+      type: object
+      additionalProperties: false
+      required: [taskKind, goalRevisionId, evidenceRevisionIds, criterionVersionIds, mappingDecisionIds]
+      properties:
+        taskKind: { type: string, const: assessment }
+        goalRevisionId: { $ref: '#/components/schemas/Id' }
+        evidenceRevisionIds: { $ref: '#/components/schemas/RevisionSet' }
+        criterionVersionIds: { $ref: '#/components/schemas/RevisionSet' }
+        mappingDecisionIds: { $ref: '#/components/schemas/MappingDecisionSet' }
+    AcceptedScope:
+      type: object
+      additionalProperties: false
+      required: [goalRevisionId, evidenceRevisionIds, criterionVersionIds, mappingDecisionIds]
+      properties:
+        goalRevisionId: { $ref: '#/components/schemas/Id' }
+        evidenceRevisionIds: { $ref: '#/components/schemas/RevisionSet' }
+        criterionVersionIds: { $ref: '#/components/schemas/RevisionSet' }
+        mappingDecisionIds: { $ref: '#/components/schemas/MappingDecisionSet' }
+    AssessmentAccepted:
+      type: object
+      additionalProperties: false
+      required: [id, state, acceptedScope, deadlineAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        state: { type: string, const: pending }
+        acceptedScope: { $ref: '#/components/schemas/AcceptedScope' }
+        deadlineAt: { type: string, format: date-time }
+    AssessmentResultRef:
+      type: object
+      additionalProperties: false
+      required: [assessmentId, currentness]
+      properties:
+        assessmentId: { $ref: '#/components/schemas/Id' }
+        currentness: { type: string, enum: [current, historical] }
+    AssessmentRunStatus:
+      type: object
+      additionalProperties: false
+      required: [id, state, reason, deadlineAt, resultRefs]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        state: { type: string, enum: [pending, succeeded, failed, canceled] }
+        reason:
+          type: [string, 'null']
+          enum: [null, timed_out, invalid_output, provider_refusal, provider_error, budget_exhausted, canceled_by_owner]
+        deadlineAt: { type: string, format: date-time }
+        resultRefs:
+          type: array
+          items: { $ref: '#/components/schemas/AssessmentResultRef' }
+      allOf:
+        - if:
+            properties: { state: { const: pending } }
+          then:
+            properties: { reason: { type: 'null' }, resultRefs: { maxItems: 0 } }
+        - if:
+            properties: { state: { const: succeeded } }
+          then:
+            properties: { reason: { type: 'null' }, resultRefs: { minItems: 1, maxItems: 1 } }
+        - if:
+            properties: { state: { const: failed } }
+          then:
+            properties:
+              reason: { enum: [timed_out, invalid_output, provider_refusal, provider_error, budget_exhausted] }
+              resultRefs: { maxItems: 0 }
+        - if:
+            properties: { state: { const: canceled } }
+          then:
+            properties: { reason: { const: canceled_by_owner }, resultRefs: { maxItems: 0 } }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, idempotency_conflict, budget_unavailable, unsupported_media_type, invalid_input, invalid_scope, admission_limited, internal_error, service_unavailable]
+        correlationId: { type: string, format: uuid }
+        detail:
+          type: string
+          description: Optional safe user-facing detail. Never include private or provider data.

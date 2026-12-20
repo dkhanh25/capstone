@@ -1,0 +1,211 @@
+openapi: 3.1.0
+info:
+  title: Eterate assessment dispute
+  version: 1.0.0
+  description: |
+    UC03-A03 and FR06-AC06. The operation requires a valid application
+    session and current owner access. The account contract defines session
+    transport. A dispute records the owner's objection separately from the
+    original assessment, its evidence and its mapping decisions.
+servers:
+  - url: /api/v1
+paths:
+  /assessments/{id}/disputes:
+    post:
+      operationId: recordAssessmentDispute
+      summary: Record an objection and return a review destination
+      description: |
+        The path identifies the exact assessment snapshot being disputed.
+        Accept both current and historical snapshots if the owner can still
+        read their basis. Resolve the goal, pinned scope and return references
+        on the server. If the owner requests mapping review but the snapshot
+        has no eligible mapping to review, reject the write. Evidence review
+        remains available even for an empty evidence scope.
+
+        Atomically store the dispute and the idempotency receipt. Do not change
+        support, currentness, mapping decisions, evidence, or the plan. Record
+        the objection as the owner's input, never as independent verification
+        of skill. Do not start a new inference run.
+
+        During receipt retention, replay the original 201 for the same owner,
+        key, assessment and normalized body after rechecking access to the
+        basis and returned references. Issue a fresh correlation ID. If the
+        key was accepted for a different assessment or body, return 409. If
+        access was revoked or deletion blocks the basis, return 404 instead
+        of the stored receipt. The receipt records the original action and is
+        not a live view of the target.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Reuse for an unchanged retry. Use a fresh key for a new intent.
+          schema: { type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDispute' }
+            example:
+              reason: Nhận định chưa tính đến giải thích phạm vi ca kiểm thử trong minh chứng.
+              reviewTarget: evidence
+      responses:
+        '201':
+          description: Dispute recorded, or its accepted receipt replayed.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DisputeRecorded' }
+        '400':
+          description: Malformed JSON or missing or invalid Idempotency-Key. Code invalid_request.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '401':
+          description: Missing, expired or invalid application session. Code authentication_required.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            WWW-Authenticate:
+              required: true
+              schema: { type: string, minLength: 1 }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: Assessment missing or basis no longer readable. Code resource_not_found. Use the same envelope for inaccessible and unknown IDs.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The key already identifies a different write. Code idempotency_conflict.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: Unsupported request media type. Code unsupported_media_type.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '422':
+          description: |
+            invalid_dispute: invalid body or blank reason.
+            mapping_review_unavailable: no eligible mapping in the readable
+            snapshot. Keep the reason and let the owner choose evidence review.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500':
+          description: Unexpected application error. Code internal_error.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '503':
+          description: Application cannot complete the write temporarily. Code service_unavailable.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+components:
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: { type: string, format: uuid }
+    NoStore:
+      required: true
+      schema: { type: string, const: no-store }
+  schemas:
+    Id:
+      type: string
+      pattern: '^[A-Za-z0-9_-]+$'
+    IdSet:
+      type: array
+      uniqueItems: true
+      items: { $ref: '#/components/schemas/Id' }
+    Reason:
+      type: string
+      minLength: 1
+      pattern: '\S'
+      description: Owner-authored private text after trimming surrounding whitespace.
+    CreateDispute:
+      type: object
+      additionalProperties: false
+      required: [reason, reviewTarget]
+      properties:
+        reason: { $ref: '#/components/schemas/Reason' }
+        reviewTarget: { type: string, enum: [evidence, mapping] }
+    DisputeRecorded:
+      type: object
+      additionalProperties: false
+      required: [id, assessmentId, reason, createdAt, review]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        assessmentId: { $ref: '#/components/schemas/Id' }
+        reason: { $ref: '#/components/schemas/Reason' }
+        createdAt: { type: string, format: date-time }
+        review: { $ref: '#/components/schemas/ReviewDestination' }
+    ReviewDestination:
+      type: object
+      additionalProperties: false
+      required: [target, goalId, goalRevisionId, criterionVersionIds, evidenceRevisionIds, mappingProposalIds, mappingDecisionIds]
+      properties:
+        target: { type: string, enum: [evidence, mapping] }
+        goalId: { $ref: '#/components/schemas/Id' }
+        goalRevisionId: { $ref: '#/components/schemas/Id' }
+        criterionVersionIds: { $ref: '#/components/schemas/IdSet' }
+        evidenceRevisionIds: { $ref: '#/components/schemas/IdSet' }
+        mappingProposalIds:
+          $ref: '#/components/schemas/IdSet'
+          description: Visible proposals recorded in or derived from the pinned mapping references. Empty for evidence review.
+        mappingDecisionIds:
+          $ref: '#/components/schemas/IdSet'
+          description: Visible recorded decisions for those proposals in the assessment, including rejected decisions where recorded. Empty for evidence review.
+      allOf:
+        - if:
+            properties: { target: { const: mapping } }
+          then:
+            properties: { mappingProposalIds: { minItems: 1 } }
+          else:
+            properties:
+              mappingProposalIds: { maxItems: 0 }
+              mappingDecisionIds: { maxItems: 0 }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: { type: string, format: uri-reference }
+        title: { type: string }
+        status: { type: integer, minimum: 400, maximum: 599 }
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, idempotency_conflict, unsupported_media_type, invalid_dispute, mapping_review_unavailable, internal_error, service_unavailable]
+        correlationId: { type: string, format: uuid }
+        detail:
+          type: string
+          description: Optional safe detail without private text or inaccessible references.

@@ -27,6 +27,7 @@
 \graphicspath{{./}{report/}}
 \usepackage{setspace,titlesec,needspace,etoolbox}
 \usepackage{xcolor,tikz,microtype,xurl}
+\usepackage[authoryear,round]{natbib}
 \usepackage{hyperref}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
 
@@ -66,17 +67,16 @@
   urlcolor=blue!50!black,
   citecolor=blue!50!black,
   bookmarksopen=true,
-  pdftitle={Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa},
+  pdftitle={Khung hệ thống hỗ trợ phát triển năng lực trong lĩnh vực kỹ thuật phần mềm},
   pdfauthor={Trần Võ Đại Khánh, Phạm Hoàng Nam}
 }
 
 % THÔNG TIN BÌA
-\newcommand{\CapstoneCourse}{[CO4029 - ĐỒ ÁN TỐT NGHIỆP]}
-\newcommand{\CapstoneAdvisor}{[TS. Trương Tuấn Anh]}
-\newcommand{\CapstoneClass}{[Lớp / nhóm]}
-\newcommand{\CapstoneSemester}{[Học kỳ / năm học]}
-\newcommand{\CapstoneDate}{[Tháng/năm nộp báo cáo]}
-\newcommand{\CapstoneTitle}{Nền tảng hỗ trợ phát triển năng lực Software Engineering cá nhân hóa}
+\newcommand{\CapstoneCourse}{CO4029}
+\newcommand{\CapstoneTopicCode}{HK261-DAGD1-362}
+\newcommand{\CapstoneAdvisor}{TS. Trương Tuấn Anh}
+\newcommand{\CapstoneDate}{tháng 12 năm 2026}
+\newcommand{\CapstoneTitle}{Khung hệ thống hỗ trợ phát triển năng lực trong lĩnh vực kỹ thuật phần mềm}
 \newcommand{\FirstStudent}{Trần Võ Đại Khánh}
 \newcommand{\FirstStudentID}{2352536}
 \newcommand{\SecondStudent}{Phạm Hoàng Nam}
@@ -156,7 +156,7 @@
   \vspace{1cm}
 
   {\Huge\bfseries BÁO CÁO ĐỒ ÁN\par}
-  {\fontsize{14.4}{18}\selectfont\bfseries \CapstoneCourse\par}
+  {\fontsize{14.4}{18}\selectfont\bfseries Đồ án chuyên ngành\par}
   \vspace{0.6cm}
 
   \begin{minipage}{0.95\textwidth}
@@ -171,6 +171,8 @@
 
   \begin{tabular}{@{}rl@{}}
     \textbf{Giảng viên hướng dẫn:} & \CapstoneAdvisor\\[10pt]
+    \textbf{Mã học phần:} & \CapstoneCourse\\
+    \textbf{Mã đề tài:} & \CapstoneTopicCode\\[6pt]
     \textbf{Sinh viên thực hiện:} & \FirstStudent{} -- \FirstStudentID\\
                                  & \SecondStudent{} -- \SecondStudentID\\[6pt]
   \end{tabular}\par
@@ -182,6 +184,12 @@
 \clearpage
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
+\section*{Tóm tắt}
+\phantomsection
+\addcontentsline{toc}{section}{Tóm tắt}
+Đề tài thiết kế Eterate, một hệ thống hỗ trợ người phát triển kỹ năng kỹ thuật phần mềm liên kết mục tiêu cá nhân với minh chứng, chọn việc cần cải thiện và điều chỉnh kế hoạch sau khi thực hiện. Hệ thống đề xuất nhận định theo từng điều kiện của tiêu chí và chỉ ra nguồn cùng giới hạn của nhận định. Người dùng rà lại liên kết, có thể phản biện kết luận và tự xác nhận bước đưa vào kế hoạch. Thiết kế lựa chọn ứng dụng web ba tầng, backend nguyên khối mô-đun và tác vụ suy luận bất đồng bộ lưu trong PostgreSQL. Kết quả của giai đoạn thiết kế gồm đặc tả yêu cầu, mô hình tương tác, hợp đồng giao tiếp và nguyên mẫu desktop/mobile. Báo cáo trình bày riêng phạm vi hiện thực của buổi trình diễn và kế hoạch kiểm chứng cho toàn hệ thống.
+
+\clearpage
 \begingroup
   \small
   \setstretch{1.1}
@@ -201,9 +209,9 @@
   \caption{Phân công công việc nhóm}
   \begin{tabularx}{\textwidth}{|c|l|c|X|c|}
     \hline
-    \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Tỷ lệ đóng góp}\\ \hline
-    1 & \FirstStudent & \FirstStudentID & [Cần bổ sung] & [Cần bổ sung]\\ \hline
-    2 & \SecondStudent & \SecondStudentID & [Cần bổ sung] & [Cần bổ sung]\\ \hline
+    \textbf{STT} & \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Vai trò}\\ \hline
+    1 & \FirstStudent & \FirstStudentID & Phụ trách chính frontend. Phối hợp hợp đồng API, dữ liệu mẫu và tích hợp bộ xử lý inference. & Đồng thực hiện\\ \hline
+    2 & \SecondStudent & \SecondStudentID & Phụ trách chính backend, migration, xác thực và API. Phối hợp ghép các luồng giao diện và kiểm tra tích hợp. & Đồng thực hiện\\ \hline
   \end{tabularx}
 \end{table}
 
@@ -212,9 +220,9 @@
 \section{Giới thiệu}
 \label{sec:introduction}
 \subsection{Bối cảnh}
-Phát triển kỹ năng Software Engineering được đề tài tiếp cận như một quá trình có mục tiêu, hoạt động thực hiện và phản hồi để điều chỉnh. Trong tổng quan về tự điều chỉnh việc học, Panadero trình bày mô hình chu kỳ của Zimmerman với ba giai đoạn: chuẩn bị và lập kế hoạch, thực hiện và tự theo dõi, sau đó phản tư. Đây là cơ sở để xem xét cả quá trình phát triển thay vì chỉ một lần đưa ra nhận định hoặc khuyến nghị. \cite{panadero2017}.
+Phát triển kỹ năng Software Engineering được đề tài tiếp cận như một quá trình có mục tiêu, hoạt động thực hiện và phản hồi để điều chỉnh. Trong tổng quan về tự điều chỉnh việc học, Panadero trình bày mô hình chu kỳ của Zimmerman với ba giai đoạn: chuẩn bị và lập kế hoạch, thực hiện và tự theo dõi, sau đó phản tư. Đây là cơ sở để xem xét cả quá trình phát triển thay vì chỉ một lần đưa ra nhận định hoặc khuyến nghị. \citep{panadero2017}.
 
-Việc đặt mục tiêu cần được nghiên cứu cùng cách chuyển mục tiêu thành hành động và theo dõi kết quả. Harkin và cộng sự tổng hợp bằng chứng về can thiệp theo dõi tiến độ; Gollwitzer nghiên cứu cách gắn hành động dự định với tình huống thực hiện. Đối với đề tài, các công trình này tạo cơ sở xem xét bước tiếp theo cụ thể và cơ chế review kết quả. Chúng không xác nhận hiệu quả của một nền tảng phát triển kỹ năng SWE, cũng không quy định lịch sử dụng chung cho mọi người. \cite{harkin2016}, \cite{gollwitzer1999}.
+Việc đặt mục tiêu cần được nghiên cứu cùng cách chuyển mục tiêu thành hành động và theo dõi kết quả. Harkin và cộng sự tổng hợp bằng chứng về can thiệp theo dõi tiến độ; Gollwitzer nghiên cứu cách gắn hành động dự định với tình huống thực hiện. Đối với đề tài, các công trình này tạo cơ sở xem xét bước tiếp theo cụ thể và cơ chế review kết quả. Chúng không xác nhận hiệu quả của một nền tảng phát triển kỹ năng SWE, cũng không quy định lịch sử dụng chung cho mọi người. \citep{harkin2016}, \citep{gollwitzer1999}.
 
 \subsection{Giải pháp và cách làm hiện có}
 Đối chiếu ngày 09/12/2026 dựa trên tài liệu chính thức, chưa phải thử nghiệm tài khoản hoặc benchmark chất lượng. Bốn nhóm dưới đây được chọn để xem xét từng phần của chu trình mục tiêu, thực hiện, phản hồi và tiếp tục. Các đặc tính không tìm thấy trong nguồn được xem là chưa kiểm tra, không tự kết luận là không tồn tại.
@@ -231,37 +239,39 @@ Việc đặt mục tiêu cần được nghiên cứu cùng cách chuyển mụ
 \endhead
 \bottomrule
 \endfoot
-roadmap.sh & AI tạo lộ trình theo thông tin người dùng và ý tưởng project~\cite{roadmap-ai,roadmap-projects}. & Công sức nối minh chứng và kết quả với điều chỉnh kế hoạch khi bối cảnh thay đổi.\\
-Exercism & Phân tích lời giải theo iteration và mentoring qua các lần sửa~\cite{exercism-automated,exercism-mentoring}. & Cách ghi nhận hoạt động bên ngoài bài tập của nền tảng và phạm vi so sánh được.\\
-Trợ lý có ngữ cảnh & ChatGPT Projects sử dụng chats/files; Dot hỗ trợ công việc liên tục, memory và nhắc việc~\cite{openai-projects,openai-dot}. & Một trợ lý cấu hình tốt thực hiện cùng tác vụ với bao nhiêu công sức thiết lập, sửa và kiểm tra?\\
-Duolingo, pattern tham khảo & Giảm rào cản tiếp tục và nghiên cứu nội dung nhắc việc~\cite{duolingo-streak-design,yancey2020}. & Cách áp dụng pattern trong miền SWE; không chuyển engagement thành thước đo năng lực.\\
+roadmap.sh & AI tạo lộ trình theo thông tin người dùng và ý tưởng project~(\citealp{roadmap-ai}; \citealp{roadmap-projects}). & Công sức nối minh chứng và kết quả với điều chỉnh kế hoạch khi bối cảnh thay đổi.\\
+Exercism & Phân tích lời giải theo iteration và mentoring qua các lần sửa~(\citealp{exercism-automated}; \citealp{exercism-mentoring}). & Cách ghi nhận hoạt động bên ngoài bài tập của nền tảng và phạm vi so sánh được.\\
+Trợ lý có ngữ cảnh & ChatGPT Projects sử dụng chats/files; Dot hỗ trợ công việc liên tục, memory và nhắc việc~(\citealp{openai-projects}; \citealp{openai-dot}). & Một trợ lý cấu hình tốt thực hiện cùng tác vụ với bao nhiêu công sức thiết lập, sửa và kiểm tra?\\
+Duolingo, pattern tham khảo & Giảm rào cản tiếp tục và nghiên cứu nội dung nhắc việc~\citep{duolingo-streak-design,yancey2020}. & Cách áp dụng pattern trong miền SWE; không chuyển engagement thành thước đo năng lực.\\
 \end{longtable}
 
 Do đó, AI, roadmap, feedback, memory hoặc reminder riêng lẻ chưa đủ để xác lập khác biệt. Hướng nghiên cứu của đề tài là liên kết có thể kiểm tra giữa mục tiêu, căn cứ, hành động, kết quả và lần điều chỉnh kế hoạch. Trợ lý tổng quát có thể được cấu hình để làm tương tự; cần đánh giá công sức tổ chức, sửa và truy lại căn cứ thay vì khẳng định một khoảng trống thị trường chưa được chứng minh.
 
-Tác vụ đối chiếu đề xuất dùng cùng mục tiêu kỹ năng SWE, kinh nghiệm/minh chứng, thay đổi thời gian khả dụng, kết quả hoạt động và tình huống quay lại. Đầu ra được xem xét theo căn cứ, tính khả thi của bước tiếp theo, khả năng sửa và tính liên tục. Định hướng kiểm tra theo hành vi cụ thể tham khảo CheckList~\cite{checklist2020}; chưa có kết quả chạy tác vụ hoặc đánh giá người dùng.
+Tác vụ đối chiếu đề xuất dùng cùng mục tiêu kỹ năng SWE, kinh nghiệm/minh chứng, thay đổi thời gian khả dụng, kết quả hoạt động và tình huống quay lại. Đầu ra được xem xét theo căn cứ, tính khả thi của bước tiếp theo, khả năng sửa và tính liên tục. Định hướng kiểm tra theo hành vi cụ thể tham khảo CheckList~\citep{checklist2020}; chưa có kết quả chạy tác vụ hoặc đánh giá người dùng.
 % RP02 đã duyệt; tài liệu công cụ vẫn không phải benchmark đã chạy.
 
 \subsection{Phát biểu vấn đề}
-Từ cơ sở trên, đề tài đặt ra giả thuyết rằng người phát triển kỹ năng SWE cần một cách kết nối mục tiêu, kinh nghiệm và minh chứng hiện có với hoạt động khả thi, phản hồi và thay đổi kế hoạch. Khi thời gian, ưu tiên hoặc trở ngại thay đổi, kế hoạch cần có thể được xem lại mà vẫn giữ được căn cứ của các quyết định trước. Đây là vấn đề thiết kế được nhóm lựa chọn; mức độ phổ biến của khó khăn và tính phù hợp của giải pháp còn cần được xác lập qua khai thác yêu cầu. Các nguồn về tự điều chỉnh việc học và theo dõi tiến độ cung cấp nền tảng lý luận, không thay thế chứng cứ từ người dùng của dự án. \cite{panadero2017}, \cite{harkin2016}.
+Từ cơ sở trên, đề tài đặt ra giả thuyết rằng người phát triển kỹ năng SWE cần một cách kết nối mục tiêu, kinh nghiệm và minh chứng hiện có với hoạt động khả thi, phản hồi và thay đổi kế hoạch. Khi thời gian, ưu tiên hoặc trở ngại thay đổi, kế hoạch cần có thể được xem lại mà vẫn giữ được căn cứ của các quyết định trước. Đây là vấn đề thiết kế được nhóm lựa chọn; mức độ phổ biến của khó khăn và tính phù hợp của giải pháp còn cần được xác lập qua khai thác yêu cầu. Các nguồn về tự điều chỉnh việc học và theo dõi tiến độ cung cấp nền tảng lý luận, không thay thế chứng cứ từ người dùng của dự án. \citep{panadero2017}, \citep{harkin2016}.
 
 Câu hỏi trung tâm là: \textbf{Làm thế nào để một nền tảng hỗ trợ người dùng biến mục tiêu phát triển kỹ năng Software Engineering thành hành động phù hợp bối cảnh, nhận phản hồi dựa trên kết quả và tiếp tục điều chỉnh kế hoạch theo thời gian, kể cả sau gián đoạn?} Đề tài hướng đến duy trì liên kết có thể xem lại giữa mục tiêu, căn cứ, hành động và phản hồi. Việc sử dụng thường xuyên, hoàn thành hoạt động và bằng chứng về kỹ năng được xem là các kết quả khác nhau; chưa khẳng định cải thiện kết quả này sẽ tự dẫn đến cải thiện các kết quả còn lại.
 
 \subsection{Mục tiêu và đóng góp dự kiến}
-Hệ thống hướng đến duy trì kế hoạch phát triển có căn cứ, được điều chỉnh từ hoạt động, kết quả và phản hồi của người dùng. Đầu vào gồm mục tiêu, minh chứng hoặc kinh nghiệm, kết quả hoạt động và bối cảnh cá nhân có thể sửa được. Đầu ra gồm nhận định có giới hạn, hành động có điều kiện hoàn thành và lịch sử thay đổi kế hoạch. Chu trình được nghiên cứu từ lập kế hoạch, thực hiện đến phản tư; bước hành động cụ thể và review tham khảo các công trình tương ứng~\cite{panadero2017,harkin2016,gollwitzer1999}.
+Hệ thống hướng đến duy trì kế hoạch phát triển có căn cứ, được điều chỉnh từ hoạt động, kết quả và phản hồi của người dùng. Đầu vào gồm mục tiêu, minh chứng hoặc kinh nghiệm, kết quả hoạt động và bối cảnh cá nhân có thể sửa được. Đầu ra gồm nhận định có giới hạn, hành động có điều kiện hoàn thành và lịch sử thay đổi kế hoạch. Chu trình được nghiên cứu từ lập kế hoạch, thực hiện đến phản tư; bước hành động cụ thể và review tham khảo các công trình tương ứng~\citep{panadero2017,harkin2016,gollwitzer1999}.
+
+Ba vấn đề từ tổng quan được dùng để dẫn tới thiết kế. Thứ nhất, chu trình tự điều chỉnh của Panadero dẫn tới việc lưu mục tiêu, hành động và phản tư trong cùng lịch sử~\citep{panadero2017}. Thứ hai, theo dõi tiến độ và kế hoạch hành động theo tình huống dẫn tới yêu cầu ghi đầu ra quan sát được và điều chỉnh bước theo thời gian còn có thể dành~\citep{harkin2016,gollwitzer1999}. Thứ ba, độ tin cậy của nhận định từ mô hình sinh dẫn tới truy vết căn cứ, thể hiện giới hạn và kiểm tra trên dữ liệu đánh giá tách riêng~\citep{nist-genai-profile,checklist2020}.
 \begin{enumerate}
 \item Cá nhân hóa có thể quan sát: cùng mục tiêu và minh chứng nhưng khác thời gian hoặc trở ngại dẫn tới bước phù hợp khác nhau, hoặc giải thích hợp lý vì sao giữ nguyên.
 \item Khép kín phản hồi: truy được lý do chọn hoạt động, kết quả, phản hồi và thay đổi kế hoạch; người dùng sửa được diễn giải sai.
 \item Tiếp tục có ý nghĩa: khôi phục ngữ cảnh sau gián đoạn và lựa chọn bước khả thi; tách công sức sử dụng, thực hiện hoạt động và căn cứ kỹ năng.
 \end{enumerate}
-Đây là mục tiêu thiết kế và kiểm chứng, chưa phải kết quả đã đạt. Ngưỡng đánh giá sẽ được đặc tả cùng giao thức kiểm chứng.
-Trong bước cụ thể hóa, các nhóm quan sát dự kiến gồm truy vết tới phiên bản đầu vào, thay đổi hành động khi bối cảnh thay đổi, khôi phục việc đang làm và công sức người dùng phải sửa. Chất lượng ngữ nghĩa, lỗi đầu ra, độ trễ và usage cần đo riêng; ngưỡng và dataset chưa chốt. Cách kiểm tra từng hành vi và trường hợp thất bại được định hướng bởi CheckList~\cite{checklist2020}.
+Đây là mục tiêu thiết kế và kiểm chứng, chưa phải kết quả đã đạt. Ngưỡng đánh giá nằm trong Chương 2 và cách kiểm chứng nằm trong Chương 6.
+Các nhóm quan sát gồm truy vết tới phiên bản đầu vào, thay đổi hành động khi bối cảnh thay đổi, khôi phục việc đang làm và công sức người dùng phải sửa. Ngưỡng chất lượng được đặc tả trong Chương 2. Kế hoạch thu thập dữ liệu và đo chất lượng ngữ nghĩa, lỗi đầu ra, độ trễ và mức sử dụng nằm ở Mục~\ref{sec:evaluation}. Cách kiểm tra từng hành vi và trường hợp thất bại được định hướng bởi CheckList~\citep{checklist2020}.
 
 
 \subsection{Phạm vi và giới hạn}
-Đề tài giới hạn trong phát triển kỹ năng Software Engineering. Người dùng quản lý mục tiêu theo vai trò hoặc kỹ năng, kinh nghiệm và minh chứng, hoạt động phát triển, kết quả, phản hồi và lịch sử review. Quá trình cốt lõi là mục tiêu và bối cảnh, xem xét căn cứ, chọn bước vừa sức, thực hiện, nhận phản hồi, rồi giữ hoặc điều chỉnh kế hoạch~\cite{panadero2017,gollwitzer1999}. Báo cáo bao quát nghiệp vụ đã thống nhất; sprint chỉ phân chia việc thực hiện. Hồ sơ yêu cầu, thiết kế, diagram và phương pháp kiểm chứng phải đầy đủ theo phạm vi nhóm chốt, độc lập với mức hoàn thành implementation. Phần chưa hiện thực được ghi đúng trạng thái, không bị xóa khỏi thiết kế và không được trình bày như đã kiểm thử. Danh mục kỹ năng và điều kiện nghiệm thu chi tiết còn cần đặc tả.
+Đề tài giới hạn trong phát triển kỹ năng Software Engineering. Người dùng quản lý mục tiêu theo vai trò hoặc kỹ năng, kinh nghiệm và minh chứng, hoạt động phát triển, kết quả, phản hồi và lịch sử review. Quá trình cốt lõi là mục tiêu và bối cảnh, xem xét căn cứ, chọn bước vừa sức, thực hiện, nhận phản hồi, rồi giữ hoặc điều chỉnh kế hoạch~\citep{panadero2017,gollwitzer1999}. Chương 2 đặc tả toàn bộ phạm vi nghiệp vụ và điều kiện chấp nhận. Danh mục khởi đầu dùng SWE-TST-02 để minh họa cách viết tiêu chí. Các tiêu chí ứng viên còn lại cần rà nội dung và căn cứ trước khi công bố. Mục~\ref{sec:implementation} trình bày riêng phạm vi lát cắt thực hiện.
 
-Định hướng kỹ thuật là tích hợp mô hình có sẵn cho suy luận và diễn giải; không huấn luyện hoặc tự phát hành mô hình/registry. Hệ thống không cấp chứng nhận năng lực hay bảo đảm tuyển dụng. Thiếu minh chứng không đồng nghĩa thiếu khả năng. Nhắc review là lựa chọn do người dùng kiểm soát; checkpoint trong app và email opt-in, thời gian/timezone do người dùng chọn. Hoàn thành hoạt động, lượt truy cập và nhận định về kỹ năng có ý nghĩa khác nhau; không dùng mức tương tác để tự suy ra năng lực. Nghiên cứu về theo dõi tiến độ cung cấp cơ sở nghiên cứu phương pháp, không xác nhận trước kết quả hệ thống~\cite{harkin2016}.
+Định hướng kỹ thuật là tích hợp mô hình có sẵn cho suy luận và diễn giải; không huấn luyện hoặc tự phát hành mô hình/registry. Hệ thống không cấp chứng nhận năng lực hay bảo đảm tuyển dụng. Thiếu minh chứng không đồng nghĩa thiếu khả năng. Nhắc review là lựa chọn do người dùng kiểm soát; checkpoint trong app và email opt-in, thời gian/timezone do người dùng chọn. Hoàn thành hoạt động, lượt truy cập và nhận định về kỹ năng có ý nghĩa khác nhau; không dùng mức tương tác để tự suy ra năng lực. Nghiên cứu về theo dõi tiến độ cung cấp cơ sở nghiên cứu phương pháp, không xác nhận trước kết quả hệ thống~\citep{harkin2016}.
 % RP04–RP06: chốt catalog, FR/NFR và giao thức đánh giá.
 
 \subsection{Bố cục báo cáo}
@@ -274,7 +284,7 @@ Chương 2 phân tích yêu cầu và hành vi; Chương 3 trình bày thiết k
 \subsection{Các bên liên quan}
 Người phát triển kỹ năng SWE quan tâm đến tính hữu ích, căn cứ và quyền kiểm soát quá trình phát triển. Người duy trì catalog quan tâm đến chất lượng nguồn, tiêu chí và phiên bản. Nhóm phát triển/vận hành chịu trách nhiệm chất lượng phần mềm; giảng viên và người đánh giá quan tâm đến độ đầy đủ, lập luận và bằng chứng. Các dịch vụ ngoài cung cấp khả năng suy luận hoặc chuyển thông báo theo hợp đồng được chọn.
 
-Stakeholder không mặc định có tài khoản hoặc quyền đọc hồ sơ riêng. Actor được hiểu là một vai trò tương tác với hệ thống; một người có thể mang nhiều vai trò~\cite{eclipse-uml-actor}. Danh sách và quyền dưới đây đã được thống nhất ở bước phân tích nghiệp vụ, chưa phải quyết định công nghệ.
+Stakeholder không mặc định có tài khoản hoặc quyền đọc hồ sơ riêng. Actor được hiểu là một vai trò tương tác với hệ thống; một người có thể mang nhiều vai trò~\citep{eclipse-uml-actor}. Danh sách và quyền dưới đây đã được thống nhất ở bước phân tích nghiệp vụ, chưa phải quyết định công nghệ.
 
 \subsection{Tác nhân, ranh giới và quyền}
 \begin{longtable}{@{}p{.22\textwidth}p{.34\textwidth}p{.37\textwidth}@{}}
@@ -295,7 +305,7 @@ A03 -- Dịch vụ mô hình & Nhận input do ứng dụng chuẩn bị cho l�
 A04 -- Dịch vụ gửi nhắc & Chuyển thông báo và trả trạng thái nếu kênh được chọn cần dịch vụ ngoài. & Chỉ dữ liệu chuyển thông báo cần thiết, không nhận nội dung evidence/assessment.\\
 \end{longtable}
 
-Scheduler nội bộ không tự là actor ngoài. Mentor, connector và quyền truy cập ẩn danh cần được quyết định khi chốt các FR liên quan; không tự thêm tài khoản giảng viên. Nguyên tắc tối thiểu quyền, từ chối mặc định và kiểm tra quyền theo từng yêu cầu tham khảo OWASP~\cite{owasp-authorization}. Đây là nền tảng cho ma trận nghiệp vụ, chưa chọn mô hình kiểm soát truy cập cụ thể.
+Scheduler nội bộ không tự là actor ngoài. Mentor, connector và quyền truy cập ẩn danh cần được quyết định khi chốt các FR liên quan; không tự thêm tài khoản giảng viên. Nguyên tắc tối thiểu quyền, từ chối mặc định và kiểm tra quyền theo từng yêu cầu tham khảo OWASP~\citep{owasp-authorization}. Đây là nền tảng cho ma trận nghiệp vụ, chưa chọn mô hình kiểm soát truy cập cụ thể.
 
 \begin{figure}[H]
 \centering
@@ -340,7 +350,7 @@ Export / xóa tài khoản & Chủ dữ liệu yêu cầu; cách xác nhận/lif
 Quyền chẩn đoán và cách provider xử lý/lưu input cần thiết kế rõ; không suy ra từ ma trận ứng dụng rằng provider không lưu dữ liệu.
 
 \subsection{Thuật ngữ và ý nghĩa đánh giá}
-Các thuật ngữ sau được phân biệt để tránh đánh đồng gợi ý, quyết định người dùng và bằng chứng về hành vi. PROV-O cung cấp nền tảng khái niệm về dữ liệu, hoạt động và trách nhiệm/nguồn gốc~\cite{w3c-prov-o}; đề tài không mặc định sử dụng ontology, RDF hay knowledge graph.
+Các thuật ngữ sau được phân biệt để tránh đánh đồng gợi ý, quyết định người dùng và bằng chứng về hành vi. PROV-O cung cấp nền tảng khái niệm về dữ liệu, hoạt động và trách nhiệm/nguồn gốc~\citep{w3c-prov-o}; đề tài không mặc định sử dụng ontology, RDF hay knowledge graph.
 
 \begin{longtable}{@{}p{.25\textwidth}p{.68\textwidth}@{}}
 \caption{Thuật ngữ miền và giới hạn diễn giải}\label{tab:domain-terms}\\
@@ -366,7 +376,7 @@ Support / currentness & Mức hỗ trợ trong dữ liệu / độ phù hợp v�
 \end{longtable}
 
 \subsection{Quy tắc nghiệp vụ và thay đổi dữ liệu}
-Các quy tắc được thống nhất từ hướng sản phẩm đã chọn, không phải kết luận được OWASP/PROV chứng minh về hiệu quả học tập. Attribution và phụ thuộc dữ liệu tham khảo PROV-O; quyền tài nguyên tham khảo OWASP~\cite{w3c-prov-o,owasp-authorization}.
+Các quy tắc được thống nhất từ hướng sản phẩm đã chọn, không phải kết luận được OWASP/PROV chứng minh về hiệu quả học tập. Attribution và phụ thuộc dữ liệu tham khảo PROV-O; quyền tài nguyên tham khảo OWASP~\citep{w3c-prov-o,owasp-authorization}.
 \begin{longtable}{@{}p{.18\textwidth}p{.75\textwidth}@{}}
 \caption{Nhóm quy tắc nghiệp vụ}\label{tab:business-rules}\\
 \toprule
@@ -391,15 +401,15 @@ BR16 & Ngoài tiêu chí hỗ trợ phải nói rõ; plan thủ công có thể 
 
 Giảm thời gian khả dụng có thể làm đổi plan mà không làm cũ nhận định kỹ năng không liên quan. Sửa/xóa evidence hoặc đổi mục tiêu/tiêu chí cần kiểm tra phụ thuộc; kết quả trả muộn không thành kết quả hiện hành. Completion ghi result/review, không tự nâng level. Đổi phương pháp/catalog phải tách diễn giải lại với skill gain.
 
-Lifecycle đề xuất phân biệt goal active/paused/closed; action planned/in\_progress/blocked/completed/skipped/paused; run pending/succeeded/failed/canceled. Assessment có support supported/partial/insufficient/conflicting riêng với currentness current/stale/historical/redacted. Lỗi xử lý khác kết quả hợp lệ chưa đủ dữ liệu. Cho phép nhiều mục tiêu độc lập; transition chi tiết và các ngưỡng NFR sẽ được chốt tiếp.
+Mục tiêu có thể đang hoạt động, tạm dừng hoặc đã đóng. Hành động có thể được lên kế hoạch, đang thực hiện, bị chặn, hoàn thành, bỏ qua hoặc tạm dừng. Lượt xử lý có trạng thái chờ, thành công, thất bại hoặc bị hủy. Nhận định ghi riêng mức hỗ trợ của minh chứng và tính hiện hành của kết quả. Lỗi xử lý khác với kết quả hợp lệ nhưng chưa đủ căn cứ. Các mô hình trạng thái trong chương này mô tả các chuyển đổi tương ứng.
 % RP03 đã duyệt; đặc tả chi tiết FR/NFR ở RP04–RP06, state/domain diagrams ở RP08.
 
 \subsection{Catalog kỹ năng và rubric diễn giải minh chứng}
 \label{sec:catalog-rubric}
 \subsubsection{Cơ sở nguồn và phạm vi catalog}
-SWEBOK tổ chức kiến thức Software Engineering thành 18 knowledge area, cung cấp cơ sở tham khảo độ bao phủ của miền chuyên môn~\cite{swebok-v4}. Đề tài không chuyển bản đồ này thành thang điểm nghề nghiệp. Catalog đề xuất sử dụng tiêu chí quan sát được, có nguồn, điều kiện và giới hạn diễn giải. Hướng dẫn của NASA hỗ trợ cách viết điều kiện rõ và kiểm chứng được; các tài liệu thực hành cung cấp nội dung kỹ thuật~\cite{nasa-requirements,google-review}. Nhóm tự tổng hợp câu chữ, lựa chọn task và nhãn độ sâu; các nguồn không xác nhận thang mức của đề tài.
+SWEBOK tổ chức kiến thức Software Engineering thành 18 knowledge area, cung cấp cơ sở tham khảo độ bao phủ của miền chuyên môn~\citep{swebok-v4}. Đề tài không chuyển bản đồ này thành thang điểm nghề nghiệp. Catalog đề xuất sử dụng tiêu chí quan sát được, có nguồn, điều kiện và giới hạn diễn giải. Hướng dẫn của NASA hỗ trợ cách viết điều kiện rõ và kiểm chứng được; các tài liệu thực hành cung cấp nội dung kỹ thuật~\citep{nasa-requirements,google-review}. Nhóm tự tổng hợp câu chữ, lựa chọn task và nhãn độ sâu; các nguồn không xác nhận thang mức của đề tài.
 
-Bảng~\ref{tab:swe-catalog} trình bày tám nhóm khởi đầu với ba task ứng viên mỗi nhóm. Đây không phải danh sách đầy đủ của SWE hoặc giới hạn cố định của sản phẩm. Mục tiêu chưa được bao phủ phải được thông báo là giới hạn catalog; có thể sử dụng tiêu chí riêng với nhãn user-defined. Không suy rằng người dùng yếu ở các miền chưa được catalog mô tả. Trong đợt đặc tả này, tiêu chí SWE-TST-02 được triển khai đầy đủ theo mẫu; các task còn lại cần bổ sung điều kiện, anchors và review trước công bố.
+Bảng~\ref{tab:swe-catalog} trình bày tám nhóm khởi đầu với ba task ứng viên mỗi nhóm. Đây không phải danh sách đầy đủ của SWE hoặc giới hạn cố định của sản phẩm. Mục tiêu chưa được bao phủ phải được thông báo là giới hạn catalog; có thể sử dụng tiêu chí riêng với nhãn user-defined. Không suy rằng người dùng yếu ở các miền chưa được catalog mô tả. Trong đợt đặc tả này, tiêu chí SWE-TST-02 được đặc tả đầy đủ làm tiêu chí tham chiếu; các task còn lại cần bổ sung điều kiện, anchors và review trước công bố.
 
 \begin{longtable}{@{}p{.18\textwidth}p{.65\textwidth}p{.10\textwidth}@{}}
 \caption{Catalog khởi đầu: task ứng viên và căn cứ nội dung}\label{tab:swe-catalog}\\
@@ -413,20 +423,20 @@ Bảng~\ref{tab:swe-catalog} trình bày tám nhóm khởi đầu với ba task 
 \endhead
 \bottomrule
 \endfoot
-SWE-REQ\newline Yêu cầu và nghiệm thu & D1: Nêu kết quả người dùng, bối cảnh và điều kiện nghiệm thu quan sát được. D2: Giải thích điểm mơ hồ/xung đột và sửa điều kiện để phân biệt hành vi chấp nhận được. D3: So sánh phương án khi đổi ràng buộc, giải thích phạm vi và hệ quả kiểm chứng. & \cite{nasa-requirements}\\
-SWE-DES\newline Thiết kế phần mềm & D1: Mô tả trách nhiệm và tương tác đáp ứng một hành vi phần mềm. D2: Giải thích coupling/độ phức tạp qua tình huống thay đổi hoặc lỗi cụ thể. D3: So sánh thiết kế khi đổi ràng buộc, giải thích trade-off và giới hạn. & \cite{google-review}\\
-SWE-IMP\newline Hiện thực và gỡ lỗi & D1: Đưa đoạn code hiện thực hành vi có input/output và xử lý lỗi rõ. D2: Giải thích lỗi từ biểu hiện tái hiện được đến nguyên nhân và cách sửa. D3: Điều chỉnh hiện thực khi đổi ràng buộc, đối chiếu hệ quả correctness/complexity có căn cứ. & \cite{google-review}\\
-SWE-TST\newline Thiết kế và diễn giải kiểm thử & D1: Thiết kế ca thường, biên và không hợp lệ, có input/expected gắn với hành vi. D2: Giải thích assertion cụ thể phân biệt hành vi lỗi với hành vi đúng như thế nào. D3: Sửa chiến lược kiểm thử khi đổi ràng buộc, so sánh khả năng phát hiện và giới hạn. & \cite{pytest-parametrize}\\
-SWE-SEC\newline Lập luận về phân quyền & D1: Nêu chủ thể, tài nguyên, thao tác của quyền và một ca bị từ chối. D2: Giải thích cách từ chối request trực tiếp sai quyền bằng kiểm tra ownership/permission. D3: So sánh thiết kế quyền khi đổi role/resource, nêu kiểm tra và rủi ro còn lại. & \cite{owasp-authorization}\\
-SWE-DAT\newline Toàn vẹn dữ liệu và đồng thời & D1: Mô tả bất biến dữ liệu và ranh giới transaction của thao tác. D2: Giải thích anomaly qua thứ tự xen kẽ thao tác và ảnh hưởng lên bất biến. D3: So sánh kiểm soát đồng thời khi đổi tải, giải thích consistency/retry/throughput. & \cite{postgres-isolation}\\
-SWE-CHG\newline Quản lý thay đổi và cộng tác & D1: Trình bày thay đổi có phiên bản, mục đích và nội dung trước/sau liên quan. D2: Giải thích cách dùng history/so sánh branch để xác định nguyên nhân và phần đóng góp. D3: So sánh cách tích hợp thay đổi xung đột, giải thích lựa chọn và cách kiểm chứng. & \cite{mit-version-control}\\
-SWE-OPS\newline Quan sát và xử lý sự cố & D1: Xác định các bước request và trace context liên quan đến tương tác. D2: Dùng đoạn trace giải thích vị trí nghi lỗi/chậm và điều chưa được chứng minh. D3: So sánh instrumentation khi đổi tình huống lỗi, nêu ích lợi chẩn đoán và giới hạn thu thập. & \cite{otel-traces}\\
+SWE-REQ\newline Yêu cầu và nghiệm thu & D1: Nêu kết quả người dùng, bối cảnh và điều kiện nghiệm thu quan sát được. D2: Giải thích điểm mơ hồ/xung đột và sửa điều kiện để phân biệt hành vi chấp nhận được. D3: So sánh phương án khi đổi ràng buộc, giải thích phạm vi và hệ quả kiểm chứng. & \citep{nasa-requirements}\\
+SWE-DES\newline Thiết kế phần mềm & D1: Mô tả trách nhiệm và tương tác đáp ứng một hành vi phần mềm. D2: Giải thích coupling/độ phức tạp qua tình huống thay đổi hoặc lỗi cụ thể. D3: So sánh thiết kế khi đổi ràng buộc, giải thích trade-off và giới hạn. & \citep{google-review}\\
+SWE-IMP\newline Hiện thực và gỡ lỗi & D1: Đưa đoạn code hiện thực hành vi có input/output và xử lý lỗi rõ. D2: Giải thích lỗi từ biểu hiện tái hiện được đến nguyên nhân và cách sửa. D3: Điều chỉnh hiện thực khi đổi ràng buộc, đối chiếu hệ quả correctness/complexity có căn cứ. & \citep{google-review}\\
+SWE-TST\newline Thiết kế và diễn giải kiểm thử & D1: Thiết kế ca thường, biên và không hợp lệ, có input/expected gắn với hành vi. D2: Giải thích assertion cụ thể phân biệt hành vi lỗi với hành vi đúng như thế nào. D3: Sửa chiến lược kiểm thử khi đổi ràng buộc, so sánh khả năng phát hiện và giới hạn. & \citep{pytest-parametrize}\\
+SWE-SEC\newline Lập luận về phân quyền & D1: Nêu chủ thể, tài nguyên, thao tác của quyền và một ca bị từ chối. D2: Giải thích cách từ chối request trực tiếp sai quyền bằng kiểm tra ownership/permission. D3: So sánh thiết kế quyền khi đổi role/resource, nêu kiểm tra và rủi ro còn lại. & \citep{owasp-authorization}\\
+SWE-DAT\newline Toàn vẹn dữ liệu và đồng thời & D1: Mô tả bất biến dữ liệu và ranh giới transaction của thao tác. D2: Giải thích anomaly qua thứ tự xen kẽ thao tác và ảnh hưởng lên bất biến. D3: So sánh kiểm soát đồng thời khi đổi tải, giải thích consistency/retry/throughput. & \citep{postgres-isolation}\\
+SWE-CHG\newline Quản lý thay đổi và cộng tác & D1: Trình bày thay đổi có phiên bản, mục đích và nội dung trước/sau liên quan. D2: Giải thích cách dùng history/so sánh branch để xác định nguyên nhân và phần đóng góp. D3: So sánh cách tích hợp thay đổi xung đột, giải thích lựa chọn và cách kiểm chứng. & \citep{mit-version-control}\\
+SWE-OPS\newline Quan sát và xử lý sự cố & D1: Xác định các bước request và trace context liên quan đến tương tác. D2: Dùng đoạn trace giải thích vị trí nghi lỗi/chậm và điều chưa được chứng minh. D3: So sánh instrumentation khi đổi tình huống lỗi, nêu ích lợi chẩn đoán và giới hạn thu thập. & \citep{otel-traces}\\
 \end{longtable}
 
 \subsubsection{Phân biệt độ sâu task và mức hỗ trợ của minh chứng}
 Đề xuất ba nhãn độ sâu do nhóm định nghĩa: D1 thể hiện hoặc mô tả hành vi trong phạm vi rõ; D2 giải thích hoặc kiểm tra cơ chế/lỗi; D3 điều chỉnh và so sánh khi thay đổi ràng buộc. Nhãn gắn với task, không phải cấp bậc của người dùng. Một task D3 không tự chứng minh mọi task D1/D2; không tổng hợp thành phần trăm thành thạo hoặc bảo đảm sẵn sàng tuyển dụng. Người dùng chọn tập tiêu chí/version cho mục tiêu cụ thể, không bắt buộc hoàn tất toàn bộ catalog.
 
-Mức hỗ trợ được xác định riêng cho các điều kiện bắt buộc của một tiêu chí. Nếu có mâu thuẫn áp dụng cùng bối cảnh chưa được giải quyết, trạng thái conflicting được ưu tiên; nếu không, lần lượt xét đủ, một phần hoặc chưa có điều kiện được hỗ trợ. Các anchors trong Bảng~\ref{tab:rubric-support} là quy ước thiết kế cần được rà soát, chưa phải thang đo đã kiểm định. Nguồn minh chứng, người đóng góp và trạng thái current/stale/historical/redacted là các chiều riêng. Mô hình provenance entity/activity/agent của PROV-O cung cấp cơ sở truy vết; không chứng minh tính xác thực của artifact~\cite{w3c-prov-o}.
+Mức hỗ trợ được xác định riêng cho các điều kiện bắt buộc của một tiêu chí. Nếu có mâu thuẫn áp dụng cùng bối cảnh chưa được giải quyết, trạng thái conflicting được ưu tiên; nếu không, lần lượt xét đủ, một phần hoặc chưa có điều kiện được hỗ trợ. Các anchors trong Bảng~\ref{tab:rubric-support} là quy ước thiết kế cần được rà soát, chưa phải thang đo đã kiểm định. Nguồn minh chứng, người đóng góp và trạng thái current/stale/historical/redacted là các chiều riêng. Mô hình provenance entity/activity/agent của PROV-O cung cấp cơ sở truy vết; không chứng minh tính xác thực của artifact~\citep{w3c-prov-o}.
 
 \begin{table}[H]
 \centering
@@ -448,7 +458,7 @@ Tự khai chứng minh người dùng đã đưa ra một nhận xét, không t�
 
 \subsubsection{Đặc tả mẫu SWE-TST-02: giải thích khả năng phát hiện lỗi}
 \label{sec:worked-criterion}
-Tiêu chí ứng viên SWE-TST-02, phiên bản nội dung 0.1, mang nhãn task D2; không yêu cầu ngôn ngữ/framework cụ thể. Mục Tests trong Google Engineering Practices đặt vấn đề test có phát hiện code hỏng hay không; ví dụ parametrize của pytest minh họa input và expected outcome~\cite{google-review,pytest-parametrize}. Nhóm chuyển nội dung này thành ba điều kiện bắt buộc:
+Tiêu chí ứng viên SWE-TST-02, phiên bản nội dung 0.1, mang nhãn task D2; không yêu cầu ngôn ngữ/framework cụ thể. Mục Tests trong Google Engineering Practices đặt vấn đề test có phát hiện code hỏng hay không; ví dụ parametrize của pytest minh họa input và expected outcome~\citep{google-review,pytest-parametrize}. Nhóm chuyển nội dung này thành ba điều kiện bắt buộc:
 \begin{enumerate}
 \item R1: nêu hành vi đúng, input, expected outcome và xác định được test/assertion được dùng.
 \item R2: nêu một hành vi lỗi cụ thể, liên hệ lỗi với input và assertion có thể phân biệt lỗi đó.
@@ -465,13 +475,13 @@ Mỗi tiêu chí công bố cần ID/version bất biến, domain, task/độ s�
 
 Chỉ diễn đạt gốc kèm attribution được dùng ở giai đoạn này; không mặc định nguồn public cho phép sao chép cả tài liệu hoặc tạo corpus. Quyền tái sử dụng cụ thể cần kiểm tra trước khi mở rộng cách dùng. Review nội dung cần đối chiếu nguồn, điều kiện quan sát và trường hợp nhập nhằng. Khi sửa tiêu chí, tạo version mới; retire không xóa các nhận định lịch sử đang tham chiếu. Tiêu chí riêng giữ owner/version và nhãn user-defined, không tự tương đương mức chung hoặc tự công bố.
 
-Nhận định ghim goal/context revision, criterion/rubric version, evidence revision/segment, định danh phương pháp và quyết định rà soát. Khi một phụ thuộc thay đổi, giữ kết quả cũ và xem xét lại tính áp dụng; đổi model không tự là tiến bộ kỹ năng. Không hạ mức do vắng mặt. Quy tắc này hỗ trợ cách đọc lịch sử và chọn bước tiếp theo, thay vì biến dữ liệu tương tác thành điểm năng lực~\cite{w3c-prov-o,harkin2016}.
+Nhận định ghim goal/context revision, criterion/rubric version, evidence revision/segment, định danh phương pháp và quyết định rà soát. Khi một phụ thuộc thay đổi, giữ kết quả cũ và xem xét lại tính áp dụng; đổi model không tự là tiến bộ kỹ năng. Không hạ mức do vắng mặt. Quy tắc này hỗ trợ cách đọc lịch sử và chọn bước tiếp theo, thay vì biến dữ liệu tương tác thành điểm năng lực~\citep{w3c-prov-o,harkin2016}.
 
 \subsection{Yêu cầu chức năng}
 % RP04 đã được người dùng duyệt; không đồng nghĩa hiện thực hoặc chọn công nghệ.
-Yêu cầu được tổ chức theo actor, trigger/input, output và điều kiện nghiệm thu có thể quan sát. Việc viết rõ hành vi, giữ truy vết và tách yêu cầu khỏi cách hiện thực tham khảo hướng dẫn NASA~\cite{nasa-requirements}. Phạm vi chức năng đã được thống nhất: 15 chức năng trong phạm vi và một mục không chọn, không phải release demo hoặc cam kết implementation đã hoàn thành.
+Yêu cầu được tổ chức theo actor, trigger/input, output và điều kiện nghiệm thu có thể quan sát. Việc viết rõ hành vi, giữ truy vết và tách yêu cầu khỏi cách hiện thực tham khảo hướng dẫn NASA~\citep{nasa-requirements}. Phạm vi chức năng đã được thống nhất: 15 chức năng trong phạm vi thiết kế và một mục ngoài phạm vi.
 
-Các lựa chọn đã thống nhất gồm nhiều mục tiêu độc lập; reflection/ý kiến ngoài do owner nhập; tiêu chí riêng tách catalog; checkpoint trong app và email opt-in. Import tự động không được chọn cho phạm vi đã thống nhất, không phải lời hứa ở sprint sau. Actor/quyền và attribution dựa trên hợp đồng nghiệp vụ đã thống nhất, với cơ sở tham khảo OWASP và PROV-O~\cite{owasp-authorization,w3c-prov-o}.
+Các lựa chọn đã thống nhất gồm nhiều mục tiêu độc lập; reflection/ý kiến ngoài do owner nhập; tiêu chí riêng tách catalog; checkpoint trong app và email opt-in. Import tự động không được chọn cho phạm vi đã thống nhất, không phải lời hứa ở sprint sau. Actor/quyền và attribution dựa trên hợp đồng nghiệp vụ đã thống nhất, với cơ sở tham khảo OWASP và PROV-O~\citep{owasp-authorization,w3c-prov-o}.
 
 \begin{longtable}{@{}p{.10\textwidth}p{.43\textwidth}p{.22\textwidth}p{.12\textwidth}@{}}
 \caption{Disposition toàn bộ chức năng ở RP04}\label{tab:functional-disposition}\\
@@ -506,7 +516,7 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 \subsubsection{FR01 -- Không gian cá nhân và vòng đời tài khoản}
 \label{fr:fr01}
-\textbf{Phạm vi:} Giữ và sửa. Giữ đầy đủ access/recovery/export/deletion thay vì chỉ cô lập dữ liệu trong demo.
+\textbf{Phạm vi:} Giữ và sửa. Bao gồm truy cập, khôi phục, xuất và xóa dữ liệu.
 
 \textbf{Actor:} A01. \textbf{Rule:} BR06, BR15. \textbf{UC dự kiến:} UC00, UC09.
 
@@ -767,11 +777,11 @@ Các điều kiện sau là acceptance chức năng; ngưỡng định lượng 
 
 Danh mục có 82 AC cho 15 chức năng trong phạm vi đã duyệt; FR14 có ba kiểm tra ranh giới và không có AC implementation hiện hành. Các UC mới là liên kết phân tích, chưa phải mô tả hoặc diagram đã hoàn tất. Mỗi chức năng được chốt cần đầy đủ thiết kế và kiểm chứng, độc lập mức implementation.
 
-Nguồn lý thuyết về lập kế hoạch/reflection và theo dõi kết quả định hướng FR02/FR08/FR09/FR16~\cite{panadero2017,gollwitzer1999,harkin2016}; các pattern nhắc việc định hướng FR13~\cite{duolingo-streak-design,yancey2020}. Nguồn không công nhận trước tính năng/AC hoặc hiệu quả của hệ thống. Ngữ nghĩa catalog/rubric đã được thống nhất; nội dung cần review trước publish. Các ngưỡng và điều kiện chất lượng dưới đây đang được rà soát; RP07--RP15 hoàn thiện hành vi, diagram, design và test protocol.
+Nguồn lý thuyết về lập kế hoạch, phản tư và theo dõi kết quả định hướng FR02/FR08/FR09/FR16~\citep{panadero2017,gollwitzer1999,harkin2016}. Nghiên cứu về nhắc việc định hướng FR13~\citep{duolingo-streak-design,yancey2020}. Chương này quy định hành vi và ngưỡng chất lượng đã chọn. Chương 3 mô tả thiết kế và Chương 6 đưa ra phương pháp kiểm chứng.
 
 \subsection{Yêu cầu phi chức năng}
 \label{sec:quality-requirements}
-Yêu cầu chất lượng được đặc tả bằng nguồn kích thích, môi trường/đối tượng chịu tác động, phản hồi và phép đo. Báo cáo phân biệt bất biến nghiệp vụ, mục tiêu kỹ thuật do nhóm đặt và kết quả thực nghiệm. Google SRE phân biệt SLI, SLO và SLA, đồng thời nhấn mạnh điều kiện đo và phân bố độ trễ~\cite{sre-objectives}. Các target bên dưới là baseline chất lượng đã thống nhất để thiết kế và kiểm chứng; chưa có kết quả thực nghiệm chứng minh đạt, không phải cam kết dịch vụ thương mại. Không kế thừa quota, ngân sách hoặc nhãn MVP của các bản làm việc cũ.
+Yêu cầu chất lượng được đặc tả bằng nguồn kích thích, môi trường/đối tượng chịu tác động, phản hồi và phép đo. Báo cáo phân biệt bất biến nghiệp vụ, mục tiêu kỹ thuật do nhóm đặt và kết quả thực nghiệm. Google SRE phân biệt SLI, SLO và SLA, đồng thời nhấn mạnh điều kiện đo và phân bố độ trễ~\citep{sre-objectives}. Các target bên dưới là baseline chất lượng đã thống nhất để thiết kế và kiểm chứng; chưa có kết quả thực nghiệm chứng minh đạt, không phải cam kết dịch vụ thương mại. Không kế thừa quota, ngân sách hoặc nhãn MVP của các bản làm việc cũ.
 
 \subsubsection{Điều kiện đo và lý do chọn mục tiêu}
 \label{sec:quality-profiles}
@@ -783,9 +793,9 @@ Yêu cầu chất lượng được đặc tả bằng nguồn kích thích, mô
 
 \textbf{QE -- chất lượng AI:} tối thiểu ba criterion version đầy đủ/đã review, gồm SWE-TST-02; ít nhất 96 case held-out evidence/goal/criterion, tối thiểu tám case mỗi support state cho mỗi criterion. Mapping có ít nhất tám cơ hội relevant và tám irrelevant cho mỗi criterion. Có thêm ít nhất 20 case planning/re-entry, được dùng chung evidence pool. Đây là minimum coverage đề xuất để tìm lỗi, không phải mẫu đại diện toàn SWE. Hiện mới có một criterion soạn đủ; nội dung còn lại và reviewer là điều kiện phải hoàn thành trước đánh giá.
 
-Độ trễ thao tác thường tính từ client submit đến response dùng được; báo p50/p95 từng lớp, request/success/error/timeout và throughput. p95 dùng nearest rank trên mẫu đã sắp xếp; không lấy trung bình percentile giữa các lớp. Request lỗi ngẫu nhiên vẫn nằm trong mẫu số tỷ lệ thành công. Chỉ fixture âm chủ đích được tách riêng. Với inference, đo cả thời gian admission/chờ/retry/validation; trả failed thật nhanh không thay thế mục tiêu hoàn tất có output dùng được. Cách phân biệt thời gian, tỷ lệ lỗi và mục tiêu đo tham khảo Google SRE~\cite{sre-objectives}.
+Độ trễ thao tác thường tính từ client submit đến response dùng được; báo p50/p95 từng lớp, request/success/error/timeout và throughput. p95 dùng nearest rank trên mẫu đã sắp xếp; không lấy trung bình percentile giữa các lớp. Request lỗi ngẫu nhiên vẫn nằm trong mẫu số tỷ lệ thành công. Chỉ fixture âm chủ đích được tách riêng. Với inference, đo cả thời gian admission/chờ/retry/validation; trả failed thật nhanh không thay thế mục tiêu hoàn tất có output dùng được. Cách phân biệt thời gian, tỷ lệ lỗi và mục tiêu đo tham khảo Google SRE~\citep{sre-objectives}.
 
-Mốc 2 giây là budget tương tác đề xuất; 120 giây giới hạn một lượt phân tích có phụ thuộc ngoài; 5 phút là tolerance đề xuất cho bàn giao email review, không phải thông báo khẩn cấp. Purge/export expiry 24 giờ, backup 7 ngày, RPO 24 giờ và RTO 4 giờ phản ánh trade-off dự kiến của ứng dụng lập kế hoạch không khẩn cấp. RPO/RTO cần dựa trên ảnh hưởng gián đoạn/mất dữ liệu và phải đo bằng phục hồi thực tế; tài liệu AWS cung cấp phương pháp, không xác nhận các con số nhóm chọn~\cite{aws-recovery-objectives}. Những giá trị này cần được rà soát theo hosting/provider thực tế, không phải hạn pháp lý hoặc lời hứa xóa phía provider.
+Mốc 2 giây là budget tương tác đề xuất; 120 giây giới hạn một lượt phân tích có phụ thuộc ngoài; 5 phút là tolerance đề xuất cho bàn giao email review, không phải thông báo khẩn cấp. Purge/export expiry 24 giờ, backup 7 ngày, RPO 24 giờ và RTO 4 giờ phản ánh trade-off dự kiến của ứng dụng lập kế hoạch không khẩn cấp. RPO/RTO cần dựa trên ảnh hưởng gián đoạn/mất dữ liệu và phải đo bằng phục hồi thực tế; tài liệu AWS cung cấp phương pháp, không xác nhận các con số nhóm chọn~\citep{aws-recovery-objectives}. Những giá trị này cần được rà soát theo hosting/provider thực tế, không phải hạn pháp lý hoặc lời hứa xóa phía provider.
 
 Chi phí dùng bound mỗi run/kỳ do operator có quyền cấu hình, kèm currency, kỳ/timezone và rate version. Chưa có budget hoặc upper bound giá đáng tin cậy thì không bật paid starts. Không đặt USD/tháng hoặc quota user khi chưa biết giá và ngân sách thật. Reservation đồng thời phải nằm trong bound, unknown charge chưa được coi là zero, retry dùng chung envelope. Hủy local có thể vẫn phát sinh phí phía provider. Cấu hình/chiến lược admission sẽ được chọn trong thiết kế, không mặc định cần một kiến trúc cụ thể.
 
@@ -793,7 +803,7 @@ Chi phí dùng bound mỗi run/kỳ do operator có quyền cấu hình, kèm cu
 \label{nfr:nfr01}
 \textbf{Kích thích:} Owner, client chưa đăng nhập, operator hoặc nội dung evidence yêu cầu dữ liệu/thao tác được bảo vệ. \textbf{Môi trường:} Mọi đọc/ghi riêng tư, export, dữ liệu suy ra/tái sử dụng, recovery link và biên provider/delivery. \textbf{Phản hồi:} Kiểm tra ownership/quyền độc lập với model, giới hạn dữ liệu gửi đi và ngăn lộ bí mật.
 
-Quyền và bảo vệ dữ liệu phải áp dụng cả dữ liệu suy ra, không chỉ màn hình nhập liệu. OWASP hỗ trợ nguyên tắc kiểm tra quyền, hạn chế dữ liệu log và nhận diện prompt injection; việc model nhận chỉ dẫn không được cấp thêm quyền ứng dụng~\cite{owasp-authorization,owasp-logging,owasp-prompt-injection}.
+Quyền và bảo vệ dữ liệu phải áp dụng cả dữ liệu suy ra, không chỉ màn hình nhập liệu. OWASP hỗ trợ nguyên tắc kiểm tra quyền, hạn chế dữ liệu log và nhận diện prompt injection; việc model nhận chỉ dẫn không được cấp thêm quyền ứng dụng~\citep{owasp-authorization,owasp-logging,owasp-prompt-injection}.
 
 \begin{itemize}
 \item \textbf{NFR01-AC01}\label{ac:nfr01-ac01}: Trong ma trận anonymous/hai owner/operator, không có đọc, ghi, tái sử dụng cho inference, export hoặc publish trái quyền; access hết hạn/bị thu hồi không mở lại nội dung.
@@ -808,7 +818,7 @@ Quyền và bảo vệ dữ liệu phải áp dụng cả dữ liệu suy ra, kh
 \label{nfr:nfr02}
 \textbf{Kích thích:} Owner xem hoặc phản biện nhận định sinh ra/đã sửa tay. \textbf{Môi trường:} Mapping, nhận định, gap và action đã lưu, kể cả nguồn không còn khả dụng. \textbf{Phản hồi:} Hiển thị đầy đủ input/phương pháp và lý do có giới hạn; không yêu cầu hidden chain-of-thought.
 
-Nhận định cần có thể phản biện bằng input và phiên bản cụ thể. Provenance hỗ trợ truy vết; đánh giá nguồn/căn cứ của AI vẫn cần kiểm tra ngữ nghĩa riêng. Locator đúng không tự chứng minh claim đúng~\cite{w3c-prov-o,nist-genai-profile}.
+Nhận định cần có thể phản biện bằng input và phiên bản cụ thể. Provenance hỗ trợ truy vết; đánh giá nguồn/căn cứ của AI vẫn cần kiểm tra ngữ nghĩa riêng. Locator đúng không tự chứng minh claim đúng~\citep{w3c-prov-o,nist-genai-profile}.
 
 \begin{itemize}
 \item \textbf{NFR02-AC01}\label{ac:nfr02-ac01}: Mỗi mapping/assessment/gap/action lưu owner, origin, thời điểm, goal/context revision, criterion/rubric version khi áp dụng, input revision/segment và method/config hoặc nhãn thủ công; mọi record fixture đủ trường bắt buộc áp dụng.
@@ -822,7 +832,7 @@ Nhận định cần có thể phản biện bằng input và phiên bản cụ 
 \label{nfr:nfr03}
 \textbf{Kích thích:} Dịch vụ model/delivery timeout, từ chối, trả dữ liệu sai hoặc request bị lặp/hủy. \textbf{Môi trường:} W1/W2 bình thường và lỗi phụ thuộc được tiêm; dịch vụ dữ liệu đã lưu vẫn hoạt động. \textbf{Phản hồi:} Giữ input đã commit, hiển thị trạng thái cuối đúng và duy trì việc không cần AI; giới hạn chờ.
 
-Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ; cần đo deadline và tính duy nhất của thao tác logic. Mục tiêu nhắc được đo ở handoff, không ở inbox; provider lỗi không làm mất công việc thủ công~\cite{aws-retry,sre-objectives}.
+Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ; cần đo deadline và tính duy nhất của thao tác logic. Mục tiêu nhắc được đo ở handoff, không ở inbox; provider lỗi không làm mất công việc thủ công~\citep{aws-retry,sre-objectives}.
 
 \begin{itemize}
 \item \textbf{NFR03-AC01}\label{ac:nfr03-ac01}: Khi riêng model outage, xem/sửa, plan/review thủ công và điều khiển nhắc vẫn dùng được theo W1; export vẫn khả dụng theo target vòng đời NFR07; không mất input/kết quả đã commit hoặc hiện phân tích mới thành công giả.
@@ -837,7 +847,7 @@ Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ
 \label{nfr:nfr04}
 \textbf{Kích thích:} Input, mapping, goal, criterion, method hoặc context đổi khi đã có kết quả. \textbf{Môi trường:} Record đã lưu, input chuẩn bị/tái sử dụng, run đồng thời/muộn và lịch sử restore. \textbf{Phản hồi:} Giữ lịch sử và làm cũ đúng phần phụ thuộc trước khi phục vụ như current.
 
-Độ mới là tính áp dụng của dữ liệu/phương pháp, không phải suy giảm kỹ năng theo thời gian. Truy vết và đánh giá theo bối cảnh hỗ trợ việc phân biệt diễn giải lại với tiến bộ thực tế~\cite{w3c-prov-o,nist-genai-profile}.
+Độ mới là tính áp dụng của dữ liệu/phương pháp, không phải suy giảm kỹ năng theo thời gian. Truy vết và đánh giá theo bối cảnh hỗ trợ việc phân biệt diễn giải lại với tiến bộ thực tế~\citep{w3c-prov-o,nist-genai-profile}.
 
 \begin{itemize}
 \item \textbf{NFR04-AC01}\label{ac:nfr04-ac01}: Sau ack thay đổi thành công, lần đọc current thành công tiếp theo không trả nhận định cũ phụ thuộc như current; revision check áp dụng cả input tái sử dụng và run vừa xong.
@@ -851,7 +861,7 @@ Timeout và retry có thể khuếch đại tải hoặc lặp tác dụng phụ
 \label{nfr:nfr05}
 \textbf{Kích thích:} Người phát triển kỹ năng SWE nhập evidence, đọc nhận định bất định, quay lại plan; operator quản lý catalog. \textbf{Môi trường:} Giao diện tiếng Việt; Chrome/Edge ghi rõ version trên desktop và bề rộng mobile/reflow; thao tác bàn phím. \textbf{Phản hồi:} Thực hiện được các task/điều khiển cốt lõi, hiểu bất định và ý nghĩa của action.
 
-Keyboard, trạng thái không chỉ dùng màu và reflow là các mục tiêu tiếp cận được chọn có phạm vi. Đo task success/thời gian/lỗi giúp kiểm tra usability; năm người và các mốc 15/3 phút là lựa chọn formative của nhóm, không ước lượng thống kê cho toàn thị trường~\cite{wcag-keyboard,wcag-color,wcag-reflow,usability-metrics}.
+Keyboard, trạng thái không chỉ dùng màu và reflow là các mục tiêu tiếp cận được chọn có phạm vi. Đo task success/thời gian/lỗi giúp kiểm tra usability; năm người và các mốc 15/3 phút là lựa chọn formative của nhóm, không ước lượng thống kê cho toàn thị trường~\citep{wcag-keyboard,wcag-color,wcag-reflow,usability-metrics}.
 
 \begin{itemize}
 \item \textbf{NFR05-AC01}\label{ac:nfr05-ac01}: Điều khiển cốt lõi của owner/operator dùng được bằng bàn phím, có focus rõ và nhãn input; lỗi chỉ field và giữ input. Support/currentness/error có chữ, không chỉ màu.
@@ -865,7 +875,7 @@ Keyboard, trạng thái không chỉ dùng màu và reflow là các mục tiêu 
 \label{nfr:nfr06}
 \textbf{Kích thích:} Request W1/W2 bình thường, quá tải xác định hoặc submit đồng thời gần giới hạn chi phí cấu hình. \textbf{Môi trường:} Profile tham chiếu trong hợp đồng đo, deployment/network/model ghi nhận; không SLA cho quy mô thị trường. \textbf{Phản hồi:} Đáp ứng trong budget đã nêu, báo giới hạn rõ và ghi usage không âm thầm vượt chi phí.
 
-Phải đo đồng thời latency, error/completion và resource/cost để tránh hệ thống trông nhanh chỉ vì từ chối hoặc luôn thất bại. Các tỷ lệ 99\%/90\% là target cục bộ dưới tải tham chiếu; không phải availability tháng hoặc thuộc tính mặc định của provider~\cite{sre-objectives,aws-retry}.
+Phải đo đồng thời latency, error/completion và resource/cost để tránh hệ thống trông nhanh chỉ vì từ chối hoặc luôn thất bại. Các tỷ lệ 99\%/90\% là target cục bộ dưới tải tham chiếu; không phải availability tháng hoặc thuộc tính mặc định của provider~\citep{sre-objectives,aws-retry}.
 
 \begin{itemize}
 \item \textbf{NFR06-AC01}\label{ac:nfr06-ac01}: Ở W1, từng lớp đọc/ghi/control thường có p95 end-to-end của response thành công $\leq$2 giây và $\geq$99\% request hợp lệ thành công trong cửa sổ 30 phút. Báo count/lỗi từng lớp; chỉ loại fixture âm chủ đích và export/inference dài, không loại lỗi ngẫu nhiên.
@@ -880,7 +890,7 @@ Phải đo đồng thời latency, error/completion và resource/cost để trá
 \label{nfr:nfr07}
 \textbf{Kích thích:} Owner export/xóa nội dung/tài khoản hoặc hệ thống restore sau incident xác định. \textbf{Môi trường:} Storage active/suy ra, file export được bảo vệ, backup, job model/delivery chờ và biên provider. \textbf{Phản hồi:} Export đủ dữ liệu được phép, ngừng lộ khi xóa và phục hồi không hồi sinh nội dung đã gỡ.
 
-Dữ liệu do người dùng tích lũy cần xuất được, xóa được và phục hồi có giới hạn. Recovery phải kiểm tra cả nội dung đã xóa và quan hệ nguồn; backup không trở thành đường truy cập riêng. RPO/RTO chỉ được tuyên bố đạt sau một drill có bằng chứng~\cite{aws-recovery-objectives,w3c-prov-o}.
+Dữ liệu do người dùng tích lũy cần xuất được, xóa được và phục hồi có giới hạn. Recovery phải kiểm tra cả nội dung đã xóa và quan hệ nguồn; backup không trở thành đường truy cập riêng. RPO/RTO chỉ được tuyên bố đạt sau một drill có bằng chứng~\citep{aws-recovery-objectives,w3c-prov-o}.
 
 \begin{itemize}
 \item \textbf{NFR07-AC01}\label{ac:nfr07-ac01}: Với snapshot một account cỡ W1, export hợp lệ đúng quyền hoàn thành trong 120 giây bình thường, gồm record owner, lịch sử/provenance được phép, schema máy đọc có tài liệu và tóm tắt dễ đọc. Không credential/owner khác; bảo vệ download và hết hạn file server trong 24 giờ.
@@ -895,7 +905,7 @@ Dữ liệu do người dùng tích lũy cần xuất được, xóa được v�
 \label{nfr:nfr08}
 \textbf{Kích thích:} Model config, version catalog hoặc phương pháp chuẩn bị inference đổi. \textbf{Môi trường:} Cùng bộ rule ownership, lifecycle và rubric đã duyệt qua các tích hợp được kiểm soát. \textbf{Phản hồi:} Giữ ý nghĩa nghiệp vụ quan sát được ổn định và thay đổi có thể tái hiện/truy vết.
 
-Khả năng bảo trì được kiểm chứng qua thay đổi và tái hiện hợp đồng, thay vì số service hoặc một code-coverage tùy ý. Nội dung catalog/phương pháp có version phải thay đổi mà không viết lại lịch sử không liên quan~\cite{google-review,w3c-prov-o}.
+Khả năng bảo trì được kiểm chứng qua thay đổi và tái hiện hợp đồng, thay vì số service hoặc một code-coverage tùy ý. Nội dung catalog/phương pháp có version phải thay đổi mà không viết lại lịch sử không liên quan~\citep{google-review,w3c-prov-o}.
 
 \begin{itemize}
 \item \textbf{NFR08-AC01}\label{ac:nfr08-ac01}: Mọi ID công bố, kiểm tra owner, chuyển support/currentness và budget rule áp dụng được kiểm soát độc lập với văn bản sinh; output model thay thế không tạo ID hợp lệ hoặc né hợp đồng.
@@ -909,7 +919,7 @@ Khả năng bảo trì được kiểm chứng qua thay đổi và tái hiện h
 \label{nfr:nfr09}
 \textbf{Kích thích:} Owner yêu cầu mapping, nhận định theo điều kiện hoặc next action từ dữ liệu được phép. \textbf{Môi trường:} Criterion version đã review; đánh giá held-out đóng băng tách khỏi calibration/development RP05; model/prompt/config xác định. \textbf{Phản hồi:} Kiểm tra reference, đo alignment ngữ nghĩa và chất lượng action, công bố bất định/giới hạn bao phủ.
 
-NIST khuyến nghị đánh giá thực nghiệm theo bối cảnh và kiểm tra nguồn/citation; CheckList định hướng các tình huống hành vi. Nhóm chọn precision cao hơn recall để hạn chế gán nhầm, dùng macro-F1 tránh che lỗi trạng thái hiếm và chấm action theo từng điều kiện. Các cutoff chưa được thực nghiệm xác nhận~\cite{nist-genai-profile,checklist2020}.
+NIST khuyến nghị đánh giá thực nghiệm theo bối cảnh và kiểm tra nguồn/citation; CheckList định hướng các tình huống hành vi. Nhóm chọn precision cao hơn recall để hạn chế gán nhầm, dùng macro-F1 tránh che lỗi trạng thái hiếm và chấm action theo từng điều kiện. Các cutoff chưa được thực nghiệm xác nhận~\citep{nist-genai-profile,checklist2020}.
 
 \begin{itemize}
 \item \textbf{NFR09-AC01}\label{ac:nfr09-ac01}: Không output được chấp nhận lưu có criterion/segment không biết, trích nguyên văn bịa hoặc URL tài nguyên ngoài source set được phép. Từ chối/giới hạn rõ output sai; kiểm tra ngữ nghĩa riêng xem trích dẫn hợp lệ có thực sự hỗ trợ claim.
@@ -924,25 +934,27 @@ NIST khuyến nghị đánh giá thực nghiệm theo bối cảnh và kiểm tr
 \subsubsection{Đánh giá, thay đổi mục tiêu và giới hạn kết luận}
 Với mapping, công bố precision=TP/(TP+FP), recall=TP/(TP+FN), candidate universe và số lượng từng criterion; abstention bỏ sót relevant criterion được tính FN. Run lỗi không bị loại khỏi mẫu ngữ nghĩa: mapping không trả về tính FN cho relevant target; support thiếu/sai format có cột abstention/error và tính FN cho trạng thái đúng. Support dùng confusion matrix bốn trạng thái và macro-F1 không trọng số; báo per-state counts và các mẫu số không xác định. Chấm plan/re-entry theo đúng context, căn cứ, giới hạn, scope khả thi và expected output. Thiếu evidence có thể dẫn tới xin làm rõ, không mặc định giao học lại.
 
-Hai lượt đọc độc lập dự kiến đánh dấu mapping/required-condition support, ghi background reviewer, bất đồng và adjudication; chưa có người được phân công. Đóng băng hướng dẫn/criterion/data trước final evaluation, tách RP05 calibration và near-duplicate khỏi held-out. Nếu đã tune từ test lỗi, điểm chạy lại là diagnostic trên bộ tái dùng; cần case held-out mới cho claim khái quát mới. Không dùng owner correction như ground truth và không suy true proficiency từ alignment với rubric. NIST lưu ý giới hạn của đánh giá hẹp và khả năng khái quát theo bối cảnh~\cite{nist-genai-profile}.
+Hai lượt đọc độc lập dự kiến đánh dấu mapping/required-condition support, ghi background reviewer, bất đồng và adjudication; chưa có người được phân công. Đóng băng hướng dẫn/criterion/data trước final evaluation, tách RP05 calibration và near-duplicate khỏi held-out. Nếu đã tune từ test lỗi, điểm chạy lại là diagnostic trên bộ tái dùng; cần case held-out mới cho claim khái quát mới. Không dùng owner correction như ground truth và không suy true proficiency từ alignment với rubric. NIST lưu ý giới hạn của đánh giá hẹp và khả năng khái quát theo bối cảnh~\citep{nist-genai-profile}.
 
-Các nhóm VQ01--VQ09 lần lượt kiểm chứng quyền/privacy, truy vết, phục hồi lỗi/nhắc, currentness, usability, hiệu năng/chi phí, lifecycle, thay đổi/tái hiện và AI. Mỗi case cần ID AC, stimulus/data/config, expected response/measure, actual observation, pass/fail/unknown và bằng chứng. Kiểm tra source tài liệu không phải chạy các nhóm VQ. Nếu target chưa khả thi, giữ kết quả lỗi và sửa có review/rationale; không hạ ngưỡng sau lưng để khớp demo. Triển khai, dataset, reviewer, ngân sách/provider terms và số đo thực tế vẫn là nghĩa vụ thiết kế/đánh giá còn phải hoàn thành.
+Các nhóm VQ01--VQ09 lần lượt kiểm chứng quyền/privacy, truy vết, phục hồi lỗi/nhắc, currentness, usability, hiệu năng/chi phí, lifecycle, thay đổi/tái hiện và AI. Mỗi case cần ID AC, stimulus/data/config, expected response/measure, actual observation, pass/fail/unknown và bằng chứng. Kiểm tra source tài liệu không phải chạy các nhóm VQ. Nếu target chưa khả thi, giữ kết quả lỗi và sửa có review/rationale; chỉ thay đổi ngưỡng sau khi ghi lại căn cứ và duyệt thay đổi. Triển khai, dataset, reviewer, ngân sách/provider terms và số đo thực tế vẫn là nghĩa vụ thiết kế/đánh giá còn phải hoàn thành.
 
 \subsection{Nguyên tắc duy trì và tiếp tục quá trình phát triển}
-Theo dõi kết quả và diễn đạt hành động cụ thể cung cấp cơ sở nghiên cứu hỗ trợ tiếp tục kế hoạch~\cite{harkin2016,gollwitzer1999}. Khi chưa có minh chứng mới, người dùng vẫn có thể mở hoạt động đã lưu, làm rõ kinh nghiệm hoặc phản hồi trở ngại. Khi quay lại sau gián đoạn, hệ thống giữ lịch sử, cho xem lại ngữ cảnh và hỗ trợ giữ, thu nhỏ, đổi hoặc tạm dừng kế hoạch. Nếu chưa có tín hiệu mới, nhận định trước được giữ cùng thời điểm và giới hạn của nó.
+Theo dõi kết quả và diễn đạt hành động cụ thể cung cấp cơ sở nghiên cứu hỗ trợ tiếp tục kế hoạch~\citep{harkin2016,gollwitzer1999}. Khi chưa có minh chứng mới, người dùng vẫn có thể mở hoạt động đã lưu, làm rõ kinh nghiệm hoặc phản hồi trở ngại. Khi quay lại sau gián đoạn, hệ thống giữ lịch sử, cho xem lại ngữ cảnh và hỗ trợ giữ, thu nhỏ, đổi hoặc tạm dừng kế hoạch. Nếu chưa có tín hiệu mới, nhận định trước được giữ cùng thời điểm và giới hạn của nó.
 
-Duolingo cung cấp các pattern tham khảo: tách mức tối thiểu để tiếp tục khỏi mục tiêu ngày và cho phép khoảng nghỉ qua Streak Freeze~\cite{duolingo-streak-design,duolingo-streak-flexibility}. Điểm tương đồng là giảm rào cản tiếp tục; hướng áp dụng của đề tài là giữ lịch sử và điều chỉnh hoạt động theo bối cảnh. Tạm dừng kế hoạch không đồng nhất với đóng băng bộ đếm ngày. Không mặc định nhịp sử dụng hằng ngày hoặc kết luận Duolingo thiếu linh hoạt.
+Duolingo cung cấp các pattern tham khảo: tách mức tối thiểu để tiếp tục khỏi mục tiêu ngày và cho phép khoảng nghỉ qua Streak Freeze~(\citealp{duolingo-streak-design}; \citealp{duolingo-streak-flexibility}). Điểm tương đồng là giảm rào cản tiếp tục; hướng áp dụng của đề tài là giữ lịch sử và điều chỉnh hoạt động theo bối cảnh. Tạm dừng kế hoạch không đồng nhất với đóng băng bộ đếm ngày. Không mặc định nhịp sử dụng hằng ngày hoặc kết luận Duolingo thiếu linh hoạt.
 
-Nghiên cứu của Yancey và Settles đánh giá lựa chọn nội dung nhắc việc trong Duolingo~\cite{yancey2020}. Đây là căn cứ để xem nhắc việc như thành phần có thể kiểm chứng; đề tài chưa lựa chọn bandit hoặc huấn luyện mô hình notification. Kết quả engagement trong nguồn không được chuyển thành dự báo hiệu quả của hệ thống. Điều kiện nhắc review, quyền tắt/hoãn và cách đo tiếp tục có ý nghĩa sẽ được đặc tả ở yêu cầu liên quan.
+Nghiên cứu của Yancey và Settles đánh giá lựa chọn nội dung nhắc việc trong Duolingo~\citep{yancey2020}. Đây là căn cứ để xem nhắc việc như thành phần có thể kiểm chứng; đề tài chưa lựa chọn bandit hoặc huấn luyện mô hình notification. Kết quả engagement trong nguồn không được chuyển thành dự báo hiệu quả của hệ thống. FR13 và NFR03 quy định điều kiện nhắc, quyền tắt hoặc hoãn và cách đo bàn giao.
 % RP03–RP06: chuyển thành business rules và FR/NFR/AC; không tự duyệt AC lịch sử.
 
 \subsection{Sơ đồ ca sử dụng}
+\label{sec:use-case-diagrams}
+Các hình trong mục này định vị actor, biên hệ thống và các nghiệp vụ. Dùng mã UC để đọc mô tả đường chính và ngoại lệ. Activity ở Mục~\ref{sec:rp08-activity} cho biết bên nào thực hiện từng bước. Sequence thành phần ở Mục~\ref{sec:component-sequences} chỉ ra endpoint, thành phần và dữ liệu được ghi.
 \label{sec:use-cases}
-Ca sử dụng mô tả kết quả quan sát được có giá trị cho actor; sơ đồ tóm tắt actor, ranh giới và sự tham gia, không biểu diễn thứ tự các bước xử lý~\cite{eclipse-usecase,vp-usecase}. Đề tài giữ 12 nhóm UC đã xác định trong phân tích; mỗi nhóm có thể chứa các thao tác/variant độc lập. Ví dụ, xuất dữ liệu không buộc xóa tài khoản, và xem nhận định không bắt buộc chạy lại mapping. UC08b/import tự động không nằm trong phạm vi, không có actor connector hoặc lời hứa triển khai sau.
+Ca sử dụng mô tả kết quả quan sát được có giá trị cho actor; sơ đồ tóm tắt actor, ranh giới và sự tham gia, không biểu diễn thứ tự các bước xử lý~\citep{eclipse-usecase,vp-usecase}. Đề tài giữ 12 nhóm UC đã xác định trong phân tích; mỗi nhóm có thể chứa các thao tác/variant độc lập. Ví dụ, xuất dữ liệu không buộc xóa tài khoản, và xem nhận định không bắt buộc chạy lại mapping. UC08b/import tự động không nằm trong phạm vi, không có actor connector hoặc lời hứa triển khai sau.
 
 Actor ở ngoài ranh giới sản phẩm: A01 người phát triển kỹ năng SWE; A02 operator catalog; A03 dịch vụ inference khi có yêu cầu; A04 dịch vụ email khi owner opt-in. Quyền A02 không mở hồ sơ người học, scheduler là hành vi nội bộ, người có ý kiến được owner thuật lại không trở thành mentor actor. Bốn hình dùng chung chủ thể và mã UC; tách nhóm để dễ đọc, không phân chia thành bốn hệ thống.
 
-Các đường liền là association tham gia, không phải mũi tên điều hướng/data flow. Mô hình này chưa tách một hành vi luôn thực hiện dùng chung thành included use case hoặc một extension có extension point độc lập; vì vậy không thêm include/extend chỉ để nối chuỗi màn hình. Các điều kiện tùy chọn được đặc tả trong luồng A/E, còn thứ tự/guard chi tiết được mô hình hóa bằng activity ở bước tiếp theo~\cite{vp-usecase,eclipse-usecase}.
+Các đường liền là association tham gia, không phải mũi tên điều hướng/data flow. Mô hình này chưa tách một hành vi luôn thực hiện dùng chung thành included use case hoặc một extension có extension point độc lập; vì vậy không thêm include/extend chỉ để nối chuỗi màn hình. Các điều kiện tùy chọn được đặc tả trong luồng A/E, còn thứ tự/guard chi tiết được mô hình hóa bằng activity ở bước tiếp theo~\citep{vp-usecase,eclipse-usecase}.
 
 \begin{figure}[H]
 \centering
@@ -970,9 +982,9 @@ Các đường liền là association tham gia, không phải mũi tên điều 
 
 \subsection{Mô tả chi tiết ca sử dụng}
 \label{sec:use-case-specifications}
-Mỗi nhóm dưới đây ghi mục tiêu/trigger, actor, tiền/hậu điều kiện, luồng chính M, nhánh thay thế A và lỗi E. Nhánh nêu bước rẽ và điểm quay lại/kết thúc; tham chiếu sang UC khác là điều hướng/delegation có điều kiện, không tự là quan hệ include trong UML. Template và phân nhóm là lựa chọn diễn đạt của đề tài dựa trên hành vi đã chốt, không phải một mẫu đã được nguồn xác nhận cho sản phẩm~\cite{eclipse-usecase,vp-usecase}.
+Mỗi nhóm dưới đây ghi mục tiêu/trigger, actor, tiền/hậu điều kiện, luồng chính M, nhánh thay thế A và lỗi E. Nhánh nêu bước rẽ và điểm quay lại/kết thúc; tham chiếu sang UC khác là điều hướng/delegation có điều kiện, không tự là quan hệ include trong UML. Template và phân nhóm là lựa chọn diễn đạt của đề tài dựa trên hành vi đã chốt, không phải một mẫu đã được nguồn xác nhận cho sản phẩm~\citep{eclipse-usecase,vp-usecase}.
 
-Bảo đảm tối thiểu dùng chung: kiểm tra quyền hiện hành ở bước protected; commit lỗi không làm hỏng trạng thái đã lưu hoặc báo thành công giả; retry cùng logical operation không tạo kết quả trùng; input đổi/xóa không promote output stale. AI chỉ dùng input đã chọn trong deadline/budget công bố, lỗi model khác insufficient hợp lệ; plan/review thủ công vẫn khả dụng. Owner quyết định thay current plan; không coi click/completion/vắng mặt là skill gain. Xóa/redaction ưu tiên việc hiển thị lịch sử, kể cả output muộn, derived input và file export~\cite{owasp-authorization,w3c-prov-o}. Các ngưỡng chất lượng giữ theo Mục~\ref{sec:quality-requirements}.
+Bảo đảm tối thiểu dùng chung: kiểm tra quyền hiện hành ở bước protected; commit lỗi không làm hỏng trạng thái đã lưu hoặc báo thành công giả; retry cùng logical operation không tạo kết quả trùng; input đổi/xóa không promote output stale. AI chỉ dùng input đã chọn trong deadline/budget công bố, lỗi model khác insufficient hợp lệ; plan/review thủ công vẫn khả dụng. Owner quyết định thay current plan; không coi click/completion/vắng mặt là skill gain. Xóa/redaction ưu tiên việc hiển thị lịch sử, kể cả output muộn, derived input và file export~\citep{owasp-authorization,w3c-prov-o}. Các ngưỡng chất lượng giữ theo Mục~\ref{sec:quality-requirements}.
 
 \subsubsection{UC00 -- Truy cập và khôi phục tài khoản}\label{uc:uc00}
 \begin{longtable}{@{}p{.18\textwidth}p{.76\textwidth}@{}}
@@ -1338,7 +1350,7 @@ Ca sử dụng được truy vết tới các điều kiện FR ngay tại từn
 
 % RP08: report-ready output for platform compilation and review under D30.
 \subsection{Sơ đồ hoạt động}\label{sec:rp08-activity}
-Activity mô tả sự điều phối hành động qua các luồng điều khiển; partition nhóm những node có đặc điểm chung, được dùng ở đây để chỉ rõ trách nhiệm người dùng, nền tảng và dịch vụ bên ngoài. Ký pháp hoạt động và swimlane được tham khảo từ Eclipse UML2 và hướng dẫn Visual Paradigm\cite{eclipse-uml-activity,eclipse-uml-partition,vp-activity}. Nhóm dùng tên hành động tiếng Việt đầy đủ và luồng chính từ trên xuống; đường quay lại đi ở phía ngoài để phân biệt với tiến trình bình thường.
+Activity mô tả sự điều phối hành động qua các luồng điều khiển; partition nhóm những node có đặc điểm chung, được dùng ở đây để chỉ rõ trách nhiệm người dùng, nền tảng và dịch vụ bên ngoài. Ký pháp hoạt động và swimlane được tham khảo từ Eclipse UML2 và hướng dẫn Visual Paradigm\citep{eclipse-uml-activity,eclipse-uml-partition,vp-activity}. Nhóm dùng tên hành động tiếng Việt đầy đủ và luồng chính từ trên xuống; đường quay lại đi ở phía ngoài để phân biệt với tiến trình bình thường.
 
 Mỗi hình có mã, tên nghiệp vụ và tiêu đề cột trách nhiệm. Decision dùng câu hỏi với guard trong ngoặc vuông; merge chỉ hợp các nhánh thay thế, không đồng bộ công việc song song. Điểm đầu là chấm đặc; bullseye kết thúc lần thực hiện. Các nhánh thiếu căn cứ, lỗi xử lý, thay đổi quyền và xóa đều có kết quả rõ, không bị ép sang nhánh thành công.
 
@@ -1653,9 +1665,9 @@ Hoạt động dài được trình bày thành các phần liên tiếp, giữ 
 
 \subsection{Sơ đồ trình tự mức phân tích}\label{sec:rp08-sequence}
 Các sơ đồ SD01--SD11 ghi lại tương tác quan sát được ở mức phân tích. Sơ đồ trình tự thiết kế sẽ cụ thể hóa vai trò của giao diện, backend, lưu trữ và dịch vụ phụ thuộc theo các hợp đồng đã chốt của từng luồng.
-Interaction mô tả trao đổi thông tin giữa các lifeline; sequence biểu diễn thứ tự message và fragment điều kiện. Nhóm dùng system sequence để giữ nền tảng là một hộp đen trước khi chọn thành phần kiến trúc\cite{eclipse-uml-interaction,vp-sequence}. Người dùng hoặc người vận hành tương tác với nền tảng; dịch vụ suy luận và email chỉ xuất hiện ở luồng có sử dụng tương ứng. Mũi tên liền tô đặc là call, mũi tên hở liền là handoff bất đồng bộ, nét đứt là reply; self-message biểu diễn trách nhiệm của hệ thống.
+Interaction mô tả trao đổi thông tin giữa các lifeline; sequence biểu diễn thứ tự message và fragment điều kiện. Nhóm dùng system sequence để giữ nền tảng là một hộp đen trước khi chọn thành phần kiến trúc\citep{eclipse-uml-interaction,vp-sequence}. Người dùng hoặc người vận hành tương tác với nền tảng; dịch vụ suy luận và email chỉ xuất hiện ở luồng có sử dụng tương ứng. Mũi tên liền tô đặc là call, mũi tên hở liền là handoff bất đồng bộ, nét đứt là reply; self-message biểu diễn trách nhiệm của hệ thống.
 
-Fragment alt chọn một operand, opt là lựa chọn có thể bỏ qua; ref gọi đúng một interaction đã đặt tên. Các self-message không mặc định có service, database, queue hoặc worker riêng. Quyền, phiên bản và thời hạn được kiểm tra trước khi lưu kết quả, bàn giao email hoặc tải dữ liệu. Lỗi kết thúc trong nhánh lỗi hoặc phục hồi đã nêu; không tự đi tiếp sang lưu thành công. Các tương tác theo component sẽ được thiết kế cùng kiến trúc.
+Fragment alt chọn một operand, opt là lựa chọn có thể bỏ qua; ref gọi đúng một interaction đã đặt tên. Các self-message không mặc định có service, database, queue hoặc worker riêng. Quyền, phiên bản và thời hạn được kiểm tra trước khi lưu kết quả, bàn giao email hoặc tải dữ liệu. Lỗi kết thúc trong nhánh lỗi hoặc phục hồi đã nêu; không tự đi tiếp sang lưu thành công. Các tương tác thành phần được trình bày ở Mục~\ref{sec:component-sequences}.
 
 \clearpage
 \paragraph{SD01 -- Truy cập và khôi phục tài khoản} Tương tác xác định khi nào thông tin truy cập hoặc bằng chứng khôi phục được kiểm tra và khi nào phiên truy cập mới được mở hoặc thu hồi. Phạm vi: UC00; FR01.
@@ -1757,7 +1769,7 @@ Fragment alt chọn một operand, opt là lựa chọn có thể bỏ qua; ref 
 \end{figure}
 
 \subsection{Sơ đồ trạng thái và vòng đời}\label{sec:rp08-state}
-Transition nối source và target, có thể kèm event, guard và effect; state machine kiểm tra thay đổi trạng thái theo sự kiện thay vì suy ra từ thứ tự màn hình\cite{eclipse-uml-transition,vp-state}. Nhãn đọc theo dạng event [guard] / effect. Initial pseudostate có một cạnh ra vô điều kiện; việc tạo đối tượng hoặc tiếp nhận yêu cầu thuộc tiền điều kiện của vòng đời. Đối tượng có thể mở lại không bắt buộc có final; composite Open chỉ nhóm các trạng thái hành động chưa kết thúc, không tạo thêm trạng thái giao diện.
+Transition nối source và target, có thể kèm event, guard và effect; state machine kiểm tra thay đổi trạng thái theo sự kiện thay vì suy ra từ thứ tự màn hình\citep{eclipse-uml-transition,vp-state}. Nhãn đọc theo dạng event [guard] / effect. Initial pseudostate có một cạnh ra vô điều kiện; việc tạo đối tượng hoặc tiếp nhận yêu cầu thuộc tiền điều kiện của vòng đời. Đối tượng có thể mở lại không bắt buộc có final; composite Open chỉ nhóm các trạng thái hành động chưa kết thúc, không tạo thêm trạng thái giao diện.
 
 Nhóm tách trạng thái chạy suy luận, tính hiện hành của nhận định và mức hỗ trợ tiêu chí. Supported/partial/insufficient/conflicting không phải các giai đoạn phải đi qua. Thay đổi thời gian có thể dành cho mục tiêu không tự thay đổi căn cứ kỹ năng; hoàn thành công việc hoặc mở lời nhắc cũng không tự tạo kết luận mastery. Các vòng đời sau giữ rõ lựa chọn tiếp tục, mở lại, quá hạn và ngừng bàn giao, với lịch sử cần thiết để giải thích thay đổi.
 
@@ -1843,7 +1855,7 @@ Nhóm tách trạng thái chạy suy luận, tính hiện hành của nhận đ�
 \end{figure}
 
 \subsection{Mô hình miền và quan hệ}\label{sec:modeling}
-Association diễn tả liên kết giữa đối tượng có kiểu; ở góc nhìn khái niệm, class diagram mô tả nghiệp vụ và multiplicity trước khi chọn lược đồ vật lý\cite{eclipse-uml-association,vp-class}. Bội số ở một đầu đếm số đối tượng tại đầu đó với một đối tượng ở đầu đối diện: 1 là đúng một, 0..1 là tùy chọn một, 0..* là không hoặc nhiều, 1..* là ít nhất một. Association không mũi tên không áp đặt hướng truy cập; tam giác rỗng hướng về khái niệm tổng quát, tên in nghiêng biểu diễn khái niệm trừu tượng.
+Association diễn tả liên kết giữa đối tượng có kiểu; ở góc nhìn khái niệm, class diagram mô tả nghiệp vụ và multiplicity trước khi chọn lược đồ vật lý\citep{eclipse-uml-association,vp-class}. Bội số ở một đầu đếm số đối tượng tại đầu đó với một đối tượng ở đầu đối diện: 1 là đúng một, 0..1 là tùy chọn một, 0..* là không hoặc nhiều, 1..* là ít nhất một. Association không mũi tên không áp đặt hướng truy cập; tam giác rỗng hướng về khái niệm tổng quát, tên in nghiêng biểu diễn khái niệm trừu tượng.
 
 Bốn view chia theo nội dung đọc nhưng giữ cùng danh tính Goal/Owner và các tham chiếu phiên bản. Chúng chưa chọn bảng, khóa vật lý, ORM hoặc sản phẩm feature store. Mỗi thao tác cố định phạm vi đầu vào riêng; quyết định người dùng tách đề xuất và chỉ tham gia thao tác sau khi được chọn. Phiên bản tiêu chí đã công bố không bị ghi đè ý nghĩa; dấu lịch sử sau xóa không giữ nội dung đã xóa. Kế hoạch thủ công vẫn hợp lệ khi chưa có nhận định hoặc khoảng trống hiện hành.
 
@@ -1897,9 +1909,9 @@ Các mô hình đối chiếu 108 bước của 12 nhóm ca sử dụng trong ph
 \label{sec:architecture}
 \subsection{Kiến trúc và trách nhiệm thành phần}
 % RP09: context/container/component, driver FR/NFR, phương án, trust boundary và lý do.
-Nhóm chọn kiến trúc web ba tầng với backend nguyên khối mô-đun và tác vụ nền lưu bền vững. Phương pháp ADD của SEI hướng dẫn chọn kiểu kiến trúc và chiến thuật theo các thuộc tính chất lượng chi phối thiết kế~\cite{rp09-add}. Trong dự án, các yếu tố quyết định là độ trễ và cô lập lỗi khi gọi model (NFR03/06), quyền và độ mới khi xử lý dữ liệu đã sửa hoặc xóa (NFR01/02/04/07), cùng khả năng thay adapter và kiểm thử hợp đồng (NFR08/09).
+Nhóm chọn kiến trúc web ba tầng với backend nguyên khối mô-đun và tác vụ nền lưu bền vững. Phương pháp ADD của SEI hướng dẫn chọn kiểu kiến trúc và chiến thuật theo các thuộc tính chất lượng chi phối thiết kế~\citep{rp09-add}. Trong dự án, các yếu tố quyết định là độ trễ và cô lập lỗi khi gọi model (NFR03/06), quyền và độ mới khi xử lý dữ liệu đã sửa hoặc xóa (NFR01/02/04/07), cùng khả năng thay adapter và kiểm thử hợp đồng (NFR08/09).
 
-Phương án web ba tầng giúp giữ quyền, phiên bản và trạng thái nghiệp vụ trong một ranh giới dữ liệu. Web--Queue--Worker cho phép vận hành web và worker độc lập, đồng thời cần bảo đảm nhất quán khi ghi dữ liệu và bàn giao qua broker~\cite{rp09-wqw}. Microservices cho phép phát hành theo từng miền và đặt quyền sở hữu dữ liệu tại từng dịch vụ, đồng thời tăng công việc điều phối quyền, xóa và khôi phục xuyên dịch vụ~\cite{rp09-ms}. Với phạm vi hiện tại, nhóm ưu tiên phương án ba tầng để giới hạn các điểm bàn giao phân tán.
+Phương án web ba tầng giúp giữ quyền, phiên bản và trạng thái nghiệp vụ trong một ranh giới dữ liệu. Web--Queue--Worker cho phép vận hành web và worker độc lập, đồng thời cần bảo đảm nhất quán khi ghi dữ liệu và bàn giao qua broker~\citep{rp09-wqw}. Microservices cho phép phát hành theo từng miền và đặt quyền sở hữu dữ liệu tại từng dịch vụ, đồng thời tăng công việc điều phối quyền, xóa và khôi phục xuyên dịch vụ~\citep{rp09-ms}. Với phạm vi hiện tại, nhóm ưu tiên phương án ba tầng để giới hạn các điểm bàn giao phân tán.
 
 \begin{itemize}
 \item \textbf{Tầng trình bày.} Web UI cho owner và người vận hành catalog. UI gửi yêu cầu nghiệp vụ và theo dõi tiến độ theo mã thao tác do API trả về.
@@ -1907,13 +1919,44 @@ Phương án web ba tầng giúp giữ quyền, phiên bản và trạng thái n
 \item \textbf{Tầng dữ liệu.} Cơ sở dữ liệu quan hệ lưu phiên bản, tham chiếu nguồn, trạng thái job, kết quả, lịch và dấu xóa. API kiểm soát quyền đọc theo tài nguyên. Backend kiểm tra lại quyền và độ mới trước khi công bố kết quả.
 \end{itemize}
 
-API ghi nhận yêu cầu hợp lệ vào kho job và phản hồi để UI theo dõi trạng thái. Cách phản hồi tách biệt với xử lý dài dựa trên mẫu Asynchronous Request-Reply~\cite{rp09-async}. Trong W2, backend nhận tối đa hai lượt inference đồng thời theo giới hạn ngân sách và quota. Mỗi lượt ghép ngữ cảnh từ mục tiêu, minh chứng và phiên bản tiêu chí được phép, gọi model qua adapter rồi kiểm tra output trước khi lưu. Với dữ liệu đầu vào đã định danh, nhóm chọn truy xuất theo quyền và phiên bản trong DB. Giá trị của RAG hoặc Feature Store cần được đánh giá nếu số đo chỉ ra thiếu căn cứ khi chọn nguồn hoặc nhu cầu phục vụ đặc trưng dùng chung~\cite{rp09-rag,feast-inference}.
+API ghi nhận yêu cầu hợp lệ vào kho job và phản hồi để UI theo dõi trạng thái. Cách phản hồi tách biệt với xử lý dài dựa trên mẫu Asynchronous Request-Reply~\citep{rp09-async}. Trong W2, backend nhận tối đa hai lượt inference đồng thời theo giới hạn ngân sách và quota. Mỗi lượt ghép ngữ cảnh từ mục tiêu, minh chứng và phiên bản tiêu chí được phép, gọi model qua adapter rồi kiểm tra output trước khi lưu. Với dữ liệu đầu vào đã định danh, nhóm chọn truy xuất theo quyền và phiên bản trong DB. Giá trị của RAG hoặc Feature Store cần được đánh giá nếu số đo chỉ ra thiếu căn cứ khi chọn nguồn hoặc nhu cầu phục vụ đặc trưng dùng chung~\citep{rp09-rag,feast-inference}.
 
 Kiến trúc được đánh giá bằng W1 chạy đồng thời W2, lỗi provider, khởi động lại giữa job và sửa hoặc xóa minh chứng trong lúc inference. Nếu chạy nền trong cùng tiến trình gây vi phạm mục tiêu tương tác sau khi giới hạn tài nguyên, nhóm sẽ so sánh cấu hình worker riêng. Nếu cơ chế nhận job qua DB là điểm nghẽn được đo, nhóm sẽ xem xét bàn giao qua broker. Các mục tiêu độ trễ, tỷ lệ hoàn tất và khả năng phục hồi được kiểm chứng trên cấu hình thực thi.
 
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  service/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=36mm, font=\small},
+  call/.style={-{Stealth[length=2mm]}, thick}, labeltext/.style={font=\footnotesize, fill=white, inner sep=2pt}]
+  \node[service] (web) at (0,2.4) {Trình duyệt\\Eterate SPA};
+  \node[service] (api) at (0,0) {Spring Boot API\\Mô-đun nghiệp vụ};
+  \node[service] (job) at (5.4,0) {Bộ xử lý nền\\Hai slot inference};
+  \node[service] (db) at (2.7,-2.2) {PostgreSQL\\Dữ liệu và job};
+  \node[service] (provider) at (5.4,2.4) {Provider bên ngoài\\Mô hình và email};
+  \draw[dashed, rounded corners] (-2.1,-.75) rectangle (7.5,.85);
+  \node[labeltext] at (2.7,.85) {Một tiến trình Spring Boot};
+  \draw[call] (web) -- node[labeltext] {HTTPS /api} (api);
+  \draw[call] (api) -- node[labeltext] {Ghi yêu cầu} (db);
+  \draw[call] (job) -- node[labeltext] {Claim, lease, kết quả} (db);
+  \draw[call] (job) -- node[labeltext] {Adapter} (provider);
+\end{tikzpicture}
+\caption{Ranh giới thành phần và đường xử lý yêu cầu của Eterate}
+\label{fig:eterate-architecture}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.88\linewidth,height=.48\textheight,keepaspectratio]{images/references/microsoft-async-request-reply.png}
+\caption{Ví dụ công nghiệp về Asynchronous Request--Reply trên Azure Functions}
+\label{fig:reference-azure-async}
+\small Nguồn: \citet{rp09-async}, \emph{Asynchronous Request-Reply pattern}. Hình tái sử dụng từ Azure Architecture Center, \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+\end{figure}
+
+Hình~\ref{fig:reference-azure-async} là ví dụ Azure Functions dùng hàng đợi và endpoint trạng thái. Eterate áp dụng phần nhận yêu cầu, trả mã theo dõi và xử lý sau. Eterate giữ job trong PostgreSQL cùng dữ liệu nghiệp vụ và chạy bộ xử lý trong Spring Boot. Spring PetClinic là ví dụ công khai về ứng dụng Spring Boot chạy với PostgreSQL và có cấu hình kiểm thử tích hợp. Ví dụ này hỗ trợ đối chiếu cách tổ chức và kiểm thử stack, trong khi cơ chế job của Eterate dựa trên các yêu cầu riêng~\citep{spring-petclinic}.
+
 \subsection{Thiết kế dữ liệu}
 % RP10: entity/attribute/relationship, schema, khóa/ràng buộc/index theo truy vấn; revision, trạng thái, xóa và lịch sử.
-Mô hình quan hệ giữ định danh ổn định cho mục tiêu, minh chứng và hành động, đồng thời lưu phiên bản riêng cho nội dung thay đổi. Một lượt suy luận ghi lại phiên bản mục tiêu, đoạn minh chứng, tiêu chí và cấu hình đã dùng. Đề xuất của mô hình, quyết định người dùng và nhận định được lưu riêng. Mỗi nhận định giữ trạng thái hỗ trợ và độ mới độc lập. Quan hệ nguồn và quá trình tạo kết quả được mô tả theo nguyên tắc truy vết của PROV-O~\cite{w3c-prov-o}.
+Mô hình quan hệ giữ định danh ổn định cho mục tiêu, minh chứng và hành động, đồng thời lưu phiên bản riêng cho nội dung thay đổi. Một lượt suy luận ghi lại phiên bản mục tiêu, đoạn minh chứng, tiêu chí và cấu hình đã dùng. Đề xuất của mô hình, quyết định người dùng và nhận định được lưu riêng. Mỗi nhận định giữ trạng thái hỗ trợ và độ mới độc lập. Quan hệ nguồn và quá trình tạo kết quả được mô tả theo nguyên tắc truy vết của PROV-O~\citep{w3c-prov-o}.
 
 Ba hình sau trình bày mô hình quan hệ logic. Các thực thể cùng tên ở nhiều hình biểu diễn cùng một thực thể. Quan hệ riêng tư kiểm tra khóa sở hữu tại cơ sở dữ liệu và quyền ở tầng ứng dụng. Chỉ mục phục vụ các truy vấn danh sách theo owner, lịch sử theo revision, job đến hạn và tra ngược kết quả phụ thuộc khi xóa nguồn.
 
@@ -1938,20 +1981,35 @@ Khi nhận yêu cầu suy luận, ứng dụng ghi receipt, run, tham chiếu đ
 \label{fig:rp10-erd-03}
 \end{figure}
 
+\begin{longtable}{@{}p{.22\linewidth}p{.38\linewidth}p{.34\linewidth}@{}}
+\caption{Khóa và chỉ mục dự kiến theo đường truy vấn chính}\label{tab:eterate-indexes}\\
+\toprule
+Luồng & Khóa hoặc chỉ mục dự kiến & Mục đích\\
+\midrule\endfirsthead
+\toprule Luồng & Khóa hoặc chỉ mục dự kiến & Mục đích\\\midrule\endhead
+Lịch sử minh chứng & Khóa duy nhất \texttt{(evidenceId, versionNo)}. & Đọc revision theo thứ tự và ghim đúng nguồn khi lập nhận định.\\
+Nhận job và phục hồi & Chỉ mục theo loại, trạng thái và thời điểm sẵn sàng. Chỉ mục riêng theo trạng thái và thời điểm hết lease. & Tìm việc đến hạn và nhận lại job sau gián đoạn.\\
+Gửi lại yêu cầu & Khóa duy nhất theo chủ thể, loại thao tác và khóa gửi lại. & Trả đúng biên nhận và tránh tạo trùng thao tác nghiệp vụ.\\
+Nhắc rà soát & Khóa duy nhất theo lịch, phiên bản lịch, thời điểm và kênh. & Truy trạng thái và giới hạn một lần bàn giao logic cho mỗi checkpoint.\\
+\bottomrule
+\end{longtable}
+
+Các chỉ mục trong Bảng~\ref{tab:eterate-indexes} xuất phát từ hành vi truy cập. Hiệu quả thực tế cần được kiểm tra trên các truy vấn có tải.
+
 \subsection{Thiết kế đối sánh, nhận định và gợi ý hành động}
 \label{sec:inference-design}
 \subsubsection{Hợp đồng suy luận}
 
 Hệ thống dùng endpoint mô hình có sẵn cho ba loại tác vụ theo yêu cầu. \textbf{Đối sánh} nhận mục tiêu, minh chứng và tập tiêu chí ứng viên, rồi đề xuất liên kết để người dùng rà soát. \textbf{Nhận định và phân tích khoảng trống} đối chiếu từng điều kiện bắt buộc với minh chứng và các quyết định đối sánh còn áp dụng. \textbf{Lập kế hoạch và tiếp tục} dùng mục tiêu, thời gian, trở ngại và lịch sử liên quan để đề xuất bước tiếp theo có đầu ra quan sát được. Mỗi lượt ưu tiên một lời gọi model. Retry nằm trong giới hạn thời gian, số lần thử và chi phí của lượt đã nhận.
 \subsubsection{Áp dụng rubric vào diễn giải và bước tiếp theo}
-Quy trình ngữ nghĩa đề xuất chọn goal/context và criterion version, lấy các đoạn evidence được cung cấp, xác định provenance/đóng góp, rồi đối chiếu từng điều kiện bắt buộc trước khi đưa support và lý do. Mỗi kết luận phải có locator và giới hạn; nếu không xác định được điều kiện hoặc đóng góp thì cần làm rõ. Nhãn do mô hình đề xuất và quyết định owner được ghi riêng; không biến sự đồng ý thành bằng chứng đúng kỹ thuật. Cơ sở truy vết dựa trên các quan hệ đầu vào/hoạt động/kết quả của PROV-O~\cite{w3c-prov-o}.
+Quy trình ngữ nghĩa đề xuất chọn goal/context và criterion version, lấy các đoạn evidence được cung cấp, xác định provenance/đóng góp, rồi đối chiếu từng điều kiện bắt buộc trước khi đưa support và lý do. Mỗi kết luận phải có locator và giới hạn; nếu không xác định được điều kiện hoặc đóng góp thì cần làm rõ. Nhãn do mô hình đề xuất và quyết định owner được ghi riêng; không biến sự đồng ý thành bằng chứng đúng kỹ thuật. Cơ sở truy vết dựa trên các quan hệ đầu vào/hoạt động/kết quả của PROV-O~\citep{w3c-prov-o}.
 
-Backend tổng hợp mức hỗ trợ theo các điều kiện đã kiểm tra. Mâu thuẫn áp dụng chưa được giải quyết cho kết quả \textit{conflicting}. Các trường hợp còn lại dùng \textit{supported}, \textit{partial} hoặc \textit{insufficient} tùy số điều kiện bắt buộc có căn cứ. Tiêu chí chưa đủ điều kiện quan sát dẫn tới giới hạn phạm vi và lựa chọn thủ công. Khi quay lại sau gián đoạn, người dùng có thể xem lại việc đang làm và điều chỉnh theo bối cảnh mới. Mục tiêu là hỗ trợ tự theo dõi và điều chỉnh kế hoạch, phù hợp cơ sở tự điều chỉnh việc học~\cite{panadero2017}.
+Backend tổng hợp mức hỗ trợ theo các điều kiện đã kiểm tra. Mâu thuẫn áp dụng chưa được giải quyết cho kết quả \textit{conflicting}. Các trường hợp còn lại dùng \textit{supported}, \textit{partial} hoặc \textit{insufficient} tùy số điều kiện bắt buộc có căn cứ. Tiêu chí chưa đủ điều kiện quan sát dẫn tới giới hạn phạm vi và lựa chọn thủ công. Khi quay lại sau gián đoạn, người dùng có thể xem lại việc đang làm và điều chỉnh theo bối cảnh mới. Mục tiêu là hỗ trợ tự theo dõi và điều chỉnh kế hoạch, phù hợp cơ sở tự điều chỉnh việc học~\citep{panadero2017}.
 
 \subsubsection{Chuẩn bị và tái sử dụng đầu vào}
-Baseline chuẩn bị ngữ cảnh từ các bản ghi được phép theo từng lượt suy luận. Nếu số đo cho thấy có lợi khi tái sử dụng các đoạn đã chuẩn hóa, nhóm có thể lưu chúng theo chủ sở hữu, phiên bản minh chứng và phiên bản xử lý. Trường phụ thuộc rubric mang thêm phiên bản rubric. Mỗi lần dùng lại kiểm tra quyền, độ mới và dấu xóa. Các phép đo về chi phí, độ trễ và vòng đời dữ liệu sẽ quyết định có cần mở rộng cách phục vụ đầu vào hay không~\cite{feast-inference}.
+Baseline chuẩn bị ngữ cảnh từ các bản ghi được phép theo từng lượt suy luận. Nếu số đo cho thấy có lợi khi tái sử dụng các đoạn đã chuẩn hóa, nhóm có thể lưu chúng theo chủ sở hữu, phiên bản minh chứng và phiên bản xử lý. Trường phụ thuộc rubric mang thêm phiên bản rubric. Mỗi lần dùng lại kiểm tra quyền, độ mới và dấu xóa. Các phép đo về chi phí, độ trễ và vòng đời dữ liệu sẽ quyết định có cần mở rộng cách phục vụ đầu vào hay không~\citep{feast-inference}.
 \subsubsection{Kiểm tra căn cứ, trạng thái và tính nhất quán}
-Lần suy luận ghim phiên bản mục tiêu, minh chứng, rubric, quyết định đối sánh liên quan, mẫu yêu cầu, schema và cấu hình mô hình. Backend cấp mã đoạn ổn định và lưu tọa độ theo Unicode code point trên văn bản đã chuẩn hóa, bắt đầu từ 0 với khoảng nửa mở. Đầu ra chỉ được tham chiếu các mã đã cấp. Backend lấy đoạn gốc để hiển thị và chỉ thu hẹp tọa độ khi trích dẫn khớp duy nhất. Kiểm tra cấu trúc dựa trên JSON Schema~\cite{rp11-schema}. Độ đúng của diễn giải và mức hỗ trợ tiêu chí được đánh giá riêng trên tập gán nhãn~\cite{nist-genai-profile}.
+Lần suy luận ghim phiên bản mục tiêu, minh chứng, rubric, quyết định đối sánh liên quan, mẫu yêu cầu, schema và cấu hình mô hình. Backend cấp mã đoạn ổn định và lưu tọa độ theo Unicode code point trên văn bản đã chuẩn hóa, bắt đầu từ 0 với khoảng nửa mở. Đầu ra chỉ được tham chiếu các mã đã cấp. Backend lấy đoạn gốc để hiển thị và chỉ thu hẹp tọa độ khi trích dẫn khớp duy nhất. Kiểm tra cấu trúc dựa trên JSON Schema~\citep{rp11-schema}. Độ đúng của diễn giải và mức hỗ trợ tiêu chí được đánh giá riêng trên tập gán nhãn~\citep{nist-genai-profile}.
 
 Ứng dụng kiểm tra lại chủ sở hữu và phiên bản ngay trước khi công bố kết quả. Nếu đầu vào đã xóa hoặc không còn hiện hành, kết quả trả muộn không được dùng cho trạng thái hiện tại. Nhật ký có thể giữ mã lượt chạy, phiên bản cấu hình, thời gian từng bước, trạng thái kiểm tra, thông tin tái sử dụng và số token do nhà cung cấp trả nếu có.
 \subsubsection{Quy tắc từ khoảng trống đến hoạt động và review}
@@ -1960,265 +2018,579 @@ Ví dụ minh họa với tiêu chí SWE-TST-02: người dùng nộp một ca k
 Ca sai schema, tham chiếu ngoài phạm vi, timeout hoặc hủy trả trạng thái xử lý tương ứng. Khi thiếu căn cứ, hệ thống nêu khoảng trống hoặc mở đường tiếp tục thủ công. Nhóm kiểm chứng hợp đồng bằng fixture và kiểm chứng riêng độ đúng ngữ nghĩa, tải hỗn hợp W1/W2 và chi phí theo hồ sơ đo đã xác định.
 
 \subsection{Thiết kế giao tiếp và API}
-API HTTP JSON tổ chức tài nguyên theo chu trình tài khoản, mục tiêu, minh chứng, nhận định, kế hoạch, rà soát, nhắc và vòng đời dữ liệu. Owner chỉ truy cập tài nguyên được cấp quyền. Operator có quyền quản lý catalog theo vai trò. Phản hồi \texttt{201} dùng cho tạo tài nguyên đồng bộ. Phản hồi \texttt{202} dùng cho tác vụ dài đã được ghi nhận, có \texttt{Location} để theo dõi theo quyền hiện tại~\cite{rp10-http,rp09-async}.
+API HTTP JSON tổ chức tài nguyên theo chu trình tài khoản, mục tiêu, minh chứng, nhận định, kế hoạch, rà soát, nhắc và vòng đời dữ liệu. Owner chỉ truy cập tài nguyên được cấp quyền. Operator có quyền quản lý catalog theo vai trò. Phản hồi \texttt{201} dùng cho tạo tài nguyên đồng bộ. Phản hồi \texttt{202} dùng cho tác vụ dài đã được ghi nhận, có \texttt{Location} để theo dõi theo quyền hiện tại~\citep{rp10-http,rp09-async}.
 
-Yêu cầu inference nhận loại tác vụ và danh sách ID phiên bản đầu vào. Phản hồi chứa mã lượt chạy, trạng thái, phạm vi được nhận và deadline. Khi polling một lượt timeout, API trả trạng thái \texttt{failed} và lý do \texttt{timed\_out}. Khóa idempotency giúp nhận lại mã lượt đã tạo khi gửi lại cùng nội dung. Khi sửa dữ liệu dựa trên phiên bản cũ, điều kiện \texttt{If-Match} dẫn tới phản hồi \texttt{412} để ứng dụng tải lại dữ liệu~\cite{rp10-http}. Lỗi HTTP trả theo Problem Details với mã nghiệp vụ ổn định~\cite{rp10-problem}.
+Yêu cầu inference nhận loại tác vụ và danh sách ID phiên bản đầu vào. Phản hồi chứa mã lượt chạy, trạng thái, phạm vi được nhận và deadline. Khi polling một lượt timeout, API trả trạng thái \texttt{failed} và lý do \texttt{timed\_out}. Khóa idempotency giúp nhận lại mã lượt đã tạo khi gửi lại cùng nội dung. Khi sửa dữ liệu dựa trên phiên bản cũ, điều kiện \texttt{If-Match} dẫn tới phản hồi \texttt{412} để ứng dụng tải lại dữ liệu~\citep{rp10-http}. Lỗi HTTP trả theo Problem Details với mã nghiệp vụ ổn định~\citep{rp10-problem}.
 
-Backend tạo \texttt{X-Correlation-ID} cho từng request và trả mã này trên phản hồi. Job giữ mã gốc để liên kết log nhận việc, retry và hoàn tất. Phần log chỉ lưu metadata vận hành cần thiết. Chuẩn W3C Trace Context có thể dùng khi triển khai trace xuyên dịch vụ~\cite{rp10-trace}. Hợp đồng OpenAPI và kiểm thử contract được hoàn thiện ở giai đoạn hiện thực.
+Backend tạo \texttt{X-Correlation-ID} cho từng request và trả mã này trên phản hồi. Job giữ mã gốc để liên kết log nhận việc, retry và hoàn tất. Phần log chỉ lưu metadata vận hành cần thiết. Chuẩn W3C Trace Context có thể dùng khi triển khai trace xuyên dịch vụ~\citep{rp10-trace}. Hai thao tác tạo và xem lượt nhận định đã được đặc tả bằng OpenAPI. Fixture tổng hợp dùng chung giữa giao diện, API và bộ xử lý để đối chiếu trạng thái chờ, kết quả còn hiện hành hoặc thuộc lịch sử, lỗi và hủy. Sinh client và kiểm thử với ứng dụng thuộc giai đoạn hiện thực.
+
+\subsubsection{Hồ sơ giao tiếp đã đặc tả}
+Các hình dưới đây trình bày trường chính và mã phản hồi đại diện theo OpenAPI 3.1~\citep{openapi-spec}. Tất cả route có tiền tố \texttt{/api/v1}. Ví dụ timeout được đọc qua \texttt{200} với \texttt{failed/timed\_out}. Ba nhóm hình nối với SD04b/SD04c, SD05 và SD06 để phân biệt thao tác nhận job, lưu phản biện, lưu ưu tiên và lưu kế hoạch. Các hình là bản đọc tĩnh của hợp đồng đã đặc tả.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{images/api-reference/assessment.png}
+\caption{Hợp đồng tạo và xem lượt nhận định (SD04b, SD04c)}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.70\textheight,keepaspectratio]{images/api-reference/priority-plan.png}
+\caption{Hợp đồng đọc khoảng trống, lưu ưu tiên và lưu bước (SD05, SD06)}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,height=.50\textheight,keepaspectratio]{images/api-reference/dispute.png}
+\caption{Hợp đồng phản biện và quay lại rà căn cứ (UC03-A03)}
+\end{figure}
 
 \subsection{Thiết kế giao diện người dùng}
-% RP12: user flow, wireframe và từng màn hình; empty/loading/error/stale; gợi ý/sửa/từ chối/căn cứ.
-Thiết kế giao diện phải giúp người dùng hiểu dữ liệu nào được dùng, kết quả nào còn tạm thời và việc sửa hoặc bổ sung minh chứng thay đổi điều gì. Wireframe sẽ bám theo UC đã chốt, không dựa riêng trên ví dụ demo.
+\label{sec:eterate-ui}
+Eterate là tên sản phẩm của đề tài. Giao diện tổ chức công việc theo mục tiêu, từ chọn tiêu chí và phiên bản, cung cấp minh chứng, rà soát đối sánh, đọc nhận định đến chọn ưu tiên, lập bước và ghi kết quả. Màn Hôm nay là điểm quay lại công việc đang dở. Nhận định hiển thị căn cứ cùng điều kiện liên quan. Kế hoạch tách bước nháp khỏi các bước đã lưu. Trên desktop và mobile, điều khiển cần diễn đạt được việc sắp xảy ra và giao diện phải báo kết quả hoặc cách phục hồi sau thao tác~\citep{rp12-nng,rp12-wcag}.
+
+Ở UC04, thiết kế dự kiến cho người dùng chọn hoặc đổi ưu tiên ngay cạnh căn cứ của điều kiện, sửa lý do rồi xác nhận. Kế hoạch mở bước nháp giữ liên kết với đúng ưu tiên và lý do. Chẳng hạn, từ R3 có thể đề xuất một bước kiểm thử biên trên trong 15 phút. Người dùng chủ động sửa, lưu hoặc hủy. Giao diện phân biệt thiếu minh chứng, nguồn mâu thuẫn và căn cứ cho thấy kết quả quan sát chưa đạt điều kiện, với hành động tiếp theo tương ứng.
+
+\subsubsection{Luồng màn hình và trạng thái}
+Người dùng mở mục tiêu từ Hôm nay, chọn phiên bản minh chứng, rà đề xuất đối sánh rồi chủ động yêu cầu nhận định. Từ Nhận định, người dùng có thể đọc căn cứ, phản biện hoặc xác nhận ưu tiên. Bản nháp Kế hoạch giữ lý do vừa xác nhận, hiển thị đầu ra cần đạt và yêu cầu người dùng lưu bước. Sau khi thực hiện, người dùng ghi kết quả và quay lại mục tiêu từ Hôm nay hoặc Lịch sử.
+
+\begin{longtable}{@{}p{.18\linewidth}p{.40\linewidth}p{.36\linewidth}@{}}
+\caption{Đối chiếu ca sử dụng với các nhóm frame trên canvas Eterate}\label{tab:eterate-frames}\\
+\toprule
+Ca sử dụng & Frame desktop đại diện & Trạng thái được minh họa\\
+\midrule\endfirsthead
+\toprule Ca sử dụng & Frame desktop đại diện & Trạng thái được minh họa\\\midrule\endhead
+UC00, UC01 & D13, D14, D27, D29 & Khôi phục tài khoản, chọn phiên bản tiêu chí, đổi tiêu chí chính.\\
+UC02, UC10, UC11 & D15, D16, D23, D30, D31, D36 & Chọn revision và phạm vi; ghi nguồn thuật lại; tạo và cập nhật tiêu chí cá nhân.\\
+UC03 & D17, D32.13--D32.17 & Đề xuất và sửa đối sánh, nhận định tạm thời, kết quả đến sau revision mới và phản biện.\\
+UC04 & D08.09--D08.49, D33; M08 & Chọn hoặc đổi ưu tiên, lý do, bản nháp 15 phút, lưu lỗi và nhận định thay đổi.\\
+UC05, UC06 & D18, D19, D34, D35 & Quản lý bước, tiếp tục sau gián đoạn và đánh giá lại.\\
+UC07, UC08a, UC09 & D20--D22, D25, D26, D28 & Vận hành catalog, opt-in và bàn giao nhắc, vòng đời xuất và xóa dữ liệu.\\
+\bottomrule
+\end{longtable}
+
+Bảng~\ref{tab:eterate-frames} định vị các nhóm frame thiết kế trên desktop. Canvas cũng có các nhóm mobile tương ứng. Đối với luồng chính, D08.42 hiển thị căn cứ R3, D08.17 và M08.17 giữ R3 cùng lý do đã lưu trong bản nháp. D32.16--D32.17 biểu diễn nhập lý do và ghi phản biện. Các trạng thái màn hình cần được kiểm tra thêm theo đường bấm và quyền trong ứng dụng.
+
+\newcommand{\EterateFrame}[4]{%
+  \IfFileExists{images/eterate/#1.png}{%
+    \begin{figure}[H]
+      \centering
+      \includegraphics[width=#2\linewidth,height=.67\textheight,keepaspectratio]{images/eterate/#1.png}
+      \caption{#3 (nguyên mẫu Figma Eterate)}
+    \end{figure}%
+  }{\noindent\href{https://www.figma.com/design/aB2HXvPpQ1vvqmj67JH8pi/Untitled?node-id=#4}{#3 trên canvas Eterate}\par}%
+}
+\EterateFrame{desktop-today}{.96}{Hôm nay, điểm vào công việc đang thực hiện}{13-209}
+\EterateFrame{desktop-r3}{.96}{Nhận định, đọc căn cứ của điều kiện R3}{33-71260}
+\EterateFrame{desktop-plan-draft}{.96}{Bản nháp Kế hoạch giữ R3 và lý do đã lưu}{33-65314}
+\EterateFrame{mobile-plan-draft}{.39}{Bản nháp Kế hoạch trên điện thoại}{33-74005}
+
+\subsubsection{Hệ thống thiết kế và ánh xạ thành phần}
+Thiết kế Eterate dùng cùng nhãn và trạng thái nghiệp vụ trên desktop và mobile. Desktop đặt căn cứ cạnh nhận định. Mobile đưa nội dung về một cột để người dùng đọc điều kiện, lý do rồi đến nút xác nhận. Component được ánh xạ sang shadcn/ui và React. Bảng dưới đây mô tả cách dùng trong sản phẩm~\citep{shadcn-docs,react-docs,rp12-wcag}.
+
+\begin{tabularx}{\linewidth}{@{}p{.27\linewidth}XX@{}}
+\toprule
+Thành phần & Quy ước Eterate & Điểm dùng\\
+\midrule
+Button, Form Field & Một hành động chính theo trạng thái, lỗi đặt cạnh trường. & Xác nhận ưu tiên, nhập lý do, lưu bước.\\
+Card, Badge, Accordion & Tên điều kiện đi cùng mã và nhãn trạng thái bằng chữ. & Căn cứ R3, lịch sử revision, kết quả chờ.\\
+Sheet, AlertDialog & Dùng panel cho chi tiết trên màn hẹp và xác nhận riêng cho thao tác có hệ quả. & Rà nguồn, hủy bản nháp, xác nhận xóa.\\
+Alert, Skeleton & Phân biệt đang xử lý, lỗi kỹ thuật và chưa đủ căn cứ. & Polling, timeout, thông báo và đường thử lại.\\
+\bottomrule
+\end{tabularx}
+
+\clearpage
+\subsection{Sơ đồ trình tự mức thành phần}
+\label{sec:component-sequences}
+Các sơ đồ sau dùng lại mã SD để truy vết đến tương tác mức phân tích ở Mục~\ref{sec:rp08-sequence}. Web UI gọi Spring Boot qua các endpoint có tiền tố \texttt{/api/v1}, được lược trên mũi tên. PostgreSQL giữ trạng thái bền vững. Lifeline Xử lý nền biểu diễn trách nhiệm khác trong cùng tiến trình Spring Boot. Adapter model và provider tách riêng ở luồng thực thi inference. Mũi tên nét đứt là phản hồi. Các khung \texttt{alt}, \texttt{opt}, \texttt{loop}, \texttt{par} và tham chiếu \texttt{ref} mô tả nhánh, thao tác tùy chọn, lặp, hoạt động độc lập và tương tác dùng lại.
+
+SD04b mô tả vòng đời xử lý job. SD04c mô tả UI đọc hoặc hủy theo mã lượt. Hai tương tác diễn tiến độc lập sau khi API xác nhận đã ghi job. Trước khi lưu kết quả, backend kiểm tra cấu trúc và căn cứ, rồi xác nhận lease, thời hạn, quyền và phiên bản trong bước commit. Kết quả chỉ được xem là hiện hành nếu còn khớp phạm vi mới nhất. Khi hết thời hạn, API thể hiện trạng thái thất bại với lý do \texttt{timed\_out}.
+
+SD05 mô tả mục tiêu thiết kế của UC04. Giao diện phân biệt thiếu minh chứng, minh chứng mâu thuẫn và căn cứ cho thấy điều kiện chưa đạt. API cấp \texttt{gapId} cho từng điều kiện trong một nhận định. Khi xác nhận, API lưu lựa chọn và lý do, rồi trả \texttt{priorityId} cùng phiên bản kế hoạch làm mốc. SD06 dùng mã ưu tiên để giữ đúng căn cứ khi người dùng lưu bước. Hủy bản nháp giữ kế hoạch đã lưu. Khi căn cứ, ưu tiên hoặc kế hoạch đã đổi, giao diện giữ nội dung nháp và cho người dùng rà lại. Prototype Eterate tiếp tục được rà theo RP12.
+
+Ở nhánh phản biện của SD05, API lưu lý do thành bản ghi riêng gắn với nhận định gốc và trả tham chiếu để quay lại rà minh chứng hoặc đối sánh. Việc ghi phản biện giữ nguyên kết luận đã lưu và không tự yêu cầu lượt nhận định mới. Người dùng chủ động xác nhận phiên bản đầu vào khi muốn đánh giá lại.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd01.png}
+  \caption{SD01 -- Truy cập và khôi phục tài khoản (UC00)}
+  \label{fig:component-sd01}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd02.png}
+  \caption{SD02 -- Mục tiêu và tiêu chí cá nhân (UC01, UC11)}
+  \label{fig:component-sd02}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd03.png}
+  \caption{SD03 -- Minh chứng và nguồn được thuật lại (UC02, UC10)}
+  \label{fig:component-sd03}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd04.png}
+  \caption{SD04 -- Đối sánh và xác nhận liên kết (UC03)}
+  \label{fig:component-sd04}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd04b.png}
+  \caption{SD04b -- Thực thi job inference dùng chung (UC03, UC05, UC06)}
+  \label{fig:component-sd04b}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd04c.png}
+  \caption{SD04c -- Theo dõi và hủy job inference (UC03, UC05, UC06)}
+  \label{fig:component-sd04c}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd05.png}
+  \caption{SD05 -- Nhận định và chọn ưu tiên (UC03, UC04)}
+  \label{fig:component-sd05}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd06.png}
+  \caption{SD06 -- Soạn bước, lưu kế hoạch và ghi kết quả (UC05)}
+  \label{fig:component-sd06}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd07.png}
+  \caption{SD07 -- Quay lại sau gián đoạn (UC06)}
+  \label{fig:component-sd07}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd08.png}
+  \caption{SD08 -- Rà soát và công bố catalog (UC07)}
+  \label{fig:component-sd08}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd09.png}
+  \caption{SD09 -- Nhắc rà soát và quay lại mục tiêu (UC08a)}
+  \label{fig:component-sd09}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd10.png}
+  \caption{SD10 -- Xuất dữ liệu và tải có kiểm quyền (UC09)}
+  \label{fig:component-sd10}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd11.png}
+  \caption{SD11 -- Xác nhận xóa và dọn dữ liệu (UC09)}
+  \label{fig:component-sd11}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=.71\textheight,keepaspectratio]{images/component-sequences/sd11b.png}
+  \caption{SD11b -- Khôi phục trước khi mở ứng dụng (UC09, NFR07)}
+  \label{fig:component-sd11b}
+\end{figure}
 
 \clearpage
 \section{Lựa chọn công nghệ và các quyết định thiết kế}
 \label{sec:technology}
-Mỗi lựa chọn cần bắt đầu từ yêu cầu hoặc driver, so sánh các phương án phù hợp, dẫn nguồn cho thuộc tính kỹ thuật và giải thích trade-off của nhóm. Các phần dưới đây chưa chọn framework, provider hay hạ tầng.
+Các lựa chọn ưu tiên ranh giới giao dịch rõ, hợp đồng giao tiếp kiểm thử được và ít thành phần phải vận hành. Chương này trình bày cấu hình đã chọn và các điều kiện cần kiểm chứng.
 \subsection{Tiêu chí và cách ra quyết định}
 % RP13: driver -> alternatives -> evidence -> trade-off -> decision -> consequences/revisit.
 % RP02/B đã duyệt; đánh giá vẫn định tính, chưa chọn kiến trúc/công nghệ.
 Phân tích khả thi sơ bộ phân biệt nghiệp vụ lưu trữ hữu hạn với các phần cần đánh giá ngữ nghĩa. Workspace, mục tiêu, minh chứng và hoạt động có thể đặc tả theo trạng thái; catalog/rubric, diễn giải AI, phản hồi và liên hệ giữa các phiên bản có độ phức tạp cao hơn. Nhận định này là đánh giá kỹ thuật của nhóm, không phải estimate thời gian được công trình bên ngoài chứng nhận.
 
-Hướng được chọn giữ đầy đủ chu trình đã thống nhất nhưng giới hạn độ rộng dữ liệu và mức tự động hóa: catalog có nguồn/phiên bản, nhập evidence có kiểm soát, inference có rà soát, action/result/feedback/replan/history và đường tiếp tục. Tích hợp nguồn ngoài, chạy code hay mạng lưới mentor là các mở rộng cần quyết định riêng. Các hệ thống như phân tích lời giải và tối ưu notification có workflow/evaluation riêng~\cite{exercism-automated,yancey2020}; không mặc định chúng là điều kiện cần để có một chu trình hữu ích.
+Hướng được chọn giữ đầy đủ chu trình đã thống nhất nhưng giới hạn độ rộng dữ liệu và mức tự động hóa: catalog có nguồn/phiên bản, nhập evidence có kiểm soát, inference có rà soát, action/result/feedback/replan/history và đường tiếp tục. Tích hợp nguồn ngoài, chạy code hay mạng lưới mentor là các mở rộng cần quyết định riêng. Các hệ thống như phân tích lời giải và tối ưu notification có workflow/evaluation riêng~\citep{exercism-automated,yancey2020}; không mặc định chúng là điều kiện cần để có một chu trình hữu ích.
 
 Chưa đủ dữ liệu về thời gian nhóm, catalog, chất lượng model và điều kiện đánh giá để cam kết lịch hoàn thành hoặc chứng minh tăng năng lực dài hạn. Tính thực hiện được của chức năng và hiệu quả phát triển kỹ năng là hai kết luận cần kiểm chứng riêng. RP03--RP08 sẽ làm rõ hành vi và acceptance trước khi lựa chọn kiến trúc; không xem thứ tự sprint là giới hạn báo cáo.
 
 \subsection{Frontend và backend}
-% So sánh theo UI, hợp đồng, năng lực nhóm và ràng buộc thực tế; không liệt kê framework không liên quan.
+Ứng dụng dùng React và TypeScript với TanStack Start trên Vite ở chế độ SPA. React cung cấp mô hình component, Vite cung cấp công cụ phát triển và đóng gói, còn shadcn/ui cung cấp các thành phần nhóm có thể tùy biến để khớp Figma~\citep{react-docs,vite-docs,shadcn-docs}. TanStack Router quản lý điều hướng và TanStack Query quản lý trạng thái dữ liệu từ máy chủ. Các màn hình chính phục vụ tài khoản đã đăng nhập. Chế độ SPA tạo vỏ ứng dụng ở bước build và khởi tạo trên trình duyệt~\citep{rp13-tanstack}. Backend Spring Boot tổ chức theo mô-đun nghiệp vụ trong một tiến trình, dùng cấu hình ngoài ứng dụng và kiểm tra sức khỏe của nền tảng~\citep{spring-boot-docs}. Hợp đồng OpenAPI là đầu vào sinh kiểu và client TypeScript~\citep{rp13-openapi}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners=2pt,align=center,text width=31mm,minimum height=13mm,font=\small},flow/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (ui) {React + shadcn/ui\\Thành phần giao diện};
+\node[box,right=6mm of ui] (spa) {TanStack Start + Vite\\Định tuyến, build SPA};
+\node[box,right=6mm of spa] (api) {Spring Boot\\API và xử lý nền};
+\node[box,right=6mm of api] (db) {PostgreSQL\\Dữ liệu và job};
+\draw[flow] (ui) -- (spa);
+\draw[flow] (spa) -- (api);
+\draw[flow] (api) -- (db);
+\end{tikzpicture}
+\caption{Vai trò các công nghệ trong cấu hình Eterate}
+\end{figure}
 \subsection{Lưu trữ và dữ liệu phục vụ inference}
-% So sánh theo truy vấn, version/lifecycle, nhu cầu tái sử dụng; không mặc định cần Feature Store.
+PostgreSQL lưu dữ liệu nghiệp vụ, phiên bản minh chứng, trạng thái job và kết quả. Phương án này cho phép nhận hoặc hoàn tất job cùng các kiểm tra nhất quán trên một kho dữ liệu. Khóa hàng với \texttt{SKIP LOCKED} là một cách giảm tranh chấp giữa các lượt nhận job~\citep{rp13-postgres-lock}. Cấu hình đã chọn dùng hàng đợi bền vững trong PostgreSQL. Redis hoặc broker sẽ bổ sung một điểm bàn giao phải giám sát.
 \subsection{Mô hình và dịch vụ inference}
-% Tài liệu chính thức đúng phiên bản, ranh giới dữ liệu, structured output, đo chất lượng/độ trễ/chi phí.
+Benchmark công khai dùng để sàng lọc khoảng năm ứng viên. Nhóm chọn một model chính và một model dự phòng sau đánh giá RP14 trên cùng bộ ca và rubric. Chất lượng đầu ra quyết định các ứng viên đủ điều kiện trước khi so sánh độ trễ và chi phí. Adapter gọi theo cấu hình model chính và dự phòng đã chọn, trong giới hạn lượt thử và thời hạn của job.
 \subsection{Xử lý nền, hạ tầng và quan sát}
-% Chỉ thêm worker/queue/cache khi có driver; phân biệt quyết định kiến trúc với tên sản phẩm.
+Hai slot inference chạy trong cùng tiến trình với API. Mỗi lượt nhận việc giữ lease và định danh lượt xử lý. Lời gọi provider diễn ra ngoài giao dịch nhận việc. Kết quả chỉ được ghi nếu lượt đó còn hiệu lực, job chưa kết thúc và các kiểm tra thời hạn, quyền và phiên bản vẫn thỏa. Retry nằm trong giới hạn lượt thử và thời hạn. Một job có tối đa một kết quả cuối đã ghi. Khi tiến trình dừng giữa lời gọi và giao dịch lưu, job có thể gọi provider lại sau khi lease hết hạn.
 \subsection{Tổng hợp quyết định và ảnh hưởng}
-% Bảng quyết định, FR/NFR liên quan, phương án loại bỏ và điều kiện xem lại; không cite ADR nội bộ như học thuật.
+Ranh giới API, mô-đun nghiệp vụ và xử lý nền hỗ trợ kiểm thử lỗi inference độc lập với luồng thao tác thông thường (NFR03/06/08). Quyền và độ mới được kiểm tra lúc hoàn tất (NFR01/02/04/07). Các phép kiểm chứng chính gồm đo đồng thời W1 và W2, diễn tập khởi động lại và đánh giá chất lượng model (NFR09).
+
+\begin{longtable}{@{}p{.18\linewidth}p{.32\linewidth}p{.44\linewidth}@{}}
+\caption{Đối chiếu phương án theo yêu cầu chi phối thiết kế}\label{tab:architecture-tradeoffs}\\
+\toprule
+Tiêu chí & Phương án cân nhắc & Lựa chọn và điều kiện xem lại\\
+\midrule\endfirsthead
+\toprule Tiêu chí & Phương án cân nhắc & Lựa chọn và điều kiện xem lại\\\midrule\endhead
+Độ trễ tương tác & Gọi model trong request, hoặc ghi job trước và trả mã theo dõi. & Chọn job nền để UI tiếp tục thao tác khi inference chậm. Đo thời gian từ nhận yêu cầu đến trạng thái cuối theo NFR03/06~\citep{rp09-async}.\\
+Nhất quán và phục hồi & Job trong PostgreSQL, hoặc broker với worker độc lập. & Dùng PostgreSQL để lưu tiếp nhận và trạng thái nghiệp vụ trong cùng ranh giới giao dịch. Đo tranh chấp lúc nhận job và ảnh hưởng lên API trước khi tách worker~\citep{rp09-wqw,rp13-postgres-lock}.\\
+Căn cứ nhận định & Dùng revision được chọn, hoặc truy xuất thêm nguồn bằng RAG. & Chọn revision do owner xác nhận để truy vết phạm vi và quyền. Đánh giá truy xuất bổ sung nếu phạm vi dữ liệu mở rộng và phép đo chỉ ra thiếu căn cứ~\citep{rp09-rag}.\\
+\bottomrule
+\end{longtable}
 
 \clearpage
 \section{Hiện thực hệ thống}
 \label{sec:implementation}
-Chương này sẽ ghi phần thực sự được xây dựng theo module và liên hệ với thiết kế đã thống nhất. Sprint là cách tổ chức thực hiện, không thay phạm vi của báo cáo. Hiện tại chưa trình bày kế hoạch như kết quả đã hoàn thành.
-\subsection{Tổ chức mã nguồn và hiện thực các module}
-\subsection{Tích hợp giao diện, dữ liệu và nghiệp vụ}
-\subsection{Tích hợp inference và kiểm tra đầu ra}
-\subsection{Tích hợp hành động, review và lịch sử}
-\subsection{Các lát cắt thực hiện và minh họa sản phẩm}
-% RP15 và giai đoạn sau: chỉ điền bằng chứng thật; không dùng code cá nhân làm nguồn học thuật.
+\subsection{Đầu ra kỹ thuật đã chuẩn bị}
+Nhóm đã đặc tả luồng hiện thực theo các sơ đồ UI--API--job--PostgreSQL, hợp đồng tạo và xem lượt nhận định, hợp đồng chọn ưu tiên và lưu bước, cùng dữ liệu tổng hợp dùng chung. Các đầu ra này xác định dữ liệu và trạng thái cho tích hợp. Nguyên mẫu giao diện ở Mục~\ref{sec:eterate-ui} minh họa các thao tác và nhánh lỗi dự kiến.
+
+\subsection{Phạm vi trình diễn và bằng chứng hiện thực}
+Lát cắt dự kiến cho buổi báo cáo đi từ minh chứng đến nhận định giả lập, rồi mở và lưu một bước kế hoạch. Nếu chạy được một phần của lát cắt, phạm vi công bố được xác định theo các thao tác đã quan sát trên bản build trình diễn. Môi trường, cấu hình AI và thao tác nào dùng dữ liệu mô phỏng cần được ghi cùng ảnh hoặc log tương ứng.
+
+Tại lần cập nhật nguồn này, nhóm đang chuẩn bị hiện thực. Phần chạy được sẽ được chốt theo bản build và bằng chứng tại buổi báo cáo.
+% Khi đã chạy: thay đoạn trạng thái trên bằng ngày, commit/build, môi trường,
+% UC và đường bấm đã quan sát, dữ liệu giả lập, kết quả thực tế, tên ảnh hoặc log.
+% Giữ ảnh Figma ở Chương 3. Ảnh bản build đã chạy đặt tại Chương 5.
 
 \clearpage
-\section{Kiểm thử và đánh giá}
+\section{Kế hoạch kiểm thử và đánh giá}
 \label{sec:evaluation}
 \subsection{Chiến lược và truy vết kiểm thử}
-% RP14: FR/NFR -> case -> data/environment -> expected -> actual; actual để trống đến khi chạy.
+Kế hoạch RP14 bao phủ 82 tiêu chí chấp nhận chức năng và 42 tiêu chí chấp nhận chất lượng. Mỗi ca gắn mã tiêu chí với dữ liệu, môi trường, thao tác và kết quả kỳ vọng. Ngưỡng RP06 được giữ làm mốc. Kết quả quan sát, thời điểm chạy và bằng chứng được điền sau khi thực thi.
 \subsubsection{Tình huống hiệu chỉnh cách đọc rubric}
 Đã soạn 12 tình huống synthetic để thảo luận tính nhất quán, bao gồm R1--R3 đầy đủ, thiếu giải thích, tự khai, URL chưa đọc, code/log mâu thuẫn, đồ án nhóm, tutorial có attribution, đổi context, đổi model, tiêu chí riêng chưa rõ, hai revision và trường hợp không có log. Đây là dữ liệu do nhóm tạo để phát triển rubric, chưa phải ground truth độc lập hoặc kết quả model.
 
-Ví dụ RC01 kỳ vọng supported cho lời giải thích đủ R1--R3; RC02 kỳ vọng partial khi chỉ có R1; RC03 kỳ vọng insufficient cho tự khai; RC05 kỳ vọng conflicting khi code/log cùng revision trái nhau; RC12 vẫn supported cho task giải thích dù không có log. Các kỳ vọng cần được người rà soát kiểm tra và có thể sửa. Phương pháp kiểm thử hành vi theo tình huống tham khảo CheckList; không suy chất lượng mô hình từ việc vừa thiết kế vừa tự xác nhận các ví dụ~\cite{checklist2020}.
+Ví dụ RC01 kỳ vọng supported cho lời giải thích đủ R1--R3; RC02 kỳ vọng partial khi chỉ có R1; RC03 kỳ vọng insufficient cho tự khai; RC05 kỳ vọng conflicting khi code/log cùng revision trái nhau; RC12 vẫn supported cho task giải thích dù không có log. Các kỳ vọng cần được người rà soát kiểm tra và có thể sửa. Phương pháp kiểm thử hành vi theo tình huống tham khảo CheckList; không suy chất lượng mô hình từ việc vừa thiết kế vừa tự xác nhận các ví dụ~\citep{checklist2020}.
 
-Quy trình rà soát dự kiến ghi đoạn liên quan, điều kiện được hỗ trợ/thiếu/mâu thuẫn, version/context, giới hạn và cách đọc thay thế; ghi nhận bất đồng thay vì ép đồng thuận. Reviewer chưa được phân công. Bộ hiệu chỉnh cần tách khỏi bộ đánh giá held-out và tránh trùng gần; quy mô, ngưỡng chất lượng và phép đo sẽ được chốt cùng NFR/giao thức đánh giá. Chưa có annotation độc lập, test run hoặc kết quả thực nghiệm được báo cáo.
+Quy trình rà soát dự kiến ghi đoạn liên quan, điều kiện được hỗ trợ/thiếu/mâu thuẫn, version/context, giới hạn và cách đọc thay thế; ghi nhận bất đồng thay vì ép đồng thuận. Reviewer chưa được phân công. Bộ hiệu chỉnh cần tách khỏi bộ đánh giá held-out và tránh trùng gần; ngưỡng chất lượng áp dụng theo NFR09, quy mô và giao thức lấy mẫu được ghi khi chuẩn bị bộ đánh giá. Chưa có annotation độc lập, test run hoặc kết quả thực nghiệm được báo cáo.
 
 \subsection{Kiểm thử chức năng, tích hợp và luồng đầu-cuối}
+Luồng đầu-cuối đầu tiên dùng AI giả lập để đi từ minh chứng và nhận định đến bước kế hoạch. Các ca tích hợp kiểm tra khởi động lại giữa job giữ nguyên mã và có tối đa một kết quả cuối. Khi minh chứng có phiên bản mới, kết quả cũ chỉ xuất hiện trong lịch sử nếu còn quyền truy cập. Ca lỗi provider kiểm tra dữ liệu đã lưu còn nguyên, người dùng có đường thử lại hoặc lập kế hoạch thủ công, và lỗi được hiển thị riêng với kết quả hợp lệ \emph{chưa đủ căn cứ}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[box/.style={draw,rounded corners=2pt,align=center,text width=36mm,minimum height=13mm,font=\small},flow/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (fixture) {Fixture tổng hợp\\Đầu vào và kỳ vọng};
+\node[box,right=7mm of fixture] (layers) {Kiểm thử từng lớp\\Đơn vị, API, job và DB};
+\node[box,right=7mm of layers] (e2e) {Kiểm thử đầu-cuối\\Thao tác trên UI};
+\draw[flow] (fixture) -- (layers);
+\draw[flow] (layers) -- (e2e);
+\end{tikzpicture}
+\caption{Dùng cùng kịch bản để kiểm tra hợp đồng và hành vi đầu-cuối}
+\end{figure}
+Spring Boot cung cấp cơ chế kiểm thử theo lát cắt và nạp toàn bộ ngữ cảnh ứng dụng. Playwright cung cấp assertion chờ trạng thái giao diện, phù hợp với luồng nhận định cập nhật bất đồng bộ~\citep{spring-testing,playwright-assertions}. Đây là công cụ dự kiến cho kế hoạch kiểm thử.
 \subsection{Dữ liệu và giao thức đánh giá AI}
-% Nguồn/cho phép, đơn vị dữ liệu, gán nhãn/bất đồng, tuning/held-out, metric/mẫu số và giới hạn.
+Các ứng viên dùng cùng bộ ca và rubric. Bộ chấm được tách khỏi dữ liệu dùng để chỉnh prompt. Kết quả cần ghi cấu hình model, mẫu số, lỗi về căn cứ và tính hợp lệ của đầu ra trước khi so sánh độ trễ và chi phí. Nhóm chỉ chốt model chính và dự phòng sau khi có số liệu.
 \subsection{Thử nghiệm chất lượng và hiệu quả kỹ thuật}
 \begin{itemize}
-\item \textbf{Chất lượng đối sánh:} so sánh đưa toàn bộ rubric demo với chọn trước nhóm tiêu chí liên quan, dùng cùng đầu vào đã gán nhãn và cùng cấu hình mô hình. Dùng rubric đầy đủ làm phương án dự phòng khi không tìm được tiêu chí phù hợp để chọn trước. Ghi nhận lần chuyển phương án. Đo precision/recall, tiêu chí bị bỏ sót, tính hợp lệ của đoạn dẫn, lỗi khi chưa đủ căn cứ, độ trễ và token.
+\item \textbf{Chất lượng đối sánh:} so sánh đưa toàn bộ rubric tham chiếu với chọn trước nhóm tiêu chí liên quan, dùng cùng đầu vào đã gán nhãn và cùng cấu hình mô hình. Dùng rubric đầy đủ làm phương án dự phòng khi không tìm được tiêu chí phù hợp để chọn trước. Ghi nhận lần chuyển phương án. Đo precision/recall, tiêu chí bị bỏ sót, tính hợp lệ của đoạn dẫn, lỗi khi chưa đủ căn cứ, độ trễ và token.
 \item \textbf{Hiệu quả tái sử dụng:} với cùng chiến lược tạo ngữ cảnh, so sánh tính lại với dùng đầu vào đã chuẩn bị. Kiểm tra hai đường cho cùng dữ liệu đầu vào; đo riêng thời gian chuẩn bị, thời gian gọi mô hình và token nếu có. Kiểm tra đổi phiên bản, xóa và truy cập khác chủ sở hữu.
 \item \textbf{Khả năng xử lý lỗi:} giả lập timeout, cấu trúc sai, mã tiêu chí lạ, đoạn dẫn sai, mô hình từ chối và kết quả trả muộn; kiểm tra dữ liệu nhập còn nguyên và phiên bản hiện hành không bị ghi đè.
 \end{itemize}
-Đây là thiết kế và kế hoạch thử nghiệm, chưa có kết quả đo. Chưa chọn nhà cung cấp, runtime hoặc mô hình triển khai; chỉ tách worker hoặc service riêng khi có bằng chứng về nhu cầu.
+Các phép thử trên là kế hoạch. Nhà cung cấp inference và cấu hình model cuối được ghi sau khi đánh giá ứng viên. Các số đo sẽ kèm cấu hình thực thi và điều kiện tải.
 \subsection{Đánh giá khả dụng và giá trị sử dụng}
-% Tách preference/usefulness khỏi thay đổi minh chứng và năng lực thật; chưa có người tham gia/kết quả.
-\subsection{Kết quả, phân tích lỗi và giới hạn}
-% Chỉ bổ sung khi đã đo, kèm điều kiện, mẫu số và trường hợp thất bại.
+Người dùng lần đầu nhận tình huống và mục tiêu, rồi tự tìm đường trên giao diện. Phép thử ghi thao tác đầu tiên, điểm hiểu sai nhãn và lúc cần trợ giúp. Kết quả được đối chiếu với ngưỡng NFR05. Phản hồi hữu ích, hoàn thành hành động và thay đổi mức hỗ trợ của minh chứng được ghi riêng.
+\subsection{Cách ghi nhận kết quả và giới hạn}
+Chương này trình bày phương pháp và kết quả kỳ vọng. Khi thực thi, mỗi ca ghi mã bản build, môi trường, dữ liệu, kết quả quan sát và bằng chứng. Một thao tác trình diễn thành công chỉ xác nhận kịch bản đã chạy. Chất lượng mô hình, khả dụng, hiệu năng và phục hồi được đánh giá riêng theo các giao thức tương ứng.
 
 \clearpage
 \section{Triển khai và vận hành}
 \label{sec:deployment}
-Nội dung sẽ được hoàn thiện theo kiến trúc và công nghệ được chọn. Kế hoạch cấu hình hoặc triển khai không được trình bày như một môi trường đã vận hành.
+Môi trường trình diễn được thiết kế để chạy theo yêu cầu. Trạng thái triển khai thực tế và kết quả diễn tập được cập nhật khi có bằng chứng.
 \subsection{Môi trường và sơ đồ triển khai}
+Render Free phục vụ SPA và \texttt{/api} cùng origin. Tiến trình Spring Boot kết nối Neon Free để lưu dữ liệu nghiệp vụ và hàng đợi. Render có thể dừng dịch vụ khi không có lưu lượng vào. Neon Free có cơ chế tạm ngưng compute khi không sử dụng~\citep{rp15-render,rp15-neon}. Nút khởi động chỉ báo sẵn sàng khi backend và DB đều phản hồi kiểm tra. Trong lúc ứng dụng ngủ, job và nhắc lịch không chạy. Khi hoạt động trở lại, bộ xử lý khôi phục job theo lease và thời hạn, bỏ qua nhắc đã hết hạn. Kiểm thử thời gian bàn giao email tại W1 được thực hiện khi hệ thống hoạt động. Nhắc đến hạn lúc ứng dụng ngủ được ghi riêng như giới hạn của cấu hình trình diễn.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners=2pt,align=center,text width=35mm,minimum height=13mm,font=\small},
+  flow/.style={-{Stealth[length=2mm]},thick},
+  edgeLabel/.style={font=\footnotesize,fill=white,inner sep=2pt}]
+  \node[box] (browser) at (-5,2.3) {Thiết bị người dùng\\Trình duyệt};
+  \node[box,text width=43mm] (render) at (0,2.3) {Render Free\\SPA, API và bộ xử lý nền};
+  \node[box] (external) at (5,2.3) {Dịch vụ bên ngoài\\Model và email};
+  \node[box] (neon) at (0,0) {Neon Free\\PostgreSQL và bảng job};
+  \node[box] (backup) at (-5,-2.3) {GitHub Actions\\Sao lưu độc lập};
+  \node[box] (artifact) at (0,-2.3) {Repo riêng tư\\Artifact mã hóa};
+  \node[box] (restore) at (5,-2.3) {Môi trường cách ly\\Restore và áp dấu xóa};
+  \draw[flow] (browser) -- node[edgeLabel] {HTTPS} (render);
+  \draw[flow] (render) -- node[edgeLabel] {HTTPS} (external);
+  \draw[flow] (render) -- node[edgeLabel] {TLS} (neon);
+  \draw[flow] (neon) -| node[edgeLabel,near end] {Dữ liệu sao lưu} (backup);
+  \draw[flow] (backup) -- node[edgeLabel] {Tải bản sao} (artifact);
+  \draw[flow] (artifact) -- node[edgeLabel] {Khi diễn tập} (restore);
+\end{tikzpicture}
+\caption{Sơ đồ triển khai đơn sắc cho môi trường chạy theo yêu cầu}
+\label{fig:eterate-deployment}
+\end{figure}
+Hình~\ref{fig:eterate-deployment} ánh xạ các thành phần của Hình~\ref{fig:eterate-architecture} vào môi trường đã chọn. Dev chạy với adapter giả lập và dữ liệu tổng hợp. Môi trường trình diễn chỉ kết nối provider thật khi đã xác nhận cấu hình. Diễn tập restore dùng môi trường cách ly, kiểm tra dấu xóa và quyền trước khi mở ứng dụng~\citep{rp15-pgdump,aws-recovery-objectives}.
 \subsection{Cấu hình, bí mật và bảo vệ dữ liệu}
+Môi trường phát triển mặc định dùng AI giả lập. Thông tin bí mật chỉ cấp cho backend. Log liên kết theo mã job và mã tương quan, ghi metadata như trạng thái, lượt thử và thời lượng. Prompt và nội dung minh chứng nằm ngoài log vận hành.
 \subsection{Quy trình build, triển khai và kiểm tra}
+Trước tiên ghép UI, API, DB và bộ xử lý thành một luồng đầu-cuối với AI giả lập. Sau đó mới kết nối LLM thật và thử với dữ liệu tổng hợp. Kiểm tra sau triển khai bao gồm readiness và một luồng tổng hợp qua API. Rollback bản ứng dụng được đánh giá cùng tính tương thích của schema hiện tại. Migration và phục hồi DB có quy trình riêng.
 \subsection{Quan sát, xử lý lỗi và khôi phục}
+Thiết kế sao lưu dùng GitHub Actions chạy độc lập, tạo bản \texttt{pg\_dump}, mã hóa trước khi tải lên artifact của repo riêng tư và lưu tối đa bảy ngày. Khóa giải mã được lưu riêng. PostgreSQL hỗ trợ tạo bản dump nhất quán trong khi DB đang được sử dụng. GitHub Actions cho phép cấu hình thời hạn lưu artifact~\citep{rp15-pgdump,rp15-artifact}. Khi phục hồi, nhóm nạp bản sao trong môi trường cách ly, áp lại yêu cầu xóa trước khi mở ứng dụng, rồi kiểm tra quyền và độ mới của dữ liệu. Mục tiêu RPO 24 giờ và RTO 4 giờ sẽ được kiểm chứng bằng diễn tập có ghi thời gian, lượng dữ liệu mất và tình trạng bản sao.
 \subsection{Hướng dẫn thực thi và tái hiện}
 \label{sec:execution}
-% Lệnh, phiên bản, output kỳ vọng và tài sản demo chỉ ghi khi đã kiểm chứng.
+Bản hiện thực cần ghi phiên bản mã nguồn, cấu hình môi trường, thứ tự migration và bộ dữ liệu tổng hợp. Quy trình tái hiện kiểm tra backend và cơ sở dữ liệu sẵn sàng, tạo một lượt nhận định, xem trạng thái theo mã và lưu bước từ đúng căn cứ. Lệnh chạy và đầu ra quan sát được bổ sung khi có bản build.
 
 \clearpage
 \section{Kết luận và hướng phát triển}
 \label{sec:conclusion}
 \subsection{Đối chiếu mục tiêu với kết quả}
-% RP16: viết sau khi có kết quả thật; không suy từ bản thiết kế ra hiệu quả.
+Hồ sơ hiện mô tả từ yêu cầu, mô hình tương tác và dữ liệu đến giao diện và cách tích hợp. Thiết kế cho phép truy từ một nhận định về phiên bản minh chứng và tiêu chí, rồi giữ liên kết đó khi người dùng chọn bước tiếp theo. Phạm vi chạy được của lát cắt trình diễn được ghi tại Mục~\ref{sec:implementation}.
 \subsection{Đóng góp và hạn chế}
+Đóng góp của giai đoạn thiết kế là mô hình phát triển kỹ năng thông qua minh chứng có phiên bản, nhận định có giới hạn và kế hoạch do người dùng chủ động lưu. Phạm vi thực nghiệm về chất lượng đầu ra, khả năng tự tìm đường và khả năng phục hồi còn phụ thuộc vào các phép kiểm chứng đã lập kế hoạch.
 \subsection{Hướng phát triển}
-
-\section*{Lời cảm ơn}
-\addcontentsline{toc}{section}{Lời cảm ơn}
-% Chỉ ghi nhận hỗ trợ thực tế.
+\begin{longtable}{@{}p{.18\linewidth}p{.25\linewidth}p{.50\linewidth}@{}}
+\caption{Kế hoạch bốn sprint và đầu ra của từng mốc}\label{tab:eterate-next-phase}\\
+\toprule
+Sprint & Phụ trách & Công việc và đầu ra\\
+\midrule\endfirsthead
+\toprule Sprint & Phụ trách & Công việc và đầu ra\\\midrule\endhead
+1 · 15/11--28/11/2026 & Khánh và Nam & Làm rõ bài toán, đối tượng và hành trình chính. Đầu ra theo kế hoạch là bối cảnh, phạm vi và kịch bản phát triển kỹ năng.\\
+2 · 29/11--12/12/2026 & Khánh: hành trình và UI; Nam: quy tắc và dữ liệu & Cụ thể hóa FR/NFR, use case, rubric và trạng thái. Cùng rà điều kiện chấp nhận và lập bộ tình huống tổng hợp.\\
+3 · 13/12--26/12/2026 & Khánh: Figma và frontend; Nam: kiến trúc, DB và API & Hoàn thiện hồ sơ thiết kế, hợp đồng và kế hoạch kiểm chứng. Sau khi khóa thiết kế, bắt đầu ghép lát cắt minh chứng đến nhận định giả lập.\\
+4 · 27/12/2026--09/01/2027 & Khánh: frontend; Nam: backend; cùng kiểm tra tích hợp & Ghép mục tiêu, minh chứng, nhận định và lưu bước. Kiểm tra quyền, xung đột phiên bản, restart và lỗi provider bằng dữ liệu tổng hợp. Đầu ra dự kiến là lát cắt có thể chạy lại và hồ sơ ca đã chạy.\\
+\bottomrule
+\end{longtable}
+Nhóm dùng ngày 15/11/2026 làm mốc quy hoạch. Mỗi thành viên chủ trì phần chuyên môn của mình. Hai thành viên cùng chốt giao tiếp, chia sẻ fixture, review thay đổi của nhau và tích hợp lát cắt MVP. Các phần triển khai và kiểm thử trong lịch là đầu ra dự kiến.
 
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{Tài liệu tham khảo}
 \begin{thebibliography}{99}
-\bibitem{feast-inference}
-Feast. \textit{Feature Serving and Model Inference}. \url{https://docs.feast.dev/master/getting-started/architecture/model-inference}. Truy cập 07/11/2026.
-
-\bibitem{panadero2017}
-E. Panadero. \emph{A Review of Self-regulated Learning: Six Models and Four Directions for Research}. Frontiers in Psychology, 8:422, 2017. \url{https://doi.org/10.3389/fpsyg.2017.00422}.
-
-\bibitem{harkin2016}
-B. Harkin et al. \emph{Does Monitoring Goal Progress Promote Goal Attainment? A Meta-Analysis of the Experimental Evidence}. Psychological Bulletin, 142(2), 198--229, 2016. \url{https://doi.org/10.1037/bul0000025}.
-
-\bibitem{gollwitzer1999}
-P. M. Gollwitzer. \emph{Implementation Intentions: Strong Effects of Simple Plans}. American Psychologist, 54(7), 493--503, 1999. \url{https://doi.org/10.1037/0003-066X.54.7.493}.
-
-\bibitem{openai-projects}
-OpenAI. \emph{Projects in ChatGPT}. Tài liệu sản phẩm, truy cập 09/12/2026. \url{https://help.openai.com/en/articles/10169521-projects-in-chatgpt}.
-
-\bibitem{openai-dot}
-OpenAI. \emph{Getting started with your dot}. Tài liệu sản phẩm, truy cập 09/12/2026. \url{https://help.openai.com/en/articles/20001530-getting-started-with-your-dot}.
-
-
-\bibitem{duolingo-streak-design}
-Duolingo. \emph{Improving the streak}. Mô tả thiết kế/thử nghiệm của đội sản phẩm; truy cập 06/12/2026. \url{https://blog.duolingo.com/improving-the-streak/}.
-
-\bibitem{duolingo-streak-flexibility}
-Duolingo. \emph{The Duolingo Streak Uses Habit Research to Keep You Motivated}. Mục But, we all need a little flexibility; truy cập 06/12/2026. \url{https://blog.duolingo.com/how-duolingo-streak-builds-habit/}.
-
-\bibitem{yancey2020}
-K. P. Yancey and B. Settles. \emph{A Sleeping, Recovering Bandit Algorithm for Optimizing Recurring Notifications}. Proceedings of KDD, 2020. \url{https://doi.org/10.1145/3394486.3403351}.
-
-
-\bibitem{roadmap-ai}
-roadmap.sh. \emph{Roadmap AI}. Tài liệu sản phẩm, truy cập 09/12/2026. \url{https://roadmap.sh/ai}.
-
-\bibitem{roadmap-projects}
-roadmap.sh. \emph{Project Ideas}. Truy cập 09/12/2026. \url{https://roadmap.sh/projects}.
-
-\bibitem{exercism-automated}
-Exercism. \emph{Automated Feedback}. Tài liệu sản phẩm, truy cập 09/12/2026. \url{https://exercism.org/docs/using/feedback/automated}.
-
-\bibitem{exercism-mentoring}
-Exercism. \emph{Guide to being mentored}. Tài liệu sản phẩm, truy cập 09/12/2026. \url{https://exercism.org/docs/using/feedback/guide-to-being-mentored}.
-
-\bibitem{checklist2020}
-M. T. Ribeiro, T. Wu, C. Guestrin and S. Singh. \emph{Beyond Accuracy: Behavioral Testing of NLP Models with CheckList}. Proceedings of ACL, pp.4902--4912, 2020. \url{https://doi.org/10.18653/v1/2020.acl-main.442}.
-
-
-\bibitem{eclipse-uml-actor}
-Eclipse Foundation. \emph{UML2 Actor, version 5.5.0 documentation}. Truy cập 09/12/2026. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Actor.html}.
-
-\bibitem{owasp-authorization}
-OWASP. \emph{Authorization Cheat Sheet}. Least privilege, deny by default and per-request authorization; truy cập 09/12/2026. \url{https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html}.
-
-\bibitem{w3c-prov-o}
-W3C. \emph{PROV-O: The PROV Ontology}. Recommendation, 30 April 2013, mục 3.1. \url{https://www.w3.org/TR/prov-o/}.
-
-
-\bibitem{nasa-requirements}
-NASA. \emph{Systems Engineering Handbook, Appendix C: How to Write a Good Requirement}. Mục C.2--C.4, truy cập 10/12/2026. \url{https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/}.
-
-\bibitem{swebok-v4}
-IEEE Computer Society. \emph{Guide to the Software Engineering Body of Knowledge}, bản PDF v4.0a, Introduction và overview knowledge areas. Truy cập 12/12/2026. \url{https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf}.
-
-\bibitem{google-review}
-Google Engineering Practices. \emph{What to look for in a code review}, mục Design, Functionality, Complexity và Tests. Truy cập 12/12/2026. \url{https://google.github.io/eng-practices/review/reviewer/looking-for.html}.
-
-\bibitem{pytest-parametrize}
-pytest. \emph{How to parametrize fixtures and test functions}, ví dụ input/expected outcome. Truy cập 12/12/2026. \url{https://docs.pytest.org/en/stable/how-to/parametrize.html}.
-
-\bibitem{postgres-isolation}
-PostgreSQL. \emph{PostgreSQL 19 Documentation, 13.2 Transaction Isolation}. Truy cập 12/12/2026. \url{https://www.postgresql.org/docs/19/transaction-iso.html}.
-
-\bibitem{mit-version-control}
-MIT Missing Semester. \emph{Version Control}, course 2026, phần mở đầu về snapshot/history và cộng tác. Truy cập 12/12/2026. \url{https://missing.csail.mit.edu/2026/version-control/}.
-
-\bibitem{otel-traces}
-OpenTelemetry. \emph{Traces}, giới thiệu đường đi của request trong ứng dụng. Truy cập 12/12/2026. \url{https://opentelemetry.io/docs/concepts/signals/traces/}.
-
-\bibitem{sre-objectives}
-C. Jones, J. Wilkes and N. Murphy. \emph{Service Level Objectives}, Google SRE, chapter 4. Indicators, Aggregation và Standardize Indicators. Truy cập 12/12/2026. \url{https://sre.google/sre-book/service-level-objectives/}.
-
-\bibitem{owasp-logging}
-OWASP. \emph{Logging Cheat Sheet}, mục Data to exclude. Truy cập 12/12/2026. \url{https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html}.
-
-\bibitem{owasp-prompt-injection}
-OWASP GenAI Security Project. \emph{LLM01:2025 Prompt Injection}, direct/indirect injection. Truy cập 12/12/2026. \url{https://genai.owasp.org/llmrisk/llm01-prompt-injection/}.
-
-\bibitem{aws-retry}
-M. Brooker. \emph{Timeouts, retries, and backoff with jitter}, AWS Builders Library / Builder Center, 2019. Truy cập 12/12/2026. \url{https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter}.
-
-\bibitem{wcag-keyboard}
-W3C WAI. \emph{Understanding WCAG 2.2, SC 2.1.1: Keyboard}. Truy cập 12/12/2026. \url{https://www.w3.org/WAI/WCAG22/Understanding/keyboard}.
-
-\bibitem{wcag-color}
-W3C WAI. \emph{Understanding WCAG 2.2, SC 1.4.1: Use of Color}. Truy cập 12/12/2026. \url{https://www.w3.org/WAI/WCAG22/Understanding/use-of-color}.
-
-\bibitem{wcag-reflow}
-W3C WAI. \emph{Understanding WCAG 2.2, SC 1.4.10: Reflow}. Truy cập 12/12/2026. \url{https://www.w3.org/WAI/WCAG22/Understanding/reflow}.
-
-\bibitem{usability-metrics}
-J. Nielsen. \emph{Usability Metrics}, Nielsen Norman Group, 2001, mục How to Measure. Truy cập 12/12/2026. \url{https://www.nngroup.com/articles/usability-metrics/}.
-
-\bibitem{aws-recovery-objectives}
-AWS Well-Architected. \emph{Reliability Pillar, REL13-BP01: Define recovery objectives for downtime and data loss}. Truy cập 12/12/2026. \url{https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html}.
-
-\bibitem{nist-genai-profile}
+\bibitem[Autio et al.(2024)]{nist-genai-profile}
 C. Autio et al. \emph{Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile}, NIST AI 600-1, 2024; mục 2.2, MEASURE 2.3/2.5 và A.1.4. Truy cập 12/12/2026. \url{https://doi.org/10.6028/NIST.AI.600-1}.
 
-\bibitem{eclipse-usecase}
-Eclipse Foundation. \emph{UML2 UseCase, version 5.5.0 documentation}, giới thiệu UseCase và subject/relations. Truy cập 12/12/2026. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/UseCase.html}.
+\bibitem[AWS(n.d.)]{aws-recovery-objectives}
+AWS. (n.d.). \textit{Reliability Pillar, REL13-BP01: Define recovery objectives for downtime and data loss}. \url{https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_planning_for_recovery_objective_defined_recovery.html}
 
-\bibitem{vp-usecase}
-Visual Paradigm. \emph{What is Use Case Diagram?}, phần giới thiệu, actor/boundary và Use Case Relationships. Truy cập 12/12/2026. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-use-case-diagram/}.
+\bibitem[Brooker(2019)]{aws-retry}
+Brooker. (2019). \textit{Timeouts, retries, and backoff with jitter}. \url{https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter}
 
+\bibitem[Duolingo(n.d.-a)]{duolingo-streak-design}
+Duolingo. (n.d.-a). \textit{Improving the streak}. \url{https://blog.duolingo.com/improving-the-streak/}
 
-% RP08: notation sources; they do not validate project-specific business policies.
-\bibitem{eclipse-uml-activity}
-Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Activity}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Activity.html}. Truy cập ngày 13/12/2026.
+\bibitem[Duolingo(n.d.-b)]{duolingo-streak-flexibility}
+Duolingo. (n.d.-b). \textit{The Duolingo Streak Uses Habit Research to Keep You Motivated}. \url{https://blog.duolingo.com/how-duolingo-streak-builds-habit/}
 
-\bibitem{eclipse-uml-interaction}
-Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Interaction}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Interaction.html}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-a)]{eclipse-uml-activity}
+Eclipse Foundation. (n.d.-a). \textit{Eclipse UML2 5.5.0: Activity}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Activity.html}
 
-\bibitem{eclipse-uml-transition}
-Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Transition}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Transition.html}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-b)]{eclipse-uml-actor}
+Eclipse Foundation. (n.d.-b). \textit{UML2 Actor, version 5.5.0 documentation}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Actor.html}
 
-\bibitem{eclipse-uml-association}
-Eclipse Foundation, \textit{Eclipse UML2 5.5.0: Association}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Association.html}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-c)]{eclipse-uml-association}
+Eclipse Foundation. (n.d.-c). \textit{Eclipse UML2 5.5.0: Association}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Association.html}
 
-\bibitem{vp-activity}
-Visual Paradigm, \textit{What is an activity diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-activity-diagram/}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-d)]{eclipse-uml-partition}
+Eclipse Foundation. (n.d.-d). \textit{Eclipse UML2 5.5.0: ActivityPartition}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/ActivityPartition.html}
 
-\bibitem{vp-sequence}
-Visual Paradigm, \textit{What is a sequence diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-sequence-diagram/}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-e)]{eclipse-uml-interaction}
+Eclipse Foundation. (n.d.-e). \textit{Eclipse UML2 5.5.0: Interaction}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Interaction.html}
 
-\bibitem{vp-state}
-Visual Paradigm, \textit{What is a state-machine diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-state-machine-diagram/}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-f)]{eclipse-uml-transition}
+Eclipse Foundation. (n.d.-f). \textit{Eclipse UML2 5.5.0: Transition}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/Transition.html}
 
-\bibitem{vp-class}
-Visual Paradigm, \textit{What is a class diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-class-diagram/}. Truy cập ngày 13/12/2026.
+\bibitem[Eclipse Foundation(n.d.-g)]{eclipse-usecase}
+Eclipse Foundation. (n.d.-g). \textit{UML2 UseCase, version 5.5.0 documentation}. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/UseCase.html}
 
-\bibitem{eclipse-uml-partition}
-Eclipse Foundation, \textit{Eclipse UML2 5.5.0: ActivityPartition}, class description, Node/Represents/Edge. \url{https://download.eclipse.org/modeling/mdt/uml2/javadoc/5.5.0/org/eclipse/uml2/uml/ActivityPartition.html}. Truy cập ngày 13/12/2026.
+\bibitem[Exercism(n.d.-a)]{exercism-automated}
+Exercism. (n.d.-a). \textit{Automated Feedback}. \url{https://exercism.org/docs/using/feedback/automated}
 
-\bibitem{rp09-add}
-R. Wojcik và cộng sự, \textit{Attribute-Driven Design (ADD), Version 2.0}. CMU/SEI-2006-TR-023, 2006. \url{https://doi.org/10.1184/R1/6572066.v1}.
-\bibitem{rp09-wqw}
-Microsoft, \textit{Web-Queue-Worker architecture style}. \url{https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker}.
-\bibitem{rp09-ms}
-Microsoft, \textit{Microservices architecture style}. \url{https://learn.microsoft.com/azure/architecture/guide/architecture-styles/microservices}.
-\bibitem{rp09-async}
-Microsoft, \textit{Asynchronous Request-Reply pattern}. \url{https://learn.microsoft.com/en-gb/azure/architecture/patterns/asynchronous-request-reply}.
-\bibitem{rp09-rag}
+\bibitem[Exercism(n.d.-b)]{exercism-mentoring}
+Exercism. (n.d.-b). \textit{Guide to being mentored}. \url{https://exercism.org/docs/using/feedback/guide-to-being-mentored}
+
+\bibitem[Feast(n.d.)]{feast-inference}
+Feast. (n.d.). \textit{Feature Serving and Model Inference}. \url{https://docs.feast.dev/master/getting-started/architecture/model-inference}
+
+\bibitem[Fielding et al.(2022)]{rp10-http}
+Fielding et al.. (2022). \textit{HTTP Semantics}. \url{https://www.rfc-editor.org/rfc/rfc9110.html}
+
+\bibitem[GitHub(n.d.)]{rp15-artifact}
+GitHub. (n.d.). \textit{Managing GitHub Actions Settings for a Repository}. \url{https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository}
+
+\bibitem[Gollwitzer(1999)]{gollwitzer1999}
+P. M. Gollwitzer. \emph{Implementation Intentions: Strong Effects of Simple Plans}. American Psychologist, 54(7), 493--503, 1999. \url{https://doi.org/10.1037/0003-066X.54.7.493}.
+
+\bibitem[Google Engineering Practices(n.d.)]{google-review}
+Google Engineering Practices. (n.d.). \textit{What to look for in a code review}. \url{https://google.github.io/eng-practices/review/reviewer/looking-for.html}
+
+\bibitem[Harkin et al.(2016)]{harkin2016}
+B. Harkin et al. \emph{Does Monitoring Goal Progress Promote Goal Attainment? A Meta-Analysis of the Experimental Evidence}. Psychological Bulletin, 142(2), 198--229, 2016. \url{https://doi.org/10.1037/bul0000025}.
+
+\bibitem[IEEE Computer Society(n.d.)]{swebok-v4}
+IEEE Computer Society. (n.d.). \textit{Guide to the Software Engineering Body of Knowledge}. \url{https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf}
+
+\bibitem[Jones et al.(2016)]{sre-objectives}
+Jones et al.. (2016). \textit{Service Level Objectives}. \url{https://sre.google/sre-book/service-level-objectives/}
+
+\bibitem[JSON Schema(2020)]{rp11-schema}
+JSON Schema. (2020). \textit{A Vocabulary for Structural Validation of JSON}. \url{https://json-schema.org/draft/2020-12/json-schema-validation}
+
+\bibitem[Lewis et al.(2020)]{rp09-rag}
 P. Lewis và cộng sự, \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}. NeurIPS, 2020. \url{https://arxiv.org/abs/2005.11401}.
-\bibitem{rp10-http}
-IETF, \textit{HTTP Semantics}, RFC 9110, 2022. \url{https://www.rfc-editor.org/rfc/rfc9110.html}.
-\bibitem{rp10-problem}
-IETF, \textit{Problem Details for HTTP APIs}, RFC 9457, 2023. \url{https://www.rfc-editor.org/rfc/rfc9457.html}.
-\bibitem{rp10-trace}
-W3C, \textit{Trace Context}, 2021. \url{https://www.w3.org/TR/trace-context/}.
-\bibitem{rp11-schema}
-JSON Schema, \textit{A Vocabulary for Structural Validation of JSON}, draft 2020-12. \url{https://json-schema.org/draft/2020-12/json-schema-validation}.
+
+\bibitem[Microsoft(n.d.-a)]{rp09-async}
+Microsoft. (n.d.-a). \textit{Asynchronous Request-Reply pattern}. \url{https://learn.microsoft.com/en-gb/azure/architecture/patterns/asynchronous-request-reply}
+
+\bibitem[Microsoft(n.d.-b)]{rp09-ms}
+Microsoft. (n.d.-b). \textit{Microservices architecture style}. \url{https://learn.microsoft.com/azure/architecture/guide/architecture-styles/microservices}
+
+\bibitem[Microsoft(n.d.-c)]{rp09-wqw}
+Microsoft. (n.d.-c). \textit{Web-Queue-Worker architecture style}. \url{https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker}
+
+\bibitem[MIT Missing Semester(2026)]{mit-version-control}
+MIT Missing Semester. (2026). \textit{Version Control}. \url{https://missing.csail.mit.edu/2026/version-control/}
+
+\bibitem[NASA(n.d.)]{nasa-requirements}
+NASA. (n.d.). \textit{Systems Engineering Handbook, Appendix C: How to Write a Good Requirement}. \url{https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/}
+
+\bibitem[Neon(n.d.)]{rp15-neon}
+Neon. (n.d.). \textit{Neon Plans}. \url{https://neon.com/docs/introduction/plans}
+
+\bibitem[Nielsen(2001)]{usability-metrics}
+Nielsen. (2001). \textit{Usability Metrics}. \url{https://www.nngroup.com/articles/usability-metrics/}
+
+\bibitem[Nielsen(n.d.)]{rp12-nng}
+Nielsen. (n.d.). \textit{10 Usability Heuristics for User Interface Design}. \url{https://www.nngroup.com/articles/ten-usability-heuristics/}
+
+\bibitem[Nottingham et al.(2023)]{rp10-problem}
+Nottingham et al.. (2023). \textit{Problem Details for HTTP APIs}. \url{https://www.rfc-editor.org/rfc/rfc9457.html}
+
+\bibitem[OpenAI(n.d.-a)]{openai-dot}
+OpenAI. (n.d.-a). \textit{Getting started with your dot}. \url{https://help.openai.com/en/articles/20001530-getting-started-with-your-dot}
+
+\bibitem[OpenAI(n.d.-b)]{openai-projects}
+OpenAI. (n.d.-b). \textit{Projects in ChatGPT}. \url{https://help.openai.com/en/articles/10169521-projects-in-chatgpt}
+
+\bibitem[OpenAPI Generator(n.d.)]{rp13-openapi}
+OpenAPI Generator. (n.d.). \textit{Documentation for the typescript-fetch Generator}. \url{https://openapi-generator.tech/docs/generators/typescript-fetch/}
+
+\bibitem[OpenAPI Initiative(2021)]{openapi-spec}
+OpenAPI Initiative. (2021). \textit{OpenAPI specification (Version 3.1.0)}. \url{https://spec.openapis.org/oas/v3.1.0.html}
+
+\bibitem[OpenTelemetry(n.d.)]{otel-traces}
+OpenTelemetry. (n.d.). \textit{Traces}. \url{https://opentelemetry.io/docs/concepts/signals/traces/}
+
+\bibitem[OWASP(n.d.-a)]{owasp-authorization}
+OWASP. (n.d.-a). \textit{Authorization Cheat Sheet}. \url{https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html}
+
+\bibitem[OWASP(n.d.-b)]{owasp-logging}
+OWASP. (n.d.-b). \textit{Logging Cheat Sheet}. \url{https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html}
+
+\bibitem[OWASP GenAI Security Project(2025)]{owasp-prompt-injection}
+OWASP GenAI Security Project. (2025). \textit{LLM01:2025 Prompt Injection}. \url{https://genai.owasp.org/llmrisk/llm01-prompt-injection/}
+
+\bibitem[Panadero(2017)]{panadero2017}
+E. Panadero. \emph{A Review of Self-regulated Learning: Six Models and Four Directions for Research}. Frontiers in Psychology, 8:422, 2017. \url{https://doi.org/10.3389/fpsyg.2017.00422}.
+
+\bibitem[Playwright(n.d.)]{playwright-assertions}
+Playwright. (n.d.). \textit{Assertions}. \url{https://playwright.dev/docs/test-assertions}
+
+\bibitem[PostgreSQL Global Development Group(n.d.-a)]{rp15-pgdump}
+PostgreSQL Global Development Group. (n.d.-a). \textit{PostgreSQL Documentation: pg\_dump}. \url{https://www.postgresql.org/docs/current/app-pgdump.html}
+
+\bibitem[PostgreSQL Global Development Group(n.d.-b)]{rp13-postgres-lock}
+PostgreSQL Global Development Group. (n.d.-b). \textit{PostgreSQL Documentation: SELECT, Locking Clause}. \url{https://www.postgresql.org/docs/current/sql-select.html}
+
+\bibitem[PostgreSQL Global Development Group(n.d.-c)]{postgres-isolation}
+PostgreSQL Global Development Group. (n.d.-c). \textit{PostgreSQL 19 Documentation, 13.2 Transaction Isolation}. \url{https://www.postgresql.org/docs/19/transaction-iso.html}
+
+\bibitem[pytest(n.d.)]{pytest-parametrize}
+pytest. (n.d.). \textit{How to parametrize fixtures and test functions}. \url{https://docs.pytest.org/en/stable/how-to/parametrize.html}
+
+\bibitem[React(n.d.)]{react-docs}
+React. (n.d.). \textit{Quick start}. \url{https://react.dev/learn}
+
+\bibitem[Render(n.d.)]{rp15-render}
+Render. (n.d.). \textit{Deploy for Free}. \url{https://render.com/docs/free}
+
+\bibitem[Ribeiro et al.(2020)]{checklist2020}
+M. T. Ribeiro, T. Wu, C. Guestrin and S. Singh. \emph{Beyond Accuracy: Behavioral Testing of NLP Models with CheckList}. Proceedings of ACL, pp.4902--4912, 2020. \url{https://doi.org/10.18653/v1/2020.acl-main.442}.
+
+\bibitem[roadmap.sh(n.d.-a)]{roadmap-projects}
+roadmap.sh. (n.d.-a). \textit{Project Ideas}. \url{https://roadmap.sh/projects}
+
+\bibitem[roadmap.sh(n.d.-b)]{roadmap-ai}
+roadmap.sh. (n.d.-b). \textit{Roadmap AI}. \url{https://roadmap.sh/ai}
+
+\bibitem[shadcn/ui(n.d.)]{shadcn-docs}
+shadcn/ui. (n.d.). \textit{Introduction}. \url{https://ui.shadcn.com/docs}
+
+\bibitem[Spring(n.d.-a)]{spring-boot-docs}
+Spring. (n.d.-a). \textit{Spring Boot reference documentation}. \url{https://docs.spring.io/spring-boot/index.html}
+
+\bibitem[Spring(n.d.-b)]{spring-petclinic}
+Spring. (n.d.-b). \textit{Spring PetClinic sample application} [Source code]. \url{https://github.com/spring-projects/spring-petclinic}
+
+\bibitem[Spring(n.d.-c)]{spring-testing}
+Spring. (n.d.-c). \textit{Testing Spring Boot applications}. \url{https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html}
+
+\bibitem[TanStack(n.d.)]{rp13-tanstack}
+TanStack. (n.d.). \textit{TanStack Start React Docs: SPA Mode}. \url{https://tanstack.com/start/latest/docs/framework/react/guide/spa-mode}
+
+\bibitem[Visual Paradigm(n.d.-a)]{vp-activity}
+Visual Paradigm. (n.d.-a). \textit{What is an activity diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-activity-diagram/}
+
+\bibitem[Visual Paradigm(n.d.-b)]{vp-class}
+Visual Paradigm. (n.d.-b). \textit{What is a class diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-class-diagram/}
+
+\bibitem[Visual Paradigm(n.d.-c)]{vp-sequence}
+Visual Paradigm. (n.d.-c). \textit{What is a sequence diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-sequence-diagram/}
+
+\bibitem[Visual Paradigm(n.d.-d)]{vp-state}
+Visual Paradigm. (n.d.-d). \textit{What is a state-machine diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-state-machine-diagram/}
+
+\bibitem[Visual Paradigm(n.d.-e)]{vp-usecase}
+Visual Paradigm. (n.d.-e). \textit{What is Use Case Diagram?}. \url{https://www.visual-paradigm.com/guide/uml-unified-modeling-language/what-is-use-case-diagram/}
+
+\bibitem[Vite(n.d.)]{vite-docs}
+Vite. (n.d.). \textit{Getting started}. \url{https://vite.dev/guide/}
+
+\bibitem[W3C(2013)]{w3c-prov-o}
+W3C. (2013). \textit{PROV-O: The PROV Ontology}. \url{https://www.w3.org/TR/prov-o/}
+
+\bibitem[W3C(2021)]{rp10-trace}
+W3C. (2021). \textit{Trace Context}. \url{https://www.w3.org/TR/trace-context/}
+
+\bibitem[W3C(2023)]{rp12-wcag}
+W3C. (2023). \textit{Web Content Accessibility Guidelines (WCAG) 2.2}. \url{https://www.w3.org/TR/WCAG22/#input-assistance}
+
+\bibitem[W3C WAI(n.d.-a)]{wcag-keyboard}
+W3C WAI. (n.d.-a). \textit{Understanding WCAG 2.2, SC 2.1.1: Keyboard}. \url{https://www.w3.org/WAI/WCAG22/Understanding/keyboard}
+
+\bibitem[W3C WAI(n.d.-b)]{wcag-reflow}
+W3C WAI. (n.d.-b). \textit{Understanding WCAG 2.2, SC 1.4.10: Reflow}. \url{https://www.w3.org/WAI/WCAG22/Understanding/reflow}
+
+\bibitem[W3C WAI(n.d.-c)]{wcag-color}
+W3C WAI. (n.d.-c). \textit{Understanding WCAG 2.2, SC 1.4.1: Use of Color}. \url{https://www.w3.org/WAI/WCAG22/Understanding/use-of-color}
+
+\bibitem[Wojcik et al.(2006)]{rp09-add}
+R. Wojcik và cộng sự, \textit{Attribute-Driven Design (ADD), Version 2.0}. CMU/SEI-2006-TR-023, 2006. \url{https://doi.org/10.1184/R1/6572066.v1}.
+
+\bibitem[Yancey and Settles(2020)]{yancey2020}
+K. P. Yancey and B. Settles. \emph{A Sleeping, Recovering Bandit Algorithm for Optimizing Recurring Notifications}. Proceedings of KDD, 2020. \url{https://doi.org/10.1145/3394486.3403351}.
+
 \end{thebibliography}
 
 % Phụ lục chỉ thêm khi thực sự hỗ trợ tra cứu hoặc kiểm chứng.

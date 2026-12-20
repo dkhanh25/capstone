@@ -119,8 +119,8 @@ for(const dir of ['docs/requirements/functional','docs/requirements/quality'])fo
  const p=dir+'/'+file;assert.equal(read(p),execFileSync('git',['show','HEAD:'+p],{cwd:root,encoding:'utf8'}).replaceAll('\r\n','\n'),p+' approved source changed');
 }
 const labels=[...tex.matchAll(/\\label\{([^}]+)\}/g)].map(x=>x[1]);assert.equal(new Set(labels).size,labels.length,'Duplicate LaTeX labels');
-const bib=[...tex.matchAll(/\\bibitem\{([^}]+)\}/g)].map(x=>x[1]);assert.equal(new Set(bib).size,bib.length);
-const cited=new Set([...tex.matchAll(/\\cite(?:\[[^\]]*\])?\{([^}]+)\}/g)].flatMap(x=>x[1].split(',')));
+const bib=[...tex.matchAll(/\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}/g)].map(x=>x[1]);assert.equal(new Set(bib).size,bib.length);
+const cited=new Set([...tex.matchAll(/\\cite(?:p|t|alp)?(?:\[[^\]]*\])?\{([^}]+)\}/g)].flatMap(x=>x[1].split(',')));
 for(const k of cited)assert.ok(bib.includes(k),'Missing bibliography '+k);for(const k of bib)assert.ok(cited.has(k),'Uncited bibliography '+k);
 const env=[];for(const match of tex.matchAll(/\\(begin|end)\{([^}]+)\}/g)){if(match[1]==='begin')env.push(match[2]);else assert.equal(env.pop(),match[2],'LaTeX environment mismatch');}assert.equal(env.length,0);
 const panels=rendered.diagrams.reduce((n,d)=>n+(d.pages?.length||0),0);

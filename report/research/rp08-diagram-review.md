@@ -14,6 +14,8 @@ sources: [{"id": "D28", "resource": "/docs/decisions/d28.md", "title": "User res
 
 # RP08 — Review bản compile: activity, sequence, state và domain
 
+**Cập nhật D31:** [Bộ sequence thành phần](../images/component-sequences/index.md) đã sẵn sàng để pair review ở Chương 3. Phần bên dưới lưu các sơ đồ và truy vết ở mức phân tích.
+
 **Trạng thái: đã chuẩn bị đủ 35 mô hình cho bản LaTeX hoàn chỉnh; chờ review sau khi compile theo D30.** RP00–RP07 vẫn là baseline đã duyệt; D28 mở lại RP08. Sau khi người dùng xem AD, nhóm chuyển sang [RP09](rp09-architecture.md). SD01–SD11 được giữ làm tài liệu phân tích và chờ thiết kế lại theo [D31](../../docs/decisions/d31.md). [D29](../../docs/decisions/d29.md) tách bốn lựa chọn mới Q1–Q4 để không gộp approval ngầm vào diagram.
 
 ## Cách review riêng cho RP08
