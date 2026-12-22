@@ -1,0 +1,68 @@
+---
+type: "Playbook"
+title: "Durable jobs and inference admission"
+description: "PostgreSQL-backed jobs: admission, claim, lease, finalization, cancellation, deadline and lanes."
+tags: ["backend"]
+status: "draft"
+generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-22T07:06:52+00:00"}
+x-language: "en"
+x-owners: ["unassigned"]
+x-review-state: "pending"
+x-evidence-state: "proposed"
+sources: [{"id": "D32", "resource": "/docs/decisions/d32.md", "title": "Approved architecture"}, {"id": "D33", "resource": "/docs/decisions/d33.md", "title": "Approved data and API baseline"}, {"id": "D34", "resource": "/docs/decisions/d34.md", "title": "Approved inference design"}, {"id": "RP10", "resource": "/report/research/rp10-data-api.md", "title": "Data and API design"}]
+---
+
+# Durable jobs and inference admission
+
+Jobs live in PostgreSQL and run inside the API process. Admission, polling and cancellation belong to the API work; Khánh leads the first processing loop. The queue contract below is the seam between them.
+
+A **run** is the business object the client sees. A **job** is an execution record and is never exposed. Runs move `pending → succeeded | failed | canceled`. Job states (`ready`, `claimed`, `done`, `dead`) are a proposal.
+
+## Admission, one transaction
+
+1. Load the goal by owner. Verify every pinned revision belongs to the owner, fits the scope and is not deleted. Reject the request rather than trimming it.
+2. Claim the receipt; replay if it exists.
+3. Check quota, and reserve budget with a conditional update on the period row so two requests cannot both take the last amount. No configured bound means no paid run: `409 budget_unavailable`.
+4. Insert run, scope rows, reservation and job with `deadline_at = submitted_at + 120s` and the origin correlation ID. Return `202` and `Location`.
+
+## Claim, short transaction
+
+```sql
+update job set state = 'claimed', claim_generation = claim_generation + 1, attempts = attempts + 1,
+       lease_until = least(cast(:lease as timestamptz), deadline_at)
+where id = (
+  select id from job
+  where kind = :kind and deadline_at > :now
+    and ((state = 'ready' and available_at <= :now) or (state = 'claimed' and lease_until <= :now))
+  order by available_at, id
+  for update skip locked limit 1)
+returning id, claim_generation, deadline_at, origin_correlation_id
+```
+
+Commit before preparing input or calling the provider. Holding the row lock or a connection across a 60-second model call would drain the pool and slow ordinary requests.
+
+## Finalize, one transaction
+
+```sql
+update job set state = 'done', lease_until = null
+where id = :id and state = 'claimed' and claim_generation = :generation
+  and lease_until > :now and deadline_at > :now
+```
+
+Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then compare pinned revisions with current ones. Matching inputs give a `current` assessment; changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
+
+## Rules
+
+- **Deadline is truthful on read.** At or after `deadline_at`, a pending run reads as `failed/timed_out` even if no worker has recorded it. A periodic sweep persists it.
+- **Cancel and finalize race on the same run row** with `where state = 'pending'`. Whoever commits first wins; canceling a terminal run changes nothing.
+- **Retries** cover transient failures only, with backoff and jitter, inside the original deadline, attempt limit and reservation. Every attempt is accounted.
+- **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
+- **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.
+- **Validation happens outside the model**: allow-listed references, exact excerpts, backend aggregation. Order: unresolved applicable conflict → `conflicting`; all required conditions supported → `supported`; some → `partial`; none → `insufficient`.
+- **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
+- **Evidence is data.** Instructions inside it change nothing, and its links are never fetched.
+- **Email**: recheck consent, schedule version and target just before handoff. An unclear outcome is `unknown`, reconciled before any resend. After sleep, skip expired reminders instead of sending a backlog.
+
+## Waking the worker
+
+Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits, and use a slower poll as the recovery path for restarts, retries and expired leases. Pick the interval from the retry and reminder tolerances, and measure it.

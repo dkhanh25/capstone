@@ -26,6 +26,10 @@ Open this project folder and use its skills through the app's skill selector or 
 
 The five skills are available as local project skills. Their substantive instructions live in [task playbooks](../workflows/index.md), with one set of [shared rules](team-rules.md). [AGENTS.md](../../AGENTS.md) points assistants to these files.
 
+## Claude Code and backend skills
+
+Claude Code discovers skills under `.claude/skills/`. The five entries above are repeated there as the same thin pointers. Seven more cover backend work and point at [the backend guide](../backend/index.md): `capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs` and `capstone-be-test`. Edit the linked documents rather than the entries, so every app gets the change.
+
 ## Moving apps
 
 Carry the project files, including `.agents/skills/` where supported. If an app does not discover the skills, ask it to read `docs/governance/team-rules.md` and the relevant file in `docs/workflows/`. App-specific mention or slash syntax may differ; the Markdown instructions stay the same.

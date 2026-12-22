@@ -18,4 +18,6 @@ Read [shared team rules](docs/governance/team-rules.md), then load only the rele
 
 Use `capstone-work`, `capstone-knowledge`, `capstone-requirements`, `capstone-report` or `capstone-handoff` through the app's skill selector, or ask the assistant to read the corresponding playbook directly. See [team setup](docs/governance/team-setup.md).
 
+For Java, API, database or job work start at [the backend guide](docs/backend/index.md).
+
 These are prompt-based instructions. No local command runner, dependency installation or runtime is needed. Keep substantive rules in the shared files rather than copying them into app-specific configuration.

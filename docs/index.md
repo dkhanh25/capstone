@@ -1,6 +1,7 @@
 # docs
 
 - [architecture/](architecture/index.md) — Directory index.
+- [backend/](backend/index.md) — Directory index.
 - [decisions/](decisions/index.md) — Directory index.
 - [diagrams/](diagrams/index.md) — Directory index.
 - [domain/](domain/index.md) — Directory index.

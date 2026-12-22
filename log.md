@@ -1,5 +1,9 @@
 # Knowledge update log
 
+## 2026-12-22
+
+- Added [the backend guide](docs/backend/index.md) and Claude Code entry points under `.claude/skills/`. The conventions adapt a contributor-supplied Spring Boot convention to D32–D34; versions, base package and job state names are proposals pending review. Patterns were tried in a throwaway build; no application source was added. [Specification gaps](docs/backend/domain-map.md#specification-gaps-found-while-mapping) found while mapping remain open.
+
 ## 2026-12-10
 
 - Prepared [RP04](report/research/rp04-functional-requirements.md) and [D20 proposal](docs/decisions/d20.md): 16 explicit FR dispositions, 15 included proposals/82 AC and FR14 excluded with three scope-boundary checks. Multiple goals, bounded owner-entered reflections/external opinions, private criteria and in-app/optional email require user review; no automatic approval inferred from RP03.
