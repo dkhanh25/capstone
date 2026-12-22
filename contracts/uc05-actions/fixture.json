@@ -1,0 +1,903 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:10:00Z",
+    "goalId": "g1",
+    "planRevisionId": "plan-r4",
+    "actions": [
+      {
+        "id": "a1",
+        "etag": "\"a1-3\"",
+        "revisionId": "a1r1",
+        "revisionNo": 1,
+        "position": 1,
+        "state": "completed",
+        "stateReason": null,
+        "step": {
+          "task": "Xác định hành vi mong đợi.",
+          "expectedOutput": "Đầu vào và giá trị mong đợi.",
+          "completionCondition": "Nêu đầu vào và kết quả đúng."
+        },
+        "sourcePriority": null,
+        "latestResult": {
+          "id": "ar1",
+          "actionRevisionId": "a1r1",
+          "note": "Hàm cần từ chối đầu vào 0.",
+          "evidenceRevisionId": null,
+          "recordedAt": "2026-12-20T09:00:00Z"
+        },
+        "updatedAt": "2026-12-20T09:00:00Z"
+      },
+      {
+        "id": "a3",
+        "etag": "\"a3-2\"",
+        "revisionId": "a3r1",
+        "revisionNo": 1,
+        "position": 3,
+        "state": "in_progress",
+        "stateReason": null,
+        "step": {
+          "task": "Giải thích giới hạn của ca kiểm thử.",
+          "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+          "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+          "estimatedMinutes": 15
+        },
+        "sourcePriority": {
+          "id": "pr1",
+          "basis": {
+            "gapId": "gap-r3-a1",
+            "assessmentId": "as1",
+            "criterionVersionId": "cv1",
+            "conditionRef": "R3",
+            "evidenceRevisionIds": [
+              "er8"
+            ]
+          },
+          "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+        },
+        "latestResult": null,
+        "updatedAt": "2026-12-20T09:00:00Z"
+      }
+    ],
+    "currentAssessmentId": "as1"
+  },
+  "scenarios": {
+    "list": {
+      "operationId": "listGoalActions",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/actions"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "items": [
+            {
+              "id": "a1",
+              "etag": "\"a1-3\"",
+              "revisionId": "a1r1",
+              "revisionNo": 1,
+              "position": 1,
+              "state": "completed",
+              "stateReason": null,
+              "step": {
+                "task": "Xác định hành vi mong đợi.",
+                "expectedOutput": "Đầu vào và giá trị mong đợi.",
+                "completionCondition": "Nêu đầu vào và kết quả đúng."
+              },
+              "sourcePriority": null,
+              "latestResult": {
+                "id": "ar1",
+                "actionRevisionId": "a1r1",
+                "note": "Hàm cần từ chối đầu vào 0.",
+                "evidenceRevisionId": null,
+                "recordedAt": "2026-12-20T09:00:00Z"
+              },
+              "updatedAt": "2026-12-20T09:00:00Z"
+            },
+            {
+              "id": "a3",
+              "etag": "\"a3-2\"",
+              "revisionId": "a3r1",
+              "revisionNo": 1,
+              "position": 3,
+              "state": "in_progress",
+              "stateReason": null,
+              "step": {
+                "task": "Giải thích giới hạn của ca kiểm thử.",
+                "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+                "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+                "estimatedMinutes": 15
+              },
+              "sourcePriority": {
+                "id": "pr1",
+                "basis": {
+                  "gapId": "gap-r3-a1",
+                  "assessmentId": "as1",
+                  "criterionVersionId": "cv1",
+                  "conditionRef": "R3",
+                  "evidenceRevisionIds": [
+                    "er8"
+                  ]
+                },
+                "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+              },
+              "latestResult": null,
+              "updatedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "listInProgress": {
+      "operationId": "listGoalActions",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/actions?state=in_progress"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "items": [
+            {
+              "id": "a3",
+              "etag": "\"a3-2\"",
+              "revisionId": "a3r1",
+              "revisionNo": 1,
+              "position": 3,
+              "state": "in_progress",
+              "stateReason": null,
+              "step": {
+                "task": "Giải thích giới hạn của ca kiểm thử.",
+                "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+                "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+                "estimatedMinutes": 15
+              },
+              "sourcePriority": {
+                "id": "pr1",
+                "basis": {
+                  "gapId": "gap-r3-a1",
+                  "assessmentId": "as1",
+                  "criterionVersionId": "cv1",
+                  "conditionRef": "R3",
+                  "evidenceRevisionIds": [
+                    "er8"
+                  ]
+                },
+                "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+              },
+              "latestResult": null,
+              "updatedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "listWithoutPlan": {
+      "operationId": "listGoalActions",
+      "setupOverride": {
+        "planRevisionId": null,
+        "actions": []
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/actions"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": null,
+          "items": [],
+          "nextCursor": null
+        }
+      }
+    },
+    "listDifferentOwner": {
+      "operationId": "listGoalActions",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/actions"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1050000-0000-4000-8000-000000000004"
+        }
+      }
+    },
+    "update": {
+      "operationId": "updateAction",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/actions/a3",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "estimatedMinutes": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r2",
+            "revisionNo": 2,
+            "position": 3,
+            "state": "in_progress",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 10
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 5,
+        "actionCount": 2,
+        "assessmentCurrentness": "current"
+      }
+    },
+    "updateStale": {
+      "operationId": "updateAction",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/actions/a3",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-1\""
+        },
+        "body": {
+          "estimatedMinutes": 10
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1050000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 4
+      }
+    },
+    "updateBlankTask": {
+      "operationId": "updateAction",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/actions/a3",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "task": " "
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-plan-step",
+          "title": "Invalid plan step",
+          "status": 422,
+          "code": "invalid_plan_step",
+          "correlationId": "a1050000-0000-4000-8000-000000000007",
+          "errors": [
+            {
+              "pointer": "#/task",
+              "detail": "must not be blank"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 4
+      }
+    },
+    "complete": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "complete",
+          "result": {
+            "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "completed",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": {
+              "id": "ar3",
+              "actionRevisionId": "a3r1",
+              "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.",
+              "evidenceRevisionId": null,
+              "recordedAt": "2026-12-20T10:10:00Z"
+            },
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "resultCount": 2,
+        "assessmentCurrentness": "current",
+        "evidenceCount": 1,
+        "planRevisionCount": 4
+      }
+    },
+    "completeTwice": {
+      "operationId": "transitionAction",
+      "after": "complete",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "complete",
+          "result": {
+            "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6."
+          }
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1050000-0000-4000-8000-000000000009"
+        }
+      },
+      "expectedEffects": {
+        "resultCount": 2
+      }
+    },
+    "completeWithoutResult": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "complete"
+        },
+        "invalidBy": "rule"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/result-required",
+          "title": "Result required",
+          "status": 422,
+          "code": "result_required",
+          "correlationId": "a1050000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": {
+        "resultCount": 1
+      }
+    },
+    "completeOffPlatform": {
+      "operationId": "transitionAction",
+      "setupOverride": {
+        "actions": {
+          "a3": {
+            "state": "planned"
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "complete",
+          "result": {
+            "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.",
+            "evidenceRevisionId": "er8"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "completed",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": {
+              "id": "ar3",
+              "actionRevisionId": "a3r1",
+              "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.",
+              "evidenceRevisionId": "er8",
+              "recordedAt": "2026-12-20T10:10:00Z"
+            },
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      }
+    },
+    "block": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "block",
+          "reason": "Chưa chạy được môi trường kiểm thử."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "blocked",
+            "stateReason": "Chưa chạy được môi trường kiểm thử.",
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      }
+    },
+    "blockWithoutReason": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "block"
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "a1050000-0000-4000-8000-000000000013",
+          "errors": [
+            {
+              "pointer": "#/reason",
+              "detail": "is required for block"
+            }
+          ]
+        }
+      }
+    },
+    "pause": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "pause"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "paused",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      }
+    },
+    "resumeToBlocked": {
+      "operationId": "transitionAction",
+      "setupOverride": {
+        "actions": {
+          "a3": {
+            "state": "paused",
+            "pausedFrom": "blocked",
+            "pausedReason": "Chưa chạy được môi trường kiểm thử."
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "resume"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "blocked",
+            "stateReason": "Chưa chạy được môi trường kiểm thử.",
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      }
+    },
+    "reopen": {
+      "operationId": "transitionAction",
+      "setupOverride": {
+        "actions": {
+          "a3": {
+            "state": "completed",
+            "latestResultId": "ar3"
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "reopen"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "planned",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": {
+              "id": "ar3",
+              "actionRevisionId": "a3r1",
+              "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.",
+              "evidenceRevisionId": null,
+              "recordedAt": "2026-12-20T09:00:00Z"
+            },
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "resultCount": 2
+      }
+    },
+    "startCompleted": {
+      "operationId": "transitionAction",
+      "setupOverride": {
+        "actions": {
+          "a3": {
+            "state": "completed"
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "start"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1050000-0000-4000-8000-000000000017"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:00:30Z",
+    "run": {
+      "id": "run1",
+      "state": "pending",
+      "deadlineAt": "2026-12-20T10:02:00Z"
+    },
+    "previousAssessmentId": "as0"
+  },
+  "scenarios": {
+    "cancelPending": {
+      "operationId": "cancelInferenceRun",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/run1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1030000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "run1",
+          "state": "canceled",
+          "reason": "canceled_by_owner",
+          "deadlineAt": "2026-12-20T10:02:00Z",
+          "resultRefs": []
+        }
+      },
+      "expectedEffects": {
+        "assessmentCount": 1,
+        "lateOutputStored": false
+      }
+    },
+    "cancelAgain": {
+      "operationId": "cancelInferenceRun",
+      "after": "cancelPending",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/run1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1030000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "run1",
+          "state": "canceled",
+          "reason": "canceled_by_owner",
+          "deadlineAt": "2026-12-20T10:02:00Z",
+          "resultRefs": []
+        }
+      }
+    },
+    "completionWon": {
+      "operationId": "cancelInferenceRun",
+      "setupOverride": {
+        "run": {
+          "state": "succeeded"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/run1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1030000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "run1",
+          "state": "succeeded",
+          "reason": null,
+          "deadlineAt": "2026-12-20T10:02:00Z",
+          "resultRefs": [
+            {
+              "assessmentId": "as1",
+              "currentness": "current"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "assessmentCount": 2
+      }
+    },
+    "pastDeadline": {
+      "operationId": "cancelInferenceRun",
+      "setupOverride": {
+        "clock": "2026-12-20T10:02:00Z"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/run1/cancel"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1030000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "run1",
+          "state": "failed",
+          "reason": "timed_out",
+          "deadlineAt": "2026-12-20T10:02:00Z",
+          "resultRefs": []
+        }
+      }
+    },
+    "differentOwner": {
+      "operationId": "cancelInferenceRun",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/run1/cancel"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1030000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1030000-0000-4000-8000-000000000005"
+        }
+      },
+      "expectedEffects": {
+        "runState": "pending"
+      }
+    }
+  }
+}

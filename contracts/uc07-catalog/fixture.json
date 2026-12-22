@@ -1,0 +1,1446 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "operatorId": "operator-1",
+    "learnerId": "owner-1",
+    "sessionAccountId": "operator-1",
+    "clock": "2026-12-20T10:10:00Z",
+    "publishedVersion": {
+      "criterionId": "c1",
+      "criterionVersionId": "cv1",
+      "code": "SWE-TST-02",
+      "versionLabel": "0.1",
+      "status": "published",
+      "content": {
+        "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+        "domain": "Kiểm thử",
+        "taskDepth": "D2",
+        "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+        "conditions": [
+          {
+            "ref": "R1",
+            "title": "Hành vi mong đợi",
+            "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+          },
+          {
+            "ref": "R2",
+            "title": "Lỗi có thể phát hiện",
+            "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+          },
+          {
+            "ref": "R3",
+            "title": "Giới hạn của ca kiểm thử",
+            "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+          }
+        ],
+        "optionalEnrichments": [],
+        "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+        "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+        "supportAnchors": {
+          "supported": "Có căn cứ cho R1–R3.",
+          "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+          "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+          "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+        },
+        "examples": [
+          {
+            "kind": "missing",
+            "text": "Chỉ nêu kết quả là chưa đủ."
+          }
+        ],
+        "prerequisites": [],
+        "sources": [
+          {
+            "title": "pytest: parametrize",
+            "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+            "version": null,
+            "accessedOn": "2026-12-12",
+            "locator": "Ví dụ đầu vào và kết quả mong đợi",
+            "claim": "source_backed",
+            "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+          }
+        ],
+        "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+      },
+      "validReview": null,
+      "publishedAt": "2026-12-20T09:00:00Z",
+      "retiredAt": null
+    },
+    "draft": {
+      "criterionId": "c1",
+      "criterionVersionId": "cv2",
+      "code": "SWE-TST-02",
+      "versionLabel": "0.2",
+      "status": "draft",
+      "content": {
+        "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+        "domain": "Kiểm thử",
+        "taskDepth": "D2",
+        "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+        "conditions": [
+          {
+            "ref": "R1",
+            "title": "Hành vi mong đợi",
+            "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+          },
+          {
+            "ref": "R2",
+            "title": "Lỗi có thể phát hiện",
+            "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+          },
+          {
+            "ref": "R3",
+            "title": "Giới hạn của ca kiểm thử",
+            "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+          }
+        ],
+        "optionalEnrichments": [],
+        "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+        "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+        "supportAnchors": {
+          "supported": "Có căn cứ cho R1–R3.",
+          "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+          "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+          "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+        },
+        "examples": [
+          {
+            "kind": "missing",
+            "text": "Chỉ nêu kết quả là chưa đủ."
+          }
+        ],
+        "prerequisites": [],
+        "sources": [
+          {
+            "title": "pytest: parametrize",
+            "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+            "version": null,
+            "accessedOn": "2026-12-12",
+            "locator": "Ví dụ đầu vào và kết quả mong đợi",
+            "claim": "source_backed",
+            "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+          }
+        ],
+        "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+      },
+      "validReview": null,
+      "publishedAt": null,
+      "retiredAt": null
+    },
+    "draftEtag": "\"cv2-4\"",
+    "goalPinning": {
+      "goalId": "g1",
+      "criterionVersionId": "cv1"
+    }
+  },
+  "scenarios": {
+    "listPublished": {
+      "operationId": "listPublishedCriteria",
+      "setupOverride": {
+        "sessionAccountId": "owner-1"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/catalog/criteria"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "criterionId": "c1",
+              "criterionVersionId": "cv1",
+              "code": "SWE-TST-02",
+              "versionLabel": "0.1",
+              "content": {
+                "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+                "domain": "Kiểm thử",
+                "taskDepth": "D2",
+                "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+                "conditions": [
+                  {
+                    "ref": "R1",
+                    "title": "Hành vi mong đợi",
+                    "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+                  },
+                  {
+                    "ref": "R2",
+                    "title": "Lỗi có thể phát hiện",
+                    "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+                  },
+                  {
+                    "ref": "R3",
+                    "title": "Giới hạn của ca kiểm thử",
+                    "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+                  }
+                ],
+                "optionalEnrichments": [],
+                "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+                "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+                "supportAnchors": {
+                  "supported": "Có căn cứ cho R1–R3.",
+                  "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+                  "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+                  "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+                },
+                "examples": [
+                  {
+                    "kind": "missing",
+                    "text": "Chỉ nêu kết quả là chưa đủ."
+                  }
+                ],
+                "prerequisites": [],
+                "sources": [
+                  {
+                    "title": "pytest: parametrize",
+                    "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                    "version": null,
+                    "accessedOn": "2026-12-12",
+                    "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                    "claim": "source_backed",
+                    "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+                  }
+                ],
+                "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+              },
+              "publishedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "listAfterRetire": {
+      "operationId": "listPublishedCriteria",
+      "setupOverride": {
+        "sessionAccountId": "owner-1",
+        "publishedVersion": {
+          "status": "retired"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/catalog/criteria"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      }
+    },
+    "createCriterion": {
+      "operationId": "createCriterion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/criteria",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "cat-01"
+        },
+        "body": {
+          "code": "SWE-TST-03",
+          "versionLabel": "0.1",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": null,
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [],
+            "adaptationRationale": null
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv30-1\""
+        },
+        "body": {
+          "criterionId": "c3",
+          "criterionVersionId": "cv30",
+          "code": "SWE-TST-03",
+          "versionLabel": "0.1",
+          "status": "draft",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": null,
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [],
+            "adaptationRationale": null
+          },
+          "validReview": null,
+          "publishedAt": null,
+          "retiredAt": null
+        }
+      },
+      "expectedEffects": {
+        "publishedVersionCount": 1
+      }
+    },
+    "createDuplicateCode": {
+      "operationId": "createCriterion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/criteria",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "cat-02"
+        },
+        "body": {
+          "code": "SWE-TST-02",
+          "versionLabel": "0.1",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": null,
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [],
+            "adaptationRationale": null
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/catalog-identity-exists",
+          "title": "Catalog identity already exists",
+          "status": 409,
+          "code": "catalog_identity_exists",
+          "correlationId": "a1070000-0000-4000-8000-000000000004"
+        }
+      }
+    },
+    "createAsLearner": {
+      "operationId": "createCriterion",
+      "setupOverride": {
+        "sessionAccountId": "owner-1"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/criteria",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "cat-03"
+        },
+        "body": {
+          "code": "SWE-TST-03",
+          "versionLabel": "0.1",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": null,
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [],
+            "adaptationRationale": null
+          }
+        }
+      },
+      "response": {
+        "status": 403,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/catalog-permission-required",
+          "title": "Catalog permission required",
+          "status": 403,
+          "code": "catalog_permission_required",
+          "correlationId": "a1070000-0000-4000-8000-000000000005"
+        }
+      }
+    },
+    "createVersion": {
+      "operationId": "createCriterionVersion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/criteria/c1/versions",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "cat-04"
+        },
+        "body": {
+          "versionLabel": "0.3",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv3-1\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv3",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.3",
+          "status": "draft",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": null,
+          "publishedAt": null,
+          "retiredAt": null
+        }
+      },
+      "expectedEffects": {
+        "goalPinnedVersionId": "cv1"
+      }
+    },
+    "createDuplicateVersion": {
+      "operationId": "createCriterionVersion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/criteria/c1/versions",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "cat-05"
+        },
+        "body": {
+          "versionLabel": "0.1",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/catalog-identity-exists",
+          "title": "Catalog identity already exists",
+          "status": 409,
+          "code": "catalog_identity_exists",
+          "correlationId": "a1070000-0000-4000-8000-000000000007"
+        }
+      }
+    },
+    "editDraftClearsReview": {
+      "operationId": "updateCriterionDraft",
+      "setupOverride": {
+        "draft": {
+          "validReviewId": "cr9"
+        }
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/catalog/versions/cv2",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-4\""
+        },
+        "body": {
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Một ca kiểm thử do người học nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv2-5\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv2",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.2",
+          "status": "draft",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Một ca kiểm thử do người học nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": null,
+          "publishedAt": null,
+          "retiredAt": null
+        }
+      }
+    },
+    "editPublished": {
+      "operationId": "updateCriterionDraft",
+      "setupOverride": {
+        "publishedEtag": "\"cv1-6\""
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/catalog/versions/cv1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv1-6\""
+        },
+        "body": {
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1070000-0000-4000-8000-000000000009"
+        }
+      }
+    },
+    "approve": {
+      "operationId": "reviewCriterionDraft",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/reviews",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-4\"",
+          "Idempotency-Key": "cat-06"
+        },
+        "body": {
+          "outcome": "approved",
+          "reviewerRole": "Cộng tác viên",
+          "note": "Đã đối chiếu ba điều kiện với ví dụ."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv2-5\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv2",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.2",
+          "status": "draft",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": {
+            "id": "cr9",
+            "criterionVersionId": "cv2",
+            "outcome": "approved",
+            "reviewerName": "An",
+            "reviewerRole": "Cộng tác viên",
+            "note": "Đã đối chiếu ba điều kiện với ví dụ.",
+            "reviewedAt": "2026-12-20T10:10:00Z"
+          },
+          "publishedAt": null,
+          "retiredAt": null
+        }
+      },
+      "expectedEffects": {
+        "draftStatus": "draft"
+      }
+    },
+    "requestChanges": {
+      "operationId": "reviewCriterionDraft",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/reviews",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-4\"",
+          "Idempotency-Key": "cat-07"
+        },
+        "body": {
+          "outcome": "changes_requested",
+          "reviewerRole": "Cộng tác viên",
+          "note": "Làm rõ ví dụ cho biên trên."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv2-5\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv2",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.2",
+          "status": "draft",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": {
+            "id": "cr10",
+            "criterionVersionId": "cv2",
+            "outcome": "changes_requested",
+            "reviewerName": "An",
+            "reviewerRole": "Cộng tác viên",
+            "note": "Làm rõ ví dụ cho biên trên.",
+            "reviewedAt": "2026-12-20T10:10:00Z"
+          },
+          "publishedAt": null,
+          "retiredAt": null
+        }
+      },
+      "expectedEffects": {
+        "draftStatus": "draft"
+      }
+    },
+    "reviewOutdatedDraft": {
+      "operationId": "reviewCriterionDraft",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/reviews",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-3\"",
+          "Idempotency-Key": "cat-08"
+        },
+        "body": {
+          "outcome": "approved",
+          "reviewerRole": "Cộng tác viên",
+          "note": "Đã đối chiếu ba điều kiện với ví dụ."
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1070000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": {
+        "reviewCount": 0
+      }
+    },
+    "publish": {
+      "operationId": "publishCriterionVersion",
+      "setupOverride": {
+        "draft": {
+          "validReviewId": "cr9"
+        },
+        "draftEtag": "\"cv2-5\""
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/publish",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-5\""
+        },
+        "body": {
+          "reviewId": "cr9"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv2-6\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv2",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.2",
+          "status": "published",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": {
+            "id": "cr9",
+            "criterionVersionId": "cv2",
+            "outcome": "approved",
+            "reviewerName": "An",
+            "reviewerRole": "Cộng tác viên",
+            "note": "Đã đối chiếu ba điều kiện với ví dụ.",
+            "reviewedAt": "2026-12-20T10:10:00Z"
+          },
+          "publishedAt": "2026-12-20T10:10:00Z",
+          "retiredAt": null
+        }
+      },
+      "expectedEffects": {
+        "goalPinnedVersionId": "cv1"
+      }
+    },
+    "publishWithoutReview": {
+      "operationId": "publishCriterionVersion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/publish",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-4\""
+        },
+        "body": {
+          "reviewId": "cr9"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/catalog-review-required",
+          "title": "Catalog review required",
+          "status": 409,
+          "code": "catalog_review_required",
+          "correlationId": "a1070000-0000-4000-8000-000000000014"
+        }
+      },
+      "expectedEffects": {
+        "draftStatus": "draft"
+      }
+    },
+    "publishIncomplete": {
+      "operationId": "publishCriterionVersion",
+      "setupOverride": {
+        "draft": {
+          "validReviewId": "cr9",
+          "content": {
+            "sources": []
+          }
+        },
+        "draftEtag": "\"cv2-5\""
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/publish",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"cv2-5\""
+        },
+        "body": {
+          "reviewId": "cr9"
+        },
+        "invalidBy": "rule"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-criterion",
+          "title": "Invalid criterion",
+          "status": 422,
+          "code": "invalid_criterion",
+          "correlationId": "a1070000-0000-4000-8000-000000000015",
+          "errors": [
+            {
+              "pointer": "#/content/sources",
+              "detail": "needs at least one source"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "draftStatus": "draft"
+      }
+    },
+    "retire": {
+      "operationId": "retireCriterionVersion",
+      "setupOverride": {
+        "draft": {
+          "status": "published",
+          "validReviewId": "cr9",
+          "publishedAt": "2026-12-20T09:00:00Z"
+        },
+        "draftEtag": "\"cv2-6\""
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/retire",
+        "headers": {
+          "If-Match": "\"cv2-6\""
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store",
+          "ETag": "\"cv2-7\""
+        },
+        "body": {
+          "criterionId": "c1",
+          "criterionVersionId": "cv2",
+          "code": "SWE-TST-02",
+          "versionLabel": "0.2",
+          "status": "retired",
+          "content": {
+            "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+            "domain": "Kiểm thử",
+            "taskDepth": "D2",
+            "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+            "conditions": [
+              {
+                "ref": "R1",
+                "title": "Hành vi mong đợi",
+                "text": "Nêu hành vi, đầu vào và kết quả mong đợi."
+              },
+              {
+                "ref": "R2",
+                "title": "Lỗi có thể phát hiện",
+                "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+              },
+              {
+                "ref": "R3",
+                "title": "Giới hạn của ca kiểm thử",
+                "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+              }
+            ],
+            "optionalEnrichments": [],
+            "acceptedEvidence": "Đoạn kiểm thử có chú thích hoặc lời giải thích kỹ thuật.",
+            "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+            "supportAnchors": {
+              "supported": "Có căn cứ cho R1–R3.",
+              "partial": "Có ít nhất một điều kiện, còn thiếu điều kiện khác.",
+              "insufficient": "Không có căn cứ dùng được cho R1–R3.",
+              "conflicting": "Hai nguồn áp dụng mâu thuẫn trên một điều kiện."
+            },
+            "examples": [
+              {
+                "kind": "missing",
+                "text": "Chỉ nêu kết quả là chưa đủ."
+              }
+            ],
+            "prerequisites": [],
+            "sources": [
+              {
+                "title": "pytest: parametrize",
+                "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+                "version": null,
+                "accessedOn": "2026-12-12",
+                "locator": "Ví dụ đầu vào và kết quả mong đợi",
+                "claim": "source_backed",
+                "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+              }
+            ],
+            "adaptationRationale": "R1–R3 và D2 do dự án biên soạn."
+          },
+          "validReview": {
+            "id": "cr9",
+            "criterionVersionId": "cv2",
+            "outcome": "approved",
+            "reviewerName": "An",
+            "reviewerRole": "Cộng tác viên",
+            "note": "Đã đối chiếu ba điều kiện với ví dụ.",
+            "reviewedAt": "2026-12-20T10:10:00Z"
+          },
+          "publishedAt": "2026-12-20T09:00:00Z",
+          "retiredAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalPinnedVersionId": "cv1"
+      }
+    },
+    "retireDraft": {
+      "operationId": "retireCriterionVersion",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/catalog/versions/cv2/retire",
+        "headers": {
+          "If-Match": "\"cv2-4\""
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1070000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1070000-0000-4000-8000-000000000017"
+        }
+      }
+    }
+  }
+}

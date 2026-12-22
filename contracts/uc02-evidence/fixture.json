@@ -1,0 +1,614 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:10:00Z",
+    "goalId": "g1",
+    "evidence": {
+      "id": "e1",
+      "sourceKind": "practice",
+      "etag": "\"e1-8\"",
+      "current": {
+        "revisionId": "er8",
+        "revisionNo": 8,
+        "title": "Kiểm thử biên dưới",
+        "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+        "contribution": "Viết ca kiểm thử và mô tả lỗi ở biên dưới.",
+        "sourceRef": null,
+        "referenceUrl": null,
+        "observedAt": null,
+        "createdAt": "2026-12-20T09:00:00Z"
+      }
+    },
+    "currentAssessment": {
+      "id": "as1",
+      "evidenceRevisionIds": [
+        "er8"
+      ],
+      "support": "partial"
+    }
+  },
+  "scenarios": {
+    "create": {
+      "operationId": "createEvidence",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-01"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Kiểm thử biên trên",
+          "text": "assert not is_valid(6)",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "https://example.test/tests",
+          "observedAt": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store",
+          "ETag": "\"e2-1\""
+        },
+        "body": {
+          "id": "e2",
+          "sourceKind": "practice",
+          "etag": "\"e2-1\"",
+          "current": {
+            "revisionId": "er21",
+            "revisionNo": 1,
+            "title": "Kiểm thử biên trên",
+            "text": "assert not is_valid(6)",
+            "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+            "sourceRef": null,
+            "referenceUrl": "https://example.test/tests",
+            "observedAt": null,
+            "createdAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "evidenceCount": 2,
+        "assessmentCurrentness": "current",
+        "outboundRequestCount": 0
+      }
+    },
+    "createReplay": {
+      "operationId": "createEvidence",
+      "after": "create",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-01"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Kiểm thử biên trên",
+          "text": "assert not is_valid(6)",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "https://example.test/tests",
+          "observedAt": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store",
+          "ETag": "\"e2-1\""
+        },
+        "body": {
+          "id": "e2",
+          "sourceKind": "practice",
+          "etag": "\"e2-1\"",
+          "current": {
+            "revisionId": "er21",
+            "revisionNo": 1,
+            "title": "Kiểm thử biên trên",
+            "text": "assert not is_valid(6)",
+            "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+            "sourceRef": null,
+            "referenceUrl": "https://example.test/tests",
+            "observedAt": null,
+            "createdAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "evidenceCount": 2
+      }
+    },
+    "createKeyConflict": {
+      "operationId": "createEvidence",
+      "after": "create",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-01"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Tên khác",
+          "text": "assert not is_valid(6)",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "https://example.test/tests",
+          "observedAt": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency key reused",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "a1020000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": {
+        "evidenceCount": 2
+      }
+    },
+    "createReportedOpinion": {
+      "operationId": "createEvidence",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-02"
+        },
+        "body": {
+          "sourceKind": "reported_opinion",
+          "title": "Buổi review nhóm",
+          "text": "Bạn cùng nhóm nói rằng ca 0 đã kiểm tra cả hai biên.",
+          "contribution": null,
+          "sourceRef": "Bạn cùng nhóm",
+          "referenceUrl": null,
+          "observedAt": "2026-12-17"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store",
+          "ETag": "\"e2-1\""
+        },
+        "body": {
+          "id": "e2",
+          "sourceKind": "reported_opinion",
+          "etag": "\"e2-1\"",
+          "current": {
+            "revisionId": "er21",
+            "revisionNo": 1,
+            "title": "Buổi review nhóm",
+            "text": "Bạn cùng nhóm nói rằng ca 0 đã kiểm tra cả hai biên.",
+            "contribution": null,
+            "sourceRef": "Bạn cùng nhóm",
+            "referenceUrl": null,
+            "observedAt": "2026-12-17",
+            "createdAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "assessmentSupport": "partial"
+      }
+    },
+    "createOpinionUnknownSource": {
+      "operationId": "createEvidence",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-03"
+        },
+        "body": {
+          "sourceKind": "reported_opinion",
+          "title": "Buổi review nhóm",
+          "text": "Bạn cùng nhóm nói rằng ca 0 đã kiểm tra cả hai biên.",
+          "contribution": null,
+          "sourceRef": null,
+          "referenceUrl": null,
+          "observedAt": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store",
+          "ETag": "\"e2-1\""
+        },
+        "body": {
+          "id": "e2",
+          "sourceKind": "reported_opinion",
+          "etag": "\"e2-1\"",
+          "current": {
+            "revisionId": "er21",
+            "revisionNo": 1,
+            "title": "Buổi review nhóm",
+            "text": "Bạn cùng nhóm nói rằng ca 0 đã kiểm tra cả hai biên.",
+            "contribution": null,
+            "sourceRef": null,
+            "referenceUrl": null,
+            "observedAt": null,
+            "createdAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      }
+    },
+    "createEmptyText": {
+      "operationId": "createEvidence",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-04"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Kiểm thử biên trên",
+          "text": "",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "https://example.test/tests",
+          "observedAt": null
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "a1020000-0000-4000-8000-000000000006",
+          "errors": [
+            {
+              "pointer": "#/text",
+              "detail": "must not be blank"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "evidenceCount": 1
+      }
+    },
+    "createBadReference": {
+      "operationId": "createEvidence",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-05"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Kiểm thử biên trên",
+          "text": "assert not is_valid(6)",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "tests.a b",
+          "observedAt": null
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-provenance",
+          "title": "Invalid source details",
+          "status": 422,
+          "code": "invalid_provenance",
+          "correlationId": "a1020000-0000-4000-8000-000000000007",
+          "errors": [
+            {
+              "pointer": "#/referenceUrl",
+              "detail": "must be an https address or null"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "evidenceCount": 1
+      }
+    },
+    "createDifferentOwner": {
+      "operationId": "createEvidence",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/evidence",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "evidence-g1-06"
+        },
+        "body": {
+          "sourceKind": "practice",
+          "title": "Kiểm thử biên trên",
+          "text": "assert not is_valid(6)",
+          "contribution": "Tôi viết ca kiểm thử với đầu vào 6.",
+          "sourceRef": null,
+          "referenceUrl": "https://example.test/tests",
+          "observedAt": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1020000-0000-4000-8000-000000000008"
+        }
+      }
+    },
+    "list": {
+      "operationId": "listEvidence",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/evidence"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "e1",
+              "sourceKind": "practice",
+              "etag": "\"e1-8\"",
+              "revisionId": "er8",
+              "revisionNo": 8,
+              "title": "Kiểm thử biên dưới",
+              "updatedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "listBadCursor": {
+      "operationId": "listEvidence",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/evidence?cursor=broken"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-request",
+          "title": "Invalid request",
+          "status": 400,
+          "code": "invalid_request",
+          "correlationId": "a1020000-0000-4000-8000-000000000010"
+        }
+      }
+    },
+    "update": {
+      "operationId": "updateEvidence",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/evidence/e1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"e1-8\""
+        },
+        "body": {
+          "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và 6, yêu cầu từ chối."
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store",
+          "ETag": "\"e1-9\""
+        },
+        "body": {
+          "id": "e1",
+          "sourceKind": "practice",
+          "etag": "\"e1-9\"",
+          "current": {
+            "revisionId": "er9",
+            "revisionNo": 9,
+            "title": "Kiểm thử biên dưới",
+            "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và 6, yêu cầu từ chối.",
+            "contribution": "Viết ca kiểm thử và mô tả lỗi ở biên dưới.",
+            "sourceRef": null,
+            "referenceUrl": null,
+            "observedAt": null,
+            "createdAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "evidenceRevisionCount": 9,
+        "assessmentCurrentness": "stale",
+        "assessmentSupport": "partial",
+        "newInferenceRunCount": 0
+      }
+    },
+    "updateStale": {
+      "operationId": "updateEvidence",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/evidence/e1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"e1-7\""
+        },
+        "body": {
+          "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và 6, yêu cầu từ chối."
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1020000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": {
+        "evidenceRevisionCount": 8,
+        "assessmentCurrentness": "current"
+      }
+    },
+    "updateDeleted": {
+      "operationId": "updateEvidence",
+      "setupOverride": {
+        "deletedEvidenceIds": [
+          "e1"
+        ]
+      },
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/evidence/e1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"e1-8\""
+        },
+        "body": {
+          "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và 6, yêu cầu từ chối."
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1020000-0000-4000-8000-000000000013"
+        }
+      }
+    },
+    "revisions": {
+      "operationId": "listEvidenceRevisions",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/evidence/e1/revisions?limit=2"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "e1",
+          "sourceKind": "practice",
+          "etag": "\"e1-8\"",
+          "currentRevisionId": "er8",
+          "items": [
+            {
+              "revisionId": "er8",
+              "revisionNo": 8,
+              "title": "Kiểm thử biên dưới",
+              "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+              "contribution": "Viết ca kiểm thử và mô tả lỗi ở biên dưới.",
+              "sourceRef": null,
+              "referenceUrl": null,
+              "observedAt": null,
+              "createdAt": "2026-12-20T09:00:00Z"
+            },
+            {
+              "revisionId": "er7",
+              "revisionNo": 7,
+              "title": "Kiểm thử biên dưới",
+              "text": "Bài test gửi 0.",
+              "contribution": "Viết ca kiểm thử và mô tả lỗi ở biên dưới.",
+              "sourceRef": null,
+              "referenceUrl": null,
+              "observedAt": null,
+              "createdAt": "2026-12-19T09:00:00Z"
+            }
+          ],
+          "nextCursor": "bmV4dA"
+        }
+      }
+    },
+    "revisionsDeleted": {
+      "operationId": "listEvidenceRevisions",
+      "setupOverride": {
+        "deletedEvidenceIds": [
+          "e1"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/evidence/e1/revisions"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1020000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1020000-0000-4000-8000-000000000015"
+        }
+      }
+    }
+  }
+}

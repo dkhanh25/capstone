@@ -1,0 +1,415 @@
+openapi: 3.1.0
+info:
+  title: Eterate plan steps
+  version: 0.1.0
+  description: |
+    UC05 reading, editing and progressing saved steps. Steps are created through
+    POST /goals/{id}/plan-revisions in the UC04 contract, whose StepDraft and
+    PrioritySelection shapes are repeated here; keep both in step.
+    Every request requires a valid application session and current owner access. The
+    account contract defines session transport. All paths use /api/v1.
+servers:
+- {url: /api/v1}
+paths:
+  /goals/{id}/actions:
+    get:
+      operationId: listGoalActions
+      summary: Read the steps of the current plan
+      description: |
+        Return the actions of the current plan revision by position. With state, only
+        matching actions are returned and position keeps its value in the whole plan.
+        Reading never changes a plan or refreshes an old recommendation.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - name: state
+        in: query
+        required: false
+        schema: { $ref: '#/components/schemas/ActionState' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of actions.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /actions/{id}:
+    patch:
+      operationId: updateAction
+      summary: Edit the content of one step
+      description: |
+        Append an action revision, and a plan revision that references it, in one
+        transaction. State, position, basis and recorded results stay unchanged. A
+        result keeps pointing at the content it was recorded against. The owner's edit
+        does not depend on an assessment being current.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateAction' }
+            example: {estimatedMinutes: 10}
+      responses:
+        '200':
+          description: Edited action and the new plan revision.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionChanged' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_plan_step for an invalid body.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /actions/{id}/transitions:
+    post:
+      operationId: transitionAction
+      summary: Change the state of a step
+      description: |
+        Allowed, following ST02:
+        start: planned to in_progress. block: in_progress to blocked.
+        continue: blocked to in_progress.
+        pause: planned, in_progress or blocked to paused, remembering the origin.
+        resume: paused to the remembered state.
+        complete: in_progress to completed, or planned to completed for work already
+        done elsewhere. skip: planned to skipped.
+        reopen: completed or skipped to planned, keeping earlier results.
+
+        complete stores its result and the state in one transaction. No transition
+        changes an assessment, evidence or the plan revision. A repeated submit with
+        the old tag is 412 and never stores a second result.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TransitionAction' }
+            example:
+              event: complete
+              result: {note: Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.}
+      responses:
+        '200':
+          description: Action in its new state.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionChanged' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'invalid_transition: the event is not allowed from the current state.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            result_required: complete without a result.
+            invalid_input: any other invalid body.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The etag last read for this resource, sent unchanged. A missing or malformed value is 400 invalid_request; an outdated value is 412 stale_revision.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+    ETag:
+      required: true
+      description: Opaque strong tag. It changes with every change to this resource, including its state.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+  responses:
+    BadRequest:
+      description: Malformed JSON, or a missing or invalid required header or query parameter. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, minLength: 1}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: If-Match does not name the current state of the resource. Nothing was written. Code stale_revision.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMedia:
+      description: Request media type is unsupported. Code unsupported_media_type.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    NullableId:
+      anyOf:
+      - { $ref: '#/components/schemas/Id' }
+      - {type: 'null'}
+    Text: {type: string, minLength: 1, pattern: \S}
+    NullableText:
+      anyOf:
+      - { $ref: '#/components/schemas/Text' }
+      - {type: 'null'}
+    ETagValue:
+      type: string
+      pattern: ^"[A-Za-z0-9._:-]+"$
+      description: Send unchanged in If-Match. Present in the body where the resource has no single-item GET.
+    NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    ActionState: {type: string, enum: [planned, in_progress, blocked, paused, completed, skipped]}
+    StepDraft:
+      type: object
+      additionalProperties: false
+      required: [task, expectedOutput, completionCondition]
+      properties:
+        task: { $ref: '#/components/schemas/Text' }
+        expectedOutput: { $ref: '#/components/schemas/Text' }
+        completionCondition: { $ref: '#/components/schemas/Text' }
+        estimatedMinutes: {type: integer, minimum: 1}
+    GapBasis:
+      type: object
+      additionalProperties: false
+      required: [gapId, assessmentId, criterionVersionId, conditionRef, evidenceRevisionIds]
+      properties:
+        gapId:
+          $ref: '#/components/schemas/Id'
+          description: Opaque server-issued ID for one condition gap in one assessment. Stable on reads, never reused for a new assessment.
+        assessmentId: { $ref: '#/components/schemas/Id' }
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        conditionRef:
+          $ref: '#/components/schemas/Id'
+          description: Reference within this criterion version, e.g. R3. Display and traceability only.
+        evidenceRevisionIds:
+          type: array
+          uniqueItems: true
+          description: Pinned revisions in this condition's assessment scope, even if there is no supporting excerpt.
+          items: { $ref: '#/components/schemas/Id' }
+    PrioritySelection:
+      type: object
+      additionalProperties: false
+      required: [id, basis, reason]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        basis: { $ref: '#/components/schemas/GapBasis' }
+        reason: { $ref: '#/components/schemas/Text' }
+    UpdateAction:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Omitted fields keep their value.
+      properties:
+        task: { $ref: '#/components/schemas/Text' }
+        expectedOutput: { $ref: '#/components/schemas/Text' }
+        completionCondition: { $ref: '#/components/schemas/Text' }
+        estimatedMinutes: {type: integer, minimum: 1}
+    ActionResultInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: A note, a readable evidence revision, or both.
+      properties:
+        note: { $ref: '#/components/schemas/Text' }
+        evidenceRevisionId: { $ref: '#/components/schemas/Id' }
+    ActionResult:
+      type: object
+      additionalProperties: false
+      required: [id, actionRevisionId, note, evidenceRevisionId, recordedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        actionRevisionId: {$ref: '#/components/schemas/Id', description: The step content this result was recorded against.}
+        note: { $ref: '#/components/schemas/NullableText' }
+        evidenceRevisionId: { $ref: '#/components/schemas/NullableId' }
+        recordedAt: {type: string, format: date-time}
+    TransitionAction:
+      type: object
+      additionalProperties: false
+      required: [event]
+      properties:
+        event: {type: string, enum: [start, block, continue, pause, resume, complete, skip, reopen]}
+        reason: {$ref: '#/components/schemas/Text', description: 'Obstacle for block, required. Optional for skip.'}
+        result: { $ref: '#/components/schemas/ActionResultInput' }
+      allOf:
+      - if:
+          properties:
+            event: {const: block}
+        then: {required: [reason]}
+      - if:
+          properties:
+            event: {enum: [block, skip]}
+        else:
+          properties: {reason: false}
+      - if:
+          properties:
+            event: {const: complete}
+        else:
+          properties: {result: false}
+    Action:
+      type: object
+      additionalProperties: false
+      required: [id, etag, revisionId, revisionNo, position, state, stateReason, step, sourcePriority, latestResult, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        etag: { $ref: '#/components/schemas/ETagValue' }
+        revisionId: { $ref: '#/components/schemas/Id' }
+        revisionNo: {type: integer, minimum: 1}
+        position: {type: integer, minimum: 1, description: Order in the current plan revision.}
+        state: { $ref: '#/components/schemas/ActionState' }
+        stateReason: {$ref: '#/components/schemas/NullableText', description: 'Obstacle while blocked or reason while skipped, otherwise null.'}
+        step: { $ref: '#/components/schemas/StepDraft' }
+        sourcePriority:
+          anyOf:
+          - { $ref: '#/components/schemas/PrioritySelection' }
+          - {type: 'null'}
+          description: Basis saved with the step. Null for a manual step.
+        latestResult:
+          anyOf:
+          - { $ref: '#/components/schemas/ActionResult' }
+          - {type: 'null'}
+          description: Kept after reopening.
+        updatedAt: {type: string, format: date-time}
+    ActionList:
+      type: object
+      additionalProperties: false
+      required: [goalId, planRevisionId, items, nextCursor]
+      properties:
+        goalId: { $ref: '#/components/schemas/Id' }
+        planRevisionId:
+          $ref: '#/components/schemas/NullableId'
+          description: Current plan revision; use as expectedPlanRevisionId when saving a step. Null when no plan exists.
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Action' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    ActionChanged:
+      type: object
+      additionalProperties: false
+      required: [goalId, planRevisionId, action]
+      properties:
+        goalId: { $ref: '#/components/schemas/Id' }
+        planRevisionId: { $ref: '#/components/schemas/Id' }
+        action: { $ref: '#/components/schemas/Action' }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, invalid_transition, stale_revision, invalid_plan_step, result_required, invalid_input, unsupported_media_type, internal_error, service_unavailable]
+        correlationId: {type: string, format: uuid}
+        detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

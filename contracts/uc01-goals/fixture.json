@@ -1,0 +1,794 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:10:00Z",
+    "goal": {
+      "id": "g1",
+      "revisionId": "gr3",
+      "revisionNo": 3,
+      "state": "active",
+      "title": "Cải thiện kiểm thử",
+      "skillContext": "API",
+      "minutesPerSession": 15,
+      "criteria": [
+        {
+          "criterionVersionId": "cv1",
+          "criterionId": "c1",
+          "scope": "shared",
+          "role": "target",
+          "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+          "versionLabel": "0.1",
+          "selectable": true
+        }
+      ],
+      "createdAt": "2026-12-20T09:00:00Z",
+      "updatedAt": "2026-12-20T09:00:00Z"
+    },
+    "etag": "\"g1-3\"",
+    "evidenceIds": [
+      "e1"
+    ],
+    "currentAssessmentId": "as1",
+    "retiredCriterionVersionId": "cv0",
+    "personalCriterionVersionId": "pcv1"
+  },
+  "scenarios": {
+    "create": {
+      "operationId": "createGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-01"
+        },
+        "body": {
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "role": "target"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store",
+          "ETag": "\"g2-1\"",
+          "Location": "/api/v1/goals/g2"
+        },
+        "body": {
+          "id": "g2",
+          "revisionId": "gr1",
+          "revisionNo": 1,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T10:10:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 2,
+        "inferenceRunCount": 0
+      }
+    },
+    "createReplay": {
+      "operationId": "createGoal",
+      "after": "create",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-01"
+        },
+        "body": {
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "role": "target"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store",
+          "ETag": "\"g2-1\"",
+          "Location": "/api/v1/goals/g2"
+        },
+        "body": {
+          "id": "g2",
+          "revisionId": "gr1",
+          "revisionNo": 1,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T10:10:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 2
+      }
+    },
+    "createKeyConflict": {
+      "operationId": "createGoal",
+      "after": "create",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-01"
+        },
+        "body": {
+          "title": "Mục tiêu khác",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "role": "target"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency key reused",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "a1010000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 2
+      }
+    },
+    "createWithoutCoverage": {
+      "operationId": "createGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-02"
+        },
+        "body": {
+          "title": "Thiết kế REST API",
+          "skillContext": null,
+          "minutesPerSession": null,
+          "criteria": []
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store",
+          "ETag": "\"g2-1\"",
+          "Location": "/api/v1/goals/g2"
+        },
+        "body": {
+          "id": "g2",
+          "revisionId": "gr1",
+          "revisionNo": 1,
+          "state": "active",
+          "title": "Thiết kế REST API",
+          "skillContext": null,
+          "minutesPerSession": null,
+          "criteria": [],
+          "createdAt": "2026-12-20T10:10:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      }
+    },
+    "createBlankTitle": {
+      "operationId": "createGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-03"
+        },
+        "body": {
+          "title": " ",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "role": "target"
+            }
+          ]
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-goal",
+          "title": "Invalid goal",
+          "status": 422,
+          "code": "invalid_goal",
+          "correlationId": "a1010000-0000-4000-8000-000000000005",
+          "errors": [
+            {
+              "pointer": "#/title",
+              "detail": "must not be blank"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 1
+      }
+    },
+    "createRetiredCriterion": {
+      "operationId": "createGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-04"
+        },
+        "body": {
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv0",
+              "role": "target"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/criterion-retired",
+          "title": "Criterion version not selectable",
+          "status": 409,
+          "code": "criterion_retired",
+          "correlationId": "a1010000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 1
+      }
+    },
+    "list": {
+      "operationId": "listGoals",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals?state=active"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "g1",
+              "revisionId": "gr3",
+              "state": "active",
+              "title": "Cải thiện kiểm thử",
+              "minutesPerSession": 15,
+              "evidenceCount": 1,
+              "updatedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "read": {
+      "operationId": "getGoal",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-3\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr3",
+          "revisionNo": 3,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T09:00:00Z"
+        }
+      }
+    },
+    "readRetiredPin": {
+      "operationId": "getGoal",
+      "setupOverride": {
+        "criterionVersions": {
+          "cv1": {
+            "status": "retired"
+          }
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-3\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr3",
+          "revisionNo": 3,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": false
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T09:00:00Z"
+        }
+      }
+    },
+    "readDifferentOwner": {
+      "operationId": "getGoal",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1010000-0000-4000-8000-000000000010"
+        }
+      }
+    },
+    "updateAvailability": {
+      "operationId": "updateGoal",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/goals/g1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-3\""
+        },
+        "body": {
+          "minutesPerSession": 10
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-4\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr4",
+          "revisionNo": 4,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 10,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalRevisionCount": 4,
+        "assessmentCurrentness": "current"
+      }
+    },
+    "updateTargetCriterion": {
+      "operationId": "updateGoal",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/goals/g1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-3\""
+        },
+        "body": {
+          "criteria": [
+            {
+              "criterionVersionId": "pcv1",
+              "role": "target"
+            },
+            {
+              "criterionVersionId": "cv1",
+              "role": "exploration"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-4\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr4",
+          "revisionNo": 4,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "pcv1",
+              "criterionId": "pc1",
+              "scope": "personal",
+              "role": "target",
+              "title": "Phản hồi đầu vào sai",
+              "versionLabel": "1",
+              "selectable": true
+            },
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "exploration",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalRevisionCount": 4,
+        "assessmentCurrentness": "stale",
+        "changedActionCount": 0
+      }
+    },
+    "updateStale": {
+      "operationId": "updateGoal",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/goals/g1",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-2\""
+        },
+        "body": {
+          "minutesPerSession": 10
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1010000-0000-4000-8000-000000000013"
+        }
+      },
+      "expectedEffects": {
+        "goalRevisionCount": 3
+      }
+    },
+    "updateWithoutIfMatch": {
+      "operationId": "updateGoal",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/goals/g1",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "minutesPerSession": 10
+        },
+        "invalidBy": "header"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-request",
+          "title": "Invalid request",
+          "status": 400,
+          "code": "invalid_request",
+          "correlationId": "a1010000-0000-4000-8000-000000000014"
+        }
+      },
+      "expectedEffects": {
+        "goalRevisionCount": 3
+      }
+    },
+    "pause": {
+      "operationId": "transitionGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-3\""
+        },
+        "body": {
+          "event": "pause"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-4\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr3",
+          "revisionNo": 3,
+          "state": "paused",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "goalRevisionCount": 3,
+        "assessmentCurrentness": "current",
+        "activeReminderDeliveryCount": 0
+      }
+    },
+    "reopen": {
+      "operationId": "transitionGoal",
+      "setupOverride": {
+        "goal": {
+          "state": "closed"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-3\""
+        },
+        "body": {
+          "event": "reopen"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store",
+          "ETag": "\"g1-4\""
+        },
+        "body": {
+          "id": "g1",
+          "revisionId": "gr3",
+          "revisionNo": 3,
+          "state": "active",
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "criterionId": "c1",
+              "scope": "shared",
+              "role": "target",
+              "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+              "versionLabel": "0.1",
+              "selectable": true
+            }
+          ],
+          "createdAt": "2026-12-20T09:00:00Z",
+          "updatedAt": "2026-12-20T10:10:00Z"
+        }
+      },
+      "expectedEffects": {
+        "catchUpDeliveryCount": 0
+      }
+    },
+    "resumeActive": {
+      "operationId": "transitionGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"g1-3\""
+        },
+        "body": {
+          "event": "resume"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1010000-0000-4000-8000-000000000017"
+        }
+      }
+    },
+    "unavailable": {
+      "operationId": "createGoal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "goal-create-05"
+        },
+        "body": {
+          "title": "Cải thiện kiểm thử",
+          "skillContext": "API",
+          "minutesPerSession": 15,
+          "criteria": [
+            {
+              "criterionVersionId": "cv1",
+              "role": "target"
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "a1010000-0000-4000-8000-000000000018",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "a1010000-0000-4000-8000-000000000018"
+        }
+      },
+      "expectedEffects": {
+        "goalCount": 1
+      }
+    }
+  }
+}

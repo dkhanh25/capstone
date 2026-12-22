@@ -1,0 +1,413 @@
+openapi: 3.1.0
+info:
+  title: Eterate evidence
+  version: 0.1.0
+  description: |
+    UC02 evidence and UC10 reflections and reported opinions. Deletion belongs to UC09.
+    Every request requires a valid application session and current owner access. The
+    account contract defines session transport. All paths use /api/v1.
+servers:
+- {url: /api/v1}
+paths:
+  /goals/{id}/evidence:
+    get:
+      operationId: listEvidence
+      summary: List evidence linked to a goal
+      description: |
+        Current revision of each readable item, most recently updated first. Text is omitted; read it from the revisions operation.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - name: sourceKind
+        in: query
+        required: false
+        schema: { $ref: '#/components/schemas/SourceKind' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of evidence.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EvidenceList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createEvidence
+      summary: Save evidence, a reflection or a reported opinion
+      description: |
+        Save the item, revision 1 and its link to this goal in one transaction. Missing
+        contribution, source or date stays null and is shown as unknown. Saving does
+        not select the item for analysis, fetch a link or change an assessment.
+
+        Replay an accepted write with the same key, goal and normalized body after
+        rechecking access. The same key with a different body is a conflict.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateEvidence' }
+            example:
+              sourceKind: practice
+              title: Kiểm thử biên trên
+              text: assert not is_valid(6)
+              contribution: Tôi viết ca kiểm thử với đầu vào 6.
+              sourceRef: null
+              referenceUrl: https://example.test/tests
+              observedAt: null
+      responses:
+        '201':
+          description: Evidence saved.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'idempotency_conflict: the key was accepted for a different write.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            invalid_provenance: referenceUrl, sourceRef or observedAt is invalid and nothing else is.
+            invalid_input: any other invalid body, including empty or oversized text.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /evidence/{id}:
+    patch:
+      operationId: updateEvidence
+      summary: Append an evidence revision
+      description: |
+        Append a revision and move the current pointer. Earlier revisions stay readable
+        and any analysis stays pinned to the revision it used. In the same transaction,
+        current assessments that used the previous revision become stale. A run still
+        pending on the previous revision cannot produce a current result.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateEvidence' }
+            example:
+              text: |-
+                assert not is_valid(0)
+                assert not is_valid(6)
+      responses:
+        '200':
+          description: New current revision.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evidence' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            invalid_provenance: referenceUrl, sourceRef or observedAt is invalid and nothing else is.
+            invalid_input: any other invalid body, including empty or oversized text.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /evidence/{id}/revisions:
+    get:
+      operationId: listEvidenceRevisions
+      summary: Read the revisions of one evidence item
+      description: |
+        Newest first, with full text exactly as submitted. The first item of the first page is the current revision. Deleted evidence is 404.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of revisions.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EvidenceRevisionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Reuse for an unchanged retry. Use a fresh key for a different intent.
+      schema: {type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$'}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The etag last read for this resource, sent unchanged. A missing or malformed value is 400 invalid_request; an outdated value is 412 stale_revision.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+    ETag:
+      required: true
+      description: Opaque strong tag. It changes with every change to this resource, including its state.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+  responses:
+    BadRequest:
+      description: Malformed JSON, or a missing or invalid required header or query parameter. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, minLength: 1}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: If-Match does not name the current state of the resource. Nothing was written. Code stale_revision.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMedia:
+      description: Request media type is unsupported. Code unsupported_media_type.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    Text: {type: string, minLength: 1, pattern: \S}
+    NullableText:
+      anyOf:
+      - { $ref: '#/components/schemas/Text' }
+      - {type: 'null'}
+    ETagValue:
+      type: string
+      pattern: ^"[A-Za-z0-9._:-]+"$
+      description: Send unchanged in If-Match. Present in the body where the resource has no single-item GET.
+    NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    SourceKind:
+      type: string
+      enum: [project, coursework, practice, note, task_response, reflection, reported_opinion]
+      description: reflection and reported_opinion keep their own label and never count as an observed artifact.
+    EvidenceText:
+      type: string
+      minLength: 1
+      maxLength: 20000
+      pattern: \S
+      description: Counted in Unicode code points. Longer text is rejected, never truncated.
+    ReferenceUrl:
+      type: [string, 'null']
+      maxLength: 2048
+      pattern: ^https://\S+$
+      description: Reference only. The server never fetches it.
+    ObservedAt:
+      type: [string, 'null']
+      format: date
+      description: Date of the work or statement, not in the future. Null means unknown.
+    CreateEvidence:
+      type: object
+      additionalProperties: false
+      required: [sourceKind, title, text, contribution, sourceRef, referenceUrl, observedAt]
+      properties:
+        sourceKind: { $ref: '#/components/schemas/SourceKind' }
+        title: { $ref: '#/components/schemas/Text' }
+        text: { $ref: '#/components/schemas/EvidenceText' }
+        contribution: {$ref: '#/components/schemas/NullableText', description: The owner's own part. Null means not stated.}
+        sourceRef:
+          $ref: '#/components/schemas/NullableText'
+          description: Who or where it came from, as reported by the owner. Not verified.
+        referenceUrl: { $ref: '#/components/schemas/ReferenceUrl' }
+        observedAt: { $ref: '#/components/schemas/ObservedAt' }
+    UpdateEvidence:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Omitted fields keep their value. sourceKind belongs to the evidence item and does not change.
+      properties:
+        title: { $ref: '#/components/schemas/Text' }
+        text: { $ref: '#/components/schemas/EvidenceText' }
+        contribution: {$ref: '#/components/schemas/NullableText', description: The owner's own part. Null means not stated.}
+        sourceRef:
+          $ref: '#/components/schemas/NullableText'
+          description: Who or where it came from, as reported by the owner. Not verified.
+        referenceUrl: { $ref: '#/components/schemas/ReferenceUrl' }
+        observedAt: { $ref: '#/components/schemas/ObservedAt' }
+    EvidenceRevision:
+      type: object
+      additionalProperties: false
+      required: [revisionId, revisionNo, title, text, contribution, sourceRef, referenceUrl, observedAt, createdAt]
+      properties:
+        revisionId: { $ref: '#/components/schemas/Id' }
+        revisionNo: {type: integer, minimum: 1}
+        title: { $ref: '#/components/schemas/Text' }
+        text: { $ref: '#/components/schemas/EvidenceText' }
+        contribution: {$ref: '#/components/schemas/NullableText', description: The owner's own part. Null means not stated.}
+        sourceRef:
+          $ref: '#/components/schemas/NullableText'
+          description: Who or where it came from, as reported by the owner. Not verified.
+        referenceUrl: { $ref: '#/components/schemas/ReferenceUrl' }
+        observedAt: { $ref: '#/components/schemas/ObservedAt' }
+        createdAt: {type: string, format: date-time}
+    Evidence:
+      type: object
+      additionalProperties: false
+      required: [id, sourceKind, etag, current]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        sourceKind: { $ref: '#/components/schemas/SourceKind' }
+        etag: { $ref: '#/components/schemas/ETagValue' }
+        current: { $ref: '#/components/schemas/EvidenceRevision' }
+    EvidenceSummary:
+      type: object
+      additionalProperties: false
+      required: [id, sourceKind, etag, revisionId, revisionNo, title, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        sourceKind: { $ref: '#/components/schemas/SourceKind' }
+        etag: { $ref: '#/components/schemas/ETagValue' }
+        revisionId: { $ref: '#/components/schemas/Id' }
+        revisionNo: {type: integer, minimum: 1}
+        title: { $ref: '#/components/schemas/Text' }
+        updatedAt: {type: string, format: date-time}
+    EvidenceList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EvidenceSummary' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    EvidenceRevisionList:
+      type: object
+      additionalProperties: false
+      required: [id, sourceKind, etag, currentRevisionId, items, nextCursor]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        sourceKind: { $ref: '#/components/schemas/SourceKind' }
+        etag: { $ref: '#/components/schemas/ETagValue' }
+        currentRevisionId: { $ref: '#/components/schemas/Id' }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EvidenceRevision' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, stale_revision, idempotency_conflict, invalid_input, invalid_provenance, unsupported_media_type, internal_error, service_unavailable]
+        correlationId: {type: string, format: uuid}
+        detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

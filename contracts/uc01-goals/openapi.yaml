@@ -1,0 +1,447 @@
+openapi: 3.1.0
+info:
+  title: Eterate goals
+  version: 0.1.0
+  description: |
+    UC01 goal creation, revision and lifecycle, and the lifecycle part of UC06.
+    Every request requires a valid application session and current owner access. The
+    account contract defines session transport. All paths use /api/v1.
+servers:
+- {url: /api/v1}
+paths:
+  /goals:
+    get:
+      operationId: listGoals
+      summary: List the owner's goals
+      description: |
+        Most recently updated first. Goals in every state are returned unless state is given.
+      parameters:
+      - name: state
+        in: query
+        required: false
+        schema: { $ref: '#/components/schemas/GoalState' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of goals.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GoalList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createGoal
+      summary: Create a goal with its first revision
+      description: |
+        Save goal, revision 1 and criterion selections in one transaction. The goal
+        starts active. No assessment, plan or inference run is created.
+
+        Replay an accepted write with the same key and normalized body. The same key
+        with a different body is a conflict.
+      parameters:
+      - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateGoal' }
+            example:
+              title: Cải thiện kiểm thử
+              skillContext: API
+              minutesPerSession: 15
+              criteria:
+              - {criterionVersionId: cv1, role: target}
+      responses:
+        '201':
+          description: Goal created.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+            Location: { $ref: '#/components/headers/Location' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Goal' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            criterion_retired: a newly selected version is retired or archived. A version already pinned by this goal may stay.
+            idempotency_conflict: the key was accepted for a different write.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_goal for an invalid body, or a selection that repeats a criterion.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /goals/{id}:
+    get:
+      operationId: getGoal
+      summary: Read a goal and its pinned criteria
+      description: |
+        Return the current revision. Retired pins stay identifiable with selectable false.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      responses:
+        '200':
+          description: Current goal.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Goal' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    patch:
+      operationId: updateGoal
+      summary: Append a goal revision
+      description: |
+        Append a revision and move the current pointer. The previous revision is kept.
+        In the same transaction, assessments that depend on a changed target criterion
+        or skill context stop being current. Changing only the title,
+        minutesPerSession or an exploration criterion leaves assessments current.
+        Existing actions are never rewritten.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateGoal' }
+            example: {minutesPerSession: 10}
+      responses:
+        '200':
+          description: New current revision.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Goal' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'criterion_retired: a newly selected version is retired or archived. A version already pinned by this goal may stay.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_goal for an invalid body, or a selection that repeats a criterion.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /goals/{id}/transitions:
+    post:
+      operationId: transitionGoal
+      summary: Pause, resume, close or reopen a goal
+      description: |
+        Allowed: active to paused (pause), paused to active (resume), active or paused
+        to closed (close), closed to active (reopen). History, drafts and pins are
+        kept. While a goal is paused or closed, no active reminder is delivered for
+        it. Resuming or reopening does not deliver missed reminders. A transition
+        creates no goal revision and changes no assessment.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoalTransition' }
+            example: {event: pause}
+      responses:
+        '200':
+          description: Goal in its new state.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Goal' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'invalid_transition: the event is not allowed from the current state.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_goal for an unknown event or invalid body.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Reuse for an unchanged retry. Use a fresh key for a different intent.
+      schema: {type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$'}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The etag last read for this resource, sent unchanged. A missing or malformed value is 400 invalid_request; an outdated value is 412 stale_revision.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+    ETag:
+      required: true
+      description: Opaque strong tag. It changes with every change to this resource, including its state.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Location:
+      required: true
+      description: Relative URI of the status resource.
+      schema: {type: string, format: uri-reference}
+  responses:
+    BadRequest:
+      description: Malformed JSON, or a missing or invalid required header or query parameter. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, minLength: 1}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: If-Match does not name the current state of the resource. Nothing was written. Code stale_revision.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMedia:
+      description: Request media type is unsupported. Code unsupported_media_type.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    Text: {type: string, minLength: 1, pattern: \S}
+    NullableText:
+      anyOf:
+      - { $ref: '#/components/schemas/Text' }
+      - {type: 'null'}
+    NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    GoalState: {type: string, enum: [active, paused, closed]}
+    CriterionSelection:
+      type: object
+      additionalProperties: false
+      required: [criterionVersionId, role]
+      properties:
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        role:
+          type: string
+          enum: [target, exploration]
+          description: Only target criteria are assessed. Exploration never affects a result.
+    CriterionSelections:
+      type: array
+      uniqueItems: true
+      description: Empty is valid and means no catalog coverage. A criterionVersionId may appear once, and one criterion may be pinned to only one version.
+      items: { $ref: '#/components/schemas/CriterionSelection' }
+    MinutesPerSession: {type: [integer, 'null'], minimum: 1, description: Time the owner has for one session. Null means unknown.}
+    CreateGoal:
+      type: object
+      additionalProperties: false
+      required: [title, skillContext, minutesPerSession, criteria]
+      properties:
+        title: {$ref: '#/components/schemas/Text', description: The intended software engineering outcome.}
+        skillContext: { $ref: '#/components/schemas/NullableText' }
+        minutesPerSession: { $ref: '#/components/schemas/MinutesPerSession' }
+        criteria: { $ref: '#/components/schemas/CriterionSelections' }
+    UpdateGoal:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      description: Omitted fields keep their value. criteria replaces the whole selection.
+      properties:
+        title: { $ref: '#/components/schemas/Text' }
+        skillContext: { $ref: '#/components/schemas/NullableText' }
+        minutesPerSession: { $ref: '#/components/schemas/MinutesPerSession' }
+        criteria: { $ref: '#/components/schemas/CriterionSelections' }
+    GoalCriterion:
+      type: object
+      additionalProperties: false
+      required: [criterionVersionId, criterionId, scope, role, title, versionLabel, selectable]
+      properties:
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        criterionId: { $ref: '#/components/schemas/Id' }
+        scope: {type: string, enum: [shared, personal]}
+        role: {type: string, enum: [target, exploration]}
+        title: {$ref: '#/components/schemas/NullableText', description: Null when the content was deleted.}
+        versionLabel: { $ref: '#/components/schemas/Text' }
+        selectable: {type: boolean, description: False when this version can no longer be newly selected. An existing pin remains valid.}
+    Goal:
+      type: object
+      additionalProperties: false
+      required: [id, revisionId, revisionNo, state, title, skillContext, minutesPerSession, criteria, createdAt, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        revisionId: { $ref: '#/components/schemas/Id' }
+        revisionNo: {type: integer, minimum: 1}
+        state: { $ref: '#/components/schemas/GoalState' }
+        title: { $ref: '#/components/schemas/Text' }
+        skillContext: { $ref: '#/components/schemas/NullableText' }
+        minutesPerSession: { $ref: '#/components/schemas/MinutesPerSession' }
+        criteria:
+          type: array
+          items: { $ref: '#/components/schemas/GoalCriterion' }
+        createdAt: {type: string, format: date-time}
+        updatedAt: {type: string, format: date-time}
+    GoalSummary:
+      type: object
+      additionalProperties: false
+      required: [id, revisionId, state, title, minutesPerSession, evidenceCount, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        revisionId: { $ref: '#/components/schemas/Id' }
+        state: { $ref: '#/components/schemas/GoalState' }
+        title: { $ref: '#/components/schemas/Text' }
+        minutesPerSession: { $ref: '#/components/schemas/MinutesPerSession' }
+        evidenceCount: {type: integer, minimum: 0, description: Readable evidence items linked to this goal.}
+        updatedAt: {type: string, format: date-time}
+    GoalList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/GoalSummary' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    GoalTransition:
+      type: object
+      additionalProperties: false
+      required: [event]
+      properties:
+        event: {type: string, enum: [pause, resume, close, reopen]}
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, criterion_retired, invalid_transition, stale_revision, idempotency_conflict, invalid_goal, unsupported_media_type, internal_error, service_unavailable]
+        correlationId: {type: string, format: uuid}
+        detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

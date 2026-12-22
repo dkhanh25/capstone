@@ -1,0 +1,26 @@
+# UC02 evidence and UC10 reported opinions
+
+**Status: proposed 0.1.0, not yet reviewed by Khánh.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+
+[OpenAPI](openapi.yaml) and [fixture](fixture.json) cover listing, saving and revising evidence and reading its revisions. Sources: [RP10](../../report/research/rp10-data-api.md), FR04, FR11, SD03 and Figma D05, D06, D23, D31, D36.
+
+## Behavior
+
+- The list carries no text. Read text from the revisions operation; its first item is the current revision. `etag` is in the body because no single-item GET exists.
+- A new revision makes assessments that used the previous one stale. It never starts an analysis.
+- Links are stored and never fetched. Unknown contribution, source or date stays null.
+
+| Result | UI |
+| --- | --- |
+| `422 invalid_input` | Keep the text and mark the field, for example empty content (D31.03). |
+| `422 invalid_provenance` | Keep everything and correct the link, source or date (D31.02). |
+| `412 stale_revision` | Show the newer revision beside the unsaved text. |
+| `404 resource_not_found` | Show the unavailable state without saying why. |
+
+## Assumptions to confirm
+
+- **Source kinds follow FR04 and RP10**, not the UI. "Đoạn mã" and "Tài liệu" have no matching value yet.
+- The kind cannot change after creation, since RP10 stores it on the evidence item. The edit screens D06.01–03 still show a selector.
+- Text is limited to 20,000 code points. The number is borrowed from the W2 run limit; no record sets a per-item limit.
+- `title` comes from FR04-AC01 and the UI. `referenceUrl` is separate from `sourceRef` because the UI has both. Both are missing from RP10.
+- The "Đang dùng" badge and filter have no field; its meaning is not defined.

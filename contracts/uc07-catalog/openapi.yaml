@@ -1,0 +1,655 @@
+openapi: 3.1.0
+info:
+  title: Eterate shared catalog
+  version: 0.1.0
+  description: |
+    UC07 catalog operation and the published list used by UC01. Every request requires
+    a valid application session. The account contract defines session transport. All
+    paths use /api/v1.
+servers:
+- {url: /api/v1}
+paths:
+  /catalog/criteria:
+    get:
+      operationId: listPublishedCriteria
+      summary: List shared criteria that can be selected
+      description: |
+        Published versions only, ordered by code and newest version first. Drafts and retired versions are left out. Private criteria are not included. Any signed-in owner may read this list.
+      parameters:
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of published versions.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublishedCriterionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    post:
+      operationId: createCriterion
+      summary: Create a shared criterion with its first draft
+      description: |
+        Save the identity and a draft version. Learners cannot see it. Requires the catalog operator role, which gives no access to private records.
+      parameters:
+      - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCriterion' }
+      responses:
+        '201':
+          description: Draft created.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: |
+            catalog_identity_exists: the code is already used.
+            idempotency_conflict: the key was accepted for a different write.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_criterion for an invalid body. Missing draft fields are allowed as null or empty.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/criteria/{id}/versions:
+    post:
+      operationId: createCriterionVersion
+      summary: Add a draft version to a criterion
+      description: |
+        Create a separate draft. Published versions and goals pinned to them do not change. Requires the catalog operator role, which gives no access to private records.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCriterionVersion' }
+      responses:
+        '201':
+          description: Draft created.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            catalog_identity_exists: the version label is already used in this criterion.
+            idempotency_conflict: the key was accepted for a different write.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_criterion for an invalid body. Missing draft fields are allowed as null or empty.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/versions/{id}:
+    patch:
+      operationId: updateCriterionDraft
+      summary: Replace the content of a draft
+      description: |
+        Replace the whole content and clear validReview, because a review covers only the content it was made for. Requires the catalog operator role, which gives no access to private records.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCriterionDraft' }
+      responses:
+        '200':
+          description: Edited draft.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'invalid_transition: the version is published or retired and its content is immutable.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_criterion for an invalid body. Missing draft fields are allowed as null or empty.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/versions/{id}/reviews:
+    post:
+      operationId: reviewCriterionDraft
+      summary: Record a content review of a draft
+      description: |
+        Append a review bound to the content named by If-Match. The reviewer is the
+        signed-in account and the date is set by the server. A review never publishes.
+        approved makes publication possible; changes_requested keeps the draft open.
+        Requires the catalog operator role.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReview' }
+            example: {outcome: approved, reviewerRole: Cộng tác viên, note: Đã đối chiếu ba điều kiện với ví dụ.}
+      responses:
+        '201':
+          description: Review saved. The draft is returned with it as validReview; use its id to publish.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            invalid_transition: the version is not a draft.
+            idempotency_conflict: the key was accepted for a different write.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: invalid_criterion for an invalid body.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/versions/{id}/publish:
+    post:
+      operationId: publishCriterionVersion
+      summary: Publish a reviewed draft
+      description: |
+        Check completeness and the review, then publish in one transaction. On any
+        failure the draft stays unpublished and learners see no change. Existing goals
+        keep their pinned version. Requires the catalog operator role.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PublishVersion' }
+            example: {reviewId: cr9}
+      responses:
+        '200':
+          description: Published version.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            catalog_review_required: reviewId is not an approved review of the current content.
+            invalid_transition: the version is not a draft.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: 'invalid_criterion: required content is missing. errors names each field.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/versions/{id}/retire:
+    post:
+      operationId: retireCriterionVersion
+      summary: Stop new selection of a published version
+      description: |
+        Block new selection. Goals and results that already use the version keep it. Requires the catalog operator role, which gives no access to private records.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      responses:
+        '200':
+          description: Retired version.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: 'invalid_transition: the version is not published.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Reuse for an unchanged retry. Use a fresh key for a different intent.
+      schema: {type: string, pattern: '^[A-Za-z0-9._:-]{1,128}$'}
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The etag last read for this resource, sent unchanged. A missing or malformed value is 400 invalid_request; an outdated value is 412 stale_revision.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+    ETag:
+      required: true
+      description: Opaque strong tag. It changes with every change to this resource, including its state.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+  responses:
+    BadRequest:
+      description: Malformed JSON, or a missing or invalid required header or query parameter. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, minLength: 1}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: The session has no catalog operator role. Code catalog_permission_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: If-Match does not name the current state of the resource. Nothing was written. Code stale_revision.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMedia:
+      description: Request media type is unsupported. Code unsupported_media_type.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    Text: {type: string, minLength: 1, pattern: \S}
+    NullableText:
+      anyOf:
+      - { $ref: '#/components/schemas/Text' }
+      - {type: 'null'}
+    NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    CriterionCode:
+      type: string
+      pattern: ^[A-Z][A-Z0-9-]{2,31}$
+      description: Stable public identity, e.g. SWE-TST-02. Unique across the shared catalog.
+    VersionLabel:
+      type: string
+      pattern: ^[0-9]+(\.[0-9]+)*$
+      description: Label chosen by the operator, unique within the criterion.
+    Condition:
+      type: object
+      additionalProperties: false
+      required: [ref, title, text]
+      properties:
+        ref: {$ref: '#/components/schemas/Id', description: 'Reference within this version, e.g. R1. Unique in the list.'}
+        title: { $ref: '#/components/schemas/Text' }
+        text: { $ref: '#/components/schemas/Text' }
+    SupportAnchors:
+      type: object
+      additionalProperties: false
+      required: [supported, partial, insufficient, conflicting]
+      properties:
+        supported: { $ref: '#/components/schemas/Text' }
+        partial: { $ref: '#/components/schemas/Text' }
+        insufficient: { $ref: '#/components/schemas/Text' }
+        conflicting: { $ref: '#/components/schemas/Text' }
+    Example:
+      type: object
+      additionalProperties: false
+      required: [kind, text]
+      properties:
+        kind: {type: string, enum: [sufficient, missing, conflicting]}
+        text: { $ref: '#/components/schemas/Text' }
+    Source:
+      type: object
+      additionalProperties: false
+      required: [title, url, version, accessedOn, locator, claim, reuseStatus]
+      properties:
+        title: { $ref: '#/components/schemas/Text' }
+        url: {type: [string, 'null'], pattern: '^https://\S+$'}
+        version: { $ref: '#/components/schemas/NullableText' }
+        accessedOn: {type: [string, 'null'], format: date}
+        locator: { $ref: '#/components/schemas/Text' }
+        claim:
+          type: string
+          enum: [source_backed, local_adaptation]
+          description: Whether the material comes from the source or is authored by the project.
+        reuseStatus: { $ref: '#/components/schemas/Text' }
+    CriterionContent:
+      type: object
+      additionalProperties: false
+      required: [title, domain, taskDepth, goalContext, conditions, optionalEnrichments, acceptedEvidence, inferenceLimits, supportAnchors, examples, prerequisites, sources, adaptationRationale]
+      description: Complete content. taskDepth describes the task, is authored by the project and is not a skill level.
+      properties:
+        title: { $ref: '#/components/schemas/Text' }
+        domain: { $ref: '#/components/schemas/Text' }
+        taskDepth: {type: string, enum: [D1, D2, D3]}
+        goalContext: { $ref: '#/components/schemas/Text' }
+        conditions:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Condition' }
+        optionalEnrichments:
+          type: array
+          items: { $ref: '#/components/schemas/Text' }
+        acceptedEvidence: { $ref: '#/components/schemas/Text' }
+        inferenceLimits: { $ref: '#/components/schemas/Text' }
+        supportAnchors: { $ref: '#/components/schemas/SupportAnchors' }
+        examples:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Example' }
+        prerequisites:
+          type: array
+          items: { $ref: '#/components/schemas/Text' }
+        sources:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Source' }
+        adaptationRationale: { $ref: '#/components/schemas/Text' }
+    CriterionDraftContent:
+      type: object
+      additionalProperties: false
+      required: [title, domain, taskDepth, goalContext, conditions, optionalEnrichments, acceptedEvidence, inferenceLimits, supportAnchors, examples, prerequisites, sources, adaptationRationale]
+      description: Same fields as published content. Anything still missing is null or empty.
+      properties:
+        title: { $ref: '#/components/schemas/Text' }
+        domain: { $ref: '#/components/schemas/NullableText' }
+        taskDepth: {type: [string, 'null'], enum: [D1, D2, D3, null]}
+        goalContext: { $ref: '#/components/schemas/NullableText' }
+        conditions:
+          type: array
+          items: { $ref: '#/components/schemas/Condition' }
+        optionalEnrichments:
+          type: array
+          items: { $ref: '#/components/schemas/Text' }
+        acceptedEvidence: { $ref: '#/components/schemas/NullableText' }
+        inferenceLimits: { $ref: '#/components/schemas/NullableText' }
+        supportAnchors:
+          anyOf:
+          - { $ref: '#/components/schemas/SupportAnchors' }
+          - {type: 'null'}
+        examples:
+          type: array
+          items: { $ref: '#/components/schemas/Example' }
+        prerequisites:
+          type: array
+          items: { $ref: '#/components/schemas/Text' }
+        sources:
+          type: array
+          items: { $ref: '#/components/schemas/Source' }
+        adaptationRationale: { $ref: '#/components/schemas/NullableText' }
+    PublishedCriterion:
+      type: object
+      additionalProperties: false
+      required: [criterionId, criterionVersionId, code, versionLabel, content, publishedAt]
+      properties:
+        criterionId: { $ref: '#/components/schemas/Id' }
+        criterionVersionId: {$ref: '#/components/schemas/Id', description: Use this ID when selecting the criterion in a goal.}
+        code: { $ref: '#/components/schemas/CriterionCode' }
+        versionLabel: { $ref: '#/components/schemas/VersionLabel' }
+        content: { $ref: '#/components/schemas/CriterionContent' }
+        publishedAt: {type: string, format: date-time}
+    PublishedCriterionList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PublishedCriterion' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    CreateCriterion:
+      type: object
+      additionalProperties: false
+      required: [code, versionLabel, content]
+      properties:
+        code: { $ref: '#/components/schemas/CriterionCode' }
+        versionLabel: { $ref: '#/components/schemas/VersionLabel' }
+        content: { $ref: '#/components/schemas/CriterionDraftContent' }
+    CreateCriterionVersion:
+      type: object
+      additionalProperties: false
+      required: [versionLabel, content]
+      properties:
+        versionLabel: { $ref: '#/components/schemas/VersionLabel' }
+        content: { $ref: '#/components/schemas/CriterionDraftContent' }
+    UpdateCriterionDraft:
+      type: object
+      additionalProperties: false
+      required: [content]
+      properties:
+        content: { $ref: '#/components/schemas/CriterionDraftContent' }
+    CatalogReview:
+      type: object
+      additionalProperties: false
+      required: [id, criterionVersionId, outcome, reviewerName, reviewerRole, note, reviewedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        outcome: { $ref: '#/components/schemas/ReviewOutcome' }
+        reviewerName: {$ref: '#/components/schemas/Text', description: 'Display name of the signed-in reviewer, taken from the session.'}
+        reviewerRole: { $ref: '#/components/schemas/Text' }
+        note: { $ref: '#/components/schemas/Text' }
+        reviewedAt: {type: string, format: date-time}
+    ReviewOutcome: {type: string, enum: [approved, changes_requested]}
+    CreateReview:
+      type: object
+      additionalProperties: false
+      required: [outcome, reviewerRole, note]
+      properties:
+        outcome: { $ref: '#/components/schemas/ReviewOutcome' }
+        reviewerRole: {$ref: '#/components/schemas/Text', description: Actual role of the reviewer. Internal review is not expert validation.}
+        note: { $ref: '#/components/schemas/Text' }
+    PublishVersion:
+      type: object
+      additionalProperties: false
+      required: [reviewId]
+      properties:
+        reviewId: { $ref: '#/components/schemas/Id' }
+    CatalogVersion:
+      type: object
+      additionalProperties: false
+      required: [criterionId, criterionVersionId, code, versionLabel, status, content, validReview, publishedAt, retiredAt]
+      properties:
+        criterionId: { $ref: '#/components/schemas/Id' }
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        code: { $ref: '#/components/schemas/CriterionCode' }
+        versionLabel: { $ref: '#/components/schemas/VersionLabel' }
+        status: {type: string, enum: [draft, published, retired]}
+        content: { $ref: '#/components/schemas/CriterionDraftContent' }
+        validReview:
+          anyOf:
+          - { $ref: '#/components/schemas/CatalogReview' }
+          - {type: 'null'}
+          description: Latest review of exactly this content. Null after an edit.
+        publishedAt: {type: [string, 'null'], format: date-time}
+        retiredAt: {type: [string, 'null'], format: date-time}
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, catalog_permission_required, catalog_identity_exists, catalog_review_required, invalid_transition, stale_revision, idempotency_conflict, invalid_criterion, unsupported_media_type, internal_error, service_unavailable]
+        correlationId: {type: string, format: uuid}
+        detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

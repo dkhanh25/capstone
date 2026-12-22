@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: Eterate review reminders
+  version: 0.1.0
+  description: |
+    UC08a reminder preference and delivery state. The in-app checkpoint list is not
+    covered yet.
+    Every request requires a valid application session and current owner access. The
+    account contract defines session transport. All paths use /api/v1.
+servers:
+- {url: /api/v1}
+paths:
+  /goals/{id}/reminder:
+    get:
+      operationId: getReminder
+      summary: Read the review reminder of a goal
+      description: |
+        Every goal has one reminder. Before the owner sets it, state is disabled, scheduleVersion is 0, email is off and the schedule fields are null, so the first save also has an ETag.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      responses:
+        '200':
+          description: Current reminder.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reminder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: saveReminder
+      summary: Set, move, pause or turn off the reminder
+      description: |
+        Replace the whole preference and increase scheduleVersion. In the same
+        transaction, deliveries of earlier versions that were not handed over become
+        suppressed. Snoozing or rescheduling is a save with a new localDueAt. A message
+        already handed over cannot be recalled.
+
+        Email is sent only with emailOptIn true and state enabled, after rechecking
+        consent, schedule, account and goal just before handover. A reminder saved for
+        a paused or closed goal is kept but not delivered. Missed times are not sent
+        later. The email carries a return link and no evidence or assessment text.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveReminder' }
+            example: {localDueAt: '2026-12-21T19:00:00', timezone: Asia/Bangkok, emailOptIn: false, state: enabled}
+      responses:
+        '200':
+          description: Saved reminder.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Reminder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: 'invalid_schedule: unknown time zone, a local time that does not exist in it, an enabled time in the past, or an invalid body.'
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /reminders/{id}/deliveries:
+    get:
+      operationId: listReminderDeliveries
+      summary: Read email handover states of a reminder
+      description: |
+        One item per logical delivery, newest due time first. Retries of the same delivery do not add items. Contains no address or message text.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of deliveries.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeliveryList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Id' }
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: The etag last read for this resource, sent unchanged. A missing or malformed value is 400 invalid_request; an outdated value is 412 stale_revision.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+    ETag:
+      required: true
+      description: Opaque strong tag. It changes with every change to this resource, including its state.
+      schema: {type: string, pattern: '^"[A-Za-z0-9._:-]+"$'}
+  responses:
+    BadRequest:
+      description: Malformed JSON, or a missing or invalid required header or query parameter. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, minLength: 1}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    StaleRevision:
+      description: If-Match does not name the current state of the resource. Nothing was written. Code stale_revision.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMedia:
+      description: Request media type is unsupported. Code unsupported_media_type.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    LocalDueAt:
+      type: [string, 'null']
+      pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+      description: Local wall-clock time without an offset.
+    TimeZone: {type: [string, 'null'], minLength: 1, description: IANA time zone name.}
+    ReminderState: {type: string, enum: [enabled, paused, disabled]}
+    SaveReminder:
+      type: object
+      additionalProperties: false
+      required: [localDueAt, timezone, emailOptIn, state]
+      properties:
+        localDueAt: { $ref: '#/components/schemas/LocalDueAt' }
+        timezone: { $ref: '#/components/schemas/TimeZone' }
+        emailOptIn: {type: boolean}
+        state: { $ref: '#/components/schemas/ReminderState' }
+      allOf:
+      - if:
+          properties:
+            state: {const: enabled}
+        then:
+          properties:
+            localDueAt: {type: string}
+            timezone: {type: string}
+    Reminder:
+      type: object
+      additionalProperties: false
+      required: [id, goalId, scheduleVersion, localDueAt, timezone, emailOptIn, state, dueAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        goalId: { $ref: '#/components/schemas/Id' }
+        scheduleVersion: {type: integer, minimum: 0}
+        localDueAt: { $ref: '#/components/schemas/LocalDueAt' }
+        timezone: { $ref: '#/components/schemas/TimeZone' }
+        emailOptIn: {type: boolean}
+        state: { $ref: '#/components/schemas/ReminderState' }
+        dueAt: {type: [string, 'null'], format: date-time, description: UTC instant computed by the server.}
+      allOf:
+      - if:
+          properties:
+            state: {const: enabled}
+        then:
+          properties:
+            localDueAt: {type: string}
+            timezone: {type: string}
+    Delivery:
+      type: object
+      additionalProperties: false
+      required: [id, scheduleVersion, dueAt, channel, state, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        scheduleVersion: {type: integer, minimum: 1}
+        dueAt: {type: string, format: date-time}
+        channel: {type: string, const: email}
+        state:
+          type: string
+          enum: [pending, submitted, failed, unknown, suppressed]
+          description: submitted means the provider accepted it, not that it reached the inbox. unknown is being reconciled and is not resent.
+        updatedAt: {type: string, format: date-time}
+    DeliveryList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Delivery' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
+    Problem:
+      type: object
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        code:
+          type: string
+          enum: [invalid_request, authentication_required, resource_not_found, stale_revision, invalid_schedule, unsupported_media_type, internal_error, service_unavailable]
+        correlationId: {type: string, format: uuid}
+        detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

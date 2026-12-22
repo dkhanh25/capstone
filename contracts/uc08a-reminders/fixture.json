@@ -1,0 +1,430 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:10:00Z",
+    "goalId": "g1",
+    "reminder": {
+      "id": "rem1",
+      "goalId": "g1",
+      "scheduleVersion": 2,
+      "localDueAt": "2026-12-21T18:00:00",
+      "timezone": "Asia/Bangkok",
+      "emailOptIn": false,
+      "state": "enabled",
+      "dueAt": "2026-12-21T11:00:00Z"
+    },
+    "etag": "\"rem1-2\""
+  },
+  "scenarios": {
+    "read": {
+      "operationId": "getReminder",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/reminder"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-2\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 2,
+          "localDueAt": "2026-12-21T18:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled",
+          "dueAt": "2026-12-21T11:00:00Z"
+        }
+      }
+    },
+    "readNeverSet": {
+      "operationId": "getReminder",
+      "setupOverride": {
+        "reminder": null,
+        "etag": "\"rem1-0\""
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/reminder"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-0\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 0,
+          "localDueAt": null,
+          "timezone": null,
+          "emailOptIn": false,
+          "state": "disabled",
+          "dueAt": null
+        }
+      }
+    },
+    "firstSave": {
+      "operationId": "saveReminder",
+      "setupOverride": {
+        "reminder": null,
+        "etag": "\"rem1-0\""
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-0\""
+        },
+        "body": {
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-1\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 1,
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled",
+          "dueAt": "2026-12-21T12:00:00Z"
+        }
+      },
+      "expectedEffects": {
+        "deliveryCount": 0
+      }
+    },
+    "reschedule": {
+      "operationId": "saveReminder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-2\""
+        },
+        "body": {
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-3\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 3,
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled",
+          "dueAt": "2026-12-21T12:00:00Z"
+        }
+      }
+    },
+    "enableEmail": {
+      "operationId": "saveReminder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-2\""
+        },
+        "body": {
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": true,
+          "state": "enabled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-3\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 3,
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": true,
+          "state": "enabled",
+          "dueAt": "2026-12-21T12:00:00Z"
+        }
+      },
+      "expectedEffects": {
+        "emailsSentNow": 0
+      }
+    },
+    "disable": {
+      "operationId": "saveReminder",
+      "setupOverride": {
+        "reminder": {
+          "emailOptIn": true
+        },
+        "deliveries": [
+          {
+            "id": "d1",
+            "state": "pending"
+          }
+        ]
+      },
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-2\""
+        },
+        "body": {
+          "localDueAt": null,
+          "timezone": null,
+          "emailOptIn": false,
+          "state": "disabled"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store",
+          "ETag": "\"rem1-3\""
+        },
+        "body": {
+          "id": "rem1",
+          "goalId": "g1",
+          "scheduleVersion": 3,
+          "localDueAt": null,
+          "timezone": null,
+          "emailOptIn": false,
+          "state": "disabled",
+          "dueAt": null
+        }
+      },
+      "expectedEffects": {
+        "deliveryStates": [
+          "suppressed"
+        ]
+      }
+    },
+    "saveStale": {
+      "operationId": "saveReminder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-1\""
+        },
+        "body": {
+          "localDueAt": "2026-12-21T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled"
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1080000-0000-4000-8000-000000000007"
+        }
+      },
+      "expectedEffects": {
+        "scheduleVersion": 2
+      }
+    },
+    "savePastTime": {
+      "operationId": "saveReminder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-2\""
+        },
+        "body": {
+          "localDueAt": "2026-12-19T19:00:00",
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled"
+        },
+        "invalidBy": "rule"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-schedule",
+          "title": "Invalid schedule",
+          "status": 422,
+          "code": "invalid_schedule",
+          "correlationId": "a1080000-0000-4000-8000-000000000008",
+          "errors": [
+            {
+              "pointer": "#/localDueAt",
+              "detail": "must be in the future"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "scheduleVersion": 2
+      }
+    },
+    "enableWithoutTime": {
+      "operationId": "saveReminder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/reminder",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"rem1-2\""
+        },
+        "body": {
+          "localDueAt": null,
+          "timezone": "Asia/Bangkok",
+          "emailOptIn": false,
+          "state": "enabled"
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-schedule",
+          "title": "Invalid schedule",
+          "status": 422,
+          "code": "invalid_schedule",
+          "correlationId": "a1080000-0000-4000-8000-000000000009",
+          "errors": [
+            {
+              "pointer": "#/localDueAt",
+              "detail": "is required when enabled"
+            }
+          ]
+        }
+      }
+    },
+    "differentOwner": {
+      "operationId": "getReminder",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/reminder"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1080000-0000-4000-8000-000000000010"
+        }
+      }
+    },
+    "deliveries": {
+      "operationId": "listReminderDeliveries",
+      "setupOverride": {
+        "clock": "2026-12-21T11:02:00Z",
+        "reminder": {
+          "emailOptIn": true
+        },
+        "deliveries": [
+          {
+            "id": "d1",
+            "state": "suppressed"
+          },
+          {
+            "id": "d2",
+            "state": "unknown"
+          }
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/reminders/rem1/deliveries"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1080000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "d2",
+              "scheduleVersion": 2,
+              "dueAt": "2026-12-21T11:00:00Z",
+              "channel": "email",
+              "state": "unknown",
+              "updatedAt": "2026-12-21T11:01:00Z"
+            },
+            {
+              "id": "d1",
+              "scheduleVersion": 1,
+              "dueAt": "2026-12-20T09:30:00Z",
+              "channel": "email",
+              "state": "suppressed",
+              "updatedAt": "2026-12-20T09:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    }
+  }
+}

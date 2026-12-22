@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Added eight [proposed contract folders](contracts/README.md) covering 29 operations, after comparing the desktop Figma text with FR, RP10, state tables and sequences. [PENDING](contracts/PENDING.md) lists the 17 operations left unwritten, UI needs without an endpoint and UI/docs differences. Fixtures were checked against their schemas; no application code exists or was run.
 - Added [the backend guide](docs/backend/index.md) and Claude Code entry points under `.claude/skills/`. The conventions adapt a contributor-supplied Spring Boot convention to D32–D34; versions, base package and job state names are proposals pending review. Patterns were tried in a throwaway build; no application source was added. [Specification gaps](docs/backend/domain-map.md#specification-gaps-found-while-mapping) found while mapping remain open.
 
 ## 2026-12-10

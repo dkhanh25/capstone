@@ -1,0 +1,516 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "differentOwnerId": "owner-2",
+    "clock": "2026-12-20T10:10:00Z",
+    "goalId": "g1",
+    "evidenceRevisionIds": [
+      "er8"
+    ]
+  },
+  "scenarios": {
+    "createAccount": {
+      "operationId": "createExport",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-01"
+        },
+        "body": {
+          "scope": "account"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/exports/ex1"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "pending",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      },
+      "expectedEffects": {
+        "exportCount": 1
+      }
+    },
+    "createReplay": {
+      "operationId": "createExport",
+      "after": "createAccount",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-01"
+        },
+        "body": {
+          "scope": "account"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/exports/ex1"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "pending",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      },
+      "expectedEffects": {
+        "exportCount": 1
+      }
+    },
+    "createGoal": {
+      "operationId": "createExport",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-02"
+        },
+        "body": {
+          "scope": "goal",
+          "goalId": "g1"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/exports/ex1"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "goal",
+          "goalId": "g1",
+          "state": "pending",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      }
+    },
+    "createForeignGoal": {
+      "operationId": "createExport",
+      "setupOverride": {
+        "foreignGoalIds": [
+          "g9"
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-03"
+        },
+        "body": {
+          "scope": "goal",
+          "goalId": "g9"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1090000-0000-4000-8000-000000000004"
+        }
+      },
+      "expectedEffects": {
+        "exportCount": 0
+      }
+    },
+    "createMissingGoal": {
+      "operationId": "createExport",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/exports",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "export-04"
+        },
+        "body": {
+          "scope": "goal"
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "a1090000-0000-4000-8000-000000000005",
+          "errors": [
+            {
+              "pointer": "#/goalId",
+              "detail": "is required for scope goal"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "exportCount": 0
+      }
+    },
+    "readPending": {
+      "operationId": "getExport",
+      "after": "createAccount",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "pending",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      }
+    },
+    "readReady": {
+      "operationId": "getExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:11:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      }
+    },
+    "readExpired": {
+      "operationId": "getExport",
+      "setupOverride": {
+        "clock": "2026-12-21T10:10:20Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "expired",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      }
+    },
+    "readTimedOut": {
+      "operationId": "getExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:12:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "pending",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "failed",
+          "reason": "timed_out",
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      }
+    },
+    "readSourceRemoved": {
+      "operationId": "getExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:11:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        },
+        "deletedEvidenceIds": [
+          "e1"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "failed",
+          "reason": "source_removed",
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": null
+        }
+      }
+    },
+    "readDifferentOwner": {
+      "operationId": "getExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:11:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        },
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1090000-0000-4000-8000-000000000011"
+        }
+      }
+    },
+    "download": {
+      "operationId": "downloadExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:11:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1/download"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store",
+          "Content-Disposition": "attachment; filename=\"eterate-ex1.json\""
+        },
+        "body": {
+          "schemaVersion": 1,
+          "exportId": "ex1",
+          "scope": "account",
+          "generatedAt": "2026-12-20T10:10:20Z",
+          "summary": "Một mục tiêu và một minh chứng."
+        }
+      }
+    },
+    "downloadPending": {
+      "operationId": "downloadExport",
+      "after": "createAccount",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1/download"
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/export-not-ready",
+          "title": "Export not ready",
+          "status": 409,
+          "code": "export_not_ready",
+          "correlationId": "a1090000-0000-4000-8000-000000000013"
+        }
+      }
+    },
+    "downloadExpired": {
+      "operationId": "downloadExport",
+      "setupOverride": {
+        "clock": "2026-12-21T10:10:20Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        }
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1/download"
+      },
+      "response": {
+        "status": 410,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/export-expired",
+          "title": "Export expired",
+          "status": 410,
+          "code": "export_expired",
+          "correlationId": "a1090000-0000-4000-8000-000000000014"
+        }
+      }
+    },
+    "downloadWithdrawn": {
+      "operationId": "downloadExport",
+      "setupOverride": {
+        "clock": "2026-12-20T10:11:00Z",
+        "export": {
+          "id": "ex1",
+          "scope": "account",
+          "goalId": null,
+          "state": "ready",
+          "reason": null,
+          "createdAt": "2026-12-20T10:10:00Z",
+          "expiresAt": "2026-12-21T10:10:20Z"
+        },
+        "deletedEvidenceIds": [
+          "e1"
+        ]
+      },
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/exports/ex1/download"
+      },
+      "response": {
+        "status": 410,
+        "headers": {
+          "X-Correlation-ID": "a1090000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/export-withdrawn",
+          "title": "Export withdrawn",
+          "status": 410,
+          "code": "export_withdrawn",
+          "correlationId": "a1090000-0000-4000-8000-000000000015"
+        }
+      }
+    }
+  }
+}

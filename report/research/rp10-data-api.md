@@ -153,6 +153,8 @@ Ví dụ polling đọc thành công một run đã timeout. UI xử lý `state`
 
 **UC03-A03.** `POST /assessments/{id}/disputes` nhận `reason` và `reviewTarget`, cùng `Idempotency-Key`. Giao dịch lưu `AssessmentDispute(id, assessmentId, ownerId, reason, reviewTarget, createdAt)` và biên nhận, giữ nguyên nhận định gốc. Phản hồi `201` trả mã phản biện, nhận định gốc và tham chiếu quay về đúng minh chứng hoặc đối sánh. Nhận định lịch sử còn quyền đọc vẫn có thể được phản biện. Việc ghi phản biện không xác minh năng lực hay chạy lại inference. [OpenAPI và fixture](../../contracts/uc03-dispute/README.md).
 
+**Hợp đồng đề xuất, 22/12/2026.** [Danh mục contract](../../contracts/README.md) có thêm 29 thao tác ở bản 0.1.0, chờ Khánh review. Những thao tác chưa viết và chỗ UI khác tài liệu nằm ở [PENDING](../../contracts/PENDING.md).
+
 ## 4. Đi thử hợp đồng trước khi chốt
 
 | Ca | Kết quả kỳ vọng |
