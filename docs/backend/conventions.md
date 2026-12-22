@@ -4,7 +4,7 @@ title: "Backend conventions"
 description: "Stack, package layout, layering, HTTP rules, error mapping, configuration, security and logging for the Spring Boot backend."
 tags: ["backend"]
 status: "draft"
-generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-22T07:10:12+00:00"}
+generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-22T09:07:29+00:00"}
 x-language: "en"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -76,6 +76,24 @@ Create a sub-package only when it has a class. Other modules may use only types 
 - **Entity**: `@Getter`, protected no-args constructor, a constructor for required fields and intention-named methods. No `@Data`, `@Setter` or `@Builder` that lets callers skip invariants.
 - **Constants**: limits and header names in `constants/`; error codes only in the `ErrorCode` enum. Tunable limits are `@ConfigurationProperties` records.
 - Time comes from an injected `Clock`. Tests need to move it.
+
+## Clean code and SOLID
+
+Spring's layers plus SOLID are enough here. Keep the code simple: add a pattern or abstraction only when a real second case needs it. Requested by Nam, 2026-12-22.
+
+| Principle | In this codebase |
+| --- | --- |
+| **S** Single responsibility | A controller handles HTTP, a service runs one business area, a repository reads and writes data, a mapper converts. Split a service when its methods change for unrelated reasons, for example `GoalService` and `ReminderService`. |
+| **O** Open/closed | Add behavior by adding a class where variants really exist, for example a new model provider behind the inference adapter or a new job handler per job kind. A plain `switch` on an enum is fine for a small fixed set. |
+| **L** Liskov substitution | Every implementation keeps the contract of its interface. The fake and real model adapters accept the same input and report the same failure reasons, so the same tests run on both. |
+| **I** Interface segregation | Expose small interfaces to other modules. `GoalAccess` offers only what others need, not all of `GoalService`. |
+| **D** Dependency inversion | Use constructor injection. Business code depends on interfaces for the model, email and `Clock`, never on a provider SDK. |
+
+- Give classes and methods names that say what they do; `processData` and `Utils` do not.
+- Keep methods short with early returns. Extract a method when a block needs a comment to explain what it does.
+- Comment why, not what. Remove dead code instead of commenting it out.
+- Avoid repeating a business rule. Two similar lines are not yet a reason for a shared helper.
+- Do not add base services, generic CRUD layers, factories or extra wrappers in advance.
 
 ## HTTP rules
 
