@@ -19,7 +19,7 @@ sources: [{"id": "D33", "resource": "/docs/decisions/d33.md", "title": "Approved
 | Unit | Aggregation, state transitions, locators, cursors, normalization | JUnit, AssertJ, no Spring |
 | Contract | Bodies and fixtures against `contracts/**/openapi.yaml` | `json-schema-validator` |
 | Integration | HTTP → service → PostgreSQL, security, concurrency, jobs | `@SpringBootTest`, MockMvc, Testcontainers |
-| Architecture | Module boundaries and cycles | Spring Modulith `verify()` |
+| Architecture | Direction of calls between layers | ArchUnit, `ArchitectureTests` |
 
 Use PostgreSQL, never H2: `skip locked`, `on conflict`, deferred keys and `jsonb` are the behavior under test. Mock only external providers, through the fake adapter.
 
@@ -78,6 +78,6 @@ Name tests after behavior and mention the AC, for example `FR05-AC05`, so result
 ./mvnw verify                                # everything, before reporting done
 ```
 
-After compiling once, independent groups can run in parallel with `surefire:test -Dtest=…` and a different `-Dsurefire.reportNameSuffix` each. Docker must be running. `JAVA_HOME` must point at an installed JDK 21.
+After compiling once, independent groups can run in parallel with `surefire:test -Dtest=…` and a different `-Dsurefire.reportNameSuffix` each. Docker must be running. If a parallel group fails with `Could not find a valid Docker environment`, rerun that group alone before looking for a code fault. `JAVA_HOME` must point at an installed JDK 21.
 
 Passing tests show the listed cases hold. They do not establish W1/W2 latency, model quality or recovery targets; those need their own [measured runs](../research/quality-measurement-contract.md).

@@ -1,6 +1,6 @@
 ---
 name: "capstone-be-test"
-description: "Write, run or debug backend tests: contract validation, Testcontainers PostgreSQL, MockMvc, concurrency, clock-driven job cases and module boundaries. Use when adding Java tests, when a backend test fails or is slow, or before reporting backend work done."
+description: "Write, run or debug backend tests: contract validation, Testcontainers PostgreSQL, MockMvc, concurrency, clock-driven job cases and layer boundaries. Use when adding Java tests, when a backend test fails or is slow, or before reporting backend work done."
 ---
 
 # capstone-be-test
