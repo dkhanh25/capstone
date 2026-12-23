@@ -25,7 +25,7 @@ One slice is one operation, or a few that are useless apart, delivered from migr
 5. **Tests** per [testing](testing.md), including the fixture bodies.
 6. **Record** the implementing class and test next to the AC in the traceability view, or state that it still needs syncing.
 
-If `backend/` does not exist yet, scaffold it from [conventions](conventions.md) first, as its own reviewable change: build file, shared error/web/persistence pieces, `V1` migration, module verification and one health check.
+If `backend/` does not exist yet, scaffold it from [conventions](conventions.md) first, as its own reviewable change: build file, shared error/web/persistence pieces, `V1` migration, an architecture test and one health check.
 
 ## Order of checks for a write
 
@@ -39,23 +39,14 @@ The order is part of the contract. A replay must return the original `201` even 
 
 ## Idempotency
 
-One table, primary key `(actor_id, operation, idempotency_key)`, written in the caller's transaction:
+One table, primary key `(actor_id, operation, idempotency_key)`, written in the caller's transaction. Wrap the write of a create operation in `IdempotencyService`:
 
 ```java
-@Transactional(propagation = Propagation.MANDATORY)
-public <T> T execute(UUID actorId, String operation, String key, Object normalized, Class<T> type, Supplier<T> work) {
-  String hash = sha256(json.writeValueAsString(normalized));
-  int claimed = insertOnConflictDoNothing(actorId, operation, key, hash);
-  if (claimed == 0) {                       // waited for the concurrent winner to commit
-    Stored s = load(actorId, operation, key);
-    if (!s.requestHash().equals(hash)) throw new ApiException(ErrorCode.IDEMPOTENCY_CONFLICT);
-    return json.readValue(s.body(), type);
-  }
-  T result = work.get();
-  storeBody(actorId, operation, key, result);
-  return result;
-}
+var request = new IdempotentRequest(ownerId, "createGoal", idempotencyKey, normalizedBody);
+return idempotency.execute(request, GoalResponse.class, () -> saveGoal(ownerId, normalizedBody));
 ```
+
+`T` in its signature is the response type of the operation, here `GoalResponse`. The first request runs the action and stores its response. A repeat returns the stored response without running it.
 
 - `INSERT … ON CONFLICT DO NOTHING` makes a concurrent duplicate wait and then replay. Checking first and inserting later races, and catching the unique violation leaves the transaction aborted.
 - The hash covers the path resource and the normalized body: trimmed text, and ID lists sorted because the contract treats them as sets.
@@ -77,5 +68,5 @@ For an expected pointer in the body, lock the goal row or update conditionally, 
 - [ ] Two concurrent writers and a double submit are tested when the operation moves a pointer or takes a key.
 - [ ] Dependent results stop being current in the same transaction.
 - [ ] No private text in logs, exception messages or problem details.
-- [ ] `./mvnw verify` passes, including module verification; report the actual output.
+- [ ] `./mvnw verify` passes, including `ArchitectureTests`; report the actual output.
 - [ ] Contract, domain map or requirement updated when behavior differed from them.

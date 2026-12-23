@@ -14,7 +14,7 @@ sources: [{"id": "D32", "resource": "/docs/decisions/d32.md", "title": "Approved
 
 # Backend conventions
 
-Derived from Nam's Spring Boot convention (layered packages, DTO request/response split, MapStruct, Lombok, constructor injection, specifications, centralized constants, profiles) and adjusted where this project's approved contracts or current Spring releases require it. The approved decisions fix Spring Boot, PostgreSQL and the modular monolith; versions, base package and folder name here are proposals until reviewed.
+Derived from Nam's Spring Boot convention (layered packages, DTO request/response split, MapStruct, Lombok, constructor injection, specifications, centralized constants, profiles) and adjusted where this project's approved contracts or current Spring releases require it. The approved decisions fix Spring Boot, PostgreSQL and the single monolithic application; versions, base package and folder name here are proposals until reviewed.
 
 ## Where this differs from the source convention
 
@@ -23,7 +23,6 @@ Derived from Nam's Spring Boot convention (layered packages, DTO request/respons
 | `StandardResponse<T>` around every body | Return the resource itself | Published schemas set `additionalProperties: false`; a wrapper fails contract validation and breaks the generated client. Confirmed by Nam, 2026-12-22 |
 | `StandardResponse.error(...)` | `application/problem+json` with stable `code` and `correlationId` | D33, RFC 9457 |
 | `PagedResponse` with totals and page numbers | `{items, nextCursor}` | RP10 §3 |
-| Layers at the application root | The same layers inside each business module | D32 modular monolith |
 | `/serviceImpl` | `service/impl` | Java package naming; the interface plus implementation split is kept |
 | `GenerationType.UUID` | UUID version 7 via `@UuidGenerator` | Time-ordered keys index better and give a stable cursor tiebreak |
 | `updatedAt`/`updatedBy` on every entity | Only on mutable heads | Revisions, decisions and disputes are append-only |
@@ -34,7 +33,7 @@ Java 25 is the newer LTS. Move `java.version` once both contributors and the dep
 
 ## Stack
 
-Maven with the wrapper, one module in `backend/`, base package `com.eterate`. Boot manages Hibernate 7, Jackson 3, Flyway, Testcontainers 2 and Lombok versions; do not pin them. Pin only MapStruct 1.6.3, `lombok-mapstruct-binding` 0.2.0, the Spring Modulith 2.2 BOM and test-only `json-schema-validator` 3.x.
+Maven with the wrapper, one module in `backend/`, base package `com.eterate`. Boot manages Hibernate 7, Jackson 3, Flyway, Testcontainers 2 and Lombok versions; do not pin them. Pin only MapStruct 1.6.3, `lombok-mapstruct-binding` 0.2.0 and test-only `json-schema-validator` 3.x and ArchUnit 1.5.x.
 
 Boot 4 names that older examples get wrong:
 
@@ -51,28 +50,47 @@ Leave out until a measurement asks for them: Kafka, Redis, microservices, CQRS, 
 
 ## Layout
 
+Package by layer: one root package per technical role, as Nam decided on 2026-12-22. There is no package per business area.
+
 ```text
 backend/src/main/java/com/eterate/
   EterateApplication.java
-  shared/                 OPEN module: error, web, security, persistence, idempotency
-  job/                    durable queue
-  account/ catalog/ goal/ evidence/ inference/ planning/ lifecycle/
-    package-info.java     @ApplicationModule
-    GoalAccess.java       types other modules may use sit at the module root
-    controller/ service/ service/impl/ repository/ entity/
-    dto/request/ dto/response/ mapper/ specification/ constants/
+  common/
+    constants/            header names, limits
+    dto/                  records passed between layers inside the backend
+    dto/request/          request records
+    dto/response/         response records
+    entity/               JPA entities and their base classes
+    enums/                states and ErrorCode
+  config/                 Spring configuration and @ConfigurationProperties
+  controller/             REST endpoints
+  service/                interfaces
+  service/impl/           implementations
+  repository/             data access
+  specification/          optional query filters
+  mapper/                 MapStruct mappers between entity and DTO
+  security/               signed-in user and authentication
+  filter/                 servlet filters
+  exception/              ApiException, its subclasses and the global handler
+  job/                    background job loop and handlers
+  integration/            adapters for the model and email providers
+  util/                   small stateless helpers
 ```
 
-Create a sub-package only when it has a class. Other modules may use only types at a module's root; `ApplicationModules.of(EterateApplication.class).verify()` runs in the test suite and fails on a breach or a cycle. When module A must react to module B, B publishes an event and A listens, which keeps dependencies one-way.
+- Create a package only when it has a class.
+- Name classes after the business area, for example `GoalController`, `GoalService`, `GoalRepository`. The area list in [the domain map](domain-map.md#modules-and-endpoint-inventory) gives the names and ownership, not packages.
+- Calls go one way: controller to service to repository. A controller never touches a repository or an entity. `ArchitectureTests` fails the build on a breach.
+- A service may call another service's interface. If two services would call each other, move the shared rule into a third one or publish an event.
+- The runtime is still the single application and database of D32. The report calls it a *modular* monolith with seven areas; that wording needs syncing with this layout.
 
-**Use a plain `@EventListener` for anything that affects currentness or access.** It runs inside the publishing transaction. `@ApplicationModuleListener` is asynchronous and runs after commit, so the next read could still return a stale or deleted result, which NFR04-AC01 forbids.
+**Use a plain `@EventListener` for anything that affects currentness or access.** It runs inside the publishing transaction. An asynchronous or after-commit listener would let the next read return a stale or deleted result, which NFR04-AC01 forbids.
 
 ## Layers
 
-- **Controller**: package-private, no logic, no entities, no repository. Takes the owner from `@AuthenticationPrincipal`.
+- **Controller**: no logic, no entities, no repository. Takes the owner from `@AuthenticationPrincipal`.
 - **Service**: interface plus `@Service @RequiredArgsConstructor` implementation. Class-level `@Transactional(readOnly = true)`, `@Transactional` on writes. No network call inside a transaction.
-- **Repository**: every private lookup includes the owner, for example `findByIdAndOwnerId`. A bare `findById` on private data is a defect.
-- **DTO**: records. Bean Validation on requests. Enums use the lowercase contract values.
+- **Repository**: every private lookup includes the owner, for example `findByIdAndOwnerId`. A bare `findById` on private data is a defect. Use Spring Data JPA: a derived method first, then JPQL or HQL in `@Query`, then a native `@Query` when PostgreSQL syntax has no HQL form. Do not use `JdbcClient` or `JdbcTemplate`.
+- **DTO**: `<Action><Area>Request` in `common/dto/request` and `<Area>Response` in `common/dto/response`, for example `CreateGoalRequest` and `GoalResponse`. Java records, as in the Spring guides and Spring Data reference: immutable, no setters, no Lombok. Bean Validation goes on request components. Never put an entity in a DTO. Enums use the lowercase contract values.
 - **Entity**: `@Getter`, protected no-args constructor, a constructor for required fields and intention-named methods. No `@Data`, `@Setter` or `@Builder` that lets callers skip invariants.
 - **Constants**: limits and header names in `constants/`; error codes only in the `ErrorCode` enum. Tunable limits are `@ConfigurationProperties` records.
 - Time comes from an injected `Clock`. Tests need to move it.
@@ -86,14 +104,26 @@ Spring's layers plus SOLID are enough here. Keep the code simple: add a pattern 
 | **S** Single responsibility | A controller handles HTTP, a service runs one business area, a repository reads and writes data, a mapper converts. Split a service when its methods change for unrelated reasons, for example `GoalService` and `ReminderService`. |
 | **O** Open/closed | Add behavior by adding a class where variants really exist, for example a new model provider behind the inference adapter or a new job handler per job kind. A plain `switch` on an enum is fine for a small fixed set. |
 | **L** Liskov substitution | Every implementation keeps the contract of its interface. The fake and real model adapters accept the same input and report the same failure reasons, so the same tests run on both. |
-| **I** Interface segregation | Expose small interfaces to other modules. `GoalAccess` offers only what others need, not all of `GoalService`. |
+| **I** Interface segregation | Keep service interfaces small and focused. Split one when callers need only a part of it. |
 | **D** Dependency inversion | Use constructor injection. Business code depends on interfaces for the model, email and `Clock`, never on a provider SDK. |
 
 - Give classes and methods names that say what they do; `processData` and `Utils` do not.
-- Keep methods short with early returns. Extract a method when a block needs a comment to explain what it does.
-- Comment why, not what. Remove dead code instead of commenting it out.
+- Keep methods short with early returns. Extract a well-named method when a block is hard to follow.
+- **Write no comments in backend code**: no `//`, `/* */` or Javadoc in Java, and none in SQL, YAML or XML. Names, small methods and tests must explain the code; a reason that does not fit goes into `docs/backend`. Remove dead code. Requested by Nam, 2026-12-22.
 - Avoid repeating a business rule. Two similar lines are not yet a reason for a shared helper.
 - Do not add base services, generic CRUD layers, factories or extra wrappers in advance.
+
+## Code style
+
+Chosen by Nam on 2026-12-22 to match an earlier project.
+
+- Indent Java with 4 spaces, never tabs.
+- Production classes and their API methods are `public`, including controllers, configuration classes and `@Bean` methods. Test classes stay package-private, as JUnit recommends.
+- One type per file in production code. Small sample records may stay inside a test class.
+- Write the type of a local variable; do not use `var`. Use a plain `instanceof` and cast instead of pattern matching.
+- Name the exception in `@ExceptionHandler(SomeException.class)` and give each handler method its own name.
+- Use plain `@Configuration`.
+- A helper class is `final` with a private constructor and `static` methods. Do not use `@UtilityClass`.
 
 ## HTTP rules
 
@@ -121,7 +151,7 @@ Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 
 3. **Unknown properties are accepted by default.** Set `spring.jackson.deserialization.fail-on-unknown-properties: true`.
 4. **Required but nullable fields** such as `expectedPriorityId` need `@JsonProperty(required = true)` without `@NotNull`, so an absent key fails and an explicit `null` passes.
 
-`ErrorCode` holds status, title and code; the problem `type` is `/problems/` plus the code with hyphens. Services throw `ApiException(ErrorCode)`; one `@RestControllerAdvice` renders everything. The security entry point and access-denied handler delegate to `handlerExceptionResolver`, so `401` and `403` use the same renderer. A CSRF failure is also an `AccessDeniedException`; give it its own code when the account contract defines one rather than reporting a catalog permission problem.
+`ErrorCode` holds status, title and code; the problem `type` is `/problems/` plus the code with hyphens. Services throw a subclass of the abstract `ApiException`: `NotFoundException`, `ConflictException`, `StaleRevisionException`, `BadRequestException` or `InvalidInputException`. One `@RestControllerAdvice` renders everything. The security entry point and access-denied handler delegate to `handlerExceptionResolver`, so `401` and `403` use the same renderer. A CSRF failure is also an `AccessDeniedException`; give it its own code when the account contract defines one rather than reporting a catalog permission problem.
 
 ## Security
 
@@ -129,9 +159,11 @@ Every route needs authentication except account creation, sign-in, recovery and 
 
 Session transport is **open: Nam and Khánh decide it together**. Until a decision is recorded, do not pick one in code; keep authentication behind `CurrentUser` so other slices can proceed, and authenticate tests directly. Requirements to meet: immediate revocation on sign-out, recovery and account deletion; no secret readable by the SPA; same-origin deployment. Option recommended for that discussion: an opaque random token in an `HttpOnly; Secure; SameSite` cookie, stored hashed in `auth_session`, with CSRF protection. The source convention's stateless JWT would still need a per-request revocation lookup, which removes its advantage. Spring's own `HttpSession` stays off either way.
 
+Until then the scaffold has no way to sign in, returns the placeholder `WWW-Authenticate: Session` and keeps CSRF protection off, because no browser credential exists to forge. **Turn CSRF protection on in the same change that adds cookie sessions**, and give its failure its own error code.
+
 ## Configuration
 
-`application.yml` plus `dev`, `test` and `prod` profiles; values from environment variables, with a committed `.env.example` holding names only.
+`application.yaml` plus `dev` and `prod` profiles; values from environment variables, with a committed `.env.example` holding names only. `./mvnw spring-boot:run` uses `dev` and starts PostgreSQL from `compose.yaml`; Docker must be running.
 
 - `spring.jpa.open-in-view: false`, `ddl-auto: validate`, `server.shutdown: graceful`.
 - The inference adapter defaults to `fake`. Refuse to start a paid adapter without run and period cost bounds.

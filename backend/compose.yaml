@@ -1,0 +1,15 @@
+name: eterate
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: eterate
+      POSTGRES_USER: eterate
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - "5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+volumes:
+  postgres-data:

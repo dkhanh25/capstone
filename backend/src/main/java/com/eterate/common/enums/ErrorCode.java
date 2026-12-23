@@ -1,0 +1,31 @@
+package com.eterate.common.enums;
+
+import java.util.Locale;
+
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+
+@Getter
+@RequiredArgsConstructor
+public enum ErrorCode {
+
+    INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Invalid request"),
+    AUTHENTICATION_REQUIRED(HttpStatus.UNAUTHORIZED, "Authentication required"),
+    CATALOG_PERMISSION_REQUIRED(HttpStatus.FORBIDDEN, "Catalog permission required"),
+    RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
+    METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
+    IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "Idempotency key reused"),
+    STALE_REVISION(HttpStatus.PRECONDITION_FAILED, "Resource has changed"),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
+    INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),
+    INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"),
+    SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable");
+
+    private final HttpStatus status;
+    private final String title;
+
+    public String code() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}

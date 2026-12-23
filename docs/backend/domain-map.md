@@ -59,6 +59,8 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 ## Modules and endpoint inventory
 
+A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
+
 Routes are under `/api/v1`. **C** means an OpenAPI contract exists; everything else has only the RP10 row and needs [a contract first](contract-first.md). 35 of 52 operations have one: six at 1.0.0 and 29 [proposed at 0.1.0](../../contracts/README.md), pending review by Khánh. [PENDING](../../contracts/PENDING.md) says why the other 17 are not written and what the UI needs beyond this list.
 
 | Module | Use cases, FR | Operations |
