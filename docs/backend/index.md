@@ -1,7 +1,8 @@
 # docs/backend
 
-Shared backend guidance for anyone writing Spring Boot code here. Claude reaches these files through `.claude/skills/`; other apps can open them directly.
+Shared backend guidance for anyone writing Spring Boot code here. Claude reaches these files through `.claude/skills/` and Antigravity through `.agents/skills/`; other apps can open them directly.
 
+- [Backend tickets](../project/tickets.md) — Work split by milestone with dependencies and open decisions (Vietnamese).
 - [Domain map for backend work](domain-map.md) — What the product does, module ownership, state machines, endpoint inventory and unresolved specification gaps.
 - [Backend conventions](conventions.md) — Stack, package layout, layering, error mapping, configuration, security and logging.
 - [Write an API contract](contract-first.md) — OpenAPI 3.1 and fixture before code, for operations that have none.

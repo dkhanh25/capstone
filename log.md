@@ -1,5 +1,10 @@
 # Knowledge update log
 
+## 2026-12-23
+
+- Added [backend tickets](docs/project/tickets.md): 45 tickets and 12 open decisions derived from RP04, RP10, RP13, the contracts and PENDING. Order and size are proposals. No requirement, contract or code changed.
+- Synced the seven backend skills (`capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs`, `capstone-be-test`) into `.agents/skills/`, added an "On Antigravity" pointer to all 12 `.agents/skills/*/SKILL.md` entries, and created [Antigravity orchestration](docs/governance/antigravity-orchestration.md). Left `.claude/skills/` unchanged and updated skill-location docs ([team setup](docs/governance/team-setup.md), [backend index](docs/backend/index.md), [governance index](docs/governance/index.md), [AGENTS.md](AGENTS.md)). No application code changed.
+
 ## 2026-12-22
 
 - Added eight [proposed contract folders](contracts/README.md) covering 29 operations, after comparing the desktop Figma text with FR, RP10, state tables and sequences. [PENDING](contracts/PENDING.md) lists the 17 operations left unwritten, UI needs without an endpoint and UI/docs differences. Fixtures were checked against their schemas; no application code exists or was run.

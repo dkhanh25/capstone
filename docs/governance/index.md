@@ -1,5 +1,6 @@
 # docs/governance
 
+- [Antigravity orchestration](antigravity-orchestration.md) — How Antigravity orchestrates the 12 capstone skills across planning and execution turns.
 - [Maintaining project knowledge](contributing.md) — Maintaining project knowledge.
 - [migration-map.json](migration-map.json) — Source or supporting asset.
 - [OKF migration record](migration.md) — OKF migration record.

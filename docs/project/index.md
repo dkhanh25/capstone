@@ -1,5 +1,6 @@
 # docs/project
 
+- [Backend tickets](tickets.md) — Backend work by milestone, dependencies and open decisions; proposed order, in Vietnamese.
 - [RP08 individual review](../../report/research/rp08-diagram-review.md) — Current checkpoint: 35 draft views, D28 resumption, D29 proposed details.
 - [Peer-review handoff](handoffs/rp07-peer-review.md) — Historical RP07 checkpoint; temporary pause superseded by D28.
 

@@ -24,11 +24,15 @@ Open this project folder and use its skills through the app's skill selector or 
 | `capstone-report` | Write Vietnamese report sections from project evidence | Use capstone-report to draft the motivation section. |
 | `capstone-handoff` | Prepare unfinished work for the other contributor | Use capstone-handoff to summarize progress and the next step. |
 
-The five skills are available as local project skills. Their substantive instructions live in [task playbooks](../workflows/index.md), with one set of [shared rules](team-rules.md). [AGENTS.md](../../AGENTS.md) points assistants to these files.
+These five core skills are available as local project skills. Their substantive instructions live in [task playbooks](../workflows/index.md), with one set of [shared rules](team-rules.md). [AGENTS.md](../../AGENTS.md) points assistants to these files.
+
+## Antigravity
+
+Antigravity discovers skills under `.agents/skills/`. All 12 skills live there: the five core skills above plus the seven backend skills listed below. Each `.agents/skills/*/SKILL.md` adds an "On Antigravity" pointer to [Antigravity orchestration](antigravity-orchestration.md).
 
 ## Claude Code and backend skills
 
-Claude Code discovers skills under `.claude/skills/`. The five entries above are repeated there as the same thin pointers. Seven more cover backend work and point at [the backend guide](../backend/index.md): `capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs` and `capstone-be-test`. Edit the linked documents rather than the entries, so every app gets the change.
+Claude Code discovers skills under `.claude/skills/`, which keeps the plain thin pointers without the Antigravity section. All five core skills are present there, and seven more cover backend work and point at [the backend guide](../backend/index.md): `capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs` and `capstone-be-test`. Edit the linked documents rather than the entries, so every app gets the change.
 
 ## Moving apps
 

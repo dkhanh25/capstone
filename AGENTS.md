@@ -16,7 +16,7 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 
 Read [shared team rules](docs/governance/team-rules.md), then load only the relevant [task playbook](docs/workflows/index.md). Start from [the bundle index](index.md) and follow links to the requested FR/NFR/D record.
 
-Use `capstone-work`, `capstone-knowledge`, `capstone-requirements`, `capstone-report` or `capstone-handoff` through the app's skill selector, or ask the assistant to read the corresponding playbook directly. See [team setup](docs/governance/team-setup.md).
+Use `capstone-work`, `capstone-knowledge`, `capstone-requirements`, `capstone-report` or `capstone-handoff` through the app's skill selector, or ask the assistant to read the corresponding playbook directly. Backend skills (`capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs`, `capstone-be-test`) also exist. See [team setup](docs/governance/team-setup.md).
 
 For Java, API, database or job work start at [the backend guide](docs/backend/index.md).
 
