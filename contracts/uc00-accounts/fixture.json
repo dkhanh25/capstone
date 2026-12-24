@@ -1,0 +1,729 @@
+{
+  "fixtureVersion": 1,
+  "setup": "Synthetic credentials only. Independent cases at 2026-12-24T10:00:00Z.",
+  "scenarios": {
+    "register": {
+      "operationId": "registerAccount",
+      "given": "New email.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/accounts",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only",
+          "displayName": "Learner"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "state": "requested"
+        }
+      },
+      "expectedEffects": "One pending registration and verification request. No session."
+    },
+    "duplicate": {
+      "operationId": "registerAccount",
+      "given": "Existing verified email.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/accounts",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only",
+          "displayName": "Learner"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "state": "requested"
+        }
+      },
+      "expectedEffects": "No credential change or disclosure."
+    },
+    "short": {
+      "operationId": "registerAccount",
+      "given": "Under 15 characters.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/accounts",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "short",
+          "displayName": "Learner"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "d8000000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": "No account."
+    },
+    "resend": {
+      "operationId": "requestEmailVerification",
+      "given": "Pending account.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/email-verifications",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "state": "requested"
+        }
+      },
+      "expectedEffects": "Issue a new link and retire the old challenge."
+    },
+    "verify": {
+      "operationId": "confirmEmailVerification",
+      "given": "Pending account and valid email link.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/email-verifications/ev1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-verify",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        }
+      },
+      "expectedEffects": "Activate once. No login."
+    },
+    "used": {
+      "operationId": "confirmEmailVerification",
+      "given": "Link already used.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/email-verifications/ev1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-verify",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-verification-challenge",
+          "title": "Invalid verification challenge",
+          "status": 422,
+          "code": "invalid_verification_challenge",
+          "correlationId": "d8000000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": "No change."
+    },
+    "login": {
+      "operationId": "createSession",
+      "given": "Verified credentials.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "accessToken": "fixture-access",
+          "tokenType": "Bearer",
+          "session": {
+            "accountId": "owner-1",
+            "displayName": "Learner",
+            "roles": [
+              "learner"
+            ],
+            "idleExpiresAt": "2026-12-24T10:30:00Z",
+            "absoluteExpiresAt": "2026-12-25T10:00:00Z"
+          }
+        }
+      },
+      "expectedEffects": "One new token hash. Other devices stay active."
+    },
+    "unknown": {
+      "operationId": "createSession",
+      "given": "unknown",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/invalid-credentials",
+          "title": "Invalid credentials",
+          "status": 401,
+          "code": "invalid_credentials",
+          "correlationId": "d8000000-0000-4000-8000-000000000008"
+        }
+      },
+      "expectedEffects": "No token."
+    },
+    "wrongPassword": {
+      "operationId": "createSession",
+      "given": "wrongPassword",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/invalid-credentials",
+          "title": "Invalid credentials",
+          "status": 401,
+          "code": "invalid_credentials",
+          "correlationId": "d8000000-0000-4000-8000-000000000009"
+        }
+      },
+      "expectedEffects": "No token."
+    },
+    "unverified": {
+      "operationId": "createSession",
+      "given": "unverified",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/invalid-credentials",
+          "title": "Invalid credentials",
+          "status": 401,
+          "code": "invalid_credentials",
+          "correlationId": "d8000000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": "No token."
+    },
+    "rate": {
+      "operationId": "createSession",
+      "given": "Too many attempts.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 429,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store",
+          "Retry-After": 60
+        },
+        "body": {
+          "type": "/problems/rate-limited",
+          "title": "Rate limited",
+          "status": 429,
+          "code": "rate_limited",
+          "correlationId": "d8000000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": "No token. Wait for Retry-After."
+    },
+    "restore": {
+      "operationId": "getCurrentSession",
+      "given": "Valid token.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "accountId": "owner-1",
+          "displayName": "Learner",
+          "roles": [
+            "learner"
+          ],
+          "idleExpiresAt": "2026-12-24T10:30:00Z",
+          "absoluteExpiresAt": "2026-12-25T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Refresh idle expiry within absolute limit."
+    },
+    "idleExpired": {
+      "operationId": "getCurrentSession",
+      "given": "idleExpired",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-old"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000013"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "absoluteExpired": {
+      "operationId": "getCurrentSession",
+      "given": "absoluteExpired",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-old"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000014"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "loggedOut": {
+      "operationId": "getCurrentSession",
+      "given": "loggedOut",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-old"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000015"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "resetRevoked": {
+      "operationId": "getCurrentSession",
+      "given": "resetRevoked",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-old"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000016"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "accountDeleted": {
+      "operationId": "getCurrentSession",
+      "given": "accountDeleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-old"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000017"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "missingToken": {
+      "operationId": "getCurrentSession",
+      "given": "missingToken",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/sessions/current",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000018",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000018"
+        }
+      },
+      "expectedEffects": "Clear local token. No private data."
+    },
+    "logout": {
+      "operationId": "endCurrentSession",
+      "given": "Two active devices.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/sessions/current",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000019",
+          "Cache-Control": "no-store"
+        }
+      },
+      "expectedEffects": "Only presented token revoked. Clear local storage."
+    },
+    "recover": {
+      "operationId": "requestRecovery",
+      "given": "Verified email.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000020",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "state": "requested"
+        }
+      },
+      "expectedEffects": "Send one link. Existing tokens unchanged."
+    },
+    "noAccount": {
+      "operationId": "requestRecovery",
+      "given": "Unknown email.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test"
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000021",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "state": "requested"
+        }
+      },
+      "expectedEffects": "No email. Same external receipt."
+    },
+    "reset": {
+      "operationId": "confirmRecovery",
+      "given": "Link age 14 minutes.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries/rec1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-reset",
+          "newPassword": "another fixture password"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000022",
+          "Cache-Control": "no-store"
+        }
+      },
+      "expectedEffects": "Replace password once. Revoke all sessions and recovery links."
+    },
+    "expiredAt15Minutes": {
+      "operationId": "confirmRecovery",
+      "given": "expiredAt15Minutes",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries/rec1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-reset",
+          "newPassword": "another fixture password"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000023",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-recovery-challenge",
+          "title": "Invalid recovery challenge",
+          "status": 422,
+          "code": "invalid_recovery_challenge",
+          "correlationId": "d8000000-0000-4000-8000-000000000023"
+        }
+      },
+      "expectedEffects": "No additional credential changes."
+    },
+    "reused": {
+      "operationId": "confirmRecovery",
+      "given": "reused",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries/rec1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-reset",
+          "newPassword": "another fixture password"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000024",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-recovery-challenge",
+          "title": "Invalid recovery challenge",
+          "status": 422,
+          "code": "invalid_recovery_challenge",
+          "correlationId": "d8000000-0000-4000-8000-000000000024"
+        }
+      },
+      "expectedEffects": "No additional credential changes."
+    },
+    "lostConcurrentRace": {
+      "operationId": "confirmRecovery",
+      "given": "lostConcurrentRace",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/recoveries/rec1/confirm",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "fixture-reset",
+          "newPassword": "another fixture password"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000025",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-recovery-challenge",
+          "title": "Invalid recovery challenge",
+          "status": 422,
+          "code": "invalid_recovery_challenge",
+          "correlationId": "d8000000-0000-4000-8000-000000000025"
+        }
+      },
+      "expectedEffects": "No additional credential changes."
+    },
+    "outage": {
+      "operationId": "createSession",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/sessions",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "email": "learner@example.test",
+          "password": "fixture password only"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000026",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000026"
+        }
+      },
+      "expectedEffects": "No token issued."
+    }
+  }
+}

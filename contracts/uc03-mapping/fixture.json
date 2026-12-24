@@ -1,0 +1,1011 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "er8": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.\nNếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
+  },
+  "scenarios": {
+    "admit": {
+      "operationId": "createAssessmentRun",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/inference-runs",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "map-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "taskKind": "mapping",
+          "goalRevisionId": "gr3",
+          "evidenceRevisionIds": [
+            "er8"
+          ],
+          "criterionVersionIds": [
+            "cv1"
+          ]
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/inference-runs/rm1"
+        },
+        "body": {
+          "id": "rm1",
+          "state": "pending",
+          "acceptedScope": {
+            "goalRevisionId": "gr3",
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "criterionVersionIds": [
+              "cv1"
+            ]
+          },
+          "deadlineAt": "2026-12-20T09:57:00Z"
+        }
+      },
+      "expectedEffects": "One job and reservation total."
+    },
+    "replayAdmission": {
+      "operationId": "createAssessmentRun",
+      "given": "Same accepted request.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/inference-runs",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "map-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "taskKind": "mapping",
+          "goalRevisionId": "gr3",
+          "evidenceRevisionIds": [
+            "er8"
+          ],
+          "criterionVersionIds": [
+            "cv1"
+          ]
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/inference-runs/rm1"
+        },
+        "body": {
+          "id": "rm1",
+          "state": "pending",
+          "acceptedScope": {
+            "goalRevisionId": "gr3",
+            "evidenceRevisionIds": [
+              "er8"
+            ],
+            "criterionVersionIds": [
+              "cv1"
+            ]
+          },
+          "deadlineAt": "2026-12-20T09:57:00Z"
+        }
+      },
+      "expectedEffects": "One job and reservation total."
+    },
+    "poll": {
+      "operationId": "getAssessmentRun",
+      "given": "Mapping completed.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rm1",
+          "taskKind": "mapping",
+          "state": "succeeded",
+          "reason": null,
+          "deadlineAt": "2026-12-20T09:57:00Z",
+          "resultRefs": []
+        }
+      },
+      "expectedEffects": "Fetch the proposal collection. No assessment ID. "
+    },
+    "cancelRace": {
+      "operationId": "cancelInferenceRun",
+      "given": "Mapping committed first.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/inference-runs/rm1/cancel",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rm1",
+          "taskKind": "mapping",
+          "state": "succeeded",
+          "reason": null,
+          "deadlineAt": "2026-12-20T09:57:00Z",
+          "resultRefs": []
+        }
+      },
+      "expectedEffects": "Preserve proposals."
+    },
+    "malformedOutput": {
+      "operationId": "getAssessmentRun",
+      "given": "Worker returned a fabricated excerpt.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rm1",
+          "taskKind": "mapping",
+          "state": "failed",
+          "reason": "invalid_output",
+          "deadlineAt": "2026-12-20T09:57:00Z",
+          "resultRefs": []
+        }
+      },
+      "expectedEffects": "No successful proposal. Retry with a fresh key."
+    },
+    "list": {
+      "operationId": "listMappingProposals",
+      "given": "One passage proposed for two conditions.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "runId": "rm1",
+          "goalRevisionId": "gr3",
+          "methodVersion": "mapper-v1",
+          "currentness": "current",
+          "items": [
+            {
+              "proposalId": "mp1",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R1",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Identifies input and expected rejection.",
+              "latestDecision": null
+            },
+            {
+              "proposalId": "mp2",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R2",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Possible relevance to defect detection.",
+              "latestDecision": null
+            }
+          ],
+          "nextCursor": null,
+          "noAssociationReason": null
+        }
+      },
+      "expectedEffects": "Both provisional."
+    },
+    "noMatch": {
+      "operationId": "listMappingProposals",
+      "given": "Successful unrelated input.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "runId": "rm1",
+          "goalRevisionId": "gr3",
+          "methodVersion": "mapper-v1",
+          "currentness": "current",
+          "items": [],
+          "nextCursor": null,
+          "noAssociationReason": "No passage relates to these conditions."
+        }
+      },
+      "expectedEffects": "No invented association."
+    },
+    "historical": {
+      "operationId": "listMappingProposals",
+      "given": "er8 superseded but readable.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "runId": "rm1",
+          "goalRevisionId": "gr3",
+          "methodVersion": "mapper-v1",
+          "currentness": "historical",
+          "items": [
+            {
+              "proposalId": "mp1",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R1",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Identifies input and expected rejection.",
+              "latestDecision": null
+            },
+            {
+              "proposalId": "mp2",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R2",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Possible relevance to defect detection.",
+              "latestDecision": null
+            }
+          ],
+          "nextCursor": null,
+          "noAssociationReason": null
+        }
+      },
+      "expectedEffects": "Read only. Rerun for the new revision."
+    },
+    "foreign": {
+      "operationId": "listMappingProposals",
+      "given": "foreign",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-other"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000009"
+        }
+      },
+      "expectedEffects": "No proposal disclosed or written."
+    },
+    "deletedBasis": {
+      "operationId": "listMappingProposals",
+      "given": "deletedBasis",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": "No proposal disclosed or written."
+    },
+    "pending": {
+      "operationId": "listMappingProposals",
+      "given": "pending",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/mapping-not-ready",
+          "title": "Mapping not ready",
+          "status": 409,
+          "code": "mapping_not_ready",
+          "correlationId": "d8000000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": "No proposal disclosed or written."
+    },
+    "unauthorized": {
+      "operationId": "listMappingProposals",
+      "given": "unauthorized",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": "No proposal disclosed or written."
+    },
+    "outage": {
+      "operationId": "listMappingProposals",
+      "given": "outage",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000013"
+        }
+      },
+      "expectedEffects": "No proposal disclosed or written."
+    },
+    "confirm": {
+      "operationId": "recordMappingDecision",
+      "given": "First intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "decisionId": "md1",
+          "proposalId": "mp1",
+          "choice": "confirm",
+          "reason": null,
+          "association": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R1",
+            "evidenceRevisionId": "er8",
+            "start": 0,
+            "end": 56,
+            "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+          },
+          "createdAt": "2026-12-20T09:58:00Z"
+        }
+      },
+      "expectedEffects": "One md1 total. mp2 unaffected."
+    },
+    "replay": {
+      "operationId": "recordMappingDecision",
+      "given": "Same key and accepted body.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "decisionId": "md1",
+          "proposalId": "mp1",
+          "choice": "confirm",
+          "reason": null,
+          "association": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R1",
+            "evidenceRevisionId": "er8",
+            "start": 0,
+            "end": 56,
+            "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+          },
+          "createdAt": "2026-12-20T09:58:00Z"
+        }
+      },
+      "expectedEffects": "One md1 total. mp2 unaffected."
+    },
+    "reject": {
+      "operationId": "recordMappingDecision",
+      "given": "mp2 unreviewed.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp2/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-2",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "reject",
+          "reason": "No defect explanation here.",
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "decisionId": "md2",
+          "proposalId": "mp2",
+          "choice": "reject",
+          "reason": "No defect explanation here.",
+          "association": null,
+          "createdAt": "2026-12-20T09:58:00Z"
+        }
+      },
+      "expectedEffects": "Exclude mp2. Preserve mp1 and original proposal."
+    },
+    "correct": {
+      "operationId": "recordMappingDecision",
+      "given": "Reconsider rejected mp2.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp2/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-3",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": "md2",
+          "choice": "correct",
+          "reason": null,
+          "correction": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R2",
+            "evidenceRevisionId": "er8",
+            "start": 57,
+            "end": 153
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "decisionId": "md3",
+          "proposalId": "mp2",
+          "choice": "correct",
+          "reason": null,
+          "association": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R2",
+            "evidenceRevisionId": "er8",
+            "start": 57,
+            "end": 153,
+            "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
+          },
+          "createdAt": "2026-12-20T09:59:00Z"
+        }
+      },
+      "expectedEffects": "Keep md2. Use md3 for R2. No automatic support increase."
+    },
+    "reviewed": {
+      "operationId": "listMappingProposals",
+      "given": "mp1 confirmed and mp2 rejected.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/inference-runs/rm1/mapping-proposals",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000018",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "runId": "rm1",
+          "goalRevisionId": "gr3",
+          "methodVersion": "mapper-v1",
+          "currentness": "current",
+          "items": [
+            {
+              "proposalId": "mp1",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R1",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Identifies input and expected rejection.",
+              "latestDecision": {
+                "decisionId": "md1",
+                "proposalId": "mp1",
+                "choice": "confirm",
+                "reason": null,
+                "association": {
+                  "criterionVersionId": "cv1",
+                  "conditionRef": "R1",
+                  "evidenceRevisionId": "er8",
+                  "start": 0,
+                  "end": 56,
+                  "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+                },
+                "createdAt": "2026-12-20T09:58:00Z"
+              }
+            },
+            {
+              "proposalId": "mp2",
+              "original": {
+                "criterionVersionId": "cv1",
+                "conditionRef": "R2",
+                "evidenceRevisionId": "er8",
+                "start": 0,
+                "end": 56,
+                "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+              },
+              "reason": "Possible relevance to defect detection.",
+              "latestDecision": {
+                "decisionId": "md2",
+                "proposalId": "mp2",
+                "choice": "reject",
+                "reason": "No defect explanation here.",
+                "association": null,
+                "createdAt": "2026-12-20T09:58:00Z"
+              }
+            }
+          ],
+          "nextCursor": null,
+          "noAssociationReason": null
+        }
+      },
+      "expectedEffects": "Only md1 eligible."
+    },
+    "concurrent": {
+      "operationId": "recordMappingDecision",
+      "given": "Another tab committed md1. The client still expects null.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-concurrent",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000019",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/decision-changed",
+          "title": "Decision changed",
+          "status": 409,
+          "code": "decision_changed",
+          "correlationId": "d8000000-0000-4000-8000-000000000019"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "superseded": {
+      "operationId": "recordMappingDecision",
+      "given": "superseded",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-superseded",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000020",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/mapping-stale",
+          "title": "Mapping stale",
+          "status": 409,
+          "code": "mapping_stale",
+          "correlationId": "d8000000-0000-4000-8000-000000000020"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "keyConflict": {
+      "operationId": "recordMappingDecision",
+      "given": "dec-1 already confirmed mp1 with a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "reject",
+          "reason": "No defect explanation here.",
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000021",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000021"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "outOfScope": {
+      "operationId": "recordMappingDecision",
+      "given": "outOfScope",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-outOfScope",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "correct",
+          "reason": null,
+          "correction": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R99",
+            "evidenceRevisionId": "er8",
+            "start": 57,
+            "end": 153
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000022",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-mapping",
+          "title": "Invalid mapping",
+          "status": 422,
+          "code": "invalid_mapping",
+          "correlationId": "d8000000-0000-4000-8000-000000000022"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "invalidSpan": {
+      "operationId": "recordMappingDecision",
+      "given": "invalidSpan",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-invalidSpan",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "correct",
+          "reason": null,
+          "correction": {
+            "criterionVersionId": "cv1",
+            "conditionRef": "R2",
+            "evidenceRevisionId": "er8",
+            "start": 57,
+            "end": 57
+          }
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000023",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-mapping",
+          "title": "Invalid mapping",
+          "status": 422,
+          "code": "invalid_mapping",
+          "correlationId": "d8000000-0000-4000-8000-000000000023"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "deletedBeforeReplay": {
+      "operationId": "recordMappingDecision",
+      "given": "The accepted dec-1 receipt exists but er8 was deleted.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "dec-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000024",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000024"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "foreignProposal": {
+      "operationId": "recordMappingDecision",
+      "given": "foreignProposal",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "dec-1",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000025",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000025"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "missingCorrection": {
+      "operationId": "recordMappingDecision",
+      "given": "missingCorrection",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-missingCorrection",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "correct",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000026",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "d8000000-0000-4000-8000-000000000026"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    },
+    "temporary": {
+      "operationId": "recordMappingDecision",
+      "given": "temporary",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/mapping-proposals/mp1/decisions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "new-temporary",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedDecisionId": null,
+          "choice": "confirm",
+          "reason": null,
+          "correction": null
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000027",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000027"
+        }
+      },
+      "expectedEffects": "No additional decision or pointer movement."
+    }
+  }
+}

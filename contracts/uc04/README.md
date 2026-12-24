@@ -13,6 +13,8 @@ These collection POSTs compare the expected current pointer in the body. The con
 
 ## UI outcomes
 
+[D35](../../docs/decisions/d35.md) confirms append on save. D08.19 and D33.08 should show “Đã thêm bước” with the new step.
+
 | Outcome | UI behavior |
 | --- | --- |
 | `missing_evidence` | Explain what evidence or explanation is missing and allow an empty citations list. |

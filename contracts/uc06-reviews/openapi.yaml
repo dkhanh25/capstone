@@ -1,0 +1,656 @@
+openapi: 3.1.0
+info:
+  title: Eterate review, history and resume
+  version: 0.1.0
+  description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
+    allowed.
+servers:
+  - url: /api/v1
+paths:
+  /goals/{id}/reviews:
+    post:
+      operationId: createGoalReview
+      description: Record an observation and next choice against the expected plan. Allow a blocked or not-started
+        review without evidence. No transition, assessment or automatic plan revision.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReview'
+      responses:
+        '201':
+          description: Created or replayed
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrPlanChanged'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidReview'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /goals/{id}/history:
+    get:
+      operationId: listGoalHistory
+      description: Newest first by occurredAt and eventId. Cursor is opaque and bound to goal and owner. Redact
+        deleted dependencies. Compare only equivalent scope, method and criteria.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            minLength: 1
+            pattern: \S
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          required: false
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GoalHistory'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /goals/{id}/resume:
+    get:
+      operationId: getGoalResume
+      description: Restore the latest permitted saved work and next step. Omit inaccessible drafts and private
+        context. Opening this view has no side effects.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resume'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  headers:
+    CorrelationId:
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses:
+    InvalidRequest:
+      description: invalid_request
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthenticationRequired:
+      description: authentication_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer realm="eterate"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ResourceNotFound:
+      description: resource_not_found
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrPlanChanged:
+      description: idempotency_conflict or plan_changed
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: unsupported_media_type
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrInvalidReview:
+      description: invalid_input or invalid_review
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: internal_error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: service_unavailable
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+    CreateReview:
+      type: object
+      additionalProperties: false
+      required:
+        - expectedPlanRevisionId
+        - actionId
+        - resultIds
+        - observation
+        - reflection
+        - obstacles
+        - evidenceRevisionId
+        - nextChoice
+        - nextReason
+      properties:
+        expectedPlanRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        actionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        resultIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        observation:
+          type: string
+          enum:
+            - not_started
+            - in_progress
+            - blocked
+            - paused
+            - skipped
+            - completed
+        reflection:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        obstacles:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        evidenceRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        nextChoice:
+          type: string
+          enum:
+            - continue
+            - keep_plan
+            - revise_plan
+            - clarify
+            - pause
+            - reassess
+        nextReason:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - goalId
+        - planRevisionId
+        - createdAt
+        - actionId
+        - resultIds
+        - observation
+        - reflection
+        - obstacles
+        - evidenceRevisionId
+        - nextChoice
+        - nextReason
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        goalId:
+          $ref: '#/components/schemas/Id'
+        planRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+        actionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        resultIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        observation:
+          type: string
+          enum:
+            - not_started
+            - in_progress
+            - blocked
+            - paused
+            - skipped
+            - completed
+        reflection:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        obstacles:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        evidenceRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        nextChoice:
+          type: string
+          enum:
+            - continue
+            - keep_plan
+            - revise_plan
+            - clarify
+            - pause
+            - reassess
+        nextReason:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+    HistoryEvent:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - kind
+            - eventId
+            - occurredAt
+            - resourceId
+            - planRevisionId
+            - reviewId
+            - summary
+            - comparison
+          properties:
+            kind:
+              type: string
+              enum:
+                - action_result
+                - action_transition
+                - evidence
+                - feedback
+                - review
+                - plan_revision
+                - assessment
+            eventId:
+              $ref: '#/components/schemas/Id'
+            occurredAt:
+              type: string
+              format: date-time
+            resourceId:
+              $ref: '#/components/schemas/Id'
+            planRevisionId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            reviewId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            summary:
+              type: string
+              minLength: 1
+              pattern: \S
+            comparison:
+              type: string
+              enum:
+                - not_applicable
+                - comparable
+                - criterion_changed
+                - method_changed
+                - scope_changed
+        - type: object
+          additionalProperties: false
+          required:
+            - kind
+            - eventId
+            - occurredAt
+          properties:
+            kind:
+              type: string
+              const: redacted
+            eventId:
+              $ref: '#/components/schemas/Id'
+            occurredAt:
+              type: string
+              format: date-time
+    GoalHistory:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEvent'
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+    Draft:
+      type: object
+      additionalProperties: false
+      required:
+        - draftId
+        - kind
+        - actionId
+        - text
+        - updatedAt
+      properties:
+        draftId:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          enum:
+            - review
+            - result
+        actionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        text:
+          type: string
+          minLength: 1
+          pattern: \S
+        updatedAt:
+          type: string
+          format: date-time
+    Resume:
+      type: object
+      additionalProperties: false
+      required:
+        - goalId
+        - goalRevisionId
+        - criterionVersionIds
+        - priorityId
+        - planRevisionId
+        - action
+        - latestReview
+        - draft
+        - nextStep
+        - hasRedactions
+      properties:
+        goalId:
+          $ref: '#/components/schemas/Id'
+        goalRevisionId:
+          $ref: '#/components/schemas/Id'
+        criterionVersionIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        priorityId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        planRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        action:
+          anyOf:
+            - type: object
+              additionalProperties: false
+              required:
+                - actionId
+                - revisionId
+                - state
+                - task
+              properties:
+                actionId:
+                  $ref: '#/components/schemas/Id'
+                revisionId:
+                  $ref: '#/components/schemas/Id'
+                state:
+                  type: string
+                  enum:
+                    - planned
+                    - in_progress
+                    - blocked
+                    - paused
+                task:
+                  type: string
+                  minLength: 1
+                  pattern: \S
+            - type: 'null'
+        latestReview:
+          anyOf:
+            - $ref: '#/components/schemas/Review'
+            - type: 'null'
+        draft:
+          anyOf:
+            - $ref: '#/components/schemas/Draft'
+            - type: 'null'
+        nextStep:
+          type: object
+          additionalProperties: false
+          required:
+            - choice
+            - reason
+            - basisReviewId
+          properties:
+            choice:
+              type: string
+              enum:
+                - continue
+                - keep_plan
+                - revise_plan
+                - clarify
+                - pause
+                - reassess
+            reason:
+              type: string
+              minLength: 1
+              pattern: \S
+            basisReviewId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+        hasRedactions:
+          type: boolean
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          enum:
+            - 400
+            - 401
+            - 404
+            - 409
+            - 415
+            - 422
+            - 500
+            - 503
+        code:
+          type: string
+          enum:
+            - authentication_required
+            - idempotency_conflict
+            - internal_error
+            - invalid_input
+            - invalid_request
+            - invalid_review
+            - plan_changed
+            - resource_not_found
+            - service_unavailable
+            - unsupported_media_type
+        correlationId:
+          type: string
+          format: uuid

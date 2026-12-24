@@ -1,7 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate assessment dispute
-  version: 1.0.0
+  version: 2.0.0-rc.1
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
     UC03-A03 and FR06-AC06. The operation requires a valid application
     session and current owner access. The account contract defines session
@@ -9,6 +10,8 @@ info:
     original assessment, its evidence and its mapping decisions.
 servers:
   - url: /api/v1
+security:
+  - BearerToken: []
 paths:
   /assessments/{id}/disputes:
     post:
@@ -76,7 +79,7 @@ paths:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
             WWW-Authenticate:
               required: true
-              schema: { type: string, minLength: 1 }
+              schema: {type: string, const: 'Bearer realm="eterate"'}
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
@@ -132,6 +135,12 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   headers:
     CorrelationId:
       required: true

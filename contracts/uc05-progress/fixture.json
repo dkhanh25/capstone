@@ -1,0 +1,770 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "goalRevisionId": "gr3",
+    "clock": "2026-12-24T10:00:00Z"
+  },
+  "scenarios": {
+    "append": {
+      "operationId": "appendManualAction",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "previousPlanRevisionId": "plan-r4",
+          "planRevisionId": "plan-r5",
+          "actionId": "a1",
+          "state": "planned",
+          "sourcePriority": null,
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "expectedEffects": "Append a1 and preserve all earlier steps."
+    },
+    "appendReplay": {
+      "operationId": "appendManualAction",
+      "given": "Same accepted intent, access still valid.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "previousPlanRevisionId": "plan-r4",
+          "planRevisionId": "plan-r5",
+          "actionId": "a1",
+          "state": "planned",
+          "sourcePriority": null,
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "expectedEffects": "Replay the receipt without another write."
+    },
+    "appendConflict": {
+      "operationId": "appendManualAction",
+      "given": "Key previously accepted for a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": "Preserve original receipt."
+    },
+    "appendChanged": {
+      "operationId": "appendManualAction",
+      "given": "Basis changed before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/plan-changed",
+          "title": "Plan changed",
+          "status": 409,
+          "code": "plan_changed",
+          "correlationId": "d8000000-0000-4000-8000-000000000004"
+        }
+      },
+      "expectedEffects": "No write. Reload before retry."
+    },
+    "appendForeign": {
+      "operationId": "appendManualAction",
+      "given": "Another owner references the resource.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000005"
+        }
+      },
+      "expectedEffects": "No disclosure or write."
+    },
+    "appendUnavailable": {
+      "operationId": "appendManualAction",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/actions",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "append-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "step": {
+            "task": "Test the upper bound",
+            "expectedOutput": "A failing test for 6",
+            "completionCondition": "Run the new assertion"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": "No change. Retry same key."
+    },
+    "result": {
+      "operationId": "recordActionResult",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store",
+          "ETag": "\"a1-r3\""
+        },
+        "body": {
+          "id": "ar3",
+          "actionRevisionId": "ar2",
+          "note": "6 was rejected.",
+          "evidenceRevisionId": null,
+          "recordedAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Save ar3 and rotate ETag. Leave a1 in progress."
+    },
+    "resultReplay": {
+      "operationId": "recordActionResult",
+      "given": "Same accepted intent, access still valid.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "ETag": "\"a1-r3\""
+        },
+        "body": {
+          "id": "ar3",
+          "actionRevisionId": "ar2",
+          "note": "6 was rejected.",
+          "evidenceRevisionId": null,
+          "recordedAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Replay the receipt without another write."
+    },
+    "resultConflict": {
+      "operationId": "recordActionResult",
+      "given": "Key previously accepted for a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000009"
+        }
+      },
+      "expectedEffects": "Preserve original receipt."
+    },
+    "resultChanged": {
+      "operationId": "recordActionResult",
+      "given": "Basis changed before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Invalid transition",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "d8000000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": "No write. Reload before retry."
+    },
+    "resultForeign": {
+      "operationId": "recordActionResult",
+      "given": "Another owner references the resource.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": "No disclosure or write."
+    },
+    "resultUnavailable": {
+      "operationId": "recordActionResult",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": "No change. Retry same key."
+    },
+    "resultStale": {
+      "operationId": "recordActionResult",
+      "given": "Action has a newer tag.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "result-key",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {
+          "note": "6 was rejected."
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Stale revision",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "d8000000-0000-4000-8000-000000000013"
+        }
+      },
+      "expectedEffects": "Keep unsaved input."
+    },
+    "emptyResult": {
+      "operationId": "recordActionResult",
+      "given": "Neither note nor revision.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a1/results",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "empty",
+          "Content-Type": "application/json",
+          "If-Match": "\"a1-r2\""
+        },
+        "body": {}
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/result-required",
+          "title": "Result required",
+          "status": 422,
+          "code": "result_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000014"
+        }
+      },
+      "expectedEffects": "No result."
+    },
+    "feedback": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "fb1",
+          "suggestionId": "s1",
+          "suggestionVersionId": "sv1",
+          "rating": "useful",
+          "reason": null,
+          "createdAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Save fb1 without changing plan or assessment."
+    },
+    "feedbackReplay": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Same accepted intent, access still valid.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "fb1",
+          "suggestionId": "s1",
+          "suggestionVersionId": "sv1",
+          "rating": "useful",
+          "reason": null,
+          "createdAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Replay the receipt without another write."
+    },
+    "feedbackConflict": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Key previously accepted for a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000017"
+        }
+      },
+      "expectedEffects": "Preserve original receipt."
+    },
+    "feedbackChanged": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Basis changed before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000018",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/feedback-changed",
+          "title": "Feedback changed",
+          "status": 409,
+          "code": "feedback_changed",
+          "correlationId": "d8000000-0000-4000-8000-000000000018"
+        }
+      },
+      "expectedEffects": "No write. Reload before retry."
+    },
+    "feedbackForeign": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Another owner references the resource.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000019",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000019"
+        }
+      },
+      "expectedEffects": "No disclosure or write."
+    },
+    "feedbackUnavailable": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000020",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000020"
+        }
+      },
+      "expectedEffects": "No change. Retry same key."
+    },
+    "withdraw": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "fb1 is current.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "remove",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": "fb1",
+          "rating": "withdrawn",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000021",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "fb2",
+          "suggestionId": "s1",
+          "suggestionVersionId": "sv1",
+          "rating": "withdrawn",
+          "reason": null,
+          "createdAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Clear the rating and reason."
+    },
+    "deleted": {
+      "operationId": "recordSuggestionFeedback",
+      "given": "Suggestion source deleted before replay.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/suggestions/s1/feedback",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "feedback-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "suggestionVersionId": "sv1",
+          "expectedFeedbackId": null,
+          "rating": "useful",
+          "reason": null
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000022",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000022"
+        }
+      },
+      "expectedEffects": "No replay."
+    }
+  }
+}

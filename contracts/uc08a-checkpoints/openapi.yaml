@@ -1,0 +1,217 @@
+openapi: 3.1.0
+info:
+  title: Eterate in-app checkpoints
+  version: 0.1.0
+  description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
+    allowed.
+servers:
+  - url: /api/v1
+paths:
+  /checkpoints:
+    get:
+      operationId: listCheckpoints
+      description: Return current enabled goal reminders in [from, to), ordered by dueAt then reminderId. Require
+        from before to. Due includes equality with server time. Exclude paused, closed or deleted goals.
+      security:
+        - BearerToken: []
+      parameters:
+        - in: query
+          name: from
+          schema:
+            type: string
+            format: date-time
+          required: true
+        - in: query
+          name: to
+          schema:
+            type: string
+            format: date-time
+          required: true
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            minLength: 1
+            pattern: \S
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          required: false
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckpointList'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  headers:
+    CorrelationId:
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses:
+    InvalidRequest:
+      description: invalid_request
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthenticationRequired:
+      description: authentication_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer realm="eterate"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: internal_error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: service_unavailable
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+    Checkpoint:
+      type: object
+      additionalProperties: false
+      required:
+        - reminderId
+        - goalId
+        - scheduleVersion
+        - dueAt
+        - timezone
+        - state
+      properties:
+        reminderId:
+          $ref: '#/components/schemas/Id'
+        goalId:
+          $ref: '#/components/schemas/Id'
+        scheduleVersion:
+          type: integer
+          minimum: 1
+        dueAt:
+          type: string
+          format: date-time
+        timezone:
+          type: string
+          minLength: 1
+          pattern: \S
+        state:
+          type: string
+          enum:
+            - due
+            - upcoming
+    CheckpointList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Checkpoint'
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          enum:
+            - 400
+            - 401
+            - 500
+            - 503
+        code:
+          type: string
+          enum:
+            - authentication_required
+            - internal_error
+            - invalid_request
+            - service_unavailable
+        correlationId:
+          type: string
+          format: uuid

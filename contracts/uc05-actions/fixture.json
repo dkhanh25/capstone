@@ -898,6 +898,71 @@
           "correlationId": "a1050000-0000-4000-8000-000000000017"
         }
       }
+    },
+    "completeWithSavedResult": {
+      "operationId": "transitionAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/transitions",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "event": "complete",
+          "resultId": "ar3"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "b0050000-0000-4000-8000-000000000099",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "action": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r1",
+            "revisionNo": 1,
+            "position": 3,
+            "state": "completed",
+            "stateReason": null,
+            "step": {
+              "task": "Giải thích giới hạn của ca kiểm thử.",
+              "expectedOutput": "Đoạn giải thích nêu trường hợp chưa được kiểm tra.",
+              "completionCondition": "Nêu được vì sao đầu vào 0 không bao phủ biên trên.",
+              "estimatedMinutes": 15
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": {
+              "id": "ar3",
+              "actionRevisionId": "a3r1",
+              "note": "Ca 0 chỉ kiểm tra biên dưới. Cần thêm ca 6.",
+              "evidenceRevisionId": null,
+              "recordedAt": "2026-12-20T10:10:00Z"
+            },
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": "Link existing ar3 without creating a second result.",
+      "given": "ar3 already belongs to this owner, action and current revision."
     }
   }
 }

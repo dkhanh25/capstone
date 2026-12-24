@@ -61,21 +61,23 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
 
-Routes are under `/api/v1`. **C** means an OpenAPI contract exists; everything else has only the RP10 row and needs [a contract first](contract-first.md). 35 of 52 operations have one: six at 1.0.0 and 29 [proposed at 0.1.0](../../contracts/README.md), pending review by Khánh. [PENDING](../../contracts/PENDING.md) says why the other 17 are not written and what the UI needs beyond this list.
+Routes are under `/api/v1`. All 56 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
 
 | Module | Use cases, FR | Operations |
 | --- | --- | --- |
-| `account` | UC00 · FR01 | `POST /accounts`, `POST /sessions`, `DELETE /sessions/current`, `POST /recoveries`, `POST /recoveries/{id}/confirm` |
-| `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | **C** `GET /catalog/criteria`; operator, all **C**: `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`; owner, all **C**: `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions` |
-| `goal` | UC01 · FR02 | All **C**: `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
-| `evidence` | UC02, UC10 · FR04, FR11 | All **C**: `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
-| `inference` | UC03, UC04 read · FR05–FR07 | **C** `POST /goals/{id}/inference-runs` (assessment only), **C** `GET /inference-runs/{id}`, **C** `POST /inference-runs/{id}/cancel`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, **C** `GET /assessments/{id}/gaps`, **C** `POST /assessments/{id}/disputes` |
-| `planning` | UC04–UC06 · FR07–FR10, FR16 | **C** `POST /goals/{id}/priorities`, **C** `POST /goals/{id}/plan-revisions` (append one step), **C** `GET` and (not written) `POST /goals/{id}/actions`, **C** `PATCH /actions/{id}`, **C** `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume` |
-| `lifecycle` | UC08a, UC09 · FR01, FR13 | **C** `GET` and `PUT /goals/{id}/reminder`, `GET /checkpoints`, **C** `GET /reminders/{id}/deliveries`, **C** `POST /exports`, **C** `GET /exports/{id}`, **C** `GET /exports/{id}/download`, `POST /deletion-previews`, `POST /deletion-requests`, `GET /deletion-requests/{id}` |
+| `account` | UC00 · FR01 | `POST /accounts`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /recoveries`, `POST /recoveries/{id}/confirm`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm` |
+| `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | `GET /catalog/criteria`; operator `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`; owner `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions` |
+| `goal` | UC01 · FR02 | `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
+| `evidence` | UC02, UC10 · FR04, FR11 | `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
+| `inference` | UC03, UC04 read · FR05–FR07 | `POST /goals/{id}/inference-runs` (assessment and mapping), `GET /inference-runs/{id}`, `POST /inference-runs/{id}/cancel`, `GET /inference-runs/{id}/mapping-proposals`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, `GET /assessments/{id}/gaps`, `POST /assessments/{id}/disputes` |
+| `planning` | UC04–UC06 · FR07–FR10, FR16 | `POST /goals/{id}/priorities`, `POST /goals/{id}/plan-revisions` (append one step), `GET` and `POST /goals/{id}/actions`, `PATCH /actions/{id}`, `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume` |
+| `lifecycle` | UC08a, UC09 · FR01, FR13 | `GET` and `PUT /goals/{id}/reminder`, `GET /checkpoints`, `GET /reminders/{id}/deliveries`, `POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`, `POST /deletion-previews`, `POST /deletion-requests`, `GET /deletion-requests/{id}` |
 
 FR14 (automatic import) is excluded: a reference link is stored as text and never fetched.
 
 First slice, from the report: goal with SWE-TST-02 → evidence revision → asynchronous assessment through the fake adapter → R1–R3 → dispute, or priority and one saved step. It must also show restart mid-job, a new evidence revision mid-run, provider timeout and cross-owner `404`.
+
+[D38](../decisions/d38.md) covers the new [UC05](../../contracts/uc05-progress/README.md), [UC06](../../contracts/uc06-reviews/README.md), [checkpoint](../../contracts/uc08a-checkpoints/README.md) and [deletion](../../contracts/uc09-deletions/README.md) contracts.
 
 ## Who builds what
 
@@ -87,11 +89,11 @@ Raise the relevant row when its slice starts. Do not settle it silently in code.
 
 | Gap | Where it shows |
 | --- | --- |
-| Session transport, CSRF and the `WWW-Authenticate` value are deferred to an account contract that does not exist yet. Nam and Khánh decide this together (pending 2026-12-22) | Every contract; UC00 |
+| Review [D36](../decisions/d36.md) and the [account contract](../../contracts/uc00-accounts/README.md) before implementing bearer authentication | Every contract, UC00 |
 | `observed_unmet` is a gap kind in the UC04 contract and FR07-AC01, but the RP11 condition finding is only `supported`, `missing` or `conflicting`, so nothing can produce it | `contracts/uc04`, RP11 §2 |
 | ST02 lists `complete` only from `in_progress`, while its review note allows direct completion of work done off-platform | ST02, FR08-AC04 |
-| Only `taskKind: assessment` has a contract; mapping and plan runs do not | UC03, UC05 |
-| No operation for: revising or removing feedback (FR10-AC02), reordering priorities (FR07-AC03), reordering or splitting actions (FR08-AC02), archiving a personal criterion (FR12-AC05), saving a draft response (FR16-AC02), listing catalog drafts for an operator (UC07-M01) | RP10 §3 |
+| Plan runs still need a contract. [Mapping](../../contracts/uc03-mapping/README.md) awaits Nam review | UC03, UC05 |
+| No operation for: reordering priorities (FR07-AC03), reordering or splitting actions (FR08-AC02), archiving a personal criterion (FR12-AC05), saving a draft response (FR16-AC02), listing catalog drafts for an operator (UC07-M01) | RP10 §3 |
 | Response when `If-Match` is absent is unspecified. The proposed contracts assume `400 invalid_request` | All `PATCH`, UC08a `PUT` |
-| Receipt retention, email provider, unknown-delivery reconciliation, status access after account deletion, and a deletion-marker source that survives restore are open | RP13–RP16 handoff |
-| RP10's sample inference body omits `mappingDecisionIds`, which the OpenAPI requires | The OpenAPI wins |
+| Receipt retention, email provider, unknown-delivery reconciliation, receipt lifetime after account deletion, and a deletion-marker source that survives restore are open | RP13–RP16 handoff |
+| RP10's sample inference body omits `mappingDecisionIds`, which the assessment branch requires | The OpenAPI wins |

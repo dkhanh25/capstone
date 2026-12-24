@@ -1,0 +1,596 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "er8": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.\nNếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
+  },
+  "expectedEffects": "Independent reads only. No write, promotion, job or budget use. Repeat under unchanged access and data returns the same items.",
+  "scenarios": {
+    "partial": {
+      "given": "Successful r1 with gap-r3-a1 from UC04.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "assessmentId": "as1",
+              "runId": "r1",
+              "goalRevisionId": "gr3",
+              "createdAt": "2026-12-20T10:00:20Z",
+              "methodVersion": "rubric-0.1",
+              "modelOrigin": "fixture-adapter",
+              "evidenceRevisionIds": [
+                "er8"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ],
+              "criteria": [
+                {
+                  "criterionVersionId": "cv1",
+                  "support": "partial",
+                  "currentness": "current",
+                  "explanation": "The lower boundary is explained. Coverage limits are missing.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": "Which cases remain untested?",
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Zero is outside the range.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "reviewed",
+                          "mappingDecisionId": "md1"
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R2",
+                      "finding": "supported",
+                      "reason": "The assertion detects an incorrect lower bound.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 57,
+                          "end": 153,
+                          "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R3",
+                      "finding": "missing",
+                      "reason": "Coverage limits are missing.",
+                      "citations": [],
+                      "gapId": "gap-r3-a1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "mixed": {
+      "given": "Separate two-criterion run. Only cv1 depends on a superseded mapping.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "assessmentId": "as2",
+              "runId": "r2",
+              "goalRevisionId": "gr4",
+              "createdAt": "2026-12-20T10:00:20Z",
+              "methodVersion": "rubric-0.1",
+              "modelOrigin": "fixture-adapter",
+              "evidenceRevisionIds": [
+                "er8"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ],
+              "criteria": [
+                {
+                  "criterionVersionId": "cv1",
+                  "support": "partial",
+                  "currentness": "stale",
+                  "explanation": "The lower boundary is explained. Coverage limits are missing.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": "Which cases remain untested?",
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Zero is outside the range.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "reviewed",
+                          "mappingDecisionId": "md1"
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R2",
+                      "finding": "supported",
+                      "reason": "The assertion detects an incorrect lower bound.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 57,
+                          "end": 153,
+                          "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R3",
+                      "finding": "missing",
+                      "reason": "Coverage limits are missing.",
+                      "citations": [],
+                      "gapId": "gap-r3-a2"
+                    }
+                  ]
+                },
+                {
+                  "criterionVersionId": "cv2",
+                  "support": "supported",
+                  "currentness": "current",
+                  "explanation": "Input and expected rejection are explicit.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": null,
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Input 0 should be rejected.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "provisional",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "historical": {
+      "given": "Inputs changed before r1 finished.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "assessmentId": "as1",
+              "runId": "r1",
+              "goalRevisionId": "gr3",
+              "createdAt": "2026-12-20T10:00:20Z",
+              "methodVersion": "rubric-0.1",
+              "modelOrigin": "fixture-adapter",
+              "evidenceRevisionIds": [
+                "er8"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ],
+              "criteria": [
+                {
+                  "criterionVersionId": "cv1",
+                  "support": "partial",
+                  "currentness": "historical",
+                  "explanation": "The lower boundary is explained. Coverage limits are missing.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": "Which cases remain untested?",
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Zero is outside the range.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "reviewed",
+                          "mappingDecisionId": "md1"
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R2",
+                      "finding": "supported",
+                      "reason": "The assertion detects an incorrect lower bound.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 57,
+                          "end": 153,
+                          "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R3",
+                      "finding": "missing",
+                      "reason": "Coverage limits are missing.",
+                      "citations": [],
+                      "gapId": "gap-r3-a1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "noSuccess": {
+      "given": "Only failed or canceled runs.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      }
+    },
+    "deletedBasis": {
+      "given": "er8 was deleted. The owner still has access to g1.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      }
+    },
+    "firstPage": {
+      "given": "An older snapshot follows as1.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments?limit=1"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "assessmentId": "as1",
+              "runId": "r1",
+              "goalRevisionId": "gr3",
+              "createdAt": "2026-12-20T10:00:20Z",
+              "methodVersion": "rubric-0.1",
+              "modelOrigin": "fixture-adapter",
+              "evidenceRevisionIds": [
+                "er8"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ],
+              "criteria": [
+                {
+                  "criterionVersionId": "cv1",
+                  "support": "partial",
+                  "currentness": "current",
+                  "explanation": "The lower boundary is explained. Coverage limits are missing.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": "Which cases remain untested?",
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Zero is outside the range.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "reviewed",
+                          "mappingDecisionId": "md1"
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R2",
+                      "finding": "supported",
+                      "reason": "The assertion detects an incorrect lower bound.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 57,
+                          "end": 153,
+                          "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R3",
+                      "finding": "missing",
+                      "reason": "Coverage limits are missing.",
+                      "citations": [],
+                      "gapId": "gap-r3-a1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nextCursor": "next01"
+        }
+      }
+    },
+    "nextPage": {
+      "given": "Older basis deleted between pages.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments?limit=1&cursor=next01"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      }
+    },
+    "badCursor": {
+      "given": "Malformed cursor.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments?cursor=bad"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Invalid request",
+          "status": 400,
+          "code": "invalid_request",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000008"
+        }
+      }
+    },
+    "badLimit": {
+      "given": "Limit too high.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments?limit=101"
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Invalid request",
+          "status": 400,
+          "code": "invalid_request",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000009"
+        }
+      }
+    },
+    "expired": {
+      "given": "Expired session.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000010",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000010"
+        }
+      }
+    },
+    "foreign": {
+      "given": "owner-2 reads g1.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000011"
+        }
+      }
+    },
+    "deletedGoal": {
+      "given": "Deleted goal.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000012"
+        }
+      }
+    },
+    "unknown": {
+      "given": "Unknown goal.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000013"
+        }
+      }
+    },
+    "failure": {
+      "given": "Unexpected failure.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 500,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Internal error",
+          "status": 500,
+          "code": "internal_error",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000014"
+        }
+      }
+    },
+    "temporary": {
+      "given": "Temporary outage.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "about:blank",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "f8aeb000-bc8e-4b69-a8e4-000000000015"
+        }
+      }
+    }
+  }
+}

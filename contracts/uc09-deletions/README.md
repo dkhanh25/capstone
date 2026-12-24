@@ -1,0 +1,10 @@
+# UC09 deletion and status receipts
+
+[OpenAPI 3.1](openapi.yaml) · [Independent examples](fixture.json) · [D38](../../docs/decisions/d38.md) · [Shared request and retry rules](../README.md#request-and-retry-rules)
+
+1. `previewDeletion` pins a target and dependency set under the active owner. Display impact, retention and expiry. Canceling a preview changes no access. Reject empty IDs and reject targetId on account scope. Proposed receipt timing reserves requestId in advance and returns a high-entropy statusReceipt only for account scope. Keep it separate from login credentials. Never put it in URLs, logs or telemetry.
+2. `confirmDeletion` requires the same owner, an unexpired unchanged preview and literal true. A stale preview returns 409 deletion_preview_changed. Re-preview and ask again. Atomically stop access before 202, including dependent mixed narratives, exports, reminders, processing and late writes. A goal or personal criterion deletion leaves unrelated data intact. Account deletion revokes every normal token.
+3. Poll Location with `getDeletionStatus`. For account deletion use only the receipt as the bearer on this route and request ID. It grants no other access. After a lost acknowledgement use the reserved ID. Before confirmation the lookup yields 404. For other scopes use the owner bearer. Invalid credentials return 401. Never fall back to a revoked login or replay a private receipt after loss of access.
+4. ST09 maps access stopped and purge in progress to processing, and completed purge with minimal markers to deleted. Failure keeps access blocked. Retry status reads on temporary failure. Purge active content within 24 hours. Protected backups expire within seven days. Apply markers before restoring service. Disclose provider retention separately.
+
+Nam should review receipt lifetime, protected replay of preview secrets, and restore-safe marker storage. See [FR01](../../docs/requirements/functional/fr01.md), [FR04](../../docs/requirements/functional/fr04.md) and [NFR07](../../docs/requirements/quality/nfr07.md).

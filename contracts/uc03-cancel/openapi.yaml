@@ -1,14 +1,17 @@
 openapi: 3.1.0
 info:
   title: Eterate inference run cancellation
-  version: 0.1.0
+  version: 0.2.0-rc.1
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
-    UC03-E01 owner cancellation. AssessmentRunStatus is the same shape as in the
+    UC03-E01 owner cancellation. RunStatus is the same shape as in the
     assessment contract; keep both in step.
     Every request requires a valid application session and current owner access. The
     account contract defines session transport. All paths use /api/v1.
 servers:
 - {url: /api/v1}
+security:
+  - BearerToken: []
 paths:
   /inference-runs/{id}/cancel:
     post:
@@ -32,12 +35,18 @@ paths:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AssessmentRunStatus' }
+              schema: { $ref: '#/components/schemas/RunStatus' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -60,7 +69,7 @@ components:
         Cache-Control: { $ref: '#/components/headers/NoStore' }
         WWW-Authenticate:
           required: true
-          schema: {type: string, minLength: 1}
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -90,6 +99,98 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
     Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    RunStatus:
+      oneOf:
+        - $ref: '#/components/schemas/AssessmentRunStatus'
+        - $ref: '#/components/schemas/MappingRunStatus'
+    MappingRunStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - state
+        - reason
+        - deadlineAt
+        - resultRefs
+        - taskKind
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          enum:
+            - pending
+            - succeeded
+            - failed
+            - canceled
+        reason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - null
+            - timed_out
+            - invalid_output
+            - provider_refusal
+            - provider_error
+            - budget_exhausted
+            - canceled_by_owner
+        deadlineAt:
+          type: string
+          format: date-time
+        resultRefs:
+          type: array
+          maxItems: 0
+          description: Read proposals by run ID after success, including an empty result.
+        taskKind:
+          type: string
+          const: mapping
+      allOf:
+        - if:
+            properties:
+              state:
+                const: pending
+          then:
+            properties:
+              reason:
+                type: 'null'
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: succeeded
+          then:
+            properties:
+              reason:
+                type: 'null'
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: failed
+          then:
+            properties:
+              reason:
+                enum:
+                  - timed_out
+                  - invalid_output
+                  - provider_refusal
+                  - provider_error
+                  - budget_exhausted
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: canceled
+          then:
+            properties:
+              reason:
+                const: canceled_by_owner
+              resultRefs:
+                maxItems: 0
     AssessmentResultRef:
       type: object
       additionalProperties: false

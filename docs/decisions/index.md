@@ -57,3 +57,11 @@
 - [D33 Approve the RP10 data and API baseline](d33.md) — Logical data and HTTP contracts approved. RP11 is next.
 
 - [D34 Approve the RP11 inference design](d34.md) — Inference and personalization design approved. RP12 is next.
+
+- [D35 Step saving and evidence types](d35.md) — DEC-4 and DEC-5 confirmed.
+
+- [D36 DEC-1 Account access and bearer tokens](d36.md) — Khánh approved the direction. Nam review pending.
+
+- [D37 DEC-2 Condition-level evidence mapping](d37.md) — Khánh approved the direction. Nam review pending.
+
+- [D38 Remaining API decisions for frontend generation](d38.md) — Khánh approved the direction. Nam review pending.

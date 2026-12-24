@@ -136,7 +136,7 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 | --- | --- |
 | Broken JSON; missing or malformed `Idempotency-Key`; bad query parameter | `400 invalid_request` |
 | No valid session | `401 authentication_required` plus `WWW-Authenticate` |
-| Missing catalog role | `403 catalog_permission_required` |
+| Missing catalog role | `403 forbidden` |
 | Unknown, foreign or deleted resource; path ID that does not parse | `404 resource_not_found`, no detail |
 | State, expected-pointer or idempotency conflict | `409` with the operation's code |
 | Stale `If-Match` | `412 stale_revision` |
@@ -151,15 +151,13 @@ Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 
 3. **Unknown properties are accepted by default.** Set `spring.jackson.deserialization.fail-on-unknown-properties: true`.
 4. **Required but nullable fields** such as `expectedPriorityId` need `@JsonProperty(required = true)` without `@NotNull`, so an absent key fails and an explicit `null` passes.
 
-`ErrorCode` holds status, title and code; the problem `type` is `/problems/` plus the code with hyphens. Services throw a subclass of the abstract `ApiException`: `NotFoundException`, `ConflictException`, `StaleRevisionException`, `BadRequestException` or `InvalidInputException`. One `@RestControllerAdvice` renders everything. The security entry point and access-denied handler delegate to `handlerExceptionResolver`, so `401` and `403` use the same renderer. A CSRF failure is also an `AccessDeniedException`; give it its own code when the account contract defines one rather than reporting a catalog permission problem.
+`ErrorCode` holds status, title and code; the problem `type` is `/problems/` plus the code with hyphens. Services throw a subclass of the abstract `ApiException`: `NotFoundException`, `ConflictException`, `StaleRevisionException`, `BadRequestException` or `InvalidInputException`. One `@RestControllerAdvice` renders everything. The security entry point and access-denied handler delegate to `handlerExceptionResolver`, so `401` and `403` use the same renderer.
 
 ## Security
 
-Every route needs authentication except account creation, sign-in, recovery and health. Catalog writes use method security with a role; ownership is checked in the service, since a role cannot express it.
+The [DEC-1 draft](../decisions/d36.md) replaces the earlier cookie proposal, pending Nam review. Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
 
-Session transport is **open: Nam and Khánh decide it together**. Until a decision is recorded, do not pick one in code; keep authentication behind `CurrentUser` so other slices can proceed, and authenticate tests directly. Requirements to meet: immediate revocation on sign-out, recovery and account deletion; no secret readable by the SPA; same-origin deployment. Option recommended for that discussion: an opaque random token in an `HttpOnly; Secure; SameSite` cookie, stored hashed in `auth_session`, with CSRF protection. The source convention's stateless JWT would still need a per-request revocation lookup, which removes its advantage. Spring's own `HttpSession` stays off either way.
-
-Until then the scaffold has no way to sign in, returns the placeholder `WWW-Authenticate: Session` and keeps CSRF protection off, because no browser credential exists to forge. **Turn CSRF protection on in the same change that adds cookie sessions**, and give its failure its own error code.
+The SPA can read this credential. Review the localStorage risk and [UC00](../../contracts/uc00-accounts/README.md) before implementation. Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The current scaffold has no login and still returns a placeholder challenge.
 
 ## Configuration
 

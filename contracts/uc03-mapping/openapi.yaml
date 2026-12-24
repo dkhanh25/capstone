@@ -1,0 +1,512 @@
+openapi: 3.1.0
+info:
+  title: Eterate mapping review
+  version: 0.1.1
+  description: Khánh approved the direction. Draft wire contract pending Nam review.
+servers:
+  - url: /api/v1
+paths:
+  /inference-runs/{id}/mapping-proposals:
+    get:
+      operationId: listMappingProposals
+      description: Read a successful mapping run as its owner. Order by proposalId. Return an explained empty
+        page for no matches. Recheck access and pinned revisions on every page. Unreviewed means latestDecision
+        is null.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            minLength: 1
+            pattern: \S
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProposalPage'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/MappingNotReady'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /mapping-proposals/{id}/decisions:
+    post:
+      operationId: recordMappingDecision
+      description: Append one decision and atomically advance the latest pointer. Recheck owner and access
+        before replay. Confirm uses the original association. Corrections must reference the current pinned
+        scope. Reject excludes this proposal. Preserve all earlier decisions.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDecision'
+      responses:
+        '201':
+          description: Decision recorded or replayed
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Decision'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrDecisionChangedOrMappingStale'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidMapping'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  headers:
+    CorrelationId:
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses:
+    InvalidRequest:
+      description: invalid_request
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthenticationRequired:
+      description: authentication_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer realm="eterate"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ResourceNotFound:
+      description: resource_not_found
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    MappingNotReady:
+      description: mapping_not_ready
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: internal_error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: service_unavailable
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrDecisionChangedOrMappingStale:
+      description: idempotency_conflict or decision_changed or mapping_stale
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: unsupported_media_type
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrInvalidMapping:
+      description: invalid_input or invalid_mapping
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+    Target:
+      type: object
+      additionalProperties: false
+      required:
+        - criterionVersionId
+        - conditionRef
+        - evidenceRevisionId
+        - start
+        - end
+      properties:
+        criterionVersionId:
+          $ref: '#/components/schemas/Id'
+        conditionRef:
+          $ref: '#/components/schemas/Id'
+        evidenceRevisionId:
+          $ref: '#/components/schemas/Id'
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 1
+    Association:
+      type: object
+      additionalProperties: false
+      required:
+        - criterionVersionId
+        - conditionRef
+        - evidenceRevisionId
+        - start
+        - end
+        - excerpt
+      properties:
+        criterionVersionId:
+          $ref: '#/components/schemas/Id'
+        conditionRef:
+          $ref: '#/components/schemas/Id'
+        evidenceRevisionId:
+          $ref: '#/components/schemas/Id'
+        start:
+          type: integer
+          minimum: 0
+        end:
+          type: integer
+          minimum: 1
+        excerpt:
+          type: string
+          minLength: 1
+          pattern: \S
+    Decision:
+      type: object
+      additionalProperties: false
+      required:
+        - decisionId
+        - proposalId
+        - choice
+        - reason
+        - association
+        - createdAt
+      properties:
+        decisionId:
+          $ref: '#/components/schemas/Id'
+        proposalId:
+          $ref: '#/components/schemas/Id'
+        choice:
+          type: string
+          enum:
+            - confirm
+            - correct
+            - reject
+        reason:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        association:
+          anyOf:
+            - $ref: '#/components/schemas/Association'
+            - type: 'null'
+        createdAt:
+          type: string
+          format: date-time
+      if:
+        properties:
+          choice:
+            type: string
+            const: reject
+      then:
+        properties:
+          association:
+            type: 'null'
+      else:
+        properties:
+          association:
+            $ref: '#/components/schemas/Association'
+    Proposal:
+      type: object
+      additionalProperties: false
+      required:
+        - proposalId
+        - original
+        - reason
+        - latestDecision
+      properties:
+        proposalId:
+          $ref: '#/components/schemas/Id'
+        original:
+          $ref: '#/components/schemas/Association'
+        reason:
+          type: string
+          minLength: 1
+          pattern: \S
+        latestDecision:
+          anyOf:
+            - $ref: '#/components/schemas/Decision'
+            - type: 'null'
+    ProposalPage:
+      type: object
+      additionalProperties: false
+      required:
+        - runId
+        - goalRevisionId
+        - methodVersion
+        - currentness
+        - items
+        - nextCursor
+        - noAssociationReason
+      properties:
+        runId:
+          $ref: '#/components/schemas/Id'
+        goalRevisionId:
+          $ref: '#/components/schemas/Id'
+        methodVersion:
+          type: string
+          minLength: 1
+          pattern: \S
+        currentness:
+          type: string
+          enum:
+            - current
+            - historical
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Proposal'
+          minItems: 0
+          uniqueItems: true
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+        noAssociationReason:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+      if:
+        properties:
+          items:
+            maxItems: 0
+      then:
+        properties:
+          noAssociationReason:
+            type: string
+            minLength: 1
+            pattern: \S
+          nextCursor:
+            type: 'null'
+      else:
+        properties:
+          noAssociationReason:
+            type: 'null'
+    CreateDecision:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - expectedDecisionId
+            - choice
+            - reason
+            - correction
+          properties:
+            expectedDecisionId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            choice:
+              type: string
+              const: correct
+            reason:
+              anyOf:
+                - type: string
+                  minLength: 1
+                  pattern: \S
+                - type: 'null'
+            correction:
+              $ref: '#/components/schemas/Target'
+        - type: object
+          additionalProperties: false
+          required:
+            - expectedDecisionId
+            - choice
+            - reason
+            - correction
+          properties:
+            expectedDecisionId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            choice:
+              type: string
+              enum:
+                - confirm
+                - reject
+            reason:
+              anyOf:
+                - type: string
+                  minLength: 1
+                  pattern: \S
+                - type: 'null'
+            correction:
+              type: 'null'
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          enum:
+            - 400
+            - 401
+            - 404
+            - 409
+            - 415
+            - 422
+            - 500
+            - 503
+        code:
+          type: string
+          enum:
+            - authentication_required
+            - decision_changed
+            - idempotency_conflict
+            - internal_error
+            - invalid_input
+            - invalid_mapping
+            - invalid_request
+            - mapping_not_ready
+            - mapping_stale
+            - resource_not_found
+            - service_unavailable
+            - unsupported_media_type
+        correlationId:
+          type: string
+          format: uuid

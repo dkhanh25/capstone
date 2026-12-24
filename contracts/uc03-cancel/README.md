@@ -1,6 +1,6 @@
 # UC03 cancel an inference run
 
-**Status: proposed 0.1.0, not yet reviewed by Khánh.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.1, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover `POST /inference-runs/{id}/cancel`. Sources: ST03, SD04c, NFR03-AC04 and Figma D07.04, D32.09–10. Creating and reading a run stay in the [assessment contract](../assessment/README.md).
 

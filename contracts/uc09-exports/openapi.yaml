@@ -1,13 +1,16 @@
 openapi: 3.1.0
 info:
   title: Eterate data export
-  version: 0.1.0
+  version: 0.2.0-rc.2
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
     UC09 export. Deletion is not covered yet.
     Every request requires a valid application session and current owner access. The
     account contract defines session transport. All paths use /api/v1.
 servers:
 - {url: /api/v1}
+security:
+  - BearerToken: []
 paths:
   /exports:
     post:
@@ -120,6 +123,12 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -163,7 +172,7 @@ components:
         Cache-Control: { $ref: '#/components/headers/NoStore' }
         WWW-Authenticate:
           required: true
-          schema: {type: string, minLength: 1}
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -208,19 +217,26 @@ components:
     Text: {type: string, minLength: 1, pattern: \S}
     ExportScope: {type: string, enum: [account, goal]}
     CreateExport:
-      type: object
-      additionalProperties: false
-      required: [scope]
-      properties:
-        scope: { $ref: '#/components/schemas/ExportScope' }
-        goalId: {$ref: '#/components/schemas/Id', description: 'Required for scope goal, not allowed for scope account.'}
-      allOf:
-      - if:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - scope
           properties:
-            scope: {const: goal}
-        then: {required: [goalId]}
-        else:
-          properties: {goalId: false}
+            scope:
+              type: string
+              const: account
+        - type: object
+          additionalProperties: false
+          required:
+            - scope
+            - goalId
+          properties:
+            scope:
+              type: string
+              const: goal
+            goalId:
+              $ref: '#/components/schemas/Id'
     ExportStatus:
       type: object
       additionalProperties: false

@@ -1,6 +1,6 @@
 # UC07 shared catalog
 
-**Status: proposed 0.1.0, not yet reviewed by Khánh.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.1, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover the published list used in UC01 and the operator steps: create, add a version, edit, review, publish and retire. Sources: [RP10](../../report/research/rp10-data-api.md), FR03, FR15, ST06, SD08, the [criterion contract](../../docs/domain/skill-catalog-and-rubric.md) and Figma D08.06–08, D20, D26.
 
@@ -12,7 +12,7 @@
 
 | Result | UI |
 | --- | --- |
-| `403 catalog_permission_required` | Leave the operator area. The role gives no access to private records. |
+| `403 forbidden` | Leave the operator area. The role gives no access to private records. |
 | `409 catalog_review_required` | Open the review form (D20.02). |
 | `409 catalog_identity_exists` | Keep the draft and change the code or version label. |
 | `412 stale_revision` | Reload before reviewing or publishing. |

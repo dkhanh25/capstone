@@ -1,0 +1,624 @@
+openapi: 3.1.0
+info:
+  title: Eterate manual actions, results and feedback
+  version: 0.1.0
+  description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
+    allowed.
+servers:
+  - url: /api/v1
+paths:
+  /goals/{id}/actions:
+    post:
+      operationId: appendManualAction
+      description: Append one manual action via UC04 plan revision semantics with priorityId null. Compare
+        the current plan pointer. Never replace an existing step.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ManualAction'
+      responses:
+        '201':
+          description: Created or replayed
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionAppended'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrPlanChanged'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidPlanStep'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /actions/{id}/results:
+    post:
+      operationId: recordActionResult
+      description: Save a final note or owned evidence revision against the current action revision. Update
+        latestResult and ETag. Leave planned, in_progress or blocked state unchanged.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+        - in: header
+          name: If-Match
+          schema:
+            type: string
+            pattern: ^"[A-Za-z0-9._:-]+"$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordResult'
+      responses:
+        '201':
+          description: Created or replayed
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            ETag:
+              required: true
+              schema:
+                type: string
+                pattern: ^"[A-Za-z0-9._:-]+"$
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActionResult'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrInvalidTransition'
+        '412':
+          $ref: '#/components/responses/StaleRevision'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrResultRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /suggestions/{id}/feedback:
+    post:
+      operationId: recordSuggestionFeedback
+      description: Append a rating revision on a specific suggestion version. Compare latest feedback ID. Withdraw
+        with null reason, removing the active rating and its text. No skill or plan change.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackInput'
+      responses:
+        '201':
+          description: Created or replayed
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrFeedbackChangedOrSuggestionChanged'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidFeedback'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  headers:
+    CorrelationId:
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses:
+    InvalidRequest:
+      description: invalid_request
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthenticationRequired:
+      description: authentication_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer realm="eterate"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ResourceNotFound:
+      description: resource_not_found
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrPlanChanged:
+      description: idempotency_conflict or plan_changed
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: unsupported_media_type
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrInvalidPlanStep:
+      description: invalid_input or invalid_plan_step
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: internal_error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: service_unavailable
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrInvalidTransition:
+      description: idempotency_conflict or invalid_transition
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    StaleRevision:
+      description: stale_revision
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrResultRequired:
+      description: invalid_input or result_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrFeedbackChangedOrSuggestionChanged:
+      description: idempotency_conflict or feedback_changed or suggestion_changed
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrInvalidFeedback:
+      description: invalid_input or invalid_feedback
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+    StepDraft:
+      type: object
+      additionalProperties: false
+      required:
+        - task
+        - expectedOutput
+        - completionCondition
+      properties:
+        task:
+          $ref: '#/components/schemas/Text'
+        expectedOutput:
+          $ref: '#/components/schemas/Text'
+        completionCondition:
+          $ref: '#/components/schemas/Text'
+        estimatedMinutes:
+          type: integer
+          minimum: 1
+    Text:
+      type: string
+      minLength: 1
+      pattern: \S
+    ActionResult:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - actionRevisionId
+        - note
+        - evidenceRevisionId
+        - recordedAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        actionRevisionId:
+          $ref: '#/components/schemas/Id'
+          description: The step content this result was recorded against.
+        note:
+          $ref: '#/components/schemas/NullableText'
+        evidenceRevisionId:
+          $ref: '#/components/schemas/NullableId'
+        recordedAt:
+          type: string
+          format: date-time
+    NullableText:
+      anyOf:
+        - $ref: '#/components/schemas/Text'
+        - type: 'null'
+    NullableId:
+      anyOf:
+        - $ref: '#/components/schemas/Id'
+        - type: 'null'
+    ManualAction:
+      type: object
+      additionalProperties: false
+      required:
+        - expectedPlanRevisionId
+        - step
+      properties:
+        expectedPlanRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        step:
+          $ref: '#/components/schemas/StepDraft'
+    ActionAppended:
+      type: object
+      additionalProperties: false
+      required:
+        - goalId
+        - previousPlanRevisionId
+        - planRevisionId
+        - actionId
+        - state
+        - sourcePriority
+        - step
+      properties:
+        goalId:
+          $ref: '#/components/schemas/Id'
+        previousPlanRevisionId:
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        planRevisionId:
+          $ref: '#/components/schemas/Id'
+        actionId:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          const: planned
+        sourcePriority:
+          type: 'null'
+        step:
+          $ref: '#/components/schemas/StepDraft'
+    RecordResult:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - note
+          properties:
+            note:
+              $ref: '#/components/schemas/Text'
+        - type: object
+          additionalProperties: false
+          required:
+            - evidenceRevisionId
+          properties:
+            evidenceRevisionId:
+              $ref: '#/components/schemas/Id'
+        - type: object
+          additionalProperties: false
+          required:
+            - note
+            - evidenceRevisionId
+          properties:
+            note:
+              $ref: '#/components/schemas/Text'
+            evidenceRevisionId:
+              $ref: '#/components/schemas/Id'
+    FeedbackInput:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - suggestionVersionId
+            - expectedFeedbackId
+            - rating
+            - reason
+          properties:
+            suggestionVersionId:
+              $ref: '#/components/schemas/Id'
+            expectedFeedbackId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            rating:
+              type: string
+              enum:
+                - useful
+                - not_useful
+            reason:
+              anyOf:
+                - type: string
+                  minLength: 1
+                  pattern: \S
+                - type: 'null'
+        - type: object
+          additionalProperties: false
+          required:
+            - suggestionVersionId
+            - expectedFeedbackId
+            - rating
+            - reason
+          properties:
+            suggestionVersionId:
+              $ref: '#/components/schemas/Id'
+            expectedFeedbackId:
+              anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            rating:
+              type: string
+              const: withdrawn
+            reason:
+              type: 'null'
+    Feedback:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - id
+            - suggestionId
+            - suggestionVersionId
+            - rating
+            - reason
+            - createdAt
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            suggestionId:
+              $ref: '#/components/schemas/Id'
+            suggestionVersionId:
+              $ref: '#/components/schemas/Id'
+            rating:
+              type: string
+              enum:
+                - useful
+                - not_useful
+            reason:
+              anyOf:
+                - type: string
+                  minLength: 1
+                  pattern: \S
+                - type: 'null'
+            createdAt:
+              type: string
+              format: date-time
+        - type: object
+          additionalProperties: false
+          required:
+            - id
+            - suggestionId
+            - suggestionVersionId
+            - rating
+            - reason
+            - createdAt
+          properties:
+            id:
+              $ref: '#/components/schemas/Id'
+            suggestionId:
+              $ref: '#/components/schemas/Id'
+            suggestionVersionId:
+              $ref: '#/components/schemas/Id'
+            rating:
+              type: string
+              const: withdrawn
+            reason:
+              type: 'null'
+            createdAt:
+              type: string
+              format: date-time
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          enum:
+            - 400
+            - 401
+            - 404
+            - 409
+            - 412
+            - 415
+            - 422
+            - 500
+            - 503
+        code:
+          type: string
+          enum:
+            - authentication_required
+            - feedback_changed
+            - idempotency_conflict
+            - internal_error
+            - invalid_feedback
+            - invalid_input
+            - invalid_plan_step
+            - invalid_request
+            - invalid_transition
+            - plan_changed
+            - resource_not_found
+            - result_required
+            - service_unavailable
+            - stale_revision
+            - suggestion_changed
+            - unsupported_media_type
+        correlationId:
+          type: string
+          format: uuid

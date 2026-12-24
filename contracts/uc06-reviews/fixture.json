@@ -1,0 +1,644 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "goalRevisionId": "gr3",
+    "clock": "2026-12-24T10:00:00Z"
+  },
+  "scenarios": {
+    "review": {
+      "operationId": "createGoalReview",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rv1",
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "createdAt": "2026-12-24T10:00:00Z",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "expectedEffects": "Store review without a new artifact, transition or plan."
+    },
+    "reviewReplay": {
+      "operationId": "createGoalReview",
+      "given": "Same accepted intent, access still valid.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rv1",
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "createdAt": "2026-12-24T10:00:00Z",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "expectedEffects": "Replay the receipt without another write."
+    },
+    "reviewConflict": {
+      "operationId": "createGoalReview",
+      "given": "Key previously accepted for a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": "Preserve original receipt."
+    },
+    "reviewChanged": {
+      "operationId": "createGoalReview",
+      "given": "Basis changed before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/plan-changed",
+          "title": "Plan changed",
+          "status": 409,
+          "code": "plan_changed",
+          "correlationId": "d8000000-0000-4000-8000-000000000004"
+        }
+      },
+      "expectedEffects": "No write. Reload before retry."
+    },
+    "reviewForeign": {
+      "operationId": "createGoalReview",
+      "given": "Another owner references the resource.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000005"
+        }
+      },
+      "expectedEffects": "No disclosure or write."
+    },
+    "reviewUnavailable": {
+      "operationId": "createGoalReview",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "review-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": "No change. Retry same key."
+    },
+    "skip": {
+      "operationId": "createGoalReview",
+      "given": "No work started.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "skip",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "skipped",
+          "reflection": null,
+          "obstacles": null,
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 201,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "rv1",
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "createdAt": "2026-12-24T10:00:00Z",
+          "actionId": "a1",
+          "resultIds": [],
+          "observation": "skipped",
+          "reflection": null,
+          "obstacles": null,
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "expectedEffects": "No action state change."
+    },
+    "invalid": {
+      "operationId": "createGoalReview",
+      "given": "Result belongs to a different action on this goal.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/goals/g1/reviews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "bad",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r5",
+          "actionId": "a1",
+          "resultIds": [
+            "ar4"
+          ],
+          "observation": "blocked",
+          "reflection": null,
+          "obstacles": "No test environment",
+          "evidenceRevisionId": null,
+          "nextChoice": "keep_plan",
+          "nextReason": "Retry tomorrow"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-review",
+          "title": "Invalid review",
+          "status": 422,
+          "code": "invalid_review",
+          "correlationId": "d8000000-0000-4000-8000-000000000008"
+        }
+      },
+      "expectedEffects": "Preserve draft."
+    },
+    "listGoalHistory": {
+      "operationId": "listGoalHistory",
+      "given": "Readable owner data.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/history",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "kind": "assessment",
+              "eventId": "h2",
+              "occurredAt": "2026-12-24T10:00:00Z",
+              "resourceId": "as1",
+              "planRevisionId": null,
+              "reviewId": null,
+              "summary": "Method changed",
+              "comparison": "method_changed"
+            },
+            {
+              "kind": "redacted",
+              "eventId": "h1",
+              "occurredAt": "2026-12-23T00:00:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      "expectedEffects": "No state change."
+    },
+    "listGoalHistoryforeign": {
+      "operationId": "listGoalHistory",
+      "given": "foreign",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/history",
+        "headers": {
+          "Authorization": "Bearer fixture-other"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "listGoalHistorydeleted": {
+      "operationId": "listGoalHistory",
+      "given": "deleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/history",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "listGoalHistoryoutage": {
+      "operationId": "listGoalHistory",
+      "given": "outage",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/history",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "getGoalResume": {
+      "operationId": "getGoalResume",
+      "given": "Readable owner data.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/resume",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "goalRevisionId": "gr3",
+          "criterionVersionIds": [
+            "cv1"
+          ],
+          "priorityId": "pr1",
+          "planRevisionId": "plan-r5",
+          "action": {
+            "actionId": "a1",
+            "revisionId": "ar2",
+            "state": "in_progress",
+            "task": "Test the upper bound"
+          },
+          "latestReview": {
+            "id": "rv1",
+            "goalId": "g1",
+            "planRevisionId": "plan-r5",
+            "createdAt": "2026-12-24T10:00:00Z",
+            "actionId": "a1",
+            "resultIds": [],
+            "observation": "blocked",
+            "reflection": null,
+            "obstacles": "No test environment",
+            "evidenceRevisionId": null,
+            "nextChoice": "keep_plan",
+            "nextReason": "Retry tomorrow"
+          },
+          "draft": {
+            "draftId": "dr1",
+            "kind": "result",
+            "actionId": "a1",
+            "text": "Testing boundary",
+            "updatedAt": "2026-12-24T10:00:00Z"
+          },
+          "nextStep": {
+            "choice": "continue",
+            "reason": "Finish the draft",
+            "basisReviewId": "rv1"
+          },
+          "hasRedactions": false
+        }
+      },
+      "expectedEffects": "No state change."
+    },
+    "getGoalResumeforeign": {
+      "operationId": "getGoalResume",
+      "given": "foreign",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/resume",
+        "headers": {
+          "Authorization": "Bearer fixture-other"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000014"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "getGoalResumedeleted": {
+      "operationId": "getGoalResume",
+      "given": "deleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/resume",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000015"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "getGoalResumeoutage": {
+      "operationId": "getGoalResume",
+      "given": "outage",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/resume",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000016"
+        }
+      },
+      "expectedEffects": "No disclosure or side effects."
+    },
+    "redacted": {
+      "operationId": "getGoalResume",
+      "given": "Draft and review sources deleted.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/resume",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "goalRevisionId": "gr3",
+          "criterionVersionIds": [
+            "cv1"
+          ],
+          "priorityId": "pr1",
+          "planRevisionId": "plan-r5",
+          "action": {
+            "actionId": "a1",
+            "revisionId": "ar2",
+            "state": "in_progress",
+            "task": "Test the upper bound"
+          },
+          "latestReview": null,
+          "draft": null,
+          "nextStep": {
+            "choice": "clarify",
+            "reason": "Confirm the remaining scope",
+            "basisReviewId": null
+          },
+          "hasRedactions": true
+        }
+      },
+      "expectedEffects": "No inaccessible excerpt."
+    }
+  }
+}

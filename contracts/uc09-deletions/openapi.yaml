@@ -1,0 +1,444 @@
+openapi: 3.1.0
+info:
+  title: Eterate deletion preview, confirmation and status
+  version: 0.1.0
+  description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
+    allowed.
+servers:
+  - url: /api/v1
+paths:
+  /deletion-previews:
+    post:
+      operationId: previewDeletion
+      description: Pin scope and dependencies without stopping access. Reserve a request ID. Account previews
+        issue a status-only receipt to retain before confirmation. Other scopes return null.
+      security:
+        - BearerToken: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeletionTarget'
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionPreview'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflict'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidScope'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /deletion-requests:
+    post:
+      operationId: confirmDeletion
+      description: Check preview owner, expiry and impact atomically. Stop private reads, derived reuse, jobs,
+        exports and reminders for the target before responding. Revoke all account tokens on account deletion.
+      security:
+        - BearerToken: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+            pattern: ^[A-Za-z0-9._:-]{1,128}$
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmDeletion'
+      responses:
+        '202':
+          description: Request received
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+            Location:
+              required: true
+              schema:
+                type: string
+                pattern: ^/api/v1/deletion-requests/[A-Za-z0-9_-]+$
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionAccepted'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '409':
+          $ref: '#/components/responses/IdempotencyConflictOrDeletionPreviewChanged'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrConfirmationRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /deletion-requests/{id}:
+    get:
+      operationId: getDeletionStatus
+      description: Use the account preview receipt as the sole bearer for that account deletion status. For
+        other scopes use the active owner bearer. Never return target content. Unknown or inaccessible IDs
+        return 404.
+      security:
+        - BearerToken: []
+        - StatusReceipt: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeletionStatus'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    StatusReceipt:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Account deletion receipt. Valid only on the matching status route.
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  headers:
+    CorrelationId:
+      required: true
+      schema:
+        type: string
+        format: uuid
+    NoStore:
+      required: true
+      schema:
+        type: string
+        const: no-store
+  responses:
+    InvalidRequest:
+      description: invalid_request
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    AuthenticationRequired:
+      description: authentication_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+            const: Bearer realm="eterate"
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ResourceNotFound:
+      description: resource_not_found
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflict:
+      description: idempotency_conflict
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnsupportedMediaType:
+      description: unsupported_media_type
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrInvalidScope:
+      description: invalid_input or invalid_scope
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: internal_error
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: service_unavailable
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    IdempotencyConflictOrDeletionPreviewChanged:
+      description: idempotency_conflict or deletion_preview_changed
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InvalidInputOrConfirmationRequired:
+      description: invalid_input or confirmation_required
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationId'
+        Cache-Control:
+          $ref: '#/components/headers/NoStore'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+    DeletionTarget:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - scope
+          properties:
+            scope:
+              type: string
+              const: account
+        - type: object
+          additionalProperties: false
+          required:
+            - scope
+            - targetId
+          properties:
+            scope:
+              type: string
+              enum:
+                - goal
+                - evidence
+                - personal_criterion
+            targetId:
+              $ref: '#/components/schemas/Id'
+    DeletionPreview:
+      type: object
+      additionalProperties: false
+      required:
+        - previewId
+        - requestId
+        - target
+        - expiresAt
+        - affected
+        - retentionNotice
+        - statusReceipt
+      properties:
+        previewId:
+          $ref: '#/components/schemas/Id'
+        requestId:
+          $ref: '#/components/schemas/Id'
+        target:
+          $ref: '#/components/schemas/DeletionTarget'
+        expiresAt:
+          type: string
+          format: date-time
+        affected:
+          type: array
+          items:
+            type: string
+            enum:
+              - account
+              - goals
+              - evidence
+              - criteria
+              - inference
+              - plans
+              - reminders
+              - exports
+              - reviews
+              - feedback
+          minItems: 1
+          uniqueItems: true
+        retentionNotice:
+          type: string
+          minLength: 1
+          pattern: \S
+        statusReceipt:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
+    ConfirmDeletion:
+      type: object
+      additionalProperties: false
+      required:
+        - previewId
+        - confirmed
+      properties:
+        previewId:
+          $ref: '#/components/schemas/Id'
+        confirmed:
+          type: boolean
+          const: true
+    DeletionAccepted:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - state
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          const: processing
+    DeletionStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - state
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          enum:
+            - processing
+            - deleted
+            - failed
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - title
+        - status
+        - code
+        - correlationId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          pattern: \S
+        status:
+          type: integer
+          enum:
+            - 400
+            - 401
+            - 404
+            - 409
+            - 415
+            - 422
+            - 500
+            - 503
+        code:
+          type: string
+          enum:
+            - authentication_required
+            - confirmation_required
+            - deletion_preview_changed
+            - idempotency_conflict
+            - internal_error
+            - invalid_input
+            - invalid_request
+            - invalid_scope
+            - resource_not_found
+            - service_unavailable
+            - unsupported_media_type
+        correlationId:
+          type: string
+          format: uuid

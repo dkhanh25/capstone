@@ -1,15 +1,17 @@
 openapi: 3.1.0
 info:
   title: Eterate plan steps
-  version: 0.1.0
+  version: 0.2.0-rc.2
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
-    UC05 reading, editing and progressing saved steps. Steps are created through
-    POST /goals/{id}/plan-revisions in the UC04 contract, whose StepDraft and
-    PrioritySelection shapes are repeated here; keep both in step.
+    UC05 reading, editing and progressing saved steps. UC04 plan revisions and
+    UC05 manual additions share the same StepDraft fields.
     Every request requires a valid application session and current owner access. The
     account contract defines session transport. All paths use /api/v1.
 servers:
 - {url: /api/v1}
+security:
+  - BearerToken: []
 paths:
   /goals/{id}/actions:
     get:
@@ -98,7 +100,8 @@ paths:
         done elsewhere. skip: planned to skipped.
         reopen: completed or skipped to planned, keeping earlier results.
 
-        complete stores its result and the state in one transaction. No transition
+        complete saves an inline result or links a saved resultId from this action
+        revision in the same transaction. Require exactly one source. No transition
         changes an assessment, evidence or the plan revision. A repeated submit with
         the old tag is 412 and never stores a second result.
       parameters:
@@ -137,7 +140,7 @@ paths:
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
         '422':
           description: |
-            result_required: complete without a result.
+            result_required: complete without a result or saved resultId.
             invalid_input: any other invalid body.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
@@ -148,6 +151,12 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -199,7 +208,7 @@ components:
         Cache-Control: { $ref: '#/components/headers/NoStore' }
         WWW-Authenticate:
           required: true
-          schema: {type: string, minLength: 1}
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -306,13 +315,31 @@ components:
         completionCondition: { $ref: '#/components/schemas/Text' }
         estimatedMinutes: {type: integer, minimum: 1}
     ActionResultInput:
-      type: object
-      additionalProperties: false
-      minProperties: 1
-      description: A note, a readable evidence revision, or both.
-      properties:
-        note: { $ref: '#/components/schemas/Text' }
-        evidenceRevisionId: { $ref: '#/components/schemas/Id' }
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - note
+          properties:
+            note:
+              $ref: '#/components/schemas/Text'
+        - type: object
+          additionalProperties: false
+          required:
+            - evidenceRevisionId
+          properties:
+            evidenceRevisionId:
+              $ref: '#/components/schemas/Id'
+        - type: object
+          additionalProperties: false
+          required:
+            - note
+            - evidenceRevisionId
+          properties:
+            note:
+              $ref: '#/components/schemas/Text'
+            evidenceRevisionId:
+              $ref: '#/components/schemas/Id'
     ActionResult:
       type: object
       additionalProperties: false
@@ -324,28 +351,63 @@ components:
         evidenceRevisionId: { $ref: '#/components/schemas/NullableId' }
         recordedAt: {type: string, format: date-time}
     TransitionAction:
-      type: object
-      additionalProperties: false
-      required: [event]
-      properties:
-        event: {type: string, enum: [start, block, continue, pause, resume, complete, skip, reopen]}
-        reason: {$ref: '#/components/schemas/Text', description: 'Obstacle for block, required. Optional for skip.'}
-        result: { $ref: '#/components/schemas/ActionResultInput' }
-      allOf:
-      - if:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - event
           properties:
-            event: {const: block}
-        then: {required: [reason]}
-      - if:
+            event:
+              type: string
+              enum:
+                - start
+                - continue
+                - pause
+                - resume
+                - reopen
+        - type: object
+          additionalProperties: false
+          required:
+            - event
+            - reason
           properties:
-            event: {enum: [block, skip]}
-        else:
-          properties: {reason: false}
-      - if:
+            event:
+              type: string
+              const: block
+            reason:
+              $ref: '#/components/schemas/Text'
+        - type: object
+          additionalProperties: false
+          required:
+            - event
           properties:
-            event: {const: complete}
-        else:
-          properties: {result: false}
+            event:
+              type: string
+              const: skip
+            reason:
+              $ref: '#/components/schemas/Text'
+        - type: object
+          additionalProperties: false
+          required:
+            - event
+            - result
+          properties:
+            event:
+              type: string
+              const: complete
+            result:
+              $ref: '#/components/schemas/ActionResultInput'
+        - type: object
+          additionalProperties: false
+          required:
+            - event
+            - resultId
+          properties:
+            event:
+              type: string
+              const: complete
+            resultId:
+              $ref: '#/components/schemas/Id'
     Action:
       type: object
       additionalProperties: false

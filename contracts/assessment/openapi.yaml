@@ -1,21 +1,26 @@
 openapi: 3.1.0
 info:
-  title: Eterate assessment runs
-  version: 1.0.0
+  title: Eterate inference runs
+  version: 2.0.0-rc.1
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: >-
-    RP10 assessment-only contract for UC03. Both operations require a valid
+    Assessment and mapping contract for UC03. Both operations require a valid
     application session and current owner access. Session transport is defined
     by the account contract. The public run ID is distinct from the internal job ID.
 servers:
   - url: /api/v1
+security:
+  - BearerToken: []
 paths:
   /goals/{id}/inference-runs:
     post:
       operationId: createAssessmentRun
-      summary: Admit an asynchronous assessment run
+      summary: Admit an assessment or mapping run
       description: |
         Resolve the owner from the session. Verify the goal revision, explicit
         evidence and criterion revisions, and applicable mapping decisions.
+        Mapping takes no prior decisions. A successful mapping run can yield zero
+        proposals. Read GET /inference-runs/{id}/mapping-proposals for the result.
         Admit exactly the requested scope or reject it. Never add sources.
         Commit the idempotency receipt, run, scope, reservation and job together
         before replying. The application assigns the method version and deadline.
@@ -42,7 +47,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CreateAssessmentRun'
+              oneOf:
+                - { $ref: '#/components/schemas/CreateAssessmentRun' }
+                - { $ref: '#/components/schemas/CreateMappingRun' }
             example:
               taskKind: assessment
               goalRevisionId: gr3
@@ -66,7 +73,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AssessmentAccepted'
+                oneOf:
+                  - { $ref: '#/components/schemas/AssessmentAccepted' }
+                  - { $ref: '#/components/schemas/MappingAccepted' }
               example:
                 id: r1
                 state: pending
@@ -133,7 +142,7 @@ paths:
   /inference-runs/{id}:
     get:
       operationId: getAssessmentRun
-      summary: Read an assessment run by the accepted run ID
+      summary: Read an assessment or mapping run
       description: |
         Recheck owner, access to the pinned scope and deletion markers on every
         read. Do not include private input text or provider diagnostics. A later
@@ -155,7 +164,7 @@ paths:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/AssessmentRunStatus' }
+              schema: { $ref: '#/components/schemas/RunStatus' }
               examples:
                 succeeded:
                   value:
@@ -182,6 +191,12 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -208,7 +223,7 @@ components:
         WWW-Authenticate:
           required: true
           description: Challenge defined by the application account/session contract.
-          schema: { type: string, minLength: 1 }
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -282,6 +297,147 @@ components:
         state: { type: string, const: pending }
         acceptedScope: { $ref: '#/components/schemas/AcceptedScope' }
         deadlineAt: { type: string, format: date-time }
+    RunStatus:
+      oneOf:
+        - $ref: '#/components/schemas/AssessmentRunStatus'
+        - $ref: '#/components/schemas/MappingRunStatus'
+    MappingRunStatus:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - state
+        - reason
+        - deadlineAt
+        - resultRefs
+        - taskKind
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          enum:
+            - pending
+            - succeeded
+            - failed
+            - canceled
+        reason:
+          type:
+            - string
+            - 'null'
+          enum:
+            - null
+            - timed_out
+            - invalid_output
+            - provider_refusal
+            - provider_error
+            - budget_exhausted
+            - canceled_by_owner
+        deadlineAt:
+          type: string
+          format: date-time
+        resultRefs:
+          type: array
+          maxItems: 0
+          description: Read proposals by run ID after success, including an empty result.
+        taskKind:
+          type: string
+          const: mapping
+      allOf:
+        - if:
+            properties:
+              state:
+                const: pending
+          then:
+            properties:
+              reason:
+                type: 'null'
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: succeeded
+          then:
+            properties:
+              reason:
+                type: 'null'
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: failed
+          then:
+            properties:
+              reason:
+                enum:
+                  - timed_out
+                  - invalid_output
+                  - provider_refusal
+                  - provider_error
+                  - budget_exhausted
+              resultRefs:
+                maxItems: 0
+        - if:
+            properties:
+              state:
+                const: canceled
+          then:
+            properties:
+              reason:
+                const: canceled_by_owner
+              resultRefs:
+                maxItems: 0
+    CreateMappingRun:
+      type: object
+      additionalProperties: false
+      required:
+        - taskKind
+        - goalRevisionId
+        - evidenceRevisionIds
+        - criterionVersionIds
+      properties:
+        taskKind:
+          type: string
+          const: mapping
+        goalRevisionId:
+          $ref: '#/components/schemas/Id'
+        evidenceRevisionIds:
+          $ref: '#/components/schemas/RevisionSet'
+        criterionVersionIds:
+          $ref: '#/components/schemas/RevisionSet'
+    MappingAccepted:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - state
+        - acceptedScope
+        - deadlineAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        state:
+          type: string
+          const: pending
+        acceptedScope:
+          type: object
+          additionalProperties: false
+          required:
+            - goalRevisionId
+            - evidenceRevisionIds
+            - criterionVersionIds
+          properties:
+            goalRevisionId:
+              $ref: '#/components/schemas/Id'
+            evidenceRevisionIds:
+              $ref: '#/components/schemas/RevisionSet'
+            criterionVersionIds:
+              $ref: '#/components/schemas/RevisionSet'
+        deadlineAt:
+          type: string
+          format: date-time
     AssessmentResultRef:
       type: object
       additionalProperties: false

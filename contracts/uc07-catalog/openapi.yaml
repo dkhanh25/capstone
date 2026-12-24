@@ -1,13 +1,16 @@
 openapi: 3.1.0
 info:
   title: Eterate shared catalog
-  version: 0.1.0
+  version: 0.2.0-rc.1
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
     UC07 catalog operation and the published list used by UC01. Every request requires
     a valid application session. The account contract defines session transport. All
     paths use /api/v1.
 servers:
 - {url: /api/v1}
+security:
+  - BearerToken: []
 paths:
   /catalog/criteria:
     get:
@@ -317,6 +320,12 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -374,12 +383,12 @@ components:
         Cache-Control: { $ref: '#/components/headers/NoStore' }
         WWW-Authenticate:
           required: true
-          schema: {type: string, minLength: 1}
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
     Forbidden:
-      description: The session has no catalog operator role. Code catalog_permission_required.
+      description: The session has no catalog operator role. Code forbidden.
       headers:
         X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
         Cache-Control: { $ref: '#/components/headers/NoStore' }
@@ -640,7 +649,7 @@ components:
         status: {type: integer, minimum: 400, maximum: 599}
         code:
           type: string
-          enum: [invalid_request, authentication_required, resource_not_found, catalog_permission_required, catalog_identity_exists, catalog_review_required, invalid_transition, stale_revision, idempotency_conflict, invalid_criterion, unsupported_media_type, internal_error, service_unavailable]
+          enum: [invalid_request, authentication_required, resource_not_found, forbidden, catalog_identity_exists, catalog_review_required, invalid_transition, stale_revision, idempotency_conflict, invalid_criterion, unsupported_media_type, internal_error, service_unavailable]
         correlationId: {type: string, format: uuid}
         detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
         errors:

@@ -1,7 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate review reminders
-  version: 0.1.0
+  version: 0.2.0-rc.2
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
   description: |
     UC08a reminder preference and delivery state. The in-app checkpoint list is not
     covered yet.
@@ -9,6 +10,8 @@ info:
     account contract defines session transport. All paths use /api/v1.
 servers:
 - {url: /api/v1}
+security:
+  - BearerToken: []
 paths:
   /goals/{id}/reminder:
     get:
@@ -104,6 +107,12 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
   parameters:
     ResourceId:
       name: id
@@ -155,7 +164,7 @@ components:
         Cache-Control: { $ref: '#/components/headers/NoStore' }
         WWW-Authenticate:
           required: true
-          schema: {type: string, minLength: 1}
+          schema: {type: string, const: 'Bearer realm="eterate"'}
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
@@ -209,22 +218,47 @@ components:
     TimeZone: {type: [string, 'null'], minLength: 1, description: IANA time zone name.}
     ReminderState: {type: string, enum: [enabled, paused, disabled]}
     SaveReminder:
-      type: object
-      additionalProperties: false
-      required: [localDueAt, timezone, emailOptIn, state]
-      properties:
-        localDueAt: { $ref: '#/components/schemas/LocalDueAt' }
-        timezone: { $ref: '#/components/schemas/TimeZone' }
-        emailOptIn: {type: boolean}
-        state: { $ref: '#/components/schemas/ReminderState' }
-      allOf:
-      - if:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - localDueAt
+            - timezone
+            - emailOptIn
+            - state
           properties:
-            state: {const: enabled}
-        then:
+            localDueAt:
+              type: string
+              pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+              description: Local wall-clock time without an offset.
+            timezone:
+              type: string
+              minLength: 1
+              description: IANA time zone name.
+            emailOptIn:
+              type: boolean
+            state:
+              type: string
+              const: enabled
+        - type: object
+          additionalProperties: false
+          required:
+            - localDueAt
+            - timezone
+            - emailOptIn
+            - state
           properties:
-            localDueAt: {type: string}
-            timezone: {type: string}
+            localDueAt:
+              $ref: '#/components/schemas/LocalDueAt'
+            timezone:
+              $ref: '#/components/schemas/TimeZone'
+            emailOptIn:
+              type: boolean
+            state:
+              type: string
+              enum:
+                - paused
+                - disabled
     Reminder:
       type: object
       additionalProperties: false

@@ -1,0 +1,222 @@
+openapi: 3.1.0
+info:
+  title: Eterate assessment history
+  version: 0.2.0-rc.1
+  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  description: UC03 draft for DEC-3 review. Requires a valid owner session.
+servers:
+  - url: /api/v1
+security:
+  - BearerToken: []
+paths:
+  /goals/{id}/assessments:
+    get:
+      operationId: listGoalAssessments
+      summary: Read saved assessments for one goal
+      description: |
+        Return authorized snapshots newest first by createdAt then assessmentId descending.
+        Page by snapshot. A cursor is bound to the owner and goal. Recheck access on
+        every page and omit snapshots with a deleted basis before pagination.
+        A successful run has one assessmentId. Each selected criterion has its own
+        support and currentness. Never start inference or promote a result on read.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Id' }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Readable history, possibly empty.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssessmentList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+components:
+  securitySchemes:
+    BearerToken:
+      type: http
+      scheme: bearer
+      bearerFormat: Opaque
+      description: Access token returned by POST /sessions. Send via Authorization over HTTPS.
+  parameters:
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: Opaque nextCursor from the previous page. A cursor that does not decode is 400 invalid_request.
+      schema: {type: string, minLength: 1}
+    Limit:
+      name: limit
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+  headers:
+    CorrelationId:
+      required: true
+      description: Per-request UUID assigned at the application boundary.
+      schema: {type: string, format: uuid}
+    NoStore:
+      required: true
+      schema: {type: string, const: no-store}
+  responses:
+    BadRequest:
+      description: Invalid path, cursor or limit. Code invalid_request.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing, invalid or expired application session. Code authentication_required.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+        WWW-Authenticate:
+          required: true
+          schema: {type: string, const: 'Bearer realm="eterate"'}
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: A target or referenced resource cannot be read. Unknown, foreign and deleted are indistinguishable. Code resource_not_found.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    InternalError:
+      description: Unexpected application error. Code internal_error.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unavailable:
+      description: Application cannot complete the operation temporarily. Code service_unavailable.
+      headers:
+        X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+        Cache-Control: { $ref: '#/components/headers/NoStore' }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
+    Text: {type: string, minLength: 1, pattern: \S}
+    AssessmentList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Assessment' }
+        nextCursor: {type: [string, 'null'], minLength: 1}
+    Assessment:
+      type: object
+      additionalProperties: false
+      required: [assessmentId, runId, goalRevisionId, createdAt, methodVersion, modelOrigin, evidenceRevisionIds, mappingDecisionIds, criteria]
+      properties:
+        assessmentId: { $ref: '#/components/schemas/Id' }
+        runId: { $ref: '#/components/schemas/Id' }
+        goalRevisionId: { $ref: '#/components/schemas/Id' }
+        createdAt: {type: string, format: date-time}
+        methodVersion: { $ref: '#/components/schemas/Text' }
+        modelOrigin: { $ref: '#/components/schemas/Text' }
+        evidenceRevisionIds:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+        mappingDecisionIds:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+        criteria:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/CriterionResult' }
+    CriterionResult:
+      type: object
+      additionalProperties: false
+      required: [criterionVersionId, support, currentness, explanation, limitation, unresolvedQuestion, conditions]
+      properties:
+        criterionVersionId: { $ref: '#/components/schemas/Id' }
+        support: {type: string, enum: [supported, partial, insufficient, conflicting]}
+        currentness: {type: string, enum: [current, stale, historical]}
+        explanation: { $ref: '#/components/schemas/Text' }
+        limitation: { $ref: '#/components/schemas/Text' }
+        unresolvedQuestion: {type: [string, 'null'], minLength: 1}
+        conditions:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/ConditionResult' }
+    ConditionResult:
+      type: object
+      additionalProperties: false
+      required: [conditionRef, finding, reason, citations, gapId]
+      properties:
+        conditionRef: { $ref: '#/components/schemas/Id' }
+        finding: {type: string, enum: [supported, missing, conflicting]}
+        reason: { $ref: '#/components/schemas/Text' }
+        citations:
+          type: array
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Citation' }
+        gapId:
+          description: Stable UC04 reference for a missing or conflicting condition.
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - {type: 'null'}
+      allOf:
+        - if:
+            properties: {finding: {const: supported}}
+          then:
+            properties: {gapId: {type: 'null'}, citations: {minItems: 1}}
+          else:
+            properties: {gapId: {type: string}}
+        - if:
+            properties: {finding: {const: conflicting}}
+          then:
+            properties: {citations: {minItems: 2}}
+    Citation:
+      type: object
+      additionalProperties: false
+      required: [evidenceRevisionId, start, end, excerpt, mappingStatus, mappingDecisionId]
+      description: Backend-extracted excerpt with zero-based Unicode code point offsets in the normalized revision, using [start,end).
+      properties:
+        evidenceRevisionId: { $ref: '#/components/schemas/Id' }
+        start: { type: integer, minimum: 0 }
+        end: { type: integer, minimum: 1, description: Must be greater than start. }
+        excerpt: { $ref: '#/components/schemas/Text' }
+        mappingStatus: {type: string, enum: [reviewed, provisional, direct]}
+        mappingDecisionId:
+          anyOf:
+            - { $ref: '#/components/schemas/Id' }
+            - {type: 'null'}
+      if:
+        properties: {mappingStatus: {const: reviewed}}
+      then:
+        properties: {mappingDecisionId: {type: string}}
+      else:
+        properties: {mappingDecisionId: {type: 'null'}}
+    Problem:
+      type: object
+      additionalProperties: false
+      required: [type, title, status, code, correlationId]
+      properties:
+        type: {type: string, format: uri-reference}
+        title: {type: string, minLength: 1}
+        status: {type: integer, enum: [400, 401, 404, 500, 503]}
+        code: {type: string, enum: [invalid_request, authentication_required, resource_not_found, internal_error, service_unavailable]}
+        correlationId: {type: string, format: uuid}

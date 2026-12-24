@@ -1,6 +1,6 @@
 # UC05 plan steps
 
-**Status: proposed 0.1.0, not yet reviewed by Khánh.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.2, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover reading the current plan, editing a step and changing its state. New steps are saved with `POST /goals/{id}/plan-revisions` in the [UC04 contract](../uc04/README.md). Sources: [RP10](../../report/research/rp10-data-api.md), FR08, ST02, SD06 and Figma D03, D04, D34.
 
@@ -22,4 +22,4 @@
 - **Reopen returns to `planned`** as in ST02. Figma D34.08–09 says "Đang làm".
 - `complete` is also allowed from `planned`. The ST02 table omits it, but its review note and RP10 allow work done elsewhere.
 - `skip` is allowed only from `planned`, as in ST02. Figma D19.04 skips a step that is in progress.
-- RP10 also accepts a saved `resultId`; it waits for the results endpoint. Reordering, splitting and drafts are pending.
+- Complete with either a new `result` or a [saved resultId](../uc05-progress/README.md) on the same owner, action and revision. Linking preserves the original result. Reordering, splitting and drafts are pending.

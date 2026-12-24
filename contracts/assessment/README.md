@@ -1,6 +1,6 @@
 # Assessment run contract
 
-[OpenAPI 3.1](openapi.yaml) specifies the first two assessment operations under `/api/v1`. [Shared JSON fixture](fixture.json) provides HTTP examples and deterministic worker scenarios. The scope follows [RP10](../../report/research/rp10-data-api.md#3-api-theo-use-case), [RP11](../../report/research/rp11-inference.md) and [SD04b/SD04c](../../report/images/component-sequences/index.md).
+[OpenAPI 3.1](openapi.yaml) specifies the shared assessment and mapping operations under `/api/v1`. [Shared JSON fixture](fixture.json) provides HTTP examples and deterministic worker scenarios. The scope follows [RP10](../../report/research/rp10-data-api.md#3-api-theo-use-case), [RP11](../../report/research/rp11-inference.md) and [SD04b/SD04c](../../report/images/component-sequences/index.md).
 
 ## HTTP boundary
 
@@ -14,7 +14,11 @@
 - After admission, claim, restart and automatic retry keep the same run ID. Polling stays `pending` until terminal. A delayed output cannot commit after expiry, cancellation, deletion or loss of claim. If a newer revision exists and the pinned input still has permission, a valid result can be stored as historical. Do not expose a blocked run or its references.
 - Treat a transport error as ambiguous. Retry the original submission using its key. If admitted, the replay keeps run ID and deadline. Fetch live status via `Location`, since a replay returns the original admission snapshot. A new attempt chosen by the owner after terminal failure uses a fresh key.
 - Handle HTTP errors via `application/problem+json` and `code`. Handle admitted-run failures through the successful GET response's `state` and `reason`. A poll failure does not prove that the job failed. When the tab returns, poll again using the same run ID.
-- Owner checks, session transport and CSRF enforcement belong to the shared authentication boundary. The transport-specific OpenAPI security scheme will be aligned with the account contract. The cancellation command is outside these two endpoints, while its terminal state remains readable here.
+- Use the [UC00 bearer credential](../uc00-accounts/README.md). [Cancellation](../uc03-cancel/README.md) shares the polling response schema.
+
+## Mapping branch for DEC-2
+
+Keep createAssessmentRun and getAssessmentRun as stable operation IDs. For `taskKind: mapping`, omit mappingDecisionIds. The accepted scope omits it too. Mapping polling and cancellation carry `taskKind: mapping` and empty resultRefs. Once successful, fetch the [proposal list](../uc03-mapping/README.md) by run ID. Assessment success still returns exactly one assessment reference. See the [cross-contract fixture](../uc03-mapping/fixture.json).
 
 ## Using the same fixture
 

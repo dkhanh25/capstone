@@ -1,0 +1,646 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "goalRevisionId": "gr3",
+    "clock": "2026-12-24T10:00:00Z"
+  },
+  "scenarios": {
+    "account": {
+      "operationId": "previewDeletion",
+      "given": "Owner email verified.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "preview",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "account"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "previewId": "dp1",
+          "requestId": "del1",
+          "target": {
+            "scope": "account"
+          },
+          "expiresAt": "2026-12-24T10:15:00Z",
+          "affected": [
+            "account",
+            "evidence",
+            "inference",
+            "exports",
+            "reminders"
+          ],
+          "retentionNotice": "Active purge within 24 hours. Protected backups up to 7 days. Provider retention is separate.",
+          "statusReceipt": "fixture-receipt"
+        }
+      },
+      "expectedEffects": "No access stop. Save receipt before confirmation."
+    },
+    "previewReplay": {
+      "operationId": "previewDeletion",
+      "given": "Same accepted preview.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "preview",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "account"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "previewId": "dp1",
+          "requestId": "del1",
+          "target": {
+            "scope": "account"
+          },
+          "expiresAt": "2026-12-24T10:15:00Z",
+          "affected": [
+            "account",
+            "evidence",
+            "inference",
+            "exports",
+            "reminders"
+          ],
+          "retentionNotice": "Active purge within 24 hours. Protected backups up to 7 days. Provider retention is separate.",
+          "statusReceipt": "fixture-receipt"
+        }
+      },
+      "expectedEffects": "Same expiry and receipt."
+    },
+    "goal": {
+      "operationId": "previewDeletion",
+      "given": "Owner.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "preview2",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "goal",
+          "targetId": "g1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "previewId": "dp2",
+          "requestId": "del2",
+          "target": {
+            "scope": "goal",
+            "targetId": "g1"
+          },
+          "expiresAt": "2026-12-24T10:15:00Z",
+          "affected": [
+            "goals",
+            "inference",
+            "exports"
+          ],
+          "retentionNotice": "Active purge within 24 hours. Protected backups up to 7 days. Provider retention is separate.",
+          "statusReceipt": null
+        }
+      },
+      "expectedEffects": "No deletion."
+    },
+    "personal_criterion": {
+      "operationId": "previewDeletion",
+      "given": "Owner.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "preview3",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "personal_criterion",
+          "targetId": "c1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "previewId": "dp3",
+          "requestId": "del3",
+          "target": {
+            "scope": "personal_criterion",
+            "targetId": "c1"
+          },
+          "expiresAt": "2026-12-24T10:15:00Z",
+          "affected": [
+            "criteria",
+            "inference",
+            "exports"
+          ],
+          "retentionNotice": "Active purge within 24 hours. Protected backups up to 7 days. Provider retention is separate.",
+          "statusReceipt": null
+        }
+      },
+      "expectedEffects": "No deletion."
+    },
+    "evidence": {
+      "operationId": "previewDeletion",
+      "given": "Owner.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "preview4",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "evidence",
+          "targetId": "e1"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "previewId": "dp4",
+          "requestId": "del4",
+          "target": {
+            "scope": "evidence",
+            "targetId": "e1"
+          },
+          "expiresAt": "2026-12-24T10:15:00Z",
+          "affected": [
+            "evidence",
+            "inference",
+            "exports"
+          ],
+          "retentionNotice": "Active purge within 24 hours. Protected backups up to 7 days. Provider retention is separate.",
+          "statusReceipt": null
+        }
+      },
+      "expectedEffects": "No deletion."
+    },
+    "foreignTarget": {
+      "operationId": "previewDeletion",
+      "given": "Foreign evidence.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-previews",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "foreign",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "scope": "evidence",
+          "targetId": "e1"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000006"
+        }
+      },
+      "expectedEffects": "No preview."
+    },
+    "confirm": {
+      "operationId": "confirmDeletion",
+      "given": "Fresh intent.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000007",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/deletion-requests/del4"
+        },
+        "body": {
+          "id": "del4",
+          "state": "processing"
+        }
+      },
+      "expectedEffects": "Immediately block evidence and all derived content."
+    },
+    "confirmReplay": {
+      "operationId": "confirmDeletion",
+      "given": "Same accepted intent, access still valid.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/deletion-requests/del4"
+        },
+        "body": {
+          "id": "del4",
+          "state": "processing"
+        }
+      },
+      "expectedEffects": "Replay the receipt without another write."
+    },
+    "confirmConflict": {
+      "operationId": "confirmDeletion",
+      "given": "Key previously accepted for a different payload.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/idempotency-conflict",
+          "title": "Idempotency conflict",
+          "status": 409,
+          "code": "idempotency_conflict",
+          "correlationId": "d8000000-0000-4000-8000-000000000009"
+        }
+      },
+      "expectedEffects": "Preserve original receipt."
+    },
+    "confirmChanged": {
+      "operationId": "confirmDeletion",
+      "given": "Basis changed before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/deletion-preview-changed",
+          "title": "Deletion preview changed",
+          "status": 409,
+          "code": "deletion_preview_changed",
+          "correlationId": "d8000000-0000-4000-8000-000000000010"
+        }
+      },
+      "expectedEffects": "No write. Reload before retry."
+    },
+    "confirmForeign": {
+      "operationId": "confirmDeletion",
+      "given": "Another owner references the resource.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-other",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": "No disclosure or write."
+    },
+    "confirmUnavailable": {
+      "operationId": "confirmDeletion",
+      "given": "Store unavailable before commit.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "confirm-key",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000012"
+        }
+      },
+      "expectedEffects": "No change. Retry same key."
+    },
+    "unconfirmed": {
+      "operationId": "confirmDeletion",
+      "given": "False confirmation.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "cancel",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp4",
+          "confirmed": false
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000013",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/confirmation-required",
+          "title": "Confirmation required",
+          "status": 422,
+          "code": "confirmation_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000013"
+        }
+      },
+      "expectedEffects": "No access stop."
+    },
+    "accountConfirmed": {
+      "operationId": "confirmDeletion",
+      "given": "dp1 current.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/deletion-requests",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Idempotency-Key": "account",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "previewId": "dp1",
+          "confirmed": true
+        }
+      },
+      "response": {
+        "status": 202,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000014",
+          "Cache-Control": "no-store",
+          "Location": "/api/v1/deletion-requests/del1"
+        },
+        "body": {
+          "id": "del1",
+          "state": "processing"
+        }
+      },
+      "expectedEffects": "Revoke all sessions and block all private work before responding."
+    },
+    "processing": {
+      "operationId": "getDeletionStatus",
+      "given": "processing",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del1",
+        "headers": {
+          "Authorization": "Bearer fixture-receipt"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000015",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "del1",
+          "state": "processing"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    },
+    "purged": {
+      "operationId": "getDeletionStatus",
+      "given": "purged",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del1",
+        "headers": {
+          "Authorization": "Bearer fixture-receipt"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000016",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "del1",
+          "state": "deleted"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    },
+    "failure": {
+      "operationId": "getDeletionStatus",
+      "given": "failure",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del4",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000017",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "del4",
+          "state": "failed"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    },
+    "wrongRequest": {
+      "operationId": "getDeletionStatus",
+      "given": "wrongRequest",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del4",
+        "headers": {
+          "Authorization": "Bearer fixture-receipt"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000018",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000018"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    },
+    "revoked": {
+      "operationId": "getDeletionStatus",
+      "given": "revoked",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del1",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000019",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000019"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    },
+    "temporary": {
+      "operationId": "getDeletionStatus",
+      "given": "temporary",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/deletion-requests/del1",
+        "headers": {
+          "Authorization": "Bearer fixture-receipt"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000020",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000020"
+        }
+      },
+      "expectedEffects": "Status only. No access restored."
+    }
+  }
+}

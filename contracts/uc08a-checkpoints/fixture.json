@@ -1,0 +1,151 @@
+{
+  "fixtureVersion": 1,
+  "setup": {
+    "ownerId": "owner-1",
+    "goalId": "g1",
+    "goalRevisionId": "gr3",
+    "clock": "2026-12-24T10:00:00Z"
+  },
+  "scenarios": {
+    "window": {
+      "operationId": "listCheckpoints",
+      "given": "window",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-25T00:00:00Z",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "reminderId": "rem1",
+              "goalId": "g1",
+              "scheduleVersion": 3,
+              "dueAt": "2026-12-24T10:00:00Z",
+              "timezone": "Asia/Bangkok",
+              "state": "due"
+            },
+            {
+              "reminderId": "rem2",
+              "goalId": "g2",
+              "scheduleVersion": 1,
+              "dueAt": "2026-12-24T11:00:00Z",
+              "timezone": "Asia/Bangkok",
+              "state": "upcoming"
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
+    },
+    "pausedOrDeleted": {
+      "operationId": "listCheckpoints",
+      "given": "pausedOrDeleted",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-25T00:00:00Z",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
+    },
+    "inverted": {
+      "operationId": "listCheckpoints",
+      "given": "inverted",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-23T00:00:00Z",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 400,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-request",
+          "title": "Invalid request",
+          "status": 400,
+          "code": "invalid_request",
+          "correlationId": "d8000000-0000-4000-8000-000000000003"
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
+    },
+    "expired": {
+      "operationId": "listCheckpoints",
+      "given": "expired",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-25T00:00:00Z",
+        "headers": {}
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000004",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000004"
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
+    },
+    "temporary": {
+      "operationId": "listCheckpoints",
+      "given": "temporary",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-25T00:00:00Z",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/service-unavailable",
+          "title": "Service unavailable",
+          "status": 503,
+          "code": "service_unavailable",
+          "correlationId": "d8000000-0000-4000-8000-000000000005"
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
+    }
+  }
+}
