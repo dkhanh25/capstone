@@ -92,7 +92,7 @@ public class PlanServiceImpl implements PlanService {
     }
 
     private StepAppendedResponse appendStep(UUID ownerId, UUID goalId, AppendStepRequest content) {
-        GoalWorkspace workspace = lockWorkspace(ownerId, goalId);
+        GoalWorkspace workspace = workspaces.lockOrCreate(goalId, ownerId);
         UUID previousPlanId = workspace.getCurrentPlanId();
         if (!Objects.equals(previousPlanId, content.expectedPlanRevisionId())) {
             throw new ConflictException(ErrorCode.PLAN_CHANGED);
@@ -102,11 +102,6 @@ public class PlanServiceImpl implements PlanService {
         workspace.moveTo(plan);
         return new StepAppendedResponse(goalId, previousPlanId, plan.getId(), action.getId(), action.getState(), null,
                 mapper.toStepResponse(action.getCurrentRevision()));
-    }
-
-    private GoalWorkspace lockWorkspace(UUID ownerId, UUID goalId) {
-        workspaces.insertIfAbsent(goalId, ownerId);
-        return workspaces.findForUpdate(goalId, ownerId).orElseThrow(NotFoundException::new);
     }
 
     private Action saveAction(UUID ownerId, UUID goalId, StepDraft step) {
