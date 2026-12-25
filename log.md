@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Prepared BE-47: production sends through Gmail with required encryption, and `setup.sh mail` stores the app password on the VM after a test email. No real email has been sent yet; Nam still has to enter the account.
 - Finished BE-46 and BE-15: registration with email verification, sign-in, sign-out, session limits, display name and the operator role. Mail goes to a local inbox in development. Production has no mail server until BE-47, so nobody can finish registering there yet. All 339 tests pass.
 - The frontend is deployed at `https://eterate.dpdns.org` next to the backend. Its first release shows only the signed-out state.
 - Finished BE-06: admit an assessment run and read its status, with the run, budget and job tables. A run reads as timed out from its deadline on. No worker exists yet, so until KH-01 every run times out. Mapping runs wait for BE-21, and the input size per run still needs a limit before a real provider. All 284 tests pass. The implementation column in the traceability view still needs syncing.

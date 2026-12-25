@@ -108,7 +108,7 @@ Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `C
 | BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Xong |
 | BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Xong |
 | BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
-| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chưa làm |
+| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chờ Nam nhập tài khoản Gmail trên VM |
 
 ### M3. Kế hoạch và các bước
 
@@ -277,7 +277,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
 - Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
 - Mật khẩu ứng dụng không đưa vào repo.
-- Phần gửi đã có ở BE-46. Còn lại: bật STARTTLS và đăng nhập SMTP trong profile `prod`, thêm `MAIL_*` vào `/etc/eterate/backend.env`, gửi thử một thư. Trước đó web thật nhận đăng ký nhưng thư không tới.
+- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Còn lại: chạy [lệnh nhập mật khẩu](../../deploy/README.md#turn-on-email) trên VM, rồi đăng ký thử một tài khoản. Trước đó web thật nhận đăng ký nhưng thư không tới.
 
 **BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 

@@ -11,6 +11,16 @@ spring:
     url: ${FLYWAY_URL}
     user: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.ssl.checkserveridentity: true
 
 logging:
   structured:
@@ -18,5 +28,7 @@ logging:
       console: ecs
 
 eterate:
+  email:
+    from: "Eterate <${MAIL_USERNAME:no-reply@eterate.test}>"
   account:
     web-url: https://eterate.dpdns.org
