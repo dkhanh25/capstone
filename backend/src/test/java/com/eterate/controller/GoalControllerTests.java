@@ -154,7 +154,7 @@ class GoalControllerTests {
 
     @Test
     void unknownOrDraftCriterionIs404() throws Exception {
-        UUID draft = criteria.createVersion(criteria.createCriterion("D-" + versionId), 1, "draft");
+        UUID draft = criteria.createVersion(criteria.createCriterion(TestCriteria.newCode()), 1, "draft");
 
         expectProblem(create("key", goalBody("a", pin(UUID.randomUUID(), "target"))), 404, "resource_not_found");
         expectProblem(create("key", goalBody("a", pin(draft, "target"))), 404, "resource_not_found");
@@ -171,7 +171,7 @@ class GoalControllerTests {
 
     @Test
     void oneCriterionCanOnlyBePinnedOnce() throws Exception {
-        UUID criterionId = criteria.createCriterion("R-" + versionId);
+        UUID criterionId = criteria.createCriterion(TestCriteria.newCode());
         UUID first = criteria.createVersion(criterionId, 1, "published");
         UUID second = criteria.createVersion(criterionId, 2, "published");
 

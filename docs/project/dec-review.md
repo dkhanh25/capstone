@@ -22,7 +22,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | --- | --- | --- | --- |
 | DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
 | DEC-13 | Ai soạn, ai rà soát SWE-TST-02 | Hai người khác nhau, ghi đúng tên và ngày | Công bố thật |
-| DEC-17 | Dùng Gemini gói free cho demo | Chờ Khánh xác nhận | BE-40 |
+| DEC-17 | Dùng Gemini gói free cho demo: Hydrogen chính, Helium dự phòng | Chờ Khánh xác nhận | BE-40 |
 
 ## Đã chốt
 

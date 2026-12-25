@@ -11,4 +11,6 @@ public interface InferenceRunService {
     RunAcceptedResponse create(UUID ownerId, UUID goalId, String idempotencyKey, CreateRunRequest request);
 
     RunStatusResponse get(UUID ownerId, UUID runId);
+
+    RunStatusResponse cancel(UUID ownerId, UUID runId);
 }

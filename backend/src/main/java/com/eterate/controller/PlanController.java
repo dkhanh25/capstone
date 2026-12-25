@@ -6,6 +6,7 @@ import com.eterate.common.constants.ApiHeaders;
 import com.eterate.common.constants.ApiPaths;
 import com.eterate.common.constants.Paging;
 import com.eterate.common.dto.request.AppendStepRequest;
+import com.eterate.common.dto.request.SavePlanStepRequest;
 import com.eterate.common.dto.response.ActionListResponse;
 import com.eterate.common.dto.response.StepAppendedResponse;
 import com.eterate.common.enums.ActionState;
@@ -52,5 +53,14 @@ public class PlanController {
             @RequestHeader(ApiHeaders.IDEMPOTENCY_KEY) @Pattern(regexp = ApiHeaders.IDEMPOTENCY_KEY_PATTERN) String key,
             @Valid @RequestBody AppendStepRequest request) {
         return plans.appendManualStep(user.id(), id, key, request);
+    }
+
+    @PostMapping("/plan-revisions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @InvalidBody(ErrorCode.INVALID_PLAN_STEP)
+    public StepAppendedResponse saveStep(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id,
+            @RequestHeader(ApiHeaders.IDEMPOTENCY_KEY) @Pattern(regexp = ApiHeaders.IDEMPOTENCY_KEY_PATTERN) String key,
+            @Valid @RequestBody SavePlanStepRequest request) {
+        return plans.saveStep(user.id(), id, key, request);
     }
 }

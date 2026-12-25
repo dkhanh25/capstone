@@ -53,6 +53,8 @@ static void assertMatches(String contract, String schema, String json) {
 
 Fixture IDs such as `g1` are aliases. Map each to a generated UUID when seeding, and translate before comparing bodies.
 
+`@IntegrationTest` replaces `InferenceDispatcher`, so admitted jobs wait until a test calls the worker. `@LiveWorkerTest` keeps it and starts a second context; use it only for wake-up and end-to-end cases such as `FirstSliceTests`. `ScriptedModel` stands in for the model, and its script may move the clock or edit data to act during the call.
+
 `TestInbox` replaces the email server and waits for the background thread before answering. `ApiClient` in the test support package sends a request as a user, walks every page of a list and checks the body and `no-store` header against a contract.
 
 ## Cases that earn their cost

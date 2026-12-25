@@ -23,4 +23,9 @@ public interface GoalWorkspaceRepository extends JpaRepository<GoalWorkspace, UU
             select workspace from GoalWorkspace workspace
             where workspace.goalId = :goalId and workspace.ownerId = :ownerId""")
     Optional<GoalWorkspace> findForUpdate(UUID goalId, UUID ownerId);
+
+    default GoalWorkspace lockOrCreate(UUID goalId, UUID ownerId) {
+        insertIfAbsent(goalId, ownerId);
+        return findForUpdate(goalId, ownerId).orElseThrow();
+    }
 }

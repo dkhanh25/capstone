@@ -273,6 +273,33 @@ class InferenceRunControllerTests {
     }
 
     @Test
+    void oversizedScopeIsOutOfScope() throws Exception {
+        List<UUID> sixItems = new ArrayList<>(List.of(revisionOf(item)));
+        List<UUID> sevenCriteria = new ArrayList<>(List.of(target));
+        for (int i = 0; i < 6; i++) {
+            sevenCriteria.add(criteria.createPublishedVersion());
+        }
+        for (int i = 0; i < 5; i++) {
+            sixItems.add(revisionOf(createEvidence(goal, "extra-" + i)));
+        }
+
+        expectInvalidScope(submit("key", body(sixItems, List.of(target))), "#/evidenceRevisionIds");
+        expectInvalidScope(submit("key", body(List.of(revisionOf(item)), sevenCriteria)), "#/criterionVersionIds");
+        expectAccepted(submit("key", body(sixItems.subList(0, 5), List.of(target))));
+    }
+
+    @Test
+    void evidenceTextIsLimitedInCharactersAndNotCodeUnits() throws Exception {
+        UUID half = revisionOf(createText("half", "\uD83D\uDE00".repeat(10_000)));
+        UUID otherHalf = revisionOf(createText("other", "a".repeat(10_000)));
+        UUID one = revisionOf(createText("one", "a"));
+
+        expectInvalidScope(submit("key", body(List.of(half, otherHalf, one), List.of(target))),
+                "#/evidenceRevisionIds");
+        expectAccepted(submit("key", body(List.of(half, otherHalf), List.of(target))));
+    }
+
+    @Test
     void retiredTargetOfTheGoalCanStillBeAnalyzed() throws Exception {
         criteria.retire(target);
 
@@ -284,7 +311,7 @@ class InferenceRunControllerTests {
         UUID otherOwner = accounts.create();
         GoalSnapshot otherGoal = createGoal(otherOwner, "goal");
         UUID foreignEvidence = revisionOf(createEvidence(otherOwner, otherGoal, "item"));
-        UUID draft = criteria.createVersion(criteria.createCriterion("D-" + target), 1, "draft");
+        UUID draft = criteria.createVersion(criteria.createCriterion(TestCriteria.newCode()), 1, "draft");
         List<UUID> mine = List.of(revisionOf(item));
         List<String> bodies = new ArrayList<>();
 
@@ -409,6 +436,11 @@ class InferenceRunControllerTests {
     private EvidenceResponse createEvidence(UUID user, GoalSnapshot goal, String key) {
         return evidence.create(user, goal.goal().id(), key,
                 new CreateEvidenceRequest(SourceKind.PRACTICE, key, "text", null, null, null, null));
+    }
+
+    private EvidenceResponse createText(String key, String text) {
+        return evidence.create(owner, goal.goal().id(), key,
+                new CreateEvidenceRequest(SourceKind.PRACTICE, key, text, null, null, null, null));
     }
 
     private void editEvidence() {

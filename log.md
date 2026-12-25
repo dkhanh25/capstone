@@ -1,7 +1,19 @@
 # Knowledge update log
 
+## 2026-12-26
+
+- Nam provisionally chose Gemini 4 Hydrogen for the demo with Helium as the fallback, after small trials of free models. Results are in [RP17](report/research/rp17-assessment-instruction.md). The full 40 cases must run on Hydrogen before BE-40 connects it.
+- Finished BE-11b and BE-13, which completes the backend of M1: a step can be saved from the chosen priority and keeps that source, and an end-to-end test covers goal to saved step plus restart, edited evidence, model timeout and another learner. All 467 tests pass. Analysis results stay simulated until BE-40.
+- Tried GLM-5.4 on FPT's free tier with the approved instruction. Seven cases were answered, all correctly, but each took over three minutes because the servers were overloaded. Findings are in [RP17](report/research/rp17-assessment-instruction.md); the 40-case comparison is still open.
+- Finished BE-09 and BE-10 on the shared M1 branch: an owner can read the gaps of an assessment, each with its kind, citations and currentness, and choose one as the current priority without changing the plan. Two tabs cannot overwrite each other's choice.
+- Finished BE-08 and BE-12 on the shared M1 branch: an owner can cancel a pending run, which competes with completion for the job row, and can record a dispute without changing the assessment. The worker now also sends the criterion's context to the model, as the trial cases do.
+
 ## 2026-12-25
 
+- Finished KH-01 on the shared M1 branch: a worker claims each run, asks a simulated model once per criterion, checks the answers and stores at most one assessment. It survives restarts, retries a busy model and respects the 120-second deadline. Runs are limited to 5 evidence revisions, 20,000 characters and 6 criteria. All 401 tests pass. Results stay simulated until BE-40.
+- Nam approved the assessment instruction and five decisions in [RP17](report/research/rp17-assessment-instruction.md), and asked for replies in the learner's language. The instruction was changed and tried again on Flash-Lite.
+- Drafted the assessment system instruction with sources, 39 synthetic trial cases and a runner in [RP17](report/research/rp17-assessment-instruction.md). Four drafts were tried on Gemini 3.5 Flash-Lite. The fourth meets three of its four thresholds; one critical case is still wrongly supported. Helium judged that case correctly but slowly.
+- Finished BE-07 on the shared M1 branch: store one assessment per run with a result per criterion, read them newest first, and mark results stale when evidence or the goal's scope changes. Evidence now reports `inUse`. All 368 tests pass. Nothing calls the storage yet; that is KH-01, whose model instructions must be researched and approved by Nam first.
 - Prepared BE-47: production sends through Gmail with required encryption, and `setup.sh mail` stores the app password on the VM after a test email. No real email has been sent yet; Nam still has to enter the account.
 - Finished BE-46 and BE-15: registration with email verification, sign-in, sign-out, session limits, display name and the operator role. Mail goes to a local inbox in development. Production has no mail server until BE-47, so nobody can finish registering there yet. All 339 tests pass.
 - The frontend is deployed at `https://eterate.dpdns.org` next to the backend. Its first release shows only the signed-out state.

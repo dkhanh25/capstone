@@ -28,6 +28,7 @@ import com.eterate.mapper.EvidenceMapper;
 import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.EvidenceRevisionRepository;
 import com.eterate.repository.GoalRepository;
+import com.eterate.service.CurrentnessService;
 import com.eterate.service.EvidenceService;
 import com.eterate.service.IdempotencyService;
 import com.eterate.util.CursorCodec;
@@ -46,6 +47,7 @@ public class EvidenceServiceImpl implements EvidenceService {
     private final EvidenceRepository evidenceItems;
     private final EvidenceRevisionRepository revisions;
     private final GoalRepository goals;
+    private final CurrentnessService currentness;
     private final IdempotencyService idempotency;
     private final EvidenceMapper mapper;
     private final CursorCodec cursors;
@@ -58,8 +60,8 @@ public class EvidenceServiceImpl implements EvidenceService {
                 : cursors.decode(cursor, UpdatedAtPosition.class);
         requireGoal(ownerId, goalId);
         Set<SourceKind> sourceKinds = sourceKind == null ? EnumSet.allOf(SourceKind.class) : EnumSet.of(sourceKind);
-        List<EvidenceRow> rows = Boolean.TRUE.equals(inUse) ? List.of() : evidenceItems.findPageAfter(ownerId, goalId,
-                sourceKinds, after.updatedAt(), after.id(), Limit.of(limit + 1));
+        List<EvidenceRow> rows = evidenceItems.findPageAfter(ownerId, goalId, sourceKinds, inUse, after.updatedAt(),
+                after.id(), Limit.of(limit + 1));
         return PageResponse.of(rows, limit, this::toSummary, this::cursorAt);
     }
 
@@ -82,13 +84,15 @@ public class EvidenceServiceImpl implements EvidenceService {
         Evidence evidence = evidenceItems.findForUpdate(evidenceId, ownerId).orElseThrow(NotFoundException::new);
         EntityTag.requireMatch(ifMatch, tagOf(evidence));
         EvidenceRevision current = evidence.getCurrentRevision();
-        return moveTo(evidence, new EvidenceRevision(evidence, current.getRevisionNo() + 1,
+        EvidenceResponse updated = moveTo(evidence, new EvidenceRevision(evidence, current.getRevisionNo() + 1,
                 Texts.strip(request.title().orElse(current.getTitle())),
                 request.text().orElse(current.getText()),
                 Texts.strip(request.contribution().orElse(current.getContribution())),
                 Texts.strip(request.sourceRef().orElse(current.getSourceRef())),
                 request.referenceUrl().orElse(current.getReferenceUrl()),
                 observedAt(request.observedAt(), current)));
+        currentness.evidenceChanged(evidenceId);
+        return updated;
     }
 
     @Override

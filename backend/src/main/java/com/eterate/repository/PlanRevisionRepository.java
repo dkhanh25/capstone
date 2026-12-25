@@ -16,10 +16,12 @@ public interface PlanRevisionRepository extends JpaRepository<PlanRevision, UUID
     @Query("""
             select new com.eterate.common.dto.PlanStepRow(action.id, action.version, revision.id,
                 revision.revisionNo, index(entry), action.state, revision.task, revision.expectedOutput,
-                revision.completionCondition, revision.estimatedMinutes, action.updatedAt)
+                revision.completionCondition, revision.estimatedMinutes, source,
+                action.updatedAt)
             from PlanRevision plan join plan.actions entry
                 join Action action on action.id = entry.actionId
                 join ActionRevision revision on revision.id = entry.actionRevisionId
+                left join action.sourcePriority source
             where plan.id = :planRevisionId and plan.ownerId = :ownerId and action.state in :states
               and index(entry) > :position
             order by index(entry)""")
