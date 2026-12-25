@@ -46,7 +46,7 @@ M2 (BE-46 → BE-15) nên làm xen kẽ từ sau PR 3. Chưa có đăng nhập v
 6. **Kiểm tra cuối.** `./mvnw verify` qua hết, rồi đi qua [danh sách hoàn thành](../backend/api-slice.md#definition-of-done).
 7. **Ghi lại.** Đổi trạng thái ticket, thêm một dòng vào log, rồi mở PR.
 
-Merge vào `main` là deploy thật. Migration đã merge thì không sửa, chỉ thêm file mới.
+Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main` là deploy thật. Migration đã merge thì không sửa, chỉ thêm file mới.
 
 ## Đã chốt cho M1
 
