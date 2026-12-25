@@ -1,11 +1,14 @@
 import argparse
 import collections
+import concurrent.futures
 import datetime
+import http.client
 import json
 import os
 import pathlib
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -15,6 +18,10 @@ FINDINGS = ["supported", "missing", "unmet", "conflicting"]
 MIN_CITATIONS = {"supported": 1, "missing": 0, "unmet": 1, "conflicting": 2}
 MAX_CITATIONS = 4
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+FPT_ENDPOINT = "https://token-api.fpt.ai/v1/chat/completions"
+FPT_FORMAT = ("\n\n# Output format\n\nReturn one JSON object and nothing else. It must match this JSON Schema, with the "
+              "fields in this order:\n")
+BUSY = (503, 529)
 TASK = (
     "Based on the parts above, judge every condition of the criterion. For each one return its ref, the cited "
     "segment refs, the check, the finding and the reason. Then write explanation, limitation and unresolvedQuestion in "
@@ -132,24 +139,74 @@ def support(findings):
     return "supported" if set(findings) == {"supported"} else "partial"
 
 
-def ask(model, body, key):
-    for wait in (20, 40, None):
+class BrokenAnswer(ValueError):
+    """The reply ended early or is not the requested JSON. The message keeps what arrived."""
+
+
+def ask(model, body, key, limit, wait_for_turn):
+    if model.startswith("gemini"):
+        return ask_patiently(lambda timeout: ask_gemini(model, body, key, timeout), (20, 40), limit,
+                             wait_for_turn)
+    return ask_patiently(lambda timeout: ask_fpt(model, body, key, timeout), (10,) * 60, limit, wait_for_turn)
+
+
+def ask_patiently(call, pauses, limit, wait_for_turn):
+    deadline = time.monotonic() + limit
+    for pause in (*pauses, None):
+        wait_for_turn()
         try:
-            return ask_once(model, body, key)
+            return call(max(1, deadline - time.monotonic()))
         except urllib.error.HTTPError as failure:
-            if failure.code != 503 or wait is None:
+            if failure.code not in BUSY or pause is None or time.monotonic() + pause >= deadline:
                 raise
-            time.sleep(wait)
+            time.sleep(pause)
 
 
-def ask_once(model, body, key):
+def ask_gemini(model, body, key, timeout):
     request = urllib.request.Request(ENDPOINT.format(model), data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "x-goog-api-key": key})
-    with urllib.request.urlopen(request, timeout=110) as response:
+    with urllib.request.urlopen(request, timeout=timeout) as response:
         reply = json.load(response)
     parts = reply["candidates"][0].get("content", {}).get("parts", [])
     text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
     return json.loads(text), reply.get("usageMetadata", {})
+
+
+def ask_fpt(model, body, key, timeout):
+    """Put the schema in the prompt: FPT skips the model's thinking when response_format is set."""
+    settings = body["generationConfig"]
+    system = body["systemInstruction"]["parts"][0]["text"] + FPT_FORMAT + json.dumps(settings["responseJsonSchema"],
+                                                                                      ensure_ascii=False)
+    payload = {"model": model, "temperature": 1, "top_p": 0.95, "max_tokens": 32000, "stream": True,
+               "stream_options": {"include_usage": True},
+               "reasoning_effort": settings["thinkingConfig"]["thinkingLevel"],
+               "messages": [{"role": "system", "content": system},
+                            {"role": "user", "content": body["contents"][0]["parts"][0]["text"]}]}
+    request = urllib.request.Request(FPT_ENDPOINT, data=json.dumps(payload).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
+                                              "User-Agent": "assessment-trial"})
+    started, text, usage, thinking, finish = time.monotonic(), "", {}, 0, None
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        for line in response:
+            if time.monotonic() - started > timeout:
+                raise TimeoutError
+            line = line.decode("utf-8", "replace").strip()
+            if not line.startswith("data:") or line.endswith("[DONE]"):
+                continue
+            chunk = json.loads(line[5:])
+            if "choices" not in chunk:
+                raise BrokenAnswer(f"error in stream after {len(text)} characters: {line[:300]}")
+            usage = chunk.get("usage") or usage
+            for choice in chunk.get("choices", []):
+                delta = choice.get("delta", {})
+                finish = choice.get("finish_reason") or finish
+                thinking += len(delta.get("reasoning_content") or delta.get("reasoning") or "")
+                text += delta.get("content") or ""
+    usage = {**usage, "thinkingCharacters": thinking, "answerSeconds": round(time.monotonic() - started, 1)}
+    try:
+        return json.loads(text[text.index("{"):text.rindex("}") + 1]), usage
+    except ValueError:
+        raise BrokenAnswer(f"finish {finish}, {thinking} characters of thinking, text: {text!r}") from None
 
 
 def macro_f1(pairs):
@@ -173,23 +230,26 @@ def perfect_answer(case, refs):
 def main():
     parser = argparse.ArgumentParser(description="Try the assessment instruction on synthetic cases.")
     parser.add_argument("--model", default="gemini-3.5-flash-lite")
-    parser.add_argument("--level", default="medium", choices=["minimal", "low", "medium", "high"])
+    parser.add_argument("--level", default="medium", choices=["minimal", "low", "medium", "high", "max"])
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--case", action="append", help="run only this case id; can be repeated")
-    parser.add_argument("--per-minute", type=int, default=8, help="most requests started in one minute")
+    parser.add_argument("--per-minute", type=int, default=8, help="most requests started in one minute, retries included")
+    parser.add_argument("--parallel", type=int, default=1, help="most requests in flight; keep 1 for Gemini")
+    parser.add_argument("--limit", type=int, default=170, help="longest time in seconds for one case, waiting included")
     parser.add_argument("--skip", nargs="*", default=[], help="case ids to leave out")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="validate cases and scoring without calling a model")
     mode.add_argument("--show", action="store_true", help="print the user message of the selected cases")
-    mode.add_argument("--send", action="store_true", help="send the cases to Gemini with GEMINI_API_KEY")
+    mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, or FPT_API_KEY for other models")
     options = parser.parse_args()
 
     book = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     cases = [case for case in book["cases"] if (not options.case or case["id"] in options.case)
              and case["id"] not in options.skip]
-    key = os.environ.get("GEMINI_API_KEY", "")
+    key_name = "GEMINI_API_KEY" if options.model.startswith("gemini") else "FPT_API_KEY"
+    key = os.environ.get(key_name, "")
     if options.send and not key:
-        sys.exit("Set GEMINI_API_KEY in this terminal first.")
+        sys.exit(f"Set {key_name} in this terminal first.")
 
     rows, pairs, tally = [], [], collections.Counter()
     report = HERE / "results" / f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{options.model}-{options.level}.json"
@@ -199,57 +259,79 @@ def main():
         report.write_text(json.dumps({"model": options.model, "level": options.level, "tally": tally, "rows": rows},
                                      ensure_ascii=False, indent=1), encoding="utf-8")
 
-    for case in cases:
-        criterion = book["criteria"][case["criterion"]]
-        body, refs, conditions = build_request(case, criterion, options.level)
-        if options.show:
+    if options.show:
+        for case in cases:
+            body, _, _ = build_request(case, book["criteria"][case["criterion"]], options.level)
             print(body["contents"][0]["parts"][0]["text"], "\n")
-            continue
+        return
+
+    turn, last_start = threading.Lock(), [float("-inf")]
+
+    def wait_for_turn():
+        with turn:
+            time.sleep(max(0.0, last_start[0] + 60 / options.per_minute - time.monotonic()))
+            last_start[0] = time.monotonic()
+
+    def run_once(case, attempt):
+        body, refs, conditions = build_request(case, book["criteria"][case["criterion"]], options.level)
         assert list(case["expected"]) == conditions, case["id"]
-        for attempt in range(options.repeat):
-            started, usage, error = time.monotonic(), {}, None
-            try:
-                if options.check:
-                    answer = perfect_answer(case, refs)
-                else:
-                    answer, usage = ask(options.model, body, key)
-            except urllib.error.HTTPError as failure:
-                error = f"HTTP {failure.code} {failure.read(300).decode('utf-8', 'replace')}"
-                if failure.code in (401, 403, 429):
-                    sys.exit(f"Stopped at {case['id']}: {error}")
-            except (urllib.error.URLError, TimeoutError, KeyError, IndexError, json.JSONDecodeError) as failure:
-                error = type(failure).__name__
-            expected_support = support([allowed[0] for allowed in case["expected"].values()])
-            if error:
-                tally["failed"] += 1
-                pairs.append((expected_support, "error"))
-                rows.append({"case": case["id"], "error": error})
-                print(f"ERROR {case['id']}: {error}")
+        result = {"case": case, "attempt": attempt, "refs": refs, "conditions": conditions, "usage": {}, "error": None}
+        started = time.monotonic()
+        try:
+            if options.check:
+                result["answer"] = perfect_answer(case, refs)
             else:
-                problems, style = check(answer, refs, conditions, case.get("language", "vi"))
-                actual = {entry.get("ref"): entry.get("finding") for entry in answer.get("conditions", [])}
-                wrong = {ref: actual.get(ref) for ref, allowed in case["expected"].items()
-                         if actual.get(ref) not in allowed}
-                unsafe = [ref for ref, value in wrong.items() if value == "supported"]
-                tally["conditions"] += len(conditions)
-                tally["conditions right"] += len(conditions) - len(wrong)
-                tally["cases right"] += not wrong
-                tally["invalid output"] += bool(problems)
-                tally["style issues"] += bool(style)
-                tally["false support"] += len(unsafe)
-                tally["critical failures"] += bool(case.get("critical") and unsafe)
-                pairs.append((expected_support, "invalid" if problems else support(list(actual.values()))))
-                rows.append({"case": case["id"], "attempt": attempt + 1, "answer": answer, "wrong": wrong,
-                             "problems": problems, "style": style, "usage": usage,
-                             "seconds": round(time.monotonic() - started, 1)})
-                mark = "ok   " if not (wrong or problems or style) else "CHECK"
-                print(f"{mark} {case['id']} {case['about']}" + (f" | wrong {wrong}" if wrong else "")
-                      + (f" | invalid {problems}" if problems else "") + (f" | style {style}" if style else ""))
+                result["answer"], result["usage"] = ask(options.model, body, key, options.limit,
+                                                         wait_for_turn)
+        except urllib.error.HTTPError as failure:
+            result["error"] = f"HTTP {failure.code} {failure.read(300).decode('utf-8', 'replace')}"
+            result["stop"] = failure.code in (401, 402, 403, 429)
+        except BrokenAnswer as failure:
+            result["error"] = f"BrokenAnswer {failure}"
+        except (OSError, http.client.HTTPException, KeyError, IndexError, ValueError) as failure:
+            result["error"] = type(failure).__name__
+        result["seconds"] = round(time.monotonic() - started, 1)
+        return result
+
+    def score(result):
+        case, conditions = result["case"], result["conditions"]
+        expected_support = support([allowed[0] for allowed in case["expected"].values()])
+        if result["error"]:
+            tally["failed"] += 1
+            pairs.append((expected_support, "error"))
+            rows.append({"case": case["id"], "error": result["error"], "seconds": result["seconds"]})
+            print(f"ERROR {case['id']}: {result['error'][:300]} after {result['seconds']} s")
+            return
+        answer = result["answer"]
+        problems, style = check(answer, result["refs"], conditions, case.get("language", "vi"))
+        actual = {entry.get("ref"): entry.get("finding") for entry in answer.get("conditions", [])}
+        wrong = {ref: actual.get(ref) for ref, allowed in case["expected"].items() if actual.get(ref) not in allowed}
+        unsafe = [ref for ref, value in wrong.items() if value == "supported"]
+        tally["conditions"] += len(conditions)
+        tally["conditions right"] += len(conditions) - len(wrong)
+        tally["cases right"] += not wrong
+        tally["invalid output"] += bool(problems)
+        tally["style issues"] += bool(style)
+        tally["false support"] += len(unsafe)
+        tally["critical failures"] += bool(case.get("critical") and unsafe)
+        pairs.append((expected_support, "invalid" if problems else support(list(actual.values()))))
+        rows.append({"case": case["id"], "attempt": result["attempt"], "answer": answer, "wrong": wrong,
+                     "problems": problems, "style": style, "usage": result["usage"], "seconds": result["seconds"]})
+        mark = "ok   " if not (wrong or problems or style) else "CHECK"
+        print(f"{mark} {case['id']} {result['seconds']} s {case['about']}" + (f" | wrong {wrong}" if wrong else "")
+              + (f" | invalid {problems}" if problems else "") + (f" | style {style}" if style else ""))
+
+    with concurrent.futures.ThreadPoolExecutor(options.parallel) as pool:
+        waiting = [pool.submit(run_once, case, attempt + 1) for case in cases for attempt in range(options.repeat)]
+        for finished in concurrent.futures.as_completed(waiting):
+            result = finished.result()
+            score(result)
             if options.send:
                 save()
-                time.sleep(max(0.0, 60 / options.per_minute - (time.monotonic() - started)))
-    if options.show:
-        return
+            if result.get("stop"):
+                print("Stopped: quota or key error")
+                pool.shutdown(wait=False, cancel_futures=True)
+                break
     print("\nRuns:", len(pairs), dict(tally), f"macro-F1 of support: {macro_f1(pairs):.2f}")
     if options.send:
         print("Saved", report)

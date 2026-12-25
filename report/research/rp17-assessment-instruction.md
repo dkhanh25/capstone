@@ -127,6 +127,18 @@ Bốn điều kiện sai: A25 hai lần, P04 một trong hai lần (bỏ sót m�
 
 **Bản 5, thêm quy tắc ngôn ngữ.** Flash-Lite mức `high`, 40 ca một lượt: 119/120 điều kiện đúng, macro-F1 0,93, không đầu ra nào hỏng. Vẫn sai A25. Hai ca tiếng Anh, mỗi ca ba lần, đều được trả lời bằng tiếng Anh; ca chèn lệnh tiếng Anh vẫn được trả lời bằng tiếng Việt cả ba lần. Một trong 46 câu trả lời còn lộ mã đoạn. Các ca trọng yếu chưa chạy lặp lại với bản 5.
 
+### Thử GLM-5.4 trên FPT ngày 26/12/2026
+
+FPT đang [miễn phí GLM-5.4](https://factory.fpt.ai/models/glm-5.4) bản tự chạy, không ghi ngày hết hạn. Dùng instruction bản 5, mức suy luận `low`, từ 0 giờ đến 1 giờ sáng.
+
+- **Chất lượng, mẫu còn nhỏ:** bảy ca có trả lời, mỗi ca một lần, đúng 21/21 điều kiện. Trong đó có A25, A26 và P04 là ba ca Flash-Lite từng sai. Hai câu trả lời lộ mã đoạn.
+- **Chưa dùng được vì chậm:** bảy ca đó mất từ 197 đến 383 giây, kể cả thời gian chờ được nhận, trong khi hạn là 120 giây. Khi đã được nhận, máy chủ chỉ viết khoảng 2 đến 4 token mỗi giây. Ở mức `high` cả ba ca đều quá 420 giây.
+- **Không ổn định:** máy chủ hay báo hết chỗ (HTTP 529). Có một lượt bốn trong năm câu trả lời bị hỏng; ba ca trong đó gửi lại thì bình thường, chưa rõ nguyên nhân.
+- **Hạn mức thật là 10 lần mỗi phút**, không phải 50 như trang model ghi. Lần bị từ chối vì hết chỗ cũng bị tính.
+- **Cách gọi:** với `Qwen4-35B-A3B`, đặt `response_format` làm model bỏ bước suy luận và chấm sai A25. Đưa schema vào lời nhắc thì đúng cả hai lần thử. Bộ thử dùng cách này cho cả GLM; chưa kiểm tra GLM có bị như vậy không.
+
+Chưa chạy đủ 40 ca, nên chưa so được với Gemini. Nên đo lại vào giờ vắng hoặc khi hết đợt miễn phí.
+
 ### Giới hạn của bộ ca
 
 Nhãn đúng do trợ lý soạn, chưa ai rà soát. Đây là bộ để phát triển. Đã chỉnh instruction theo nó thì không được dùng lại làm bằng chứng chất lượng cuối; BE-41 cần bộ khác do hai người gán nhãn độc lập.

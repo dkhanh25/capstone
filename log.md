@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Tried GLM-5.4 on FPT's free tier with the approved instruction. Seven cases were answered, all correctly, but each took over three minutes because the servers were overloaded. Findings are in [RP17](report/research/rp17-assessment-instruction.md); the 40-case comparison is still open.
 - Finished BE-09 and BE-10 on the shared M1 branch: an owner can read the gaps of an assessment, each with its kind, citations and currentness, and choose one as the current priority without changing the plan. Two tabs cannot overwrite each other's choice.
 - Finished BE-08 and BE-12 on the shared M1 branch: an owner can cancel a pending run, which competes with completion for the job row, and can record a dispute without changing the assessment. The worker now also sends the criterion's context to the model, as the trial cases do.
 
