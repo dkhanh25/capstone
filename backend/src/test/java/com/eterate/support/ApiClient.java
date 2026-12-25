@@ -35,7 +35,15 @@ public class ApiClient {
     }
 
     public MockHttpServletResponse send(UUID user, MockHttpServletRequestBuilder request) throws Exception {
-        MockHttpServletResponse response = mvc.perform(request.with(signedInAs(user))).andReturn().getResponse();
+        return send(request.with(signedInAs(user)));
+    }
+
+    public MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
+        return send(request.contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    public MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
+        MockHttpServletResponse response = mvc.perform(request).andReturn().getResponse();
         response.setCharacterEncoding("UTF-8");
         return response;
     }

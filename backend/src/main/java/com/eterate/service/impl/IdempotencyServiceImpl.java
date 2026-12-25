@@ -1,10 +1,6 @@
 package com.eterate.service.impl;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
-import java.util.HexFormat;
 import java.util.function.Supplier;
 
 import com.eterate.common.dto.IdempotentRequest;
@@ -14,6 +10,7 @@ import com.eterate.common.enums.ErrorCode;
 import com.eterate.exception.ConflictException;
 import com.eterate.repository.IdempotencyReceiptRepository;
 import com.eterate.service.IdempotencyService;
+import com.eterate.util.Sha256;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -31,7 +28,7 @@ public class IdempotencyServiceImpl implements IdempotencyService {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public <T> T execute(IdempotentRequest request, Class<T> responseType, Supplier<T> action) {
-        String requestHash = sha256(json.writeValueAsString(request.content()));
+        String requestHash = Sha256.hex(json.writeValueAsString(request.content()));
         boolean firstRequest = receipts.insertIfAbsent(request.actorId(), request.operation(),
                 request.idempotencyKey(), requestHash, clock.instant()) == 1;
         if (!firstRequest) {
@@ -52,15 +49,5 @@ public class IdempotencyServiceImpl implements IdempotencyService {
             throw new ConflictException(ErrorCode.IDEMPOTENCY_CONFLICT);
         }
         return json.readValue(receipt.getResponseBody(), responseType);
-    }
-
-    private static String sha256(String text) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        }
-        catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException(ex);
-        }
     }
 }

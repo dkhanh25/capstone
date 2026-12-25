@@ -45,6 +45,15 @@ management:
       enabled: false
 
 eterate:
+  account:
+    web-url: ${WEB_URL:http://127.0.0.1:5173}
+    link-lifetime: 15m
+    idle-timeout: 30m
+    absolute-timeout: 24h
+    limit-window: 15m
+    registrations-per-window: 3
+    resends-per-window: 3
+    logins-per-window: 10
   email:
     from: ${MAIL_FROM:no-reply@eterate.test}
   inference:

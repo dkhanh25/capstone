@@ -163,7 +163,17 @@ Five traps, each covered by a passing test (Boot 4.2.1, Java 21, PostgreSQL 17):
 
 [D36](../decisions/d36.md) replaces the earlier cookie proposal and is approved in [D39](../decisions/d39.md). Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
 
-The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The scaffold already returns the bearer challenge but has no login yet.
+The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. `BearerTokenFilter` checks the token through `SessionService` on every request, which is why the security package may call services.
+
+- Each valid request writes the new idle expiry once. Measure that load in BE-44 before trading accuracy for fewer writes.
+- Passwords use PBKDF2-SHA256 with 600,000 iterations and are normalized to NFC first, so Vietnamese typed on different keyboards matches. BCrypt was not chosen because it ignores or refuses input past 72 bytes. Hash outside a transaction: it takes about 0.2 seconds and would hold one of the few database connections. `AccountServiceImpl` and `SessionServiceImpl` therefore open short transactions with `TransactionTemplate`.
+- A registration waits in `account_registration` until its link and password are confirmed. Several may exist for one email, so a stranger cannot reserve someone else's address.
+- `RateLimitService` counts by hashed subject. nginx has no request limit yet, so a flood of different emails can still use CPU.
+- Authorities are the contract roles `learner` and `operator`.
+
+## Email
+
+Publish an `EmailMessage` inside the transaction. `EmailDispatcher` sends it after the commit on one background thread, so a slow server never delays a response or reveals whether an account exists. A failed email is logged by exception type only and is not retried; the user asks for another. In development open `http://localhost:8025` to read the mail.
 
 ## Configuration
 

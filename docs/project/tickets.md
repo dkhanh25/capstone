@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-07 → KH-01. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**Làm tiếp ngay:** BE-47 để đăng ký được trên web thật, rồi BE-07 → KH-01. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -105,8 +105,8 @@ Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `C
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-14 | Viết contract auth và security scheme chung | Có | BE-01 | S | Xong |
-| BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Chưa làm |
-| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Chưa làm |
+| BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Xong |
+| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Xong |
 | BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
 | BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chưa làm |
 
@@ -277,6 +277,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
 - Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
 - Mật khẩu ứng dụng không đưa vào repo.
+- Phần gửi đã có ở BE-46. Còn lại: bật STARTTLS và đăng nhập SMTP trong profile `prod`, thêm `MAIL_*` vào `/etc/eterate/backend.env`, gửi thử một thư. Trước đó web thật nhận đăng ký nhưng thư không tới.
 
 **BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 
@@ -285,7 +286,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Link xác minh sống 15 phút. Mỗi email gửi lại tối đa 3 lần trong 15 phút, tính cả email chưa đăng ký.
 - Đăng xuất thu hồi phiên ngay. Kiểm tra token, giới hạn 30 phút không hoạt động và 24 giờ tuyệt đối.
 - Mỗi request hợp lệ dời hạn 30 phút. Contract tính theo từng request, nên cân nhắc số lần ghi database.
-- Quyền operator tách khỏi quyền xem dữ liệu cá nhân.
+- Quyền operator tách khỏi quyền xem dữ liệu cá nhân. Chưa có API cấp quyền, đặt cột `account.operator` bằng tay.
+- Đăng nhập tối đa 10 lần trong 15 phút cho mỗi email và địa chỉ IP, đăng nhập đúng thì tính lại. Đăng ký tối đa 3 lần cho mỗi email. Hai số này là đề xuất, nằm trong `application.yaml`.
 - AC: FR01-AC01, FR01-AC02
 
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
@@ -414,6 +416,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-39. Dọn dữ liệu.**
 - API: `GET /deletion-requests/{id}`
 - Xóa thật trong 24 giờ, gồm cả nội dung suy ra từ minh chứng đã xóa. Chỉ giữ ID và phạm vi.
+- Dọn luôn `account_registration` không bao giờ được xác minh. BE-15 chỉ xóa bản cũ khi email đó đăng ký lại.
 - AC: FR01-AC05
 
 ### M10
@@ -437,7 +440,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Tên miền: `eterate.dpdns.org`, quản lý DNS ở Cloudflare, để DNS only. HTTPS đã bật trên VM ngày 25/12, chứng chỉ hạn tới 25/3/2027 và tự gia hạn.
 - Đã điền thông tin Neon trên VM và thêm secrets vào GitHub ngày 25/12.
 - Backend đã chạy tại `https://eterate.dpdns.org/api/v1` từ ngày 25/12. Mỗi lần push backend lên `main` sẽ tự test và deploy.
-- Khi có frontend thì thêm bước build và phục vụ SPA cùng origin.
+- Frontend đã deploy cùng origin từ ngày 25/12.
 - Health check của container dùng liveness để Neon ngủ được. Giới hạn compute Neon ở 0,25 CU. Migration dùng URL trực tiếp, không dùng URL pooler.
 - Đo RAM lại khi có tính năng thật. Container hiện dùng khoảng 330 MB trên mức tối đa 1 GB.
 
