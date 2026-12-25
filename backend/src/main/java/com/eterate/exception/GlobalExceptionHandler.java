@@ -58,6 +58,14 @@ public class GlobalExceptionHandler {
         return render(ex.getErrorCode(), ex.getProblems());
     }
 
+    @ExceptionHandler(AdmissionLimitedException.class)
+    public ResponseEntity<ProblemResponse> handleAdmissionLimited(AdmissionLimitedException ex) {
+        ResponseEntity<ProblemResponse> problem = render(ex.getErrorCode());
+        return ResponseEntity.status(problem.getStatusCode()).headers(problem.getHeaders())
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfter().plusMillis(999).toSeconds()))
+                .body(problem.getBody());
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ProblemResponse> handleInvalidBody(MethodArgumentNotValidException ex, HttpServletRequest request) {
         return renderInvalidBody(request, ex.getFieldErrors());

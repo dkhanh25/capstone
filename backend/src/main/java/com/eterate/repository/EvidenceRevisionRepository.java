@@ -1,5 +1,6 @@
 package com.eterate.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -9,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface EvidenceRevisionRepository extends JpaRepository<EvidenceRevision, UUID> {
+
+    int countByOwnerIdAndIdIn(UUID ownerId, Collection<UUID> ids);
 
     @Query("""
             select revision from EvidenceRevision revision

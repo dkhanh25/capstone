@@ -18,6 +18,7 @@ public enum ErrorCode {
     CRITERION_RETIRED(HttpStatus.CONFLICT, "Criterion version not selectable"),
     INVALID_TRANSITION(HttpStatus.CONFLICT, "Transition not allowed"),
     PLAN_CHANGED(HttpStatus.CONFLICT, "Plan changed"),
+    BUDGET_UNAVAILABLE(HttpStatus.CONFLICT, "Budget unavailable"),
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "Idempotency key reused"),
     STALE_REVISION(HttpStatus.PRECONDITION_FAILED, "Resource has changed"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
@@ -25,6 +26,8 @@ public enum ErrorCode {
     INVALID_PLAN_STEP(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid plan step"),
     INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),
     INVALID_PROVENANCE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid source details"),
+    INVALID_SCOPE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid scope"),
+    ADMISSION_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many pending runs"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable");
 

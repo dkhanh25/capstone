@@ -76,7 +76,7 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 
 **BE-06.** Bảng: `inference_run`, các bảng đầu vào đã ghim, `job`, `budget_period`, `budget_reservation`.
 - Chưa có bảng mapping, nên `mappingDecisionIds` khác rỗng trả `404`. Test thay `md1` trong fixture bằng `[]`.
-- Báo worker sau khi commit, không phải trong giao dịch.
+- Báo worker sau khi commit, không phải trong giao dịch. BE-06 phát `JobQueued`, KH-01 nghe bằng `@TransactionalEventListener`.
 
 **BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn, slot hiện hành theo `(goal_id, criterion_id)`.
 - `gapId` là ID của dòng điều kiện chưa đạt.

@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-06 → BE-07. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**Làm tiếp ngay:** BE-07 → KH-01. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -88,7 +88,7 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 | BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Xong |
 | BE-04 | Mục tiêu | Có | BE-03 | L | Xong |
 | BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Xong |
-| BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Chưa làm |
+| BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Xong |
 | BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
 | KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
@@ -220,7 +220,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-06. Tạo và xem lượt phân tích.** Contract [assessment](../../contracts/assessment/README.md), hướng dẫn [jobs](../backend/jobs.md).
 - API: `POST /goals/{id}/inference-runs`, `GET /inference-runs/{id}`
 - Bảng lượt chạy, đầu vào đã ghim, `job` và ngân sách. Tạo tất cả trong một giao dịch.
-- Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21.
+- Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21, tới lúc đó trả `422 invalid_input`.
+- Chưa có worker, nên tới KH-01 mọi lượt chạy đều hết hạn sau 120 giây.
 - Quá hạn 120 giây thì đọc ra `failed/timed_out`, kể cả khi worker chưa ghi.
 - Không quét bảng `job` liên tục: báo worker ngay sau commit, chỉ quét dự phòng tối đa 30 phút một lần để Neon ngủ được.
 - AC: FR04-AC04
@@ -419,6 +420,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
+- Cần chốt giới hạn tổng nội dung minh chứng và số tiêu chí cho mỗi lượt trước khi gọi AI thật ([NFR06-AC03](../requirements/quality/nfr06.md)). BE-06 chưa giới hạn.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
 - Hướng cho demo (Nam chọn 2026-12-24, cần thống nhất với Khánh): Gemini API gói free, model `gemini-helium`. Khi code và debug dùng `gemini-3.5-flash-lite`. Dự phòng là `gemini-4-hydrogen` hoặc `gemini-3.8-flash`. Đây chưa phải model chính, BE-41 mới chốt.
 - Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.

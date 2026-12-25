@@ -20,10 +20,13 @@ A **run** is the business object the client sees. A **job** is an execution reco
 
 ## Admission, one transaction
 
-1. Load the goal by owner. Verify every pinned revision belongs to the owner, fits the scope and is not deleted. Reject the request rather than trimming it.
-2. Claim the receipt; replay if it exists.
-3. Check quota, and reserve budget with a conditional update on the period row so two requests cannot both take the last amount. No configured bound means no paid run: `409 budget_unavailable`.
-4. Insert run, scope rows, reservation and job with `deadline_at = submitted_at + 120s` and the origin correlation ID. Return `202` and `Location`.
+1. Load the goal by owner and check that every reference is readable. Anything else is `404`.
+2. Claim the receipt; replay if it exists. A replay succeeds even when the scope has changed since.
+3. Check that the scope still fits: current goal and evidence revisions, evidence linked to this goal, `target` criteria. Reject with `422 invalid_scope` rather than trimming it.
+4. Lock the owner's account row, then count unexpired pending runs. At the limit answer `429 admission_limited` with `Retry-After` up to the earliest deadline.
+5. Insert run, scope rows and job with `deadline_at = created_at + 120s` and the origin correlation ID, and reserve budget with a conditional update on the period row so two requests cannot both take the last amount. No configured bound means no run: `409 budget_unavailable`. Return `202` and `Location`.
+
+`InferenceRunServiceImpl`, `BudgetServiceImpl` and `JobServiceImpl` hold these steps. Limits live under `eterate.inference` in `application.yaml`. A run reserves its full `budget.per-run`; the period is a UTC calendar month. Both bounds are 0 while only the fake adapter exists, because it costs nothing.
 
 ## Claim, short transaction
 
@@ -65,4 +68,4 @@ Zero rows means this attempt lost the right to write: discard the output. With o
 
 ## Waking the worker
 
-Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits, and use a slower poll as the recovery path for restarts, retries and expired leases. Under [D40](../decisions/d40.md) the host never sleeps and Neon Free allows 100 CU-hours a month, so run the recovery poll at most every 30 minutes and keep an in-memory timer for the next retry or due reminder. Measure the real usage.
+Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits. Admission publishes `JobQueued` inside the transaction, so listen with `@TransactionalEventListener`, whose default phase is after commit. Add a slower poll as the recovery path for restarts, retries and expired leases. Under [D40](../decisions/d40.md) the host never sleeps and Neon Free allows 100 CU-hours a month, so run the recovery poll at most every 30 minutes and keep an in-memory timer for the next retry or due reminder. Measure the real usage.

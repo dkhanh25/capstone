@@ -1,0 +1,150 @@
+package com.eterate.service.impl;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+import com.eterate.common.dto.IdempotentRequest;
+import com.eterate.common.dto.request.CreateRunRequest;
+import com.eterate.common.dto.response.FieldProblem;
+import com.eterate.common.dto.response.RunAcceptedResponse;
+import com.eterate.common.dto.response.RunStatusResponse;
+import com.eterate.common.entity.Goal;
+import com.eterate.common.entity.InferenceRun;
+import com.eterate.common.entity.RunCriterion;
+import com.eterate.common.entity.RunEvidence;
+import com.eterate.common.enums.CriterionRole;
+import com.eterate.common.enums.ErrorCode;
+import com.eterate.config.InferenceProperties;
+import com.eterate.exception.AdmissionLimitedException;
+import com.eterate.exception.InvalidInputException;
+import com.eterate.exception.NotFoundException;
+import com.eterate.mapper.InferenceRunMapper;
+import com.eterate.repository.CriterionVersionRepository;
+import com.eterate.repository.EvidenceRepository;
+import com.eterate.repository.EvidenceRevisionRepository;
+import com.eterate.repository.GoalRepository;
+import com.eterate.repository.GoalRevisionRepository;
+import com.eterate.repository.InferenceRunRepository;
+import com.eterate.service.BudgetService;
+import com.eterate.service.IdempotencyService;
+import com.eterate.service.InferenceRunService;
+import com.eterate.service.JobService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class InferenceRunServiceImpl implements InferenceRunService {
+
+    private final InferenceRunRepository runs;
+    private final GoalRepository goals;
+    private final GoalRevisionRepository goalRevisions;
+    private final EvidenceRepository evidenceItems;
+    private final EvidenceRevisionRepository evidenceRevisions;
+    private final CriterionVersionRepository criterionVersions;
+    private final IdempotencyService idempotency;
+    private final BudgetService budget;
+    private final JobService jobs;
+    private final InferenceRunMapper mapper;
+    private final InferenceProperties properties;
+    private final Clock clock;
+
+    @Override
+    @Transactional
+    public RunAcceptedResponse create(UUID ownerId, UUID goalId, String idempotencyKey, CreateRunRequest request) {
+        Goal goal = goals.findByIdAndOwnerId(goalId, ownerId).orElseThrow(NotFoundException::new);
+        requireReadable(ownerId, request);
+        CreateRunRequest scope = normalize(request);
+        IdempotentRequest submission = new IdempotentRequest(ownerId, "createAssessmentRun", idempotencyKey,
+                List.of(goalId, scope));
+        return idempotency.execute(submission, RunAcceptedResponse.class, () -> admit(goal, scope));
+    }
+
+    @Override
+    public RunStatusResponse get(UUID ownerId, UUID runId) {
+        InferenceRun run = runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
+        Instant now = clock.instant();
+        return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(), List.of());
+    }
+
+    private void requireReadable(UUID ownerId, CreateRunRequest request) {
+        List<UUID> evidenceIds = request.evidenceRevisionIds();
+        List<UUID> criterionIds = request.criterionVersionIds();
+        boolean readable = goalRevisions.existsByIdAndOwnerId(request.goalRevisionId(), ownerId)
+                && evidenceRevisions.countByOwnerIdAndIdIn(ownerId, evidenceIds) == evidenceIds.size()
+                && criterionVersions.findVisibleByIds(criterionIds).size() == criterionIds.size()
+                && request.mappingDecisionIds().isEmpty();
+        if (!readable) {
+            throw new NotFoundException();
+        }
+    }
+
+    private CreateRunRequest normalize(CreateRunRequest request) {
+        return new CreateRunRequest(request.taskKind(), request.goalRevisionId(), sorted(request.evidenceRevisionIds()),
+                sorted(request.criterionVersionIds()), sorted(request.mappingDecisionIds()));
+    }
+
+    private List<UUID> sorted(List<UUID> ids) {
+        return ids.stream().sorted().toList();
+    }
+
+    private RunAcceptedResponse admit(Goal goal, CreateRunRequest scope) {
+        requireCurrentGoal(goal, scope);
+        Set<RunEvidence> evidence = pinEvidence(goal, scope);
+        Set<RunCriterion> criteria = pinCriteria(goal, scope);
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        requireCapacity(goal.getOwnerId(), now);
+        InferenceRun run = runs.save(new InferenceRun(goal, scope.taskKind(), properties.methodVersion(),
+                now.plus(properties.deadline()), evidence, criteria));
+        budget.reserve(run);
+        jobs.enqueue(run);
+        return mapper.toAcceptedResponse(run, scope);
+    }
+
+    private void requireCurrentGoal(Goal goal, CreateRunRequest scope) {
+        if (!goal.getCurrentRevision().getId().equals(scope.goalRevisionId())) {
+            throw invalidScope("#/goalRevisionId", "must be the current revision of this goal");
+        }
+    }
+
+    private Set<RunEvidence> pinEvidence(Goal goal, CreateRunRequest scope) {
+        List<UUID> ids = scope.evidenceRevisionIds();
+        Set<RunEvidence> pins = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids).stream()
+                .map(RunEvidence::new).collect(Collectors.toSet());
+        if (pins.size() != ids.size()) {
+            throw invalidScope("#/evidenceRevisionIds", "must be current revisions of evidence in this goal");
+        }
+        return pins;
+    }
+
+    private Set<RunCriterion> pinCriteria(Goal goal, CreateRunRequest scope) {
+        List<UUID> ids = scope.criterionVersionIds();
+        Set<RunCriterion> pins = goal.getCurrentRevision().getCriteria().stream()
+                .filter(pin -> pin.getRole() == CriterionRole.TARGET && ids.contains(pin.getCriterionVersionId()))
+                .map(RunCriterion::new).collect(Collectors.toSet());
+        if (pins.size() != ids.size()) {
+            throw invalidScope("#/criterionVersionIds", "must be target criteria of this goal");
+        }
+        return pins;
+    }
+
+    private InvalidInputException invalidScope(String pointer, String detail) {
+        return new InvalidInputException(ErrorCode.INVALID_SCOPE, new FieldProblem(pointer, detail));
+    }
+
+    private void requireCapacity(UUID ownerId, Instant now) {
+        runs.lockOwner(ownerId);
+        List<Instant> pendingDeadlines = runs.findPendingDeadlines(ownerId, now);
+        if (pendingDeadlines.size() >= properties.maxPendingRuns()) {
+            throw new AdmissionLimitedException(Duration.between(now, pendingDeadlines.getFirst()));
+        }
+    }
+}

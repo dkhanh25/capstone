@@ -35,6 +35,12 @@ public interface EvidenceRepository extends JpaRepository<Evidence, UUID> {
             UUID id, Limit limit);
 
     @Query("""
+            select evidence from Evidence evidence join evidence.goalLinks link
+            where evidence.ownerId = :ownerId and link.goalId = :goalId
+              and evidence.currentRevision.id in :revisionIds""")
+    List<Evidence> findByCurrentRevisions(UUID ownerId, UUID goalId, Collection<UUID> revisionIds);
+
+    @Query("""
             select new com.eterate.common.dto.GoalEvidenceCount(link.goalId, count(evidence))
             from Evidence evidence join evidence.goalLinks link
             where evidence.ownerId = :ownerId and link.goalId in :goalIds

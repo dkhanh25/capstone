@@ -33,3 +33,12 @@ management:
       group:
         readiness:
           include: readinessState,db
+
+eterate:
+  inference:
+    method-version: assessment-v1
+    deadline: 120s
+    max-pending-runs: 2
+    budget:
+      per-run: 0
+      per-period: 0
