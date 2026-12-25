@@ -6,7 +6,9 @@ import {
   getListGoalAssessmentsQueryKey,
   listGoalAssessments,
 } from '@/api/generated/uc03-assessments'
+import { env } from '@/app/config'
 import { Button } from '@/components/ui'
+import { Planning } from '@/features/planning'
 import { formatDate } from '@/lib/date'
 import { Dispute } from './dispute'
 
@@ -58,7 +60,13 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
       </>
     )
   if (query.isPending) return <p role="status">Đang đọc lịch sử…</p>
-  if (!query.data.length && !target) return <p>Chưa có đánh giá nào cho mục tiêu này.</p>
+  if (!query.data.length && !target)
+    return (
+      <>
+        <p>Chưa có đánh giá nào cho mục tiêu này.</p>
+        {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} />}
+      </>
+    )
   const item = selected ? query.data.find((a) => a.assessmentId === selected) : query.data[0]
   return (
     <>
@@ -136,6 +144,7 @@ function Results({ item, goal }: { item: Assessment; goal: Goal }) {
         )
       })}
       <Dispute item={item} />
+      {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} item={item} />}
     </>
   )
 }

@@ -66,3 +66,9 @@ Mapping defaults to enabled in mock and test modes. Set `VITE_ENABLE_MAPPING=tru
 Use the same evidence workspace to select inputs and run an assessment directly or after reviewing a mapping. A successful result is matched by assessment ID across history pages. Mock UC02 supplies only the first segment of er8, so the mock omits the longer UC03 example's second citation. Other inputs without matching fixture evidence show insufficient evidence. Pending runs are tracked in the mounted workspace. Completed results can be reopened from history.
 
 Mock and test modes enable this flow. Set `VITE_ENABLE_ASSESSMENTS=true` only against a complete implementation of assessment admission, polling, cancellation, history and disputes. Enable mapping separately.
+
+### Gaps and plan handoff (UC04)
+
+In mock mode, request an assessment of g1 with er8 and cv1. Select an unresolved condition, edit its reason and save the priority. Discarding the next draft keeps this selection. Saving appends a step. You can also add a manual step without an assessment. The mock starts g1 with the UC05 plan fixture. Open drafts live only in the current view.
+
+Outside mock and test mode, enable `VITE_ENABLE_PLANNING=true` alongside `VITE_ENABLE_ASSESSMENTS=true` only when the API supports gap reads, priority selection, plan revision writes and action listing.

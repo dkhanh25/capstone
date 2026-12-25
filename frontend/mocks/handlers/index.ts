@@ -7,9 +7,14 @@ import { dispute } from './dispute'
 import { evidence } from './evidence'
 import { goalInput, goals } from './goals'
 import { admitMapping, mapping } from './mapping'
+import { planning } from './planning'
 import { json, problem } from './responses'
 
 const operations = [
+  ['GET', '/assessments/:id/gaps', 'listAssessmentGaps'],
+  ['GET', '/goals/:id/actions', 'listGoalActions'],
+  ['POST', '/goals/:id/priorities', 'selectAssessmentPriority'],
+  ['POST', '/goals/:id/plan-revisions', 'savePlanStepDraft'],
   ['POST', '/assessments/:id/disputes', 'recordAssessmentDispute'],
   ['GET', '/goals/:id/assessments', 'listGoalAssessments'],
   ['GET', '/inference-runs/:id/mapping-proposals', 'listMappingProposals'],
@@ -110,6 +115,16 @@ async function respond(db: DB, req: Request) {
     return json(runStatus(db, id))
   }
   if (id && operation === 'recordAssessmentDispute') return dispute(db, req, id)
+  if (
+    id &&
+    [
+      'listAssessmentGaps',
+      'listGoalActions',
+      'selectAssessmentPriority',
+      'savePlanStepDraft',
+    ].includes(operation)
+  )
+    return planning(db, req, id, operation)
   if (operation.includes('Evidence') && id) return evidence(db, req, id)
   if (
     id &&

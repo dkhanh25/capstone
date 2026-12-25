@@ -118,6 +118,7 @@ export function createDb(config: Partial<Config> = {}) {
     goals: seed(settings.dataset),
     evidence: seedEvidence(settings.dataset),
     previousRevisions: new Map<string, Goal>(),
+    plans: new Map<string, import('../handlers/planning').Plan>(),
     disputes: new Map<string, import('../../src/api/generated/uc03-dispute').DisputeRecorded>(),
     mappings: new Map<string, import('../handlers/mapping').MappingJob>(),
     runs: new Map<
