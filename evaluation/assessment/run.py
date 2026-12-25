@@ -3,6 +3,7 @@ import collections
 import concurrent.futures
 import datetime
 import http.client
+import io
 import json
 import os
 import pathlib
@@ -19,9 +20,10 @@ MIN_CITATIONS = {"supported": 1, "missing": 0, "unmet": 1, "conflicting": 2}
 MAX_CITATIONS = 4
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 FPT_ENDPOINT = "https://token-api.fpt.ai/v1/chat/completions"
-FPT_FORMAT = ("\n\n# Output format\n\nReturn one JSON object and nothing else. It must match this JSON Schema, with the "
+OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+PROMPT_FORMAT = ("\n\n# Output format\n\nReturn one JSON object and nothing else. It must match this JSON Schema, with the "
               "fields in this order:\n")
-BUSY = (503, 529)
+BUSY = (502, 503, 529)
 TASK = (
     "Based on the parts above, judge every condition of the criterion. For each one return its ref, the cited "
     "segment refs, the check, the finding and the reason. Then write explanation, limitation and unresolvedQuestion in "
@@ -147,7 +149,8 @@ def ask(model, body, key, limit, wait_for_turn):
     if model.startswith("gemini"):
         return ask_patiently(lambda timeout: ask_gemini(model, body, key, timeout), (20, 40), limit,
                              wait_for_turn)
-    return ask_patiently(lambda timeout: ask_fpt(model, body, key, timeout), (10,) * 60, limit, wait_for_turn)
+    pauses = (10,) * 60
+    return ask_patiently(lambda timeout: ask_chat(model, body, key, timeout), pauses, limit, wait_for_turn)
 
 
 def ask_patiently(call, pauses, limit, wait_for_turn):
@@ -172,21 +175,41 @@ def ask_gemini(model, body, key, timeout):
     return json.loads(text), reply.get("usageMetadata", {})
 
 
-def ask_fpt(model, body, key, timeout):
-    """Put the schema in the prompt: FPT skips the model's thinking when response_format is set."""
+def key_name_of(model):
+    if model.startswith("gemini"):
+        return "GEMINI_API_KEY"
+    return "OPENROUTER_API_KEY" if "/" in model else "FPT_API_KEY"
+
+
+def open_chat(request, timeout):
+    try:
+        return urllib.request.urlopen(request, timeout=timeout)
+    except urllib.error.HTTPError as failure:
+        text = failure.read()
+        shared_limit = failure.code == 429 and b"rate-limited upstream" in text
+        raise urllib.error.HTTPError(failure.url, 503 if shared_limit else failure.code, failure.reason,
+                                     failure.headers, io.BytesIO(text)) from None
+
+
+def ask_chat(model, body, key, timeout):
+    """Put the schema in the prompt: Qwen on FPT skipped its thinking when response_format was set."""
     settings = body["generationConfig"]
-    system = body["systemInstruction"]["parts"][0]["text"] + FPT_FORMAT + json.dumps(settings["responseJsonSchema"],
+    system = body["systemInstruction"]["parts"][0]["text"] + PROMPT_FORMAT + json.dumps(settings["responseJsonSchema"],
                                                                                       ensure_ascii=False)
     payload = {"model": model, "temperature": 1, "top_p": 0.95, "max_tokens": 32000, "stream": True,
                "stream_options": {"include_usage": True},
-               "reasoning_effort": settings["thinkingConfig"]["thinkingLevel"],
                "messages": [{"role": "system", "content": system},
                             {"role": "user", "content": body["contents"][0]["parts"][0]["text"]}]}
-    request = urllib.request.Request(FPT_ENDPOINT, data=json.dumps(payload).encode(), method="POST",
+    level = settings["thinkingConfig"]["thinkingLevel"]
+    if "/" in model:
+        endpoint, payload["reasoning"] = OPENROUTER_ENDPOINT, {"effort": level}
+    else:
+        endpoint, payload["reasoning_effort"] = FPT_ENDPOINT, level
+    request = urllib.request.Request(endpoint, data=json.dumps(payload).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                                               "User-Agent": "assessment-trial"})
     started, text, usage, thinking, finish = time.monotonic(), "", {}, 0, None
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with open_chat(request, timeout) as response:
         for line in response:
             if time.monotonic() - started > timeout:
                 raise TimeoutError
@@ -194,7 +217,7 @@ def ask_fpt(model, body, key, timeout):
             if not line.startswith("data:") or line.endswith("[DONE]"):
                 continue
             chunk = json.loads(line[5:])
-            if "choices" not in chunk:
+            if "choices" not in chunk or "error" in chunk:
                 raise BrokenAnswer(f"error in stream after {len(text)} characters: {line[:300]}")
             usage = chunk.get("usage") or usage
             for choice in chunk.get("choices", []):
@@ -240,19 +263,20 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="validate cases and scoring without calling a model")
     mode.add_argument("--show", action="store_true", help="print the user message of the selected cases")
-    mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, or FPT_API_KEY for other models")
+    mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, OPENROUTER_API_KEY or FPT_API_KEY")
     options = parser.parse_args()
 
     book = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
     cases = [case for case in book["cases"] if (not options.case or case["id"] in options.case)
              and case["id"] not in options.skip]
-    key_name = "GEMINI_API_KEY" if options.model.startswith("gemini") else "FPT_API_KEY"
+    key_name = key_name_of(options.model)
     key = os.environ.get(key_name, "")
     if options.send and not key:
         sys.exit(f"Set {key_name} in this terminal first.")
 
     rows, pairs, tally = [], [], collections.Counter()
-    report = HERE / "results" / f"{datetime.datetime.now():%Y%m%d-%H%M%S}-{options.model}-{options.level}.json"
+    report = HERE / "results" / (f"{datetime.datetime.now():%Y%m%d-%H%M%S}-"
+                                  f"{re.sub(r'[^A-Za-z0-9.-]+', '_', options.model)}-{options.level}.json")
 
     def save():
         report.parent.mkdir(exist_ok=True)

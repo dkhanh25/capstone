@@ -9,7 +9,7 @@ python run.py --send                       # 40 requests to gemini-3.5-flash-lit
 python run.py --send --model gemini-helium --level high --case A01
 ```
 
-Any model name that does not start with `gemini` goes to [FPT Token Factory](https://factory.fpt.ai/models) with `FPT_API_KEY`, for example `--model GLM-5.4 --level low --parallel 3 --limit 420`. The schema is sent in the prompt there, because `response_format` made Qwen skip its reasoning. FPT allowed 10 requests a minute on 26 December 2026, retries included.
+A model name with a slash, such as `z-ai/glm-5.3:free`, goes to OpenRouter with `OPENROUTER_API_KEY`. Any other name that does not start with `gemini` goes to [FPT Token Factory](https://factory.fpt.ai/models) with `FPT_API_KEY`, for example `--model GLM-5.4 --level low --parallel 3 --limit 420`. The schema is sent in the prompt there, because `response_format` made Qwen skip its reasoning. FPT allowed 10 requests a minute on 26 December 2026, retries included.
 
 `--send` uses `GEMINI_API_KEY` from the environment and your own quota. It sends only the synthetic text in `cases.json`. Never add real evidence: Google may use free-tier content to improve its products. Requests go one at a time and the run stops at the first quota or key error, because exceeding a free quota can block the key. A 503 is retried after 20 and 40 seconds, so a busy model makes the run much longer. Lower `--per-minute` for models with a smaller quota: Helium allows 5 a minute and 20 a day. Answers are saved in `results/`, which Git ignores.
 

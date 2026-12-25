@@ -139,6 +139,23 @@ FPT đang [miễn phí GLM-5.4](https://factory.fpt.ai/models/glm-5.4) bản t�
 
 Chưa chạy đủ 40 ca, nên chưa so được với Gemini. Nên đo lại vào giờ vắng hoặc khi hết đợt miễn phí.
 
+### Chọn model cho demo ngày 26/12/2026
+
+Năm ca khó A25, P04, A26, I02, P02, mỗi ca một lần, instruction bản 5. Thời gian tính cả lúc chờ gọi lại.
+
+| Model | Mức | Có trả lời | Đúng | Thời gian mỗi ca |
+| --- | --- | --- | --- | --- |
+| `gemini-4-hydrogen`, miễn phí | `medium` | 5/5 | 5/5 | 14 đến 86 giây |
+| `gemini-helium`, miễn phí | `medium` | 4/5 | 4/4 | 36 đến 91 giây, một ca quá 150 giây |
+| `gemini-3.8-flash`, miễn phí | `medium` | 0/5 | — | Quá giờ hoặc HTTP 503 |
+| `prime-intellect/intellect-4:free`, OpenRouter | `high` | 3/5 | 3/3 | 30 đến 83 giây, hay bị nhà cung cấp từ chối |
+| `z-ai/glm-5.3:free`, OpenRouter | `high` | 0/5 | — | Luôn bị nhà cung cấp từ chối |
+| Claude Sonnet 5.5 và Opus 5.5, qua Kiro CLI | mặc định | 5/5 mỗi model | 5/5 mỗi model | 22 đến 30 giây |
+
+**Nam tạm chốt Hydrogen làm model chính và Helium dự phòng cho demo.** Phải chạy đủ 40 ca trên Hydrogen trước khi nối ở BE-40, vì mới có năm ca và mỗi ca một lần.
+
+Claude chỉ để tham khảo chất lượng: [gói Kiro](https://kiro.dev/faq/) dành cho công cụ lập trình, không được dùng phục vụ web, và Kiro CLI có thể thêm chỉ dẫn riêng.
+
 ### Giới hạn của bộ ca
 
 Nhãn đúng do trợ lý soạn, chưa ai rà soát. Đây là bộ để phát triển. Đã chỉnh instruction theo nó thì không được dùng lại làm bằng chứng chất lượng cuối; BE-41 cần bộ khác do hai người gán nhãn độc lập.

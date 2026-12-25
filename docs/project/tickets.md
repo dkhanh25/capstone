@@ -432,7 +432,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Khi lượt bị hủy, dừng luôn lần gọi AI đang chờ. Hiện câu trả lời về muộn bị bỏ đúng, nhưng worker vẫn chờ nó xong nên một trong hai chỗ chạy bị chiếm.
 - Ghi chi phí từng lần gọi, kể cả lần thử lại. KH-01 chỉ ghi log vì AI giả lập không tốn tiền.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
-- Hướng cho demo (Nam chọn 2026-12-24, cần thống nhất với Khánh): Gemini API gói free, model `gemini-helium`. Khi code và debug dùng `gemini-3.5-flash-lite`. Dự phòng là `gemini-4-hydrogen` hoặc `gemini-3.8-flash`. Đây chưa phải model chính, BE-41 mới chốt.
+- Model cho demo (Nam tạm chốt 2026-12-26, thay lựa chọn ngày 24/12, chờ Khánh xác nhận): `gemini-4-hydrogen` làm chính, `gemini-helium` dự phòng khi model chính quá tải. Căn cứ ở [RP17](../../report/research/rp17-assessment-instruction.md). Chạy đủ 40 ca trên Hydrogen trước khi nối. BE-41 mới chốt model chính thức.
 - Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.
 - Gói free chỉ gửi dữ liệu tổng hợp: [Google dùng nội dung để cải thiện sản phẩm và có thể có người đọc](https://ai.google.dev/gemini-api/terms).
 - Ngày demo: giữ quota, để sẵn AI giả lập phòng khi hết lượt hoặc mất mạng.
