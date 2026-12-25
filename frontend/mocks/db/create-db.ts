@@ -1,9 +1,14 @@
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/assessment/fixture.json'
 import { scenarios as goals, setup } from '../../../contracts/uc01-goals/fixture.json'
+import {
+  scenarios as evidenceCases,
+  setup as evidenceSeed,
+} from '../../../contracts/uc02-evidence/fixture.json'
 import { scenarios as catalog } from '../../../contracts/uc07-catalog/fixture.json'
 import { scenarios as privateCriteria } from '../../../contracts/uc11-personal-criteria/fixture.json'
 import type { Goal } from '../../src/api/generated/uc01-goals'
+import type { EvidenceRevision, SourceKind } from '../../src/api/generated/uc02-evidence'
 import type { PublishedCriterion } from '../../src/api/generated/uc07-catalog'
 import type { PersonalCriterionVersion } from '../../src/api/generated/uc11-personal-criteria'
 export const configSchema = z.object({
@@ -74,6 +79,28 @@ export function seed(dataset: Config['dataset']) {
     return { goal, version: goal.revisionNo, evidenceCount: i ? 0 : setup.evidenceIds.length }
   })
 }
+export type EvidenceRow = {
+  goalId: string
+  id: string
+  sourceKind: SourceKind
+  etag: string
+  items: EvidenceRevision[]
+  inUse: boolean
+}
+function seedEvidence(dataset: Config['dataset']): EvidenceRow[] {
+  if (dataset === 'empty') return []
+  const { id, sourceKind, etag, items } = evidenceCases.revisions.response.body
+  return [
+    {
+      goalId: evidenceSeed.goalId,
+      id,
+      sourceKind: sourceKind as SourceKind,
+      etag,
+      items: structuredClone(items),
+      inUse: true,
+    },
+  ]
+}
 export function createDb(config: Partial<Config> = {}) {
   const settings = { ...defaults, ...config }
   const { criterionId, criterionVersionId, code, versionLabel, content, publishedAt } =
@@ -89,10 +116,17 @@ export function createDb(config: Partial<Config> = {}) {
     retired: new Set([setup.retiredCriterionVersionId]),
     personal,
     goals: seed(settings.dataset),
+    evidence: seedEvidence(settings.dataset),
     previousRevisions: new Map<string, Goal>(),
     runs: new Map<
       string,
-      { created: number; deadlineAt: string; outcome: Config['outcome']; goalId: string }
+      {
+        created: number
+        deadlineAt: string
+        outcome: Config['outcome']
+        goalId: string
+        evidenceRevisionIds?: string[]
+      }
     >(),
     receipts: new Map<string, { hash: string; response: Response }>(),
     next: 100,

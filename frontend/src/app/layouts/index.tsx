@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useRouterState } from '@tanstack/react-router'
 import {
   BookOpen,
   FolderOpen,
@@ -33,6 +34,8 @@ function Brand() {
   )
 }
 export function Workspace({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
+  const goalId = useWorkspace((s) => s.goalId)
   const client = useQueryClient()
   const [collapsed, toggle] = useState(false)
   const session = useGetCurrentSession({ query: { refetchOnWindowFocus: false } })
@@ -69,8 +72,13 @@ export function Workspace({ children }: { children: ReactNode }) {
             {navigation.map(([name, Icon], i) => (
               <div key={name}>
                 {(i === 0 || i === 5) && <small>{i === 0 ? 'Không gian' : 'Quản lý'}</small>}
-                {i === 5 ? (
-                  <a href="/goals" aria-current="page">
+                {i === 5 || i === 2 ? (
+                  <a
+                    href={i === 5 ? '/goals' : goalId ? `/evidence?goalId=${goalId}` : '/evidence'}
+                    aria-current={
+                      pathname.startsWith(i === 5 ? '/goals' : '/evidence') ? 'page' : undefined
+                    }
+                  >
                     <Icon />
                     {name}
                   </a>
