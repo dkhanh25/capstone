@@ -3,8 +3,9 @@ import { type CreateMappingRun, useCreateAssessmentRun } from '@/api/generated/a
 import type { Goal } from '@/api/generated/uc01-goals'
 import type { EvidenceRevision } from '@/api/generated/uc02-evidence'
 import { useCancelInferenceRun } from '@/api/generated/uc03-cancel'
+import { env } from '@/app/config'
 import { Button } from '@/components/ui'
-import { useAssessmentRun } from '@/features/assessments'
+import { AssessmentPanel, useAssessmentRun } from '@/features/assessments'
 import { Review } from './review'
 import { conditionsFor, type Scope, useIntent } from './scope'
 
@@ -106,14 +107,24 @@ export function MappingPanel({
             ))}
           </fieldset>
           {error && <p role="alert">{error}</p>}
-          <Button
-            className="justify-self-start"
-            disabled={busy || !sources.length || !pins.length}
-            onClick={start}
-          >
-            {busy ? 'Đang gửi…' : 'Bắt đầu đối chiếu'}
-          </Button>
+          {env.VITE_ENABLE_MAPPING === 'true' && (
+            <Button
+              className="justify-self-start"
+              disabled={busy || !sources.length || !pins.length}
+              onClick={start}
+            >
+              {busy ? 'Đang gửi…' : 'Bắt đầu đối chiếu'}
+            </Button>
+          )}
         </>
+      )}
+      {env.VITE_ENABLE_ASSESSMENTS === 'true' && (
+        <AssessmentPanel
+          goal={goal}
+          sources={scope?.sources ?? sources}
+          pins={pins}
+          mappingId={scope?.id}
+        />
       )}
     </section>
   )

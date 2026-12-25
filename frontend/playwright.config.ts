@@ -17,7 +17,7 @@ export default defineConfig({
     {
       command: 'vite --port 4180 --mode mapping-test',
       url: 'http://127.0.0.1:4180/',
-      env: { API_TARGET: target, VITE_ENABLE_MAPPING: 'true' },
+      env: { API_TARGET: target, VITE_ENABLE_MAPPING: 'true', VITE_ENABLE_ASSESSMENTS: 'true' },
     },
     { command: 'tsx mocks/server/index.ts', url: `${target}/__mock`, env: { MOCK_PORT: '4100' } },
     {

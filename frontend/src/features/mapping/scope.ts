@@ -1,23 +1,10 @@
-import { useRef } from 'react'
 import type { GoalCriterion } from '@/api/generated/uc01-goals'
 import type { EvidenceRevision } from '@/api/generated/uc02-evidence'
 import type { Association, Target } from '@/api/generated/uc03-mapping'
 import { listPublishedCriteria } from '@/api/generated/uc07-catalog'
 import { listPersonalCriterionVersions } from '@/api/generated/uc11-personal-criteria'
 
-export function useIntent() {
-  const ref = useRef<{ hash: string; key: string } | null>(null)
-  return {
-    key: (payload: unknown) => {
-      const hash = JSON.stringify(payload)
-      if (ref.current?.hash !== hash) ref.current = { hash, key: crypto.randomUUID() }
-      return ref.current.key
-    },
-    clear: () => {
-      ref.current = null
-    },
-  }
-}
+export { useIntent } from '@/lib/use-intent'
 
 export type Scope = {
   id: string

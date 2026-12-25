@@ -2,12 +2,16 @@ import { http } from 'msw'
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
 import { type DB, runStatus } from '../db/create-db'
+import { accessible, applicable, assessmentHistory, snapshot } from './assessments'
+import { dispute } from './dispute'
 import { evidence } from './evidence'
 import { goalInput, goals } from './goals'
 import { admitMapping, mapping } from './mapping'
 import { json, problem } from './responses'
 
 const operations = [
+  ['POST', '/assessments/:id/disputes', 'recordAssessmentDispute'],
+  ['GET', '/goals/:id/assessments', 'listGoalAssessments'],
   ['GET', '/inference-runs/:id/mapping-proposals', 'listMappingProposals'],
   ['POST', '/mapping-proposals/:id/decisions', 'recordMappingDecision'],
   ['POST', '/inference-runs/:id/cancel', 'cancelInferenceRun'],
@@ -36,7 +40,7 @@ export function identify(req: Request) {
   )
   return { operation: route?.[2], path: route?.[1] ?? 'unknown', id: path.split('/')[2] }
 }
-const scope = z.object({
+const scope = z.strictObject({
   taskKind: z.literal('assessment'),
   goalRevisionId: z.string(),
   evidenceRevisionIds: z.array(z.string()).min(1),
@@ -91,6 +95,21 @@ async function respond(db: DB, req: Request) {
   }
   if (session === 'other')
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
+  if (id && operation === 'listGoalAssessments') return assessmentHistory(db, id, req)
+  if (
+    id &&
+    db.runs.has(id) &&
+    (operation === 'cancelInferenceRun' || operation === 'getAssessmentRun')
+  ) {
+    const run = db.runs.get(id)
+    if (!run || !accessible(db, run.goalId, run.evidenceRevisionIds ?? [])) return problem(404)
+    if (operation === 'cancelInferenceRun' && runStatus(db, id)?.state === 'pending') {
+      run.cancelRequested = true
+      run.outcome = 'canceled'
+    }
+    return json(runStatus(db, id))
+  }
+  if (id && operation === 'recordAssessmentDispute') return dispute(db, req, id)
   if (operation.includes('Evidence') && id) return evidence(db, req, id)
   if (
     id &&
@@ -134,6 +153,8 @@ async function respond(db: DB, req: Request) {
       }
     : (goalInput.safeParse(body).data ?? body)
   const hash = JSON.stringify([id, normalized])
+  if (parsed?.success && id && !accessible(db, id, parsed.data.evidenceRevisionIds))
+    return problem(404)
   const receipt = db.receipts.get(receiptKey)
   if (receipt) return receipt.hash === hash ? receipt.response.clone() : problem(409)
   let response: Response
@@ -151,9 +172,11 @@ async function respond(db: DB, req: Request) {
       ].some((ids) => new Set(ids).size !== ids.length)
     )
       return problem(400)
+    if (!applicable(db, goal.goal, acceptedScope)) return problem(400)
     const runId = `r${++db.next}`
     const deadlineAt = new Date(Date.now() + 120000).toISOString()
     db.runs.set(runId, {
+      snapshot: snapshot(db, goal.goal, acceptedScope, runId),
       created: Date.now(),
       deadlineAt,
       outcome: db.settings.outcome,

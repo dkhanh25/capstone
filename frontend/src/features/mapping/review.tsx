@@ -63,7 +63,11 @@ export function Review({ scope }: { scope: Scope }) {
           <section className="grid min-w-0 gap-3" key={`${c.criterionVersionId}:${c.conditionRef}`}>
             <h3 className="font-semibold">{c.label}</h3>
             {group.map((p) => (
-              <article key={p.proposalId} className="grid min-w-0 gap-3 rounded-xl border p-4">
+              <article
+                id={`proposal-${p.proposalId}`}
+                key={p.proposalId}
+                className="grid min-w-0 gap-3 rounded-xl border p-4"
+              >
                 <strong>Đề xuất gốc</strong>
                 <Quote scope={scope} link={p.original} />
                 <p>{p.reason}</p>

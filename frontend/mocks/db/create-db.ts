@@ -118,6 +118,7 @@ export function createDb(config: Partial<Config> = {}) {
     goals: seed(settings.dataset),
     evidence: seedEvidence(settings.dataset),
     previousRevisions: new Map<string, Goal>(),
+    disputes: new Map<string, import('../../src/api/generated/uc03-dispute').DisputeRecorded>(),
     mappings: new Map<string, import('../handlers/mapping').MappingJob>(),
     runs: new Map<
       string,
@@ -127,6 +128,8 @@ export function createDb(config: Partial<Config> = {}) {
         outcome: Config['outcome']
         goalId: string
         evidenceRevisionIds?: string[]
+        cancelRequested?: boolean
+        snapshot?: import('../../src/api/generated/uc03-assessments').Assessment
       }
     >(),
     receipts: new Map<string, { hash: string; response: Response }>(),
@@ -138,11 +141,23 @@ export function runStatus(db: DB, id: string) {
   const run = db.runs.get(id)
   if (!run) return
   const { created, deadlineAt, outcome } = run
-  if (Date.now() - created < 1800 || (outcome === 'pending' && Date.now() < Date.parse(deadlineAt)))
+  if (
+    ((outcome !== 'canceled' || !run.cancelRequested) && Date.now() - created < 1800) ||
+    (outcome === 'pending' && Date.now() < Date.parse(deadlineAt))
+  )
     return { id, state: 'pending', reason: null, deadlineAt, resultRefs: [] }
-  return {
+  const final = {
     ...scenarios[outcome === 'pending' ? 'timeout' : outcome].http.final.body,
     id,
     deadlineAt,
   }
+  if (run.snapshot)
+    return {
+      ...final,
+      resultRefs: final.resultRefs.map((r) => ({
+        ...r,
+        assessmentId: run.snapshot?.assessmentId ?? r.assessmentId,
+      })),
+    }
+  return final
 }

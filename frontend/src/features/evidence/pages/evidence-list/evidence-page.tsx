@@ -39,7 +39,7 @@ export function EvidencePage({ search, change }: Props) {
 function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
   const goal = useGetGoal(goalId, { query: { structuralSharing: false } })
   const list = useListEvidence(goalId, params(search), { query: { enabled: goal.isSuccess } })
-  const enabled = env.VITE_ENABLE_MAPPING === 'true'
+  const enabled = env.VITE_ENABLE_MAPPING === 'true' || env.VITE_ENABLE_ASSESSMENTS === 'true'
   const [sources, setSources] = useState<EvidenceRevision[]>([])
   function remove(id: string) {
     setSources((prev) => prev.filter((s) => s.revisionId !== id))
@@ -61,6 +61,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
       <a href="/goals" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">
         ← Mục tiêu
       </a>
+      <span id="evidence-workspace" />
       <PageHeader title="Minh chứng">
         <Button onClick={() => edit('new')}>
           <Plus aria-hidden />
@@ -261,7 +262,7 @@ function Revisions({
             )}
           </div>
           <div>
-            <h2>{current.title}</h2>
+            <h2 id={`source-${current.revisionId}`}>{current.title}</h2>
             <p className="description">
               {kinds[item.sourceKind]} · {formatDate(current.createdAt)}
             </p>

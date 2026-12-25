@@ -3,12 +3,16 @@ import { z } from 'zod'
 export const env = createEnv({
   clientPrefix: 'VITE_',
   client: {
+    VITE_ENABLE_ASSESSMENTS: z
+      .enum(['true', 'false'])
+      .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
     VITE_ENABLE_MAPPING: z
       .enum(['true', 'false'])
       .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
     VITE_APP_NAME: z.string().min(1).default('Eterate'),
   },
   runtimeEnv: {
+    VITE_ENABLE_ASSESSMENTS: import.meta.env.VITE_ENABLE_ASSESSMENTS,
     VITE_ENABLE_MAPPING: import.meta.env.VITE_ENABLE_MAPPING,
     VITE_APP_NAME: import.meta.env.VITE_APP_NAME,
   },

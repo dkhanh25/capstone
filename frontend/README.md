@@ -60,3 +60,9 @@ Open /evidence?goalId=g1 in mock mode to inspect evidence revisions, filter sour
 Run `pnpm dev:mock` and open `/evidence?goalId=g1`. Select the latest seeded evidence revision and the shared criterion, then start mapping. The fixture proposes two independent links for er8 and cv1. Other inputs may yield an empty result. Use the mock dashboard before submission to exercise historical, pending, insufficient, canceled, timeout and invalidOutput outcomes. The run selection lives in the page and is cleared on reload.
 
 Mapping defaults to enabled in mock and test modes. Set `VITE_ENABLE_MAPPING=true` at build time only for an API that implements mapping admission, status, cancellation, proposals and decisions. Playwright exercises this opt-in on port 4180 against the isolated test API on 4100, alongside the normal production preview on 4173.
+
+### Assessment (UC03)
+
+Use the same evidence workspace to select inputs and run an assessment directly or after reviewing a mapping. A successful result is matched by assessment ID across history pages. Mock UC02 supplies only the first segment of er8, so the mock omits the longer UC03 example's second citation. Other inputs without matching fixture evidence show insufficient evidence. Pending runs are tracked in the mounted workspace. Completed results can be reopened from history.
+
+Mock and test modes enable this flow. Set `VITE_ENABLE_ASSESSMENTS=true` only against a complete implementation of assessment admission, polling, cancellation, history and disputes. Enable mapping separately.
