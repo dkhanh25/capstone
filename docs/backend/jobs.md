@@ -14,7 +14,7 @@ sources: [{"id": "D32", "resource": "/docs/decisions/d32.md", "title": "Approved
 
 # Durable jobs and inference admission
 
-Jobs live in PostgreSQL and run inside the API process. Admission, polling and cancellation belong to the API work; Khánh leads the first processing loop. The queue contract below is the seam between them.
+Jobs live in PostgreSQL and run inside the API process. Nam builds both the API side and the processing loop, a change from RP13 made on 2026-12-25.
 
 A **run** is the business object the client sees. A **job** is an execution record and is never exposed. Runs move `pending → succeeded | failed | canceled`. Job states (`ready`, `claimed`, `done`, `dead`) are a proposal.
 
@@ -59,7 +59,7 @@ Zero rows means this attempt lost the right to write: discard the output. With o
 - **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
 - **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.
 - **Validation happens outside the model**: allow-listed references, exact excerpts, backend aggregation. Order: unresolved applicable conflict → `conflicting`; all required conditions supported → `supported`; some → `partial`; none → `insufficient`. A condition finding of `unmet` needs a citation and counts as not supported ([D39](../decisions/d39.md)).
-- **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
+- **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Normalizing turns every line break into `\n` and applies Unicode NFC; each non-blank line is one segment. Settled by Nam on 2026-12-25. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
 - **Evidence is data.** Instructions inside it change nothing, and its links are never fetched.
 - **Email**: recheck consent, schedule version and target just before handoff. An unclear outcome is `unknown`, reconciled before any resend. After sleep, skip expired reminders instead of sending a backlog.
 

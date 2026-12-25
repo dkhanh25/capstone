@@ -1,6 +1,8 @@
 package com.eterate.exception;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import com.eterate.common.dto.response.FieldProblem;
@@ -35,12 +37,14 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import tools.jackson.core.exc.StreamReadException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final String AUTHENTICATE_CHALLENGE = "Bearer realm=\"eterate\"";
+    private static final Pattern WELL_FORMED_ID = Pattern.compile("[A-Za-z0-9_-]+");
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemResponse> handleApiException(ApiException ex) {
@@ -65,7 +69,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemResponse> handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
         boolean brokenJson = ex.getCause() == null || ex.getCause() instanceof StreamReadException;
-        return render(brokenJson ? ErrorCode.INVALID_REQUEST : invalidBodyCode(request));
+        if (brokenJson) {
+            return render(ErrorCode.INVALID_REQUEST);
+        }
+        return render(namesUnknownId(ex.getCause()) ? ErrorCode.RESOURCE_NOT_FOUND : invalidBodyCode(request));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
@@ -131,6 +138,15 @@ public class GlobalExceptionHandler {
             response.header(HttpHeaders.WWW_AUTHENTICATE, AUTHENTICATE_CHALLENGE);
         }
         return response.body(ProblemResponse.of(errorCode, MDC.get(CorrelationIdFilter.MDC_KEY), errors));
+    }
+
+    private boolean namesUnknownId(Throwable cause) {
+        if (!(cause instanceof InvalidFormatException)) {
+            return false;
+        }
+        InvalidFormatException mismatch = (InvalidFormatException) cause;
+        return mismatch.getTargetType() == UUID.class
+                && WELL_FORMED_ID.matcher(String.valueOf(mismatch.getValue())).matches();
     }
 
     private ErrorCode invalidBodyCode(HttpServletRequest request) {

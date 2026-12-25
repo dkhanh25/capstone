@@ -21,6 +21,7 @@ Schema meaning comes from [RP10 §1–2](../../report/research/rp10-data-api.md)
 - `V<n>__<verb>_<object>.sql`, one concern each. Never edit one that has left your machine; add another.
 - `timestamptz` for instants. Reminders also keep the IANA zone and local time.
 - Finite states are `text` with a `check` constraint using the contract's lowercase values. Native enums are harder to change.
+- Sample data goes into a repeatable script in `db/dev`, which only the `dev` profile loads. Anything in `db/migration` reaches production on the next merge.
 - Name constraints and indexes, and index only the query you are adding.
 - Rolling back the app does not roll back the schema. Add first, switch, remove in a later release.
 - Migrations and dumps use Neon's direct URL, not the `-pooler` one.

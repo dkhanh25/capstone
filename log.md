@@ -2,6 +2,9 @@
 
 ## 2026-12-25
 
+- Finished BE-03: `GET /catalog/criteria`, the criterion tables and a development-only SWE-TST-02 seed marked as unreviewed. Production starts with an empty catalog. Also added cursor paging and strict JSON reading for later tickets. All 64 tests pass. The implementation column in the traceability view still needs syncing.
+- Added the [M1 plan](docs/project/m1-plan.md). Nam took over the job worker (KH-01) from Khánh and settled how evidence text is normalized for citations; Khánh still has to be told.
+- The backend scaffold runs at `https://eterate.dpdns.org/api/v1` with PostgreSQL on Neon, deployed by GitHub Actions. BE-02 is done; BE-42 still needs the frontend.
 - The first deployment stopped before reaching the VM, because the image job downloaded Java from the Adoptium API, which is offline after a security incident. The image now uses the jar the tests produced and a Java base image pinned to a digest from October 2026.
 - Finished BE-45: the backend now returns `403 forbidden` and the bearer challenge from D36, and all 35 tests pass. Added the [backend workflow](.github/workflows/backend.yml) for BE-02; its first run on GitHub is pending. Started BE-42 with an image, Compose file, restricted deploy script, nginx configuration and workflow in [deploy](deploy/README.md), tested end to end in a local container and installed on the VM. No version is running there yet. The domain `eterate.dpdns.org` points to the VM and serves HTTPS.
 - Recorded [D40](docs/decisions/d40.md): the demo runs on an Oracle Cloud A1 VM instead of Render Free, with PostgreSQL on Neon Free and rules that let Neon sleep. The production profile now uses a pool of 5 that closes idle connections after 2 minutes. Updated BE-06, BE-42, BE-47, the job and configuration guides and the email direction in D39. The report still describes Render Free.

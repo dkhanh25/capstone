@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-03 → BE-04 → BE-05. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào.
+**Làm tiếp ngay:** BE-04 → BE-05 → BE-06. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -77,7 +77,7 @@ Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Th
 | --- | --- | --- | --- | --- | --- |
 | BE-01 | Scaffold Spring Boot | — | — | M | Xong |
 | BE-45 | Khớp scaffold với contract mới (sửa test đang hỏng) | Có | BE-01 | S | Xong |
-| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Đang làm |
+| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Xong |
 
 ### M1. Lát cắt đầu tiên với AI giả lập
 
@@ -85,12 +85,12 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Chưa làm |
+| BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Xong |
 | BE-04 | Mục tiêu | Có | BE-03 | L | Chưa làm |
 | BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Chưa làm |
 | BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Chưa làm |
 | BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
-| KH-01 | Worker xử lý lượt phân tích với AI giả lập (Khánh) | Có | BE-06, BE-07 | L | Chưa làm |
+| KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
 | BE-09 | Đọc khoảng trống | Có | BE-07 | M | Chưa làm |
 | BE-10 | Chọn ưu tiên | Có | BE-09 | M | Chưa làm |
@@ -191,7 +191,6 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-02. CI.** Việc đề xuất thêm, docs chưa yêu cầu.
 - [backend.yml](../../.github/workflows/backend.yml) chạy `sh mvnw verify` trên Linux cho mỗi PR vào `main`. Khi push lên `main`, [deploy.yml](../../.github/workflows/deploy.yml) gọi lại đúng phần test này trước khi build.
 - Chỉ chạy khi `backend/`, `contracts/` hoặc workflow thay đổi, vì test backend đối chiếu trực tiếp với contract. Chỉ sửa docs thì không chạy.
-- Chuyển sang `Xong` sau khi lần chạy đầu trên GitHub qua.
 
 **BE-45. Khớp scaffold với contract mới.** Contract ngày 24/12 đổi mã lỗi nên test `missingRoleIs403` bị hỏng.
 - Đổi mã `catalog_permission_required` thành `forbidden` trong `ErrorCode`, handler và test.
@@ -203,7 +202,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - API: `GET /catalog/criteria`
 - Bảng tiêu chí, phiên bản, điều kiện, nguồn. Chỉ trả bản đã công bố.
 - Nạp SWE-TST-02 (R1–R3) làm dữ liệu dev/test. Nội dung này chưa được rà soát thật, không ghi là đã duyệt.
-- AC: FR03-AC01, FR03-AC02, FR03-AC04
+- AC: FR03-AC01, FR03-AC02, FR03-AC04 (phần nguồn; vai trò `target` và `exploration` ở BE-04)
 
 **BE-04. Mục tiêu.** Contract [uc01-goals](../../contracts/uc01-goals/README.md).
 - API: `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions`
@@ -222,7 +221,6 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21.
 - Quá hạn 120 giây thì đọc ra `failed/timed_out`, kể cả khi worker chưa ghi.
 - Không quét bảng `job` liên tục: báo worker ngay sau commit, chỉ quét dự phòng tối đa 30 phút một lần để Neon ngủ được.
-- Chốt với Khánh cách nhận và hoàn tất job trước khi merge.
 - AC: FR04-AC04
 
 **BE-07. Lưu và đọc nhận định.** Contract [uc03-assessments](../../contracts/uc03-assessments/README.md).
@@ -233,7 +231,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Mỗi mục tiêu và tiêu chí chỉ có một nhận định hiện hành. Sửa mục tiêu hoặc minh chứng làm nhận định cũ hết hiệu lực trong cùng giao dịch.
 - AC: FR06-AC01, FR06-AC02, FR06-AC04, FR06-AC05, FR09-AC02
 
-**KH-01. Worker với AI giả lập.** Khánh làm, Nam review phần chạm bảng `job`.
+**KH-01. Worker với AI giả lập.** Nam làm, nhận từ Khánh ngày 25/12. Giữ mã cũ để không gãy liên kết.
 - Nhận job, giữ lượt, gọi AI giả lập, kiểm tra đầu ra, ghi kết quả tối đa một lần.
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
 - AC: FR05-AC02, FR05-AC05, FR06-AC03
@@ -315,7 +313,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-21. Lượt chạy mapping và đọc đề xuất.**
 - API: `GET /inference-runs/{id}/mapping-proposals`
-- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Cần Khánh thêm phần xử lý trong worker.
+- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Thêm phần xử lý trong worker.
 - Đoạn trích phải khớp đúng phiên bản minh chứng.
 - AC: FR05-AC01
 
@@ -328,7 +326,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 ### M5
 
 **BE-23. Gợi ý kế hoạch.**
-- Lượt chạy tạo gợi ý và API đọc gợi ý, cả hai chưa có contract. Cần Khánh thêm phần xử lý trong worker.
+- Lượt chạy tạo gợi ý và API đọc gợi ý, cả hai chưa có contract. Thêm phần xử lý trong worker.
 - Gợi ý không tự ghi đè kế hoạch. Không bịa link học tập.
 - AC: FR08-AC01, FR08-AC03, FR08-AC05
 
@@ -431,10 +429,10 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Quota free 20 request/ngày không đủ: cần ít nhất 96 ca nhận định và 20 ca kế hoạch, tức khoảng 6 ngày cho một model nếu mỗi ca một request. Dự kiến bật trả phí và đặt giới hạn chi phí trước khi chạy. BE-44 cũng vậy vì W2 cần ít nhất 30 lượt.
 
 **BE-42. Triển khai.** Theo [D40](../decisions/d40.md), cách làm ở [hướng dẫn deploy](../../deploy/README.md).
-- Đã có: image Docker, Compose, script deploy và quay lại bản cũ, cấu hình nginx, workflow [deploy.yml](../../.github/workflows/deploy.yml). Đã chạy thử trọn quy trình trên máy local và cài lên VM ngày 25/12. App chưa chạy vì chưa có thông tin database.
+- Đã có: image Docker, Compose, script deploy và quay lại bản cũ, cấu hình nginx, workflow [deploy.yml](../../.github/workflows/deploy.yml). Đã chạy thử trọn quy trình trên máy local và cài lên VM ngày 25/12.
 - Tên miền: `eterate.dpdns.org`, quản lý DNS ở Cloudflare, để DNS only. HTTPS đã bật trên VM ngày 25/12, chứng chỉ hạn tới 25/3/2027 và tự gia hạn.
 - Đã điền thông tin Neon trên VM và thêm secrets vào GitHub ngày 25/12.
-- Còn lại: đưa code lên `main`, rồi đặt biến `DEPLOY_ENABLED` thành `true`. Nếu VM không tải được image đầu tiên thì nhờ Khánh chuyển package sang public.
+- Backend đã chạy tại `https://eterate.dpdns.org/api/v1` từ ngày 25/12. Mỗi lần push backend lên `main` sẽ tự test và deploy.
 - Khi có frontend thì thêm bước build và phục vụ SPA cùng origin.
 - Health check của container dùng liveness để Neon ngủ được. Giới hạn compute Neon ở 0,25 CU. Migration dùng URL trực tiếp, không dùng URL pooler.
 - Đo RAM lại khi có tính năng thật. Container hiện dùng khoảng 330 MB trên mức tối đa 1 GB.
