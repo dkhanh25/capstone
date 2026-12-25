@@ -1,0 +1,3 @@
+if git diff --cached --name-only --diff-filter=ACMR -- frontend/ | grep -q '^frontend/'; then
+  cd frontend && pnpm exec lint-staged
+fi

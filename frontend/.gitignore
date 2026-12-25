@@ -1,0 +1,15 @@
+dist/
+.output/
+.tanstack/
+.vite/
+coverage/
+storybook-static/
+test-results/
+playwright-report/
+src/api/generated/
+src/routeTree.gen.ts
+public/mockServiceWorker.js
+.env*
+!.env.example
+*.tsbuildinfo
+.storybook/static/

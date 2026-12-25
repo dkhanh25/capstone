@@ -1,0 +1,41 @@
+{
+  "files": {
+    "includes": [
+      "**",
+      "!!src/api/generated",
+      "!!src/routeTree.gen.ts",
+      "!!public/mockServiceWorker.js",
+      "!!node_modules",
+      "!!.storybook/static",
+      "!!dist",
+      "!!.output",
+      "!!.tanstack",
+      "!!coverage",
+      "!!storybook-static",
+      "!!playwright-report",
+      "!!test-results"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  }
+}

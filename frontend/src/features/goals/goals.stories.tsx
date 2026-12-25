@@ -1,0 +1,21 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+import { GoalsPage } from './index'
+import type { Search } from './schemas'
+
+function Demo() {
+  const [search, change] = useState<Search>({})
+  return (
+    <main>
+      <GoalsPage search={search} change={change} />
+    </main>
+  )
+}
+const meta = { title: 'Features/Goals', component: Demo } satisfies Meta<typeof Demo>
+export default meta
+type Story = StoryObj<typeof meta>
+export const Normal: Story = {}
+export const Empty: Story = { parameters: { mock: { dataset: 'empty' } } }
+export const Loading: Story = { parameters: { mock: { delay: 8000 } } }
+export const Failure: Story = { parameters: { mock: { failure: '500' } } }
+export const PageTwo: Story = { parameters: { mock: { dataset: 'large' } } }

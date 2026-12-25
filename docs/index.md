@@ -12,5 +12,6 @@
 - [requirements/](requirements/index.md) — Directory index.
 - [research/](research/index.md) — Directory index.
 - [workflows/](workflows/index.md) — Directory index.
+- [frontend/](frontend/index.md) — React development and test playbooks.
 
 - [Legacy path map](governance/migration-map.json) — Destinations for the retired numbered paths.

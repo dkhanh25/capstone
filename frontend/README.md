@@ -1,0 +1,53 @@
+# Eterate frontend
+
+Run commands from this directory with Node 26.15.1 LTS and pnpm 12.30.1. The repository must include the adjacent [OpenAPI contracts](../contracts/README.md).
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:mock
+```
+
+Open [Goals](http://127.0.0.1:5173/goals) and [Mock controls](http://127.0.0.1:4000/__mock). Installation generates the client and route tree. Husky registers the frontend-only pre-commit hook unless another hook path is configured. The lockfile pins application packages. TanStack's optional package skill prompts can be skipped. See [project playbooks](../docs/frontend/index.md).
+
+## Development
+
+| Command                                                | Purpose                                                                                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                                             | Vite on port 5173. Proxy /api/v1 to API_TARGET, default http://127.0.0.1:8080                                                      |
+| `pnpm dev:mock`                                        | Start Vite with the local mock API on port 4000                                                                                    |
+| `pnpm mock`, `pnpm mock:reset`                         | Start the standalone server or reset its state                                                                                     |
+| `pnpm api:lint`, `pnpm api:generate`, `pnpm api:watch` | Validate specs, regenerate Orval code, or watch contracts                                                                          |
+| `pnpm generate`                                        | Refresh both generated clients and route tree                                                                                      |
+| `pnpm storybook`, `pnpm build-storybook`               | Open port 6006 or build static stories                                                                                             |
+| `pnpm lint`, `pnpm format`, `pnpm typecheck`           | Biome checks, safe fixes and strict TypeScript                                                                                     |
+| `pnpm test`, `pnpm test:run`, `pnpm test:coverage`     | Vitest watch, one pass or V8 coverage                                                                                              |
+| `pnpm check`                                           | Generation, lint, types and unit tests                                                                                             |
+| `pnpm build`, `pnpm preview`                           | Build the static SPA or serve it on port 4173                                                                                      |
+| `pnpm test:e2e`                                        | Test the existing production build in installed Chrome and Edge on 4173 with a dedicated mock on 4100. CI uses Playwright Chromium |
+
+### Mock scenarios
+
+The HTTP server, Storybook and tests reuse [MSW handlers](mocks/handlers/index.ts). The server uses MSW 3 getResponse and Node HTTP. No mock interception is installed in the product app. Use synthetic inputs only. The mock server deliberately allows a demo owner without credentials. It cannot establish authorization or backend correctness.
+
+- Pick normal, empty or large data. Changing datasets reseeds data. Refresh the app after changing session or dataset. Writes survive page reloads until reset or server restart.
+- Inject one HTTP failure, disconnect a request, or delay responses. Transient failures may be followed by a successful Query retry. To test UI retry select 500 after loading the page, then change a filter.
+- Run a sample assessment for g1 and watch the live, bounded request log. Select the outcome before admission. A historical result remains a successful run. The timeout fixture accelerates time. The dashboard polls the same run until terminal.
+- Goal list, detail, create, patch, transition, demo session restoration/logout, and assessment submission and polling are covered. Other API routes return 501. The simulated lifecycle is intentionally narrower than full backend validation. Unknown operations never go to Spring.
+- For scripts, POST JSON to /__mock/config with X-Mock-Control set to 1. Read /__mock/state, stream /__mock/events or POST /__mock/reset and /__mock/clear with the same control header. Controls bind to loopback only. See [settings](mocks/db/create-db.ts).
+
+Example from PowerShell:
+
+```powershell
+$api = 'http://127.0.0.1:4000/api/v1'
+$body = @{title='Review a pull request';skillContext='API';minutesPerSession=20;criteria=@()} | ConvertTo-Json
+Invoke-RestMethod "$api/goals" -Method Post -Headers @{'Idempotency-Key'='demo-create-01'} -ContentType application/json -Body $body
+Invoke-RestMethod "$api/goals"
+```
+
+### Implementation boundaries
+
+Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport. Session restoration is wired. Login, goal editing screens and other navigation destinations are separate tasks. Never put secrets in VITE_ variables, logs, URLs or Query keys. D36 accepts script exposure of the stored token. Use HTTPS and a restrictive deployment CSP. No secret is required in mock mode.
+
+The frontend generates Axios and React Query code independently of the contract-side Fetch verification client. Check spec maturity in each OpenAPI info.version and README. Run generation after branch switches. Never edit generated files. The existing goals route demonstrates typed search, query options and component imports. Each new feature should supply a shared mock scenario and regression test.
+
+Deploy only dist/client. Serve existing assets as files and route /api/v1 to Spring before rewriting HTML navigation requests to /_shell.html. Do not deploy Storybook, mocks or a Node SSR service. See [the preview server](scripts/preview.ts) for the fallback behavior.
