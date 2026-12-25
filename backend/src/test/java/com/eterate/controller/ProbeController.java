@@ -35,6 +35,14 @@ class ProbeController {
     record Reference(@NotNull UUID id) {
     }
 
+    record Amount(Integer amount) {
+    }
+
+    @PostMapping("/amount")
+    Amount amount(@RequestBody Amount amount) {
+        return amount;
+    }
+
     @PostMapping("/reference")
     Reference reference(@Valid @RequestBody Reference reference) {
         return reference;

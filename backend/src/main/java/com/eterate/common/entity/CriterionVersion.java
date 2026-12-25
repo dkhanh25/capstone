@@ -86,4 +86,8 @@ public class CriterionVersion extends BaseEntity {
     private String adaptationRationale;
 
     private Instant publishedAt;
+
+    public boolean isSelectable() {
+        return status == CriterionStatus.PUBLISHED;
+    }
 }

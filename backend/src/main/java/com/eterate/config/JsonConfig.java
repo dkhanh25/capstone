@@ -2,6 +2,7 @@ package com.eterate.config;
 
 import java.util.UUID;
 
+import com.eterate.common.dto.Change;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,7 +23,9 @@ public class JsonConfig {
     }
 
     @Bean
-    public JsonMapperBuilderCustomizer readIdsStrictly() {
-        return builder -> builder.addModule(new SimpleModule("ids").addDeserializer(UUID.class, new IdDeserializer()));
+    public JsonMapperBuilderCustomizer readContractTypes() {
+        return builder -> builder.addModule(new SimpleModule("contract-types")
+                .addDeserializer(UUID.class, new IdDeserializer())
+                .addDeserializer(Change.class, new ChangeDeserializer()));
     }
 }

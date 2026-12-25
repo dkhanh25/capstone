@@ -1,5 +1,6 @@
 package com.eterate.support;
 
+import java.util.Locale;
 import java.util.UUID;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -24,6 +25,15 @@ public class TestCriteria {
         jdbc.sql("insert into criterion (id, code, created_at) values (:id, :code, now())")
                 .param("id", id).param("code", code).update();
         return id;
+    }
+
+    public UUID createPublishedVersion() {
+        return createVersion(createCriterion("T-" + UUID.randomUUID().toString().toUpperCase(Locale.ROOT)), 1,
+                "published");
+    }
+
+    public void retire(UUID versionId) {
+        jdbc.sql("update criterion_version set status = 'retired' where id = :id").param("id", versionId).update();
     }
 
     @Transactional

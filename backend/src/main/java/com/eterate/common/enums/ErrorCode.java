@@ -15,9 +15,12 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "Forbidden"),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
+    CRITERION_RETIRED(HttpStatus.CONFLICT, "Criterion version not selectable"),
+    INVALID_TRANSITION(HttpStatus.CONFLICT, "Transition not allowed"),
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "Idempotency key reused"),
     STALE_REVISION(HttpStatus.PRECONDITION_FAILED, "Resource has changed"),
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
+    INVALID_GOAL(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid goal"),
     INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable");

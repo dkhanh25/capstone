@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Finished BE-04: the five goal operations, the goal tables and a minimal `account` table. It sets the pattern for revisions, `If-Match`, `PATCH` fields and owner-scoped lists. All 125 tests pass. The [persistence](docs/backend/persistence.md) and [API slice](docs/backend/api-slice.md) guides now describe locking the head row, which replaces the deferred pointer key. The implementation column in the traceability view still needs syncing.
 - Finished BE-03: `GET /catalog/criteria`, the criterion tables and a development-only SWE-TST-02 seed marked as unreviewed. Production starts with an empty catalog. Also added cursor paging and strict JSON reading for later tickets. All 64 tests pass. The implementation column in the traceability view still needs syncing.
 - Added the [M1 plan](docs/project/m1-plan.md). Nam took over the job worker (KH-01) from Khánh and settled how evidence text is normalized for citations; Khánh still has to be told.
 - The backend scaffold runs at `https://eterate.dpdns.org/api/v1` with PostgreSQL on Neon, deployed by GitHub Actions. BE-02 is done; BE-42 still needs the frontend.

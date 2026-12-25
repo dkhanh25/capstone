@@ -64,8 +64,7 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 **BE-03**
 - Dữ liệu SWE-TST-02 chưa được rà soát, nên chỉ nạp ở profile `dev`, không đặt trong `db/migration`.
 
-**BE-04.** Bảng: `account`, `goal`, `goal_revision`, `goal_criterion`, `goal_workspace`.
-- `goal_workspace` giữ con trỏ ưu tiên và kế hoạch. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.
+**BE-04.** Bảng: `account`, `goal`, `goal_revision`, `goal_criterion`.
 - `PATCH` phải phân biệt trường bị bỏ trống với `null`. `Optional` không phân biệt được. Dùng kiểu `Change<T>` có deserializer riêng, trả giá trị khác nhau cho `getAbsentValue` và `getNullValue`.
 - Gửi lại phải trả `ETag` ban đầu, nên lưu `ETag` cùng biên nhận.
 
@@ -81,7 +80,7 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 
 **BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn, slot hiện hành theo `(goal_id, criterion_id)`.
 - `gapId` là ID của dòng điều kiện chưa đạt.
-- Ghi kết quả: khóa `for share` mục tiêu rồi minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: flush bản ghi gốc trước, rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
+- Ghi kết quả: khóa `for share` mục tiêu rồi minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: khóa dòng gốc trước (`findForUpdate`), rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
 - Sửa minh chứng làm cũ mọi kết quả của lượt đã dùng nó. Đổi `skillContext` làm cũ tất cả. Đổi một tiêu chí `target` chỉ làm cũ kết quả của tiêu chí đó.
 
 **KH-01**
@@ -92,7 +91,8 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 - Hủy là cập nhật có điều kiện `state = 'pending'` và chưa quá hạn. Không trúng dòng nào thì đọc lại trạng thái thật.
 - Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`.
 
-**BE-10, BE-11.** Bảng: `priority_selection`, `plan_revision`, `plan_action`, `action`, `action_revision`.
+**BE-10, BE-11.** Bảng: `goal_workspace`, `priority_selection`, `plan_revision`, `plan_action`, `action`, `action_revision`.
+- `goal_workspace` giữ con trỏ ưu tiên và kế hoạch, tạo ở BE-11a. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.
 - Khóa dòng `goal_workspace` rồi mới so con trỏ dự kiến.
 - Hai API lưu bước dùng chung service, khóa gửi lại tách riêng.
 - `estimatedMinutes` trống thì bỏ khỏi response, contract không cho `null`. `latestResult` là `null` tới BE-18.

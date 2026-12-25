@@ -36,6 +36,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.core.exc.InputCoercionException;
 import tools.jackson.core.exc.StreamReadException;
 import tools.jackson.databind.exc.InvalidFormatException;
 
@@ -49,6 +50,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemResponse> handleApiException(ApiException ex) {
         return render(ex.getErrorCode());
+    }
+
+    @ExceptionHandler(InvalidInputException.class)
+    public ResponseEntity<ProblemResponse> handleInvalidInput(InvalidInputException ex) {
+        return render(ex.getErrorCode(), ex.getProblems());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -68,8 +74,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemResponse> handleUnreadableBody(HttpMessageNotReadableException ex, HttpServletRequest request) {
-        boolean brokenJson = ex.getCause() == null || ex.getCause() instanceof StreamReadException;
-        if (brokenJson) {
+        if (isBrokenJson(ex.getCause())) {
             return render(ErrorCode.INVALID_REQUEST);
         }
         return render(namesUnknownId(ex.getCause()) ? ErrorCode.RESOURCE_NOT_FOUND : invalidBodyCode(request));
@@ -138,6 +143,11 @@ public class GlobalExceptionHandler {
             response.header(HttpHeaders.WWW_AUTHENTICATE, AUTHENTICATE_CHALLENGE);
         }
         return response.body(ProblemResponse.of(errorCode, MDC.get(CorrelationIdFilter.MDC_KEY), errors));
+    }
+
+    private boolean isBrokenJson(Throwable cause) {
+        boolean numberOutOfRange = cause instanceof InputCoercionException;
+        return cause == null || (cause instanceof StreamReadException && !numberOutOfRange);
     }
 
     private boolean namesUnknownId(Throwable cause) {
