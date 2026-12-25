@@ -131,7 +131,7 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 - Every application response carries a server-generated `X-Correlation-ID`, including `401` and `500`. Ignore a client-supplied one. API responses carry exactly `Cache-Control: no-store`. Set both in the first servlet filter; Spring Security then leaves the cache header alone.
 - `ETag` identifies the current revision. Updates send `If-Match`.
 - Controllers map under `ApiPaths.V1`. Lists take `cursor` and `limit`, read `limit + 1` rows and return `PageResponse`; `CursorCodec` encodes a small position record and rejects a bad cursor with `400`.
-- A `PATCH` body uses `Change<T>` for each field: omitted keeps the value, `null` clears it. Constraints go on the type argument, as in `UpdateGoalRequest`.
+- A `PATCH` body uses `Change<T>` for each field: omitted keeps the value, `null` clears it. Use it too for an optional field that must not be `null`, as in `StepDraft`. Constraints go on the type argument, as in `UpdateGoalRequest`.
 - Text fields take `@NonBlankText`, which also refuses the NUL character and unpaired surrogates, since PostgreSQL cannot store them. Trim names and notes, but keep evidence text exactly as submitted: citations point into it.
 - Limits count Unicode code points: use `@CodePointLength`, not `@Size`.
 - Enum query parameters use the contract's lowercase values. Spring also accepts the constant name and treats an empty value as absent.

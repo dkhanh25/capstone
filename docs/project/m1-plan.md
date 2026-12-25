@@ -93,6 +93,7 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 
 **BE-10, BE-11.** Bảng: `goal_workspace`, `priority_selection`, `plan_revision`, `plan_action`, `action`, `action_revision`.
 - `goal_workspace` giữ con trỏ ưu tiên và kế hoạch, tạo ở BE-11a. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.
-- Khóa dòng `goal_workspace` rồi mới so con trỏ dự kiến.
-- Hai API lưu bước dùng chung service, khóa gửi lại tách riêng.
+- Khóa dòng `goal_workspace` rồi mới so con trỏ dự kiến. Dòng này được tạo khi lưu bước đầu tiên.
+- BE-11b thêm con trỏ ưu tiên vào `goal_workspace` và nguồn ưu tiên cho bước. `sourcePriority`, `stateReason` và `latestResult` đang là `Void` trong response, đổi kiểu khi ticket tương ứng cần.
+- Hai API lưu bước dùng chung `PlanServiceImpl.appendStep`, khóa gửi lại tách riêng.
 - `estimatedMinutes` trống thì bỏ khỏi response, contract không cho `null`. `latestResult` là `null` tới BE-18.

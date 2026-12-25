@@ -1,0 +1,126 @@
+package com.eterate.service.impl;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.UUID;
+
+import com.eterate.common.dto.IdempotentRequest;
+import com.eterate.common.dto.PlanStepRow;
+import com.eterate.common.dto.StepPosition;
+import com.eterate.common.dto.request.AppendStepRequest;
+import com.eterate.common.dto.request.StepDraft;
+import com.eterate.common.dto.response.ActionListResponse;
+import com.eterate.common.dto.response.ActionResponse;
+import com.eterate.common.dto.response.PageResponse;
+import com.eterate.common.dto.response.StepAppendedResponse;
+import com.eterate.common.entity.Action;
+import com.eterate.common.entity.ActionRevision;
+import com.eterate.common.entity.GoalWorkspace;
+import com.eterate.common.entity.PlanRevision;
+import com.eterate.common.enums.ActionState;
+import com.eterate.common.enums.ErrorCode;
+import com.eterate.exception.ConflictException;
+import com.eterate.exception.NotFoundException;
+import com.eterate.mapper.PlanMapper;
+import com.eterate.repository.ActionRepository;
+import com.eterate.repository.ActionRevisionRepository;
+import com.eterate.repository.GoalRepository;
+import com.eterate.repository.GoalWorkspaceRepository;
+import com.eterate.repository.PlanRevisionRepository;
+import com.eterate.service.IdempotencyService;
+import com.eterate.service.PlanService;
+import com.eterate.util.CursorCodec;
+import com.eterate.util.EntityTag;
+import com.eterate.util.Texts;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class PlanServiceImpl implements PlanService {
+
+    private final GoalRepository goals;
+    private final GoalWorkspaceRepository workspaces;
+    private final PlanRevisionRepository plans;
+    private final ActionRepository actions;
+    private final ActionRevisionRepository actionRevisions;
+    private final IdempotencyService idempotency;
+    private final PlanMapper mapper;
+    private final CursorCodec cursors;
+
+    @Override
+    public ActionListResponse listSteps(UUID ownerId, UUID goalId, ActionState state, String cursor, int limit) {
+        StepPosition after = cursor == null ? StepPosition.START : cursors.decode(cursor, StepPosition.class);
+        requireGoal(ownerId, goalId);
+        UUID planId = workspaces.findByGoalIdAndOwnerId(goalId, ownerId)
+                .map(GoalWorkspace::getCurrentPlanId).orElse(null);
+        if (planId == null) {
+            return new ActionListResponse(goalId, null, List.of(), null);
+        }
+        Set<ActionState> states = state == null ? EnumSet.allOf(ActionState.class) : EnumSet.of(state);
+        List<PlanStepRow> rows = plans.findStepsAfter(ownerId, planId, states, after.position(), Limit.of(limit + 1));
+        PageResponse<ActionResponse> page = PageResponse.of(rows, limit, this::toActionResponse, this::cursorAt);
+        return new ActionListResponse(goalId, planId, page.items(), page.nextCursor());
+    }
+
+    @Override
+    @Transactional
+    public StepAppendedResponse appendManualStep(UUID ownerId, UUID goalId, String idempotencyKey,
+            AppendStepRequest request) {
+        requireGoal(ownerId, goalId);
+        AppendStepRequest content = normalize(request);
+        IdempotentRequest submission = new IdempotentRequest(ownerId, "appendManualAction", idempotencyKey,
+                List.of(goalId, content));
+        return idempotency.execute(submission, StepAppendedResponse.class, () -> appendStep(ownerId, goalId, content));
+    }
+
+    private void requireGoal(UUID ownerId, UUID goalId) {
+        if (!goals.existsByIdAndOwnerId(goalId, ownerId)) {
+            throw new NotFoundException();
+        }
+    }
+
+    private AppendStepRequest normalize(AppendStepRequest request) {
+        StepDraft step = request.step();
+        return new AppendStepRequest(request.expectedPlanRevisionId(), new StepDraft(Texts.strip(step.task()),
+                Texts.strip(step.expectedOutput()), Texts.strip(step.completionCondition()), step.estimatedMinutes()));
+    }
+
+    private StepAppendedResponse appendStep(UUID ownerId, UUID goalId, AppendStepRequest content) {
+        GoalWorkspace workspace = lockWorkspace(ownerId, goalId);
+        UUID previousPlanId = workspace.getCurrentPlanId();
+        if (!Objects.equals(previousPlanId, content.expectedPlanRevisionId())) {
+            throw new ConflictException(ErrorCode.PLAN_CHANGED);
+        }
+        Action action = saveAction(ownerId, goalId, content.step());
+        PlanRevision plan = plans.save(workspace.planWith(action));
+        workspace.moveTo(plan);
+        return new StepAppendedResponse(goalId, previousPlanId, plan.getId(), action.getId(), action.getState(), null,
+                mapper.toStepResponse(action.getCurrentRevision()));
+    }
+
+    private GoalWorkspace lockWorkspace(UUID ownerId, UUID goalId) {
+        workspaces.insertIfAbsent(goalId, ownerId);
+        return workspaces.findForUpdate(goalId, ownerId).orElseThrow(NotFoundException::new);
+    }
+
+    private Action saveAction(UUID ownerId, UUID goalId, StepDraft step) {
+        Action action = actions.save(new Action(ownerId, goalId));
+        action.moveTo(actionRevisions.save(new ActionRevision(action, 1, step.task(), step.expectedOutput(),
+                step.completionCondition(), step.estimatedMinutes().value())));
+        return action;
+    }
+
+    private ActionResponse toActionResponse(PlanStepRow row) {
+        return mapper.toActionResponse(row, EntityTag.of(row.id(), row.version()));
+    }
+
+    private String cursorAt(PlanStepRow row) {
+        return cursors.encode(new StepPosition(row.position()));
+    }
+}
