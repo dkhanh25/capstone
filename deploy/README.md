@@ -25,7 +25,7 @@ The page contains two small inline scripts from TanStack Start. nginx gives ever
 | `/srv/eterate/compose.yaml` | Container definition, listening on `127.0.0.1:8080` only |
 | `/srv/eterate/state/` | Digests of the current and previous version |
 | `/srv/eterate/web/` | Website releases, with links to the current and previous one |
-| `/etc/eterate/backend.env` | Database credentials, readable by root only |
+| `/etc/eterate/backend.env` | Database and email credentials, readable by root only |
 | `/etc/eterate/deploy.conf` | Image repository |
 | `/usr/local/sbin/eterate-deploy` | Deploy, roll back and status for both parts |
 | `/var/log/eterate-deploy.log` | Deployment log. Never copied to GitHub, because the repository is public |
@@ -46,6 +46,16 @@ sudo bash deploy/setup.sh site eterate.dpdns.org
 Run `site` only after the domain points to the VM, with the Cloudflare record set to DNS only. It requests the certificate and restores the previous nginx file if anything fails.
 
 `FLYWAY_URL` uses Neon's direct address. `DATABASE_URL` may use the pooled one. Both start with `jdbc:postgresql://` and need `sslmode=require`.
+
+## Turn on email
+
+Use a Google account made only for Eterate, with two-step verification and an [app password](https://myaccount.google.com/apppasswords). Copy this folder to the VM and run this in an interactive terminal:
+
+```bash
+sudo bash deploy/setup.sh mail
+```
+
+It asks for the address and the app password, sends a test email to that same address, and only then saves both and restarts the backend. Nothing changes if Gmail refuses. Run it again to replace the password. To stop sending, revoke the app password at Google.
 
 ## Set up GitHub
 
