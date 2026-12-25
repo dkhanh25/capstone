@@ -8,6 +8,8 @@ import { json, problem } from './responses'
 const operations = [
   ['GET', '/sessions/current', 'getCurrentSession'],
   ['DELETE', '/sessions/current', 'endCurrentSession'],
+  ['GET', '/catalog/criteria', 'listPublishedCriteria'],
+  ['GET', '/personal-criteria/:id/versions', 'listPersonalCriterionVersions'],
   ['GET', '/goals', 'listGoals'],
   ['POST', '/goals', 'createGoal'],
   ['GET', '/goals/:id', 'getGoal'],
@@ -52,6 +54,31 @@ async function respond(db: DB, req: Request) {
   if (operation === 'endCurrentSession') {
     db.settings.session = 'expired'
     return new Response(null, { status: 204 })
+  }
+  if (operation === 'listPublishedCriteria' || operation === 'listPersonalCriterionVersions') {
+    const shared = operation === 'listPublishedCriteria'
+    const rows = shared
+      ? db.published.filter((c) => !db.retired.has(c.criterionVersionId))
+      : db.personal.filter((c) => c.id === id)
+    if (!shared && (session === 'other' || !rows.length)) return problem(404)
+    const params = new URL(req.url).searchParams
+    const cursor = params.get('cursor') ?? '0'
+    const limit = params.get('limit') ?? '20'
+    const start = Number(cursor)
+    if (
+      !/^[0-9]+$/.test(cursor) ||
+      !Number.isSafeInteger(start) ||
+      start > rows.length ||
+      !/^[0-9]+$/.test(limit) ||
+      Number(limit) < 1 ||
+      Number(limit) > 100
+    )
+      return problem(400)
+    const end = start + Number(limit)
+    return json({
+      items: rows.slice(start, end),
+      nextCursor: end < rows.length ? String(end) : null,
+    })
   }
   if (session === 'other')
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)

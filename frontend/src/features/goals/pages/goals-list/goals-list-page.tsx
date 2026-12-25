@@ -22,6 +22,7 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
             query.error?.response?.status !== 401 &&
             query.error?.response?.status !== 403 && (
               <CreateGoalSheet
+                items={items}
                 onCreated={(id) => {
                   select(id)
                   if (search.cursor || search.state) change({})

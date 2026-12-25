@@ -10,6 +10,7 @@ import {
   useGetGoal,
   useUpdateGoal,
 } from '@/api/generated/uc01-goals'
+import { getListPublishedCriteriaQueryKey } from '@/api/generated/uc07-catalog'
 import { Button } from '@/components/ui'
 import {
   Sheet,
@@ -18,6 +19,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { mergePins, samePins, selections } from './criteria'
+import { CriteriaPicker } from './criteria-picker'
 import { type GoalValues, toDraft, toValues, useGoalForm } from './use-goal-form'
 
 const fields = [
@@ -46,6 +49,12 @@ export function EditGoalSheet({
   // Only explicit conflict resolution may advance the draft's If-Match.
   const [base, setBase] = useState(initial)
   const [latest, setLatest] = useState<Goal>()
+  const [pins, setPins] = useState(initial.criteria)
+  const criteriaChanged = !samePins(base.criteria, pins)
+  const targetsChanged = !samePins(
+    base.criteria.filter((c) => c.role === 'target'),
+    pins.filter((c) => c.role === 'target'),
+  )
   const tag = responseHeaders(base)?.etag
   const update = useUpdateGoal()
   const current = useGetGoal(initial.id, { query: { enabled: false, structuralSharing: false } })
@@ -66,11 +75,16 @@ export function EditGoalSheet({
       if (update.isError && !conflict && !denied) update.reset()
     },
     save: async (values) => {
-      const data = changes(base, values)
+      const edits = changes(base, values)
+      const data: UpdateGoal | undefined = criteriaChanged
+        ? { ...edits, criteria: selections(pins) }
+        : edits
       if (conflict || denied || typeof tag !== 'string' || !data) return
       const saved = await update
         .mutateAsync({ id: base.id, data, headers: { 'If-Match': tag } })
         .catch(async (error) => {
+          if (error.response?.data?.code === 'criterion_retired')
+            void client.invalidateQueries({ queryKey: getListPublishedCriteriaQueryKey() })
           if (error.response?.status === 412) await compare()
           return null
         })
@@ -89,6 +103,7 @@ export function EditGoalSheet({
     const next = toDraft(server)
     if (keepEdits) for (const [key] of modified) next[key] = draft[key]
     form.reset(next, { keepDefaultValues: true })
+    setPins(keepEdits ? mergePins(base.criteria, pins, server.criteria) : server.criteria)
     setBase(server)
     setLatest(undefined)
     update.reset()
@@ -124,6 +139,14 @@ export function EditGoalSheet({
         ) : (
           <form {...formProps} className="grid gap-5 pt-2">
             {inputs}
+            <CriteriaPicker
+              pins={pins}
+              disabled={pending}
+              change={(next) => {
+                setPins(next)
+                if (!conflict) update.reset()
+              }}
+            />
             {conflict ? (
               <div className="grid gap-3 rounded-lg border bg-muted p-4 text-sm [overflow-wrap:anywhere]">
                 <p role="alert" className="font-semibold">
@@ -139,6 +162,21 @@ export function EditGoalSheet({
                           <dd>{latest[key] ?? 'Chưa xác định'}</dd>
                         </div>
                       ))}
+                      <div>
+                        <dt className="text-muted-foreground">Tiêu chí</dt>
+                        <dd>
+                          {latest.criteria.length
+                            ? latest.criteria.map((pin) => (
+                                <p key={pin.criterionVersionId}>
+                                  {pin.title ?? 'Nội dung không còn khả dụng'} ·{' '}
+                                  {pin.scope === 'personal' ? 'Cá nhân' : 'Bộ chung'} ·{' '}
+                                  {pin.versionLabel} ·{' '}
+                                  {pin.role === 'target' ? 'Mục tiêu chính' : 'Khám phá'}
+                                </p>
+                              ))
+                            : 'Chưa có tiêu chí'}
+                        </dd>
+                      </div>
                     </dl>
                     <p>
                       Chỉ giữ các trường bạn đã sửa. Các trường còn lại sẽ lấy theo bản mới nhất.
@@ -161,9 +199,18 @@ export function EditGoalSheet({
               </div>
             ) : (
               <>
-                {modified.length > 0 && (
+                {(modified.length > 0 || criteriaChanged) && (
                   <div className="grid gap-2 rounded-lg bg-muted p-4 text-sm" aria-live="polite">
-                    <strong>Thay đổi · {[...modified.map(([, label]) => label)].join(', ')}</strong>
+                    <strong>
+                      Thay đổi ·{' '}
+                      {[
+                        ...modified.map(([, label]) => label),
+                        ...(criteriaChanged ? ['Tiêu chí'] : []),
+                      ].join(', ')}
+                    </strong>
+                    {targetsChanged && (
+                      <p>Đổi tiêu chí chính sẽ khiến các đánh giá liên quan cần được xem lại.</p>
+                    )}
                     {'skillContext' in patch && (
                       <p>Đổi bối cảnh sẽ khiến các đánh giá liên quan cần được xem lại.</p>
                     )}
@@ -187,7 +234,10 @@ export function EditGoalSheet({
               <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
                 Hủy
               </Button>
-              <Button type="submit" disabled={pending || conflict || !modified.length}>
+              <Button
+                type="submit"
+                disabled={pending || conflict || (!modified.length && !criteriaChanged)}
+              >
                 {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
               </Button>
             </div>

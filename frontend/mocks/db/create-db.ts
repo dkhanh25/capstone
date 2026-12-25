@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/assessment/fixture.json'
-import { setup } from '../../../contracts/uc01-goals/fixture.json'
+import { scenarios as goals, setup } from '../../../contracts/uc01-goals/fixture.json'
+import { scenarios as catalog } from '../../../contracts/uc07-catalog/fixture.json'
+import { scenarios as privateCriteria } from '../../../contracts/uc11-personal-criteria/fixture.json'
 import type { Goal } from '../../src/api/generated/uc01-goals'
+import type { PublishedCriterion } from '../../src/api/generated/uc07-catalog'
+import type { PersonalCriterionVersion } from '../../src/api/generated/uc11-personal-criteria'
 export const configSchema = z.object({
   dataset: z.enum(['normal', 'empty', 'large']),
   session: z.enum(['owner', 'other', 'expired']),
@@ -52,15 +56,38 @@ export function seed(dataset: Config['dataset']) {
       title: names[i] ?? `Mục tiêu ${i + 1}`,
       state: i % 5 === 3 ? 'paused' : i % 5 === 4 ? 'closed' : 'active',
       revisionId: i ? `rev-${i}` : setup.goal.revisionId,
-      criteria: i ? [] : setup.goal.criteria,
+      criteria:
+        i === 0
+          ? setup.goal.criteria
+          : i === 2
+            ? goals.updateTargetCriterion.response.body.criteria.filter(
+                (c) => c.scope === 'personal',
+              )
+            : i === 4
+              ? goals.readRetiredPin.response.body.criteria.map((pin) => ({
+                  ...pin,
+                  criterionVersionId: setup.retiredCriterionVersionId,
+                  versionLabel: '0.0',
+                }))
+              : [],
     } as Goal
     return { goal, version: goal.revisionNo, evidenceCount: i ? 0 : setup.evidenceIds.length }
   })
 }
 export function createDb(config: Partial<Config> = {}) {
   const settings = { ...defaults, ...config }
+  const { criterionId, criterionVersionId, code, versionLabel, content, publishedAt } =
+    catalog.publish.response.body
+  const published = [
+    { criterionId, criterionVersionId, code, versionLabel, content, publishedAt },
+    ...catalog.listPublished.response.body.items,
+  ] as PublishedCriterion[]
+  const personal = privateCriteria.listVersions.response.body.items as PersonalCriterionVersion[]
   return {
     settings,
+    published,
+    retired: new Set([setup.retiredCriterionVersionId]),
+    personal,
     goals: seed(settings.dataset),
     previousRevisions: new Map<string, Goal>(),
     runs: new Map<

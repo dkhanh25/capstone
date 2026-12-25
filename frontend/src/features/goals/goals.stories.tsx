@@ -44,3 +44,15 @@ export const EditConflict: Story = {
     await expect(await dialog.findByText('Bản mới nhất · 4')).toBeVisible()
   },
 }
+
+export const Catalog: Story = {
+  play: async ({ canvasElement }) => {
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Chỉnh sửa' }))
+    const dialog = within(await within(canvasElement.ownerDocument.body).findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Bộ tiêu chí chung' }))
+    await expect(
+      await dialog.findByRole('button', { name: /^Đổi phiên bản .* phiên bản 0.2$/ }),
+    ).toBeVisible()
+  },
+}
+export const RetiredPin: Story = { args: { initial: { state: 'closed' } } }

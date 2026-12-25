@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { setup } from '../../../contracts/uc01-goals/fixture.json'
-import type { Goal, GoalState } from '../../src/api/generated/uc01-goals'
+
+import type { Goal, GoalCriterion, GoalState } from '../../src/api/generated/uc01-goals'
 import type { DB } from '../db/create-db'
 import { json, problem } from './responses'
 
@@ -9,13 +9,24 @@ export const goalInput = z.strictObject({
   skillContext: z.string().trim().min(1).nullable(),
   minutesPerSession: z.number().int().positive().nullable(),
   criteria: z.array(
-    z.object({ criterionVersionId: z.string(), role: z.enum(['target', 'exploration']) }),
+    z.strictObject({
+      criterionVersionId: z.string().regex(/^[A-Za-z0-9_-]+$/),
+      role: z.enum(['target', 'exploration']),
+    }),
   ),
 })
 const transitions: Record<GoalState, Record<string, GoalState>> = {
   active: { pause: 'paused', close: 'closed' },
   paused: { resume: 'active', close: 'closed' },
   closed: { reopen: 'active' },
+}
+function withAvailability(db: DB, goal: Goal): Goal {
+  return {
+    ...goal,
+    criteria: goal.criteria.map((pin) =>
+      db.retired.has(pin.criterionVersionId) ? { ...pin, selectable: false } : pin,
+    ),
+  }
 }
 function targetIds(goal: Goal) {
   return goal.criteria
@@ -58,7 +69,7 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
   const now = new Date().toISOString()
   if (item) {
     const etag = `"${id}-${item.version}"`
-    if (req.method === 'GET') return json(item.goal, 200, { ETag: etag })
+    if (req.method === 'GET') return json(withAvailability(db, item.goal), 200, { ETag: etag })
     const match = req.headers.get('if-match')
     if (!match || !/^"[A-Za-z0-9._:-]+"$/.test(match)) return problem(400)
     if (match !== etag) return problem(412)
@@ -82,21 +93,41 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
         parsed.success ? 'title' : String(parsed.error.issues[0]?.path[0] ?? 'title'),
       )
     const values = parsed.data
-    if (values.criteria?.some((c) => c.criterionVersionId === setup.retiredCriterionVersionId))
-      return problem(409, 'criterion_retired')
-    if (
-      values.criteria &&
-      new Set(values.criteria.map((c) => c.criterionVersionId)).size !== values.criteria.length
-    )
-      return problem(422, 'invalid_goal', 'criteria')
-    const criteria =
-      values.criteria?.map((c) => ({
-        ...setup.goal.criteria[0],
-        ...c,
-        scope: c.criterionVersionId === setup.personalCriterionVersionId ? 'personal' : 'shared',
-      })) ??
-      item?.goal.criteria ??
-      []
+    const criteria: GoalCriterion[] = values.criteria ? [] : (item?.goal.criteria ?? [])
+    for (const { criterionVersionId, role } of values.criteria ?? []) {
+      const pinned = item?.goal.criteria.find((c) => c.criterionVersionId === criterionVersionId)
+      const shared = db.published.find((c) => c.criterionVersionId === criterionVersionId)
+      const personal = db.personal.find((c) => c.versionId === criterionVersionId)
+      if (!pinned && db.retired.has(criterionVersionId)) return problem(409, 'criterion_retired')
+
+      const pin: GoalCriterion | undefined = pinned
+        ? { ...pinned, role }
+        : shared
+          ? {
+              criterionId: shared.criterionId,
+              criterionVersionId,
+              role,
+              scope: 'shared',
+              title: shared.content.title,
+              versionLabel: shared.versionLabel,
+              selectable: true,
+            }
+          : personal
+            ? {
+                criterionId: personal.id,
+                criterionVersionId,
+                role,
+                scope: 'personal',
+                title: personal.title,
+                versionLabel: String(personal.versionNo),
+                selectable: true,
+              }
+            : undefined
+      if (!pin) return problem(404)
+      if (criteria.some((c) => c.criterionId === pin.criterionId && c.scope === pin.scope))
+        return problem(422, 'invalid_goal', 'criteria')
+      criteria.push(pin)
+    }
     const next = ++db.next
     const goal = {
       ...(item?.goal ?? { createdAt: now, state: 'active' }),
@@ -119,5 +150,5 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
   }
   item.version++
   db.goals = [item, ...db.goals.filter((row) => row !== item)]
-  return json(item.goal, 200, { ETag: `"${id}-${item.version}"` })
+  return json(withAvailability(db, item.goal), 200, { ETag: `"${id}-${item.version}"` })
 }

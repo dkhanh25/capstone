@@ -283,3 +283,93 @@ test('UC01 patch rejects stale or invalid writes without advancing the revision'
   expect(await rejected.json()).toMatchObject({ code: 'stale_revision' })
   expect(await (await request.get(path)).json()).toEqual(goal)
 })
+
+test('shared catalog and private version reads enforce pagination, ownership and unique pins', async ({
+  request,
+}) => {
+  const path = '/api/v1/catalog/criteria'
+  const privatePath = '/api/v1/personal-criteria/pc1/versions'
+  const first = await (await request.get(`${path}?limit=1`)).json()
+  expect(
+    first.items.map((item: { criterionVersionId: string }) => item.criterionVersionId),
+  ).toEqual(['cv2'])
+  const second = await (
+    await request.get(path, { params: { cursor: first.nextCursor, limit: 1 } })
+  ).json()
+  expect(second.items[0].criterionVersionId).toBe('cv1')
+  expect(second.nextCursor).toBeNull()
+  expect((await request.get(`${path}?limit=0`)).status()).toBe(400)
+  const versions = await (await request.get(privatePath)).json()
+  expect(versions.items.map((item: { versionId: string }) => item.versionId)).toEqual([
+    'pcv2',
+    'pcv1',
+  ])
+  const { path: goalPath, body, headers: goalHeaders } = scenarios.create.request
+  const post = (ids: string[]) =>
+    request.post(goalPath, {
+      headers: goalHeaders,
+      data: {
+        ...body,
+        criteria: ids.map((criterionVersionId) => ({ criterionVersionId, role: 'target' })),
+      },
+    })
+  expect((await post(['cv1', 'cv2'])).status()).toBe(422)
+  expect((await post(['pcv1', 'pcv2'])).status()).toBe(422)
+  expect((await post(['unknown'])).status()).toBe(404)
+  const retired = await post([setup.retiredCriterionVersionId])
+  expect(retired.status()).toBe(409)
+  expect(await retired.json()).toMatchObject({ code: 'criterion_retired' })
+  await request.post(`${mock}/config`, { headers, data: { session: 'other' } })
+  expect((await request.get(path)).status()).toBe(200)
+  expect((await request.get(privatePath)).status()).toBe(404)
+  await request.post(`${mock}/config`, { headers, data: { session: 'expired' } })
+  expect((await request.get(path)).status()).toBe(401)
+  expect((await request.get(privatePath)).status()).toBe(401)
+})
+
+test('selects catalog and personal versions from a viewed goal and keeps pins across reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/goals')
+  await page.getByRole('button', { name: /Tối ưu truy vấn/ }).click()
+  await expect(page.getByText(/Cá nhân · pc1/)).toBeVisible()
+  await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
+  const dialog = page.getByRole('dialog')
+  const button = (name: string | RegExp) => dialog.getByRole('button', { name })
+  await dialog.getByLabel(/Tên mục tiêu/).fill('Thử API')
+  await button('Bộ tiêu chí chung').click()
+  await dialog.getByText('Điều kiện và nguồn').first().click()
+  await expect(dialog.getByRole('link', { name: 'pytest: parametrize' }).first()).toBeVisible()
+  await button(/^Chọn .* phiên bản 0.2$/).focus()
+  await page.keyboard.press('Enter')
+  await dialog.getByRole('combobox').selectOption('exploration')
+  await button('Cá nhân').click()
+  await button(/Phản hồi đầu vào sai · pc1/).click()
+  await dialog.getByText('Điều kiện và nguồn').first().click()
+  await expect(dialog.getByText(/Do bạn định nghĩa/).first()).toBeVisible()
+  await button(/^Chọn .* phiên bản 1$/).click()
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const scan = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
+  expect(
+    scan.violations
+      .filter((v) => ['critical', 'serious'].includes(v.impact ?? ''))
+      .map((v) => v.id),
+  ).toEqual([])
+  const create = page.waitForRequest(
+    (req) => req.method() === 'POST' && req.url().endsWith('/goals'),
+  )
+  await button('Lưu mục tiêu').click()
+  expect((await create).postDataJSON().criteria).toEqual([
+    { criterionVersionId: 'cv2', role: 'exploration' },
+    { criterionVersionId: 'pcv1', role: 'target' },
+  ])
+  await expect(page.getByRole('heading', { name: 'Thử API' })).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Chỉnh sửa' }).click()
+  await button('Xem các phiên bản').click()
+  await button(/^Đổi phiên bản .* phiên bản 2$/).click()
+  await button('Lưu thay đổi').click()
+  await expect(page.getByText(/Cá nhân · pc1 · Mục tiêu chính · Phiên bản 2/)).toBeVisible()
+  await expect(page.getByText(/Bộ chung · Khám phá · Phiên bản 0.2/)).toBeVisible()
+})
