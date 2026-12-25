@@ -20,8 +20,9 @@ class ArchitectureTests {
                 .optionalLayer("Controller").definedBy("com.eterate.controller..")
                 .layer("Service").definedBy("com.eterate.service..")
                 .layer("Repository").definedBy("com.eterate.repository..")
+                .layer("Security").definedBy("com.eterate.security..")
                 .whereLayer("Controller").mayNotBeAccessedByAnyLayer()
-                .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller")
+                .whereLayer("Service").mayOnlyBeAccessedByLayers("Controller", "Security")
                 .whereLayer("Repository").mayOnlyBeAccessedByLayers("Service")
                 .check(classes);
     }

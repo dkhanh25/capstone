@@ -1,18 +1,14 @@
 package com.eterate.service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.exception.ApiException;
 import com.eterate.exception.InvalidInputException;
+import com.eterate.support.Concurrently;
 import com.eterate.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,22 +70,9 @@ class IdempotencyServiceTests {
 
     @Test
     void simultaneousSubmitsStoreOneResult() throws Exception {
-        int count = 8;
-        CountDownLatch start = new CountDownLatch(1);
-        List<Future<Response>> results = new ArrayList<>();
-        try (ExecutorService pool = Executors.newFixedThreadPool(count)) {
-            for (int i = 0; i < count; i++) {
-                results.add(pool.submit(() -> {
-                    start.await();
-                    return submit(actor, "a");
-                }));
-            }
-            start.countDown();
-        }
-        Response expected = results.getFirst().get();
-        for (Future<Response> result : results) {
-            assertThat(result.get()).isEqualTo(expected);
-        }
+        List<Response> results = Concurrently.run(8, () -> submit(actor, "a"));
+
+        assertThat(results).hasSize(8).containsOnly(results.getFirst());
         assertThat(runs).hasValue(1);
     }
 

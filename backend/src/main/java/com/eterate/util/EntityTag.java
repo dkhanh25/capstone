@@ -3,12 +3,13 @@ package com.eterate.util;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import com.eterate.common.constants.ApiHeaders;
 import com.eterate.exception.BadRequestException;
 import com.eterate.exception.StaleRevisionException;
 
 public final class EntityTag {
 
-    private static final Pattern FORMAT = Pattern.compile("\"[A-Za-z0-9._:-]+\"");
+    private static final Pattern FORMAT = Pattern.compile(ApiHeaders.ENTITY_TAG_PATTERN);
 
     private EntityTag() {
     }

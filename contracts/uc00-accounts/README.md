@@ -2,11 +2,11 @@
 
 [OpenAPI](openapi.yaml) · [Synthetic cases](fixture.json) · [D36](../../docs/decisions/d36.md) · [FR01 AC01–02 and AC04–05](../../docs/requirements/functional/fr01.md)
 
-Approved by Khánh in D36 and by Nam in [D39](../../docs/decisions/d39.md). No backend behavior is claimed.
+Approved by Khánh in D36 and by Nam in [D39](../../docs/decisions/d39.md). The backend implements everything except the two recovery operations (BE-16).
 
 ## Browser flow
 
-1. Send display name, email and password to `POST /accounts`. Compare confirmation locally. Repeated registration cannot overwrite an account. Send or resend through `POST /email-verifications`. Both flows use generic 202 receipts. The email supplies the challenge ID and secret. Submit them via `POST /email-verifications/{id}/confirm`. Keep the secret in the JSON body. A successful 204 enables login.
+1. Send display name, email and password to `POST /accounts`. Compare confirmation locally. Repeated registration cannot overwrite an account. Send or resend through `POST /email-verifications`. Both flows use generic 202 receipts. The email supplies the challenge ID and secret in a link to `/verify-email#id=<id>&token=<secret>`. The part after `#` never reaches a server log. Submit them via `POST /email-verifications/{id}/confirm`. Keep the secret in the JSON body. A successful 204 enables login.
 2. `POST /sessions` returns `accessToken`, `tokenType` and `session`. Store only the token in localStorage. Attach it to same-origin API requests using the HTTP bearer scheme. Never forward it to email links, model providers or download destinations. Never put credentials in URLs or logs. Render untrusted evidence as text. See D36 for the accepted script-exposure risk.
 3. On reload call `GET /sessions/current`. Enforce both expiries on every protected request. A valid request moves the idle cutoff to the earlier of now plus 30 minutes and the fixed absolute expiry. Avoid background keepalive polling. Roles never bypass owner checks. Revoke immediately on account deletion.
 4. `DELETE /sessions/current` revokes only the current token. Clear it from storage and synchronize tabs on logout or expired access. If a response is lost, retry while the token is available. A 401 means it no longer grants access. Offline local removal alone cannot guarantee server revocation.

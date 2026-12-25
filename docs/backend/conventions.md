@@ -130,6 +130,11 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 - `201` create, `200` read or update, `202` plus `Location` for accepted long work.
 - Every application response carries a server-generated `X-Correlation-ID`, including `401` and `500`. Ignore a client-supplied one. API responses carry exactly `Cache-Control: no-store`. Set both in the first servlet filter; Spring Security then leaves the cache header alone.
 - `ETag` identifies the current revision. Updates send `If-Match`.
+- Controllers map under `ApiPaths.V1`. Lists take `cursor` and `limit`, read `limit + 1` rows and return `PageResponse`; `CursorCodec` encodes a small position record and rejects a bad cursor with `400`.
+- A `PATCH` body uses `Change<T>` for each field: omitted keeps the value, `null` clears it. Use it too for an optional field that must not be `null`, as in `StepDraft`. Constraints go on the type argument, as in `UpdateGoalRequest`.
+- Text fields take `@NonBlankText`, which also refuses the NUL character and unpaired surrogates, since PostgreSQL cannot store them. Trim names and notes, but keep evidence text exactly as submitted: citations point into it.
+- Limits count Unicode code points: use `@CodePointLength`, not `@Size`.
+- Enum query parameters use the contract's lowercase values. Spring also accepts the constant name and treats an empty value as absent.
 - JSON nulls in the contract stay in the body. Do not configure `NON_NULL`.
 
 | Situation | Response |
@@ -144,12 +149,13 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 | Admission or rate limit | `429` plus `Retry-After` |
 | Storage unavailable | `503 service_unavailable` |
 
-Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 4.2.1, Java 21, PostgreSQL 17):
+Five traps, each covered by a passing test (Boot 4.2.1, Java 21, PostgreSQL 17):
 
 1. **A constraint on any header or query parameter moves body violations** from `MethodArgumentNotValidException` into `HandlerMethodValidationException`. Inspect `getParameterValidationResults()`: if every failing parameter has `@RequestBody`, answer `422`; otherwise `400`.
-2. **`HttpMessageNotReadableException` covers both cases.** Cause `StreamReadException` or none is `400`; any other cause is the operation's `422`. Put the code on the handler method with a small `@InvalidBody(ErrorCode.X)` annotation and read it through `HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE`.
+2. **`HttpMessageNotReadableException` covers both cases.** Cause `StreamReadException` or none is `400`; any other cause is the operation's `422`. Put the code on the handler method with a small `@InvalidBody(ErrorCode.X)` annotation and read it through `HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE`. When a group of fields has its own code, add `@InvalidFields` to the controller, as in `EvidenceController`; it applies only if every invalid field is in the group. Jackson stops at the first value of the wrong type, so a wrong type in the group hides problems in other fields until it is fixed.
 3. **Unknown properties are accepted by default.** Set `spring.jackson.deserialization.fail-on-unknown-properties: true`.
 4. **Required but nullable fields** such as `expectedPriorityId` need `@JsonProperty(required = true)` without `@NotNull`, so an absent key fails and an explicit `null` passes.
+5. **Jackson converts types silently.** `15.5` becomes `15`, `5` becomes `"5"` and an empty ID becomes `null`. `application.yaml` and `JsonConfig` turn this off. An ID that fits the contract pattern but is not a UUID answers `404`; any other malformed ID is the operation's `422`.
 
 `ErrorCode` holds status, title and code; the problem `type` is `/problems/` plus the code with hyphens. Services throw a subclass of the abstract `ApiException`: `NotFoundException`, `ConflictException`, `StaleRevisionException`, `BadRequestException` or `InvalidInputException`. One `@RestControllerAdvice` renders everything. The security entry point and access-denied handler delegate to `handlerExceptionResolver`, so `401` and `403` use the same renderer.
 
@@ -157,7 +163,19 @@ Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 
 
 [D36](../decisions/d36.md) replaces the earlier cookie proposal and is approved in [D39](../decisions/d39.md). Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
 
-The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The scaffold already returns the bearer challenge but has no login yet.
+The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. `BearerTokenFilter` checks the token through `SessionService` on every request, which is why the security package may call services.
+
+- Each valid request writes the new idle expiry once. Measure that load in BE-44 before trading accuracy for fewer writes.
+- Passwords use PBKDF2-SHA256 with 600,000 iterations and are normalized to NFC first, so Vietnamese typed on different keyboards matches. BCrypt was not chosen because it ignores or refuses input past 72 bytes. Hash outside a transaction: it takes about 0.2 seconds and would hold one of the few database connections. `AccountServiceImpl` and `SessionServiceImpl` therefore open short transactions with `TransactionTemplate`.
+- A registration waits in `account_registration` until its link and password are confirmed. Several may exist for one email, so a stranger cannot reserve someone else's address.
+- `RateLimitService` counts by hashed subject. nginx has no request limit yet, so a flood of different emails can still use CPU.
+- Authorities are the contract roles `learner` and `operator`.
+
+## Email
+
+Publish an `EmailMessage` inside the transaction. `EmailDispatcher` sends it after the commit on one background thread, so a slow server never delays a response or reveals whether an account exists. A failed email is logged by exception type only and is not retried; the user asks for another. In development open `http://localhost:8025` to read the mail.
+
+Each email has an HTML and a plain text file in `resources/email`, filled by `EmailTemplate`. Write formal Vietnamese. Keep the logo as the attached PNG in one color: Gmail blocks SVG and embedded images, and its dark mode would hide black lettering. Center the column with equal margins.
 
 ## Configuration
 

@@ -56,9 +56,9 @@ return idempotency.execute(request, GoalResponse.class, () -> saveGoal(ownerId, 
 
 ## If-Match
 
-Compare the tag with the current revision ID inside the write transaction, then append the revision and move the pointer. `@Version` on the head row catches the race between two matching requests; map `ObjectOptimisticLockingFailureException` to `412`. A tag the server never issued is stale, not malformed.
+The tag is the head ID plus its `@Version`, so it also changes with the state. Lock the head row, compare the tag, then append the revision and move the pointer; `GoalServiceImpl` is the model to copy. The second of two matching requests waits for the lock and gets `412`. A tag the server never issued is stale, not malformed.
 
-For an expected pointer in the body, lock the goal row or update conditionally, then compare, and answer `409`.
+For an expected pointer in the body, lock the row that holds the pointer, then compare, and answer `409`. Plan and priority pointers live in `goal_workspace`, so moving them leaves the goal's tag alone; `PlanServiceImpl` is the model to copy.
 
 ## Definition of done
 

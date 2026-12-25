@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-03 → BE-04 → BE-05. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào.
+**Làm tiếp ngay:** BE-47 để đăng ký được trên web thật, rồi BE-07 → KH-01. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -77,7 +77,7 @@ Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Th
 | --- | --- | --- | --- | --- | --- |
 | BE-01 | Scaffold Spring Boot | — | — | M | Xong |
 | BE-45 | Khớp scaffold với contract mới (sửa test đang hỏng) | Có | BE-01 | S | Xong |
-| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Đang làm |
+| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Xong |
 
 ### M1. Lát cắt đầu tiên với AI giả lập
 
@@ -85,16 +85,16 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Chưa làm |
-| BE-04 | Mục tiêu | Có | BE-03 | L | Chưa làm |
-| BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Chưa làm |
-| BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Chưa làm |
+| BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Xong |
+| BE-04 | Mục tiêu | Có | BE-03 | L | Xong |
+| BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Xong |
+| BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Xong |
 | BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
-| KH-01 | Worker xử lý lượt phân tích với AI giả lập (Khánh) | Có | BE-06, BE-07 | L | Chưa làm |
+| KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
 | BE-09 | Đọc khoảng trống | Có | BE-07 | M | Chưa làm |
 | BE-10 | Chọn ưu tiên | Có | BE-09 | M | Chưa làm |
-| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | Có | BE-10 | L | Chưa làm |
+| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | Có | BE-10 | L | Xong phần thủ công (BE-11a) |
 | BE-12 | Phản biện nhận định | Có | BE-07 | S | Chưa làm |
 | BE-13 | Test đầu-cuối của lát cắt | — | KH-01, BE-08, BE-11, BE-12 | M | Chưa làm |
 
@@ -105,10 +105,10 @@ Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `C
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-14 | Viết contract auth và security scheme chung | Có | BE-01 | S | Xong |
-| BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Chưa làm |
-| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Chưa làm |
+| BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Xong |
+| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Xong |
 | BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
-| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chưa làm |
+| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chờ Nam nhập tài khoản Gmail trên VM |
 
 ### M3. Kế hoạch và các bước
 
@@ -191,7 +191,6 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-02. CI.** Việc đề xuất thêm, docs chưa yêu cầu.
 - [backend.yml](../../.github/workflows/backend.yml) chạy `sh mvnw verify` trên Linux cho mỗi PR vào `main`. Khi push lên `main`, [deploy.yml](../../.github/workflows/deploy.yml) gọi lại đúng phần test này trước khi build.
 - Chỉ chạy khi `backend/`, `contracts/` hoặc workflow thay đổi, vì test backend đối chiếu trực tiếp với contract. Chỉ sửa docs thì không chạy.
-- Chuyển sang `Xong` sau khi lần chạy đầu trên GitHub qua.
 
 **BE-45. Khớp scaffold với contract mới.** Contract ngày 24/12 đổi mã lỗi nên test `missingRoleIs403` bị hỏng.
 - Đổi mã `catalog_permission_required` thành `forbidden` trong `ErrorCode`, handler và test.
@@ -203,26 +202,28 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - API: `GET /catalog/criteria`
 - Bảng tiêu chí, phiên bản, điều kiện, nguồn. Chỉ trả bản đã công bố.
 - Nạp SWE-TST-02 (R1–R3) làm dữ liệu dev/test. Nội dung này chưa được rà soát thật, không ghi là đã duyệt.
-- AC: FR03-AC01, FR03-AC02, FR03-AC04
+- AC: FR03-AC01, FR03-AC02, FR03-AC04 (phần nguồn; vai trò `target` và `exploration` ở BE-04)
 
 **BE-04. Mục tiêu.** Contract [uc01-goals](../../contracts/uc01-goals/README.md).
 - API: `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions`
 - Đây là bảng riêng tư đầu tiên, nên tạo luôn bảng `account` tối thiểu để có khóa chủ sở hữu.
 - Sửa thì thêm phiên bản, đổi trạng thái thì không. Làm mẫu phân trang và `If-Match` cho các ticket sau.
+- Đánh dấu nhận định cũ khi sửa mục tiêu nằm ở BE-07.
 - AC: FR02-AC01, FR02-AC02, FR02-AC03, FR02-AC04, FR02-AC05, FR02-AC06, FR02-AC07, FR03-AC03, FR16-AC06
 
 **BE-05. Minh chứng và ý kiến bên ngoài.** Contract [uc02-evidence](../../contracts/uc02-evidence/README.md).
 - API: `GET /goals/{id}/evidence`, `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}`
 - Lưu link nhưng không bao giờ tải nội dung link. Phần thiếu để trống, không tự điền.
+- `inUse` luôn là `false` tới BE-07. Đánh dấu nhận định cũ khi sửa minh chứng cũng nằm ở BE-07.
 - AC: FR04-AC01, FR04-AC02, FR04-AC03, FR04-AC06, FR11-AC01, FR11-AC02, FR11-AC03, FR11-AC04
 
 **BE-06. Tạo và xem lượt phân tích.** Contract [assessment](../../contracts/assessment/README.md), hướng dẫn [jobs](../backend/jobs.md).
 - API: `POST /goals/{id}/inference-runs`, `GET /inference-runs/{id}`
 - Bảng lượt chạy, đầu vào đã ghim, `job` và ngân sách. Tạo tất cả trong một giao dịch.
-- Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21.
+- Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21, tới lúc đó trả `422 invalid_input`.
+- Chưa có worker, nên tới KH-01 mọi lượt chạy đều hết hạn sau 120 giây.
 - Quá hạn 120 giây thì đọc ra `failed/timed_out`, kể cả khi worker chưa ghi.
 - Không quét bảng `job` liên tục: báo worker ngay sau commit, chỉ quét dự phòng tối đa 30 phút một lần để Neon ngủ được.
-- Chốt với Khánh cách nhận và hoàn tất job trước khi merge.
 - AC: FR04-AC04
 
 **BE-07. Lưu và đọc nhận định.** Contract [uc03-assessments](../../contracts/uc03-assessments/README.md).
@@ -233,7 +234,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Mỗi mục tiêu và tiêu chí chỉ có một nhận định hiện hành. Sửa mục tiêu hoặc minh chứng làm nhận định cũ hết hiệu lực trong cùng giao dịch.
 - AC: FR06-AC01, FR06-AC02, FR06-AC04, FR06-AC05, FR09-AC02
 
-**KH-01. Worker với AI giả lập.** Khánh làm, Nam review phần chạm bảng `job`.
+**KH-01. Worker với AI giả lập.** Nam làm, nhận từ Khánh ngày 25/12. Giữ mã cũ để không gãy liên kết.
 - Nhận job, giữ lượt, gọi AI giả lập, kiểm tra đầu ra, ghi kết quả tối đa một lần.
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
 - AC: FR05-AC02, FR05-AC05, FR06-AC03
@@ -256,7 +257,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-11. Lưu bước và đọc danh sách bước.** Contract [uc04](../../contracts/uc04/README.md) và [uc05-actions](../../contracts/uc05-actions/README.md).
 - API: `POST /goals/{id}/plan-revisions`, `GET /goals/{id}/actions`, `POST /goals/{id}/actions`
 - [Thêm bước thủ công](../../contracts/uc05-progress/README.md) dùng chung service với `plan-revisions`, không viết logic hai lần.
-- Bước thủ công (`priorityId: null`) phải chạy được khi không có AI hay nhận định. Có thể làm nhánh này trước.
+- Bước thủ công (`priorityId: null`) phải chạy được khi không có AI hay nhận định. Nhánh này (BE-11a) đã xong cùng `GET /goals/{id}/actions`. Còn lại `plan-revisions` với ưu tiên (BE-11b).
 - AC: FR08-AC02 (phần tạo thủ công), FR08-AC06
 
 **BE-12. Phản biện nhận định.** Contract [uc03-dispute](../../contracts/uc03-dispute/README.md).
@@ -276,6 +277,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
 - Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
 - Mật khẩu ứng dụng không đưa vào repo.
+- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Còn lại: chạy [lệnh nhập mật khẩu](../../deploy/README.md#turn-on-email) trên VM, rồi đăng ký thử một tài khoản. Trước đó web thật nhận đăng ký nhưng thư không tới.
 
 **BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 
@@ -284,7 +286,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Link xác minh sống 15 phút. Mỗi email gửi lại tối đa 3 lần trong 15 phút, tính cả email chưa đăng ký.
 - Đăng xuất thu hồi phiên ngay. Kiểm tra token, giới hạn 30 phút không hoạt động và 24 giờ tuyệt đối.
 - Mỗi request hợp lệ dời hạn 30 phút. Contract tính theo từng request, nên cân nhắc số lần ghi database.
-- Quyền operator tách khỏi quyền xem dữ liệu cá nhân.
+- Quyền operator tách khỏi quyền xem dữ liệu cá nhân. Chưa có API cấp quyền, đặt cột `account.operator` bằng tay.
+- Đăng nhập tối đa 10 lần trong 15 phút cho mỗi email và địa chỉ IP, đăng nhập đúng thì tính lại. Đăng ký tối đa 3 lần cho mỗi email. Hai số này là đề xuất, nằm trong `application.yaml`.
 - AC: FR01-AC01, FR01-AC02
 
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
@@ -315,7 +318,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-21. Lượt chạy mapping và đọc đề xuất.**
 - API: `GET /inference-runs/{id}/mapping-proposals`
-- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Cần Khánh thêm phần xử lý trong worker.
+- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Thêm phần xử lý trong worker.
 - Đoạn trích phải khớp đúng phiên bản minh chứng.
 - AC: FR05-AC01
 
@@ -328,7 +331,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 ### M5
 
 **BE-23. Gợi ý kế hoạch.**
-- Lượt chạy tạo gợi ý và API đọc gợi ý, cả hai chưa có contract. Cần Khánh thêm phần xử lý trong worker.
+- Lượt chạy tạo gợi ý và API đọc gợi ý, cả hai chưa có contract. Thêm phần xử lý trong worker.
 - Gợi ý không tự ghi đè kế hoạch. Không bịa link học tập.
 - AC: FR08-AC01, FR08-AC03, FR08-AC05
 
@@ -413,12 +416,14 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-39. Dọn dữ liệu.**
 - API: `GET /deletion-requests/{id}`
 - Xóa thật trong 24 giờ, gồm cả nội dung suy ra từ minh chứng đã xóa. Chỉ giữ ID và phạm vi.
+- Dọn luôn `account_registration` không bao giờ được xác minh. BE-15 chỉ xóa bản cũ khi email đó đăng ký lại.
 - AC: FR01-AC05
 
 ### M10
 
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
+- Cần chốt giới hạn tổng nội dung minh chứng và số tiêu chí cho mỗi lượt trước khi gọi AI thật ([NFR06-AC03](../requirements/quality/nfr06.md)). BE-06 chưa giới hạn.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
 - Hướng cho demo (Nam chọn 2026-12-24, cần thống nhất với Khánh): Gemini API gói free, model `gemini-helium`. Khi code và debug dùng `gemini-3.5-flash-lite`. Dự phòng là `gemini-4-hydrogen` hoặc `gemini-3.8-flash`. Đây chưa phải model chính, BE-41 mới chốt.
 - Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.
@@ -431,11 +436,11 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Quota free 20 request/ngày không đủ: cần ít nhất 96 ca nhận định và 20 ca kế hoạch, tức khoảng 6 ngày cho một model nếu mỗi ca một request. Dự kiến bật trả phí và đặt giới hạn chi phí trước khi chạy. BE-44 cũng vậy vì W2 cần ít nhất 30 lượt.
 
 **BE-42. Triển khai.** Theo [D40](../decisions/d40.md), cách làm ở [hướng dẫn deploy](../../deploy/README.md).
-- Đã có: image Docker, Compose, script deploy và quay lại bản cũ, cấu hình nginx, workflow [deploy.yml](../../.github/workflows/deploy.yml). Đã chạy thử trọn quy trình trên máy local và cài lên VM ngày 25/12. App chưa chạy vì chưa có thông tin database.
+- Đã có: image Docker, Compose, script deploy và quay lại bản cũ, cấu hình nginx, workflow [deploy.yml](../../.github/workflows/deploy.yml). Đã chạy thử trọn quy trình trên máy local và cài lên VM ngày 25/12.
 - Tên miền: `eterate.dpdns.org`, quản lý DNS ở Cloudflare, để DNS only. HTTPS đã bật trên VM ngày 25/12, chứng chỉ hạn tới 25/3/2027 và tự gia hạn.
 - Đã điền thông tin Neon trên VM và thêm secrets vào GitHub ngày 25/12.
-- Còn lại: đưa code lên `main`, rồi đặt biến `DEPLOY_ENABLED` thành `true`. Nếu VM không tải được image đầu tiên thì nhờ Khánh chuyển package sang public.
-- Khi có frontend thì thêm bước build và phục vụ SPA cùng origin.
+- Backend đã chạy tại `https://eterate.dpdns.org/api/v1` từ ngày 25/12. Mỗi lần push backend lên `main` sẽ tự test và deploy.
+- Frontend đã deploy cùng origin từ ngày 25/12.
 - Health check của container dùng liveness để Neon ngủ được. Giới hạn compute Neon ở 0,25 CU. Migration dùng URL trực tiếp, không dùng URL pooler.
 - Đo RAM lại khi có tính năng thật. Container hiện dùng khoảng 330 MB trên mức tối đa 1 GB.
 
