@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Drafted the assessment system instruction with sources, 39 synthetic trial cases and a runner in [RP17](report/research/rp17-assessment-instruction.md). Nothing has been measured on Gemini and Nam has not approved it.
 - Finished BE-07 on the shared M1 branch: store one assessment per run with a result per criterion, read them newest first, and mark results stale when evidence or the goal's scope changes. Evidence now reports `inUse`. All 368 tests pass. Nothing calls the storage yet; that is KH-01, whose model instructions must be researched and approved by Nam first.
 - Prepared BE-47: production sends through Gmail with required encryption, and `setup.sh mail` stores the app password on the VM after a test email. No real email has been sent yet; Nam still has to enter the account.
 - Finished BE-46 and BE-15: registration with email verification, sign-in, sign-out, session limits, display name and the operator role. Mail goes to a local inbox in development. Production has no mail server until BE-47, so nobody can finish registering there yet. All 339 tests pass.
