@@ -7,8 +7,19 @@ type Props = {
   onChange: (value: string) => void
   onBlur?: () => void
   error?: string
+  multiline?: boolean
+  type?: 'text' | 'date'
 }
-function Field({ label, value, onChange, onBlur, error, options }: Props & { options?: string[] }) {
+function Field({
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  options,
+  multiline,
+  type,
+}: Props & { options?: string[] }) {
   const id = useId()
   const props = {
     id,
@@ -30,8 +41,15 @@ function Field({ label, value, onChange, onBlur, error, options }: Props & { opt
             <option key={item}>{item}</option>
           ))}
         </select>
+      ) : multiline ? (
+        <textarea
+          {...props}
+          rows={6}
+          className="w-full rounded-md border border-input p-3 text-sm leading-relaxed"
+          onChange={(e) => onChange(e.target.value)}
+        />
       ) : (
-        <Input {...props} onChange={(e) => onChange(e.target.value)} />
+        <Input type={type} {...props} onChange={(e) => onChange(e.target.value)} />
       )}
       {error && (
         <p id={`${id}-error`} className="text-destructive" role="alert">

@@ -18,7 +18,7 @@ let db = createDb()
 const status = () => ({
   settings: db.settings,
   goals: db.goals.length,
-  runs: db.runs.size,
+  runs: db.runs.size + db.mappings.size,
   history,
 })
 function publish() {

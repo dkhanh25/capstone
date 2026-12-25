@@ -100,13 +100,13 @@
     width: 17px;
     height: 17px;
   }
-  nav a {
+  nav a[aria-current] {
     font-weight: 600;
     border: 1px solid #d8d8d0;
     border-radius: 8px;
     color: #232421;
   }
-  nav a svg {
+  nav a[aria-current] svg {
     color: #ce4115;
   }
   header {

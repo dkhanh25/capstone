@@ -115,6 +115,9 @@ export function GoalDetails({
                 : 'Chưa xác nhận được thay đổi. Hãy kiểm tra trạng thái và thử lại nếu cần.'}
             </p>
           )}
+          <Button asChild variant="secondary">
+            <a href={`/evidence?goalId=${goal.id}`}>Minh chứng ({summary.evidenceCount})</a>
+          </Button>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={busy} onClick={() => edit(goal)}>
               <Pencil aria-hidden />

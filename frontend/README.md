@@ -52,3 +52,11 @@ Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport. Session
 The frontend generates Axios and React Query code independently of the contract-side Fetch verification client. Check spec maturity in each OpenAPI info.version and README. Run generation after branch switches. Never edit generated files. The existing goals route demonstrates typed search, query options and component imports. Each new feature should supply a shared mock scenario and regression test.
 
 Deploy only dist/client. Serve existing assets as files and route /api/v1 to Spring before rewriting HTML navigation requests to /_shell.html. Do not deploy Storybook, mocks or a Node SSR service. See [the preview server](scripts/preview.ts) for the fallback behavior.
+
+Open /evidence?goalId=g1 in mock mode to inspect evidence revisions, filter sources, and exercise create, edit and conflict recovery (UC02 and UC10).
+
+### Mapping review (UC03)
+
+Run `pnpm dev:mock` and open `/evidence?goalId=g1`. Select the latest seeded evidence revision and the shared criterion, then start mapping. The fixture proposes two independent links for er8 and cv1. Other inputs may yield an empty result. Use the mock dashboard before submission to exercise historical, pending, insufficient, canceled, timeout and invalidOutput outcomes. The run selection lives in the page and is cleared on reload.
+
+Mapping defaults to enabled in mock and test modes. Set `VITE_ENABLE_MAPPING=true` at build time only for an API that implements mapping admission, status, cancellation, proposals and decisions. Playwright exercises this opt-in on port 4180 against the isolated test API on 4100, alongside the normal production preview on 4173.

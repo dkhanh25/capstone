@@ -2,14 +2,23 @@ import { http } from 'msw'
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
 import { type DB, runStatus } from '../db/create-db'
+import { evidence } from './evidence'
 import { goalInput, goals } from './goals'
+import { admitMapping, mapping } from './mapping'
 import { json, problem } from './responses'
 
 const operations = [
+  ['GET', '/inference-runs/:id/mapping-proposals', 'listMappingProposals'],
+  ['POST', '/mapping-proposals/:id/decisions', 'recordMappingDecision'],
+  ['POST', '/inference-runs/:id/cancel', 'cancelInferenceRun'],
   ['GET', '/sessions/current', 'getCurrentSession'],
   ['DELETE', '/sessions/current', 'endCurrentSession'],
   ['GET', '/catalog/criteria', 'listPublishedCriteria'],
   ['GET', '/personal-criteria/:id/versions', 'listPersonalCriterionVersions'],
+  ['GET', '/goals/:id/evidence', 'listEvidence'],
+  ['POST', '/goals/:id/evidence', 'createEvidence'],
+  ['PATCH', '/evidence/:id', 'updateEvidence'],
+  ['GET', '/evidence/:id/revisions', 'listEvidenceRevisions'],
   ['GET', '/goals', 'listGoals'],
   ['POST', '/goals', 'createGoal'],
   ['GET', '/goals/:id', 'getGoal'],
@@ -82,11 +91,29 @@ async function respond(db: DB, req: Request) {
   }
   if (session === 'other')
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
+  if (operation.includes('Evidence') && id) return evidence(db, req, id)
+  if (
+    id &&
+    (operation === 'listMappingProposals' ||
+      operation === 'recordMappingDecision' ||
+      operation === 'cancelInferenceRun' ||
+      (operation === 'getAssessmentRun' && db.mappings.has(id)))
+  )
+    return mapping(db, req, id, operation)
   if (operation === 'getAssessmentRun') {
     const result = runStatus(db, id ?? '')
     return result ? json(result) : problem(404)
   }
   const body: unknown = req.method === 'GET' ? null : await req.json().catch(() => null)
+  if (
+    operation === 'createAssessmentRun' &&
+    id &&
+    body &&
+    typeof body === 'object' &&
+    'taskKind' in body &&
+    body.taskKind === 'mapping'
+  )
+    return admitMapping(db, req, id, body)
   if (operation !== 'createGoal' && operation !== 'createAssessmentRun')
     return goals(db, req, id, body)
   const key = req.headers.get('idempotency-key')
@@ -131,6 +158,7 @@ async function respond(db: DB, req: Request) {
       deadlineAt,
       outcome: db.settings.outcome,
       goalId: goal.goal.id,
+      evidenceRevisionIds: acceptedScope.evidenceRevisionIds,
     })
     response = json({ id: runId, state: 'pending', acceptedScope, deadlineAt }, 202, {
       Location: `/api/v1/inference-runs/${runId}`,
