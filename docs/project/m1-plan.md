@@ -91,8 +91,8 @@ Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main`
 
 **BE-08, BE-12**
 - Hủy phải chuyển luôn `job` sang `dead`, nếu không worker vẫn nhận và gọi AI cho lượt đã hủy.
-- Hủy là cập nhật có điều kiện `state = 'pending'` và chưa quá hạn. Không trúng dòng nào thì đọc lại trạng thái thật.
-- Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`.
+- Hủy và hoàn tất tranh nhau ở dòng `job`: ai cập nhật trước thì thắng, bên kia không ghi gì. Hủy không trúng dòng nào thì đọc lại trạng thái thật.
+- Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`, và khóa gửi lại không bị dùng mất. Phần này nằm ở `DisputeServiceImpl`, đổi khi có BE-21.
 
 **BE-10, BE-11.** Bảng: `goal_workspace`, `priority_selection`, `plan_revision`, `plan_action`, `action`, `action_revision`.
 - `goal_workspace` giữ con trỏ ưu tiên và kế hoạch, tạo ở BE-11a. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.

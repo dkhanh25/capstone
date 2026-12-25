@@ -25,6 +25,8 @@ public enum ErrorCode {
     UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
     INVALID_GOAL(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid goal"),
     INVALID_PLAN_STEP(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid plan step"),
+    INVALID_DISPUTE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid dispute"),
+    MAPPING_REVIEW_UNAVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT, "Mapping review unavailable"),
     INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),
     INVALID_PROVENANCE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid source details"),
     INVALID_SCOPE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid scope"),

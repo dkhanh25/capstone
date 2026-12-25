@@ -1,5 +1,9 @@
 # Knowledge update log
 
+## 2026-12-26
+
+- Finished BE-08 and BE-12 on the shared M1 branch: an owner can cancel a pending run, which competes with completion for the job row, and can record a dispute without changing the assessment. The worker now also sends the criterion's context to the model, as the trial cases do.
+
 ## 2026-12-25
 
 - Finished KH-01 on the shared M1 branch: a worker claims each run, asks a simulated model once per criterion, checks the answers and stores at most one assessment. It survives restarts, retries a busy model and respects the 120-second deadline. Runs are limited to 5 evidence revisions, 20,000 characters and 6 criteria. All 401 tests pass. Results stay simulated until BE-40.

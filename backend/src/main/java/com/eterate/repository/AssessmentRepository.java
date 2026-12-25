@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface AssessmentRepository extends JpaRepository<Assessment, UUID> {
 
+    Optional<Assessment> findByIdAndOwnerId(UUID id, UUID ownerId);
+
     @Query("""
             select assessment from Assessment assessment join fetch assessment.run
             where assessment.ownerId = :ownerId and assessment.goalId = :goalId
