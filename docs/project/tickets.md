@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-11b, rồi BE-13. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**M1 đã xong phần backend ngày 26/12.** Kết quả phân tích vẫn là giả lập cho tới BE-40. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -94,9 +94,9 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Xong |
 | BE-09 | Đọc khoảng trống | Có | BE-07 | M | Xong |
 | BE-10 | Chọn ưu tiên | Có | BE-09 | M | Xong |
-| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | Có | BE-10 | L | Xong phần thủ công (BE-11a) |
+| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | Có | BE-10 | L | Xong |
 | BE-12 | Phản biện nhận định | Có | BE-07 | S | Xong |
-| BE-13 | Test đầu-cuối của lát cắt | — | KH-01, BE-08, BE-11, BE-12 | M | Chưa làm |
+| BE-13 | Test đầu-cuối của lát cắt | — | KH-01, BE-08, BE-11, BE-12 | M | Xong |
 
 ### M2. Tài khoản
 
@@ -260,7 +260,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-11. Lưu bước và đọc danh sách bước.** Contract [uc04](../../contracts/uc04/README.md) và [uc05-actions](../../contracts/uc05-actions/README.md).
 - API: `POST /goals/{id}/plan-revisions`, `GET /goals/{id}/actions`, `POST /goals/{id}/actions`
 - [Thêm bước thủ công](../../contracts/uc05-progress/README.md) dùng chung service với `plan-revisions`, không viết logic hai lần.
-- Bước thủ công (`priorityId: null`) phải chạy được khi không có AI hay nhận định. Nhánh này (BE-11a) đã xong cùng `GET /goals/{id}/actions`. Còn lại `plan-revisions` với ưu tiên (BE-11b).
+- Bước thủ công (`priorityId: null`) phải chạy được khi không có AI hay nhận định. Nhánh này là BE-11a, `plan-revisions` với ưu tiên là BE-11b. Cả hai đã xong.
 - AC: FR08-AC02 (phần tạo thủ công), FR08-AC06
 
 **BE-12. Phản biện nhận định.** Contract [uc03-dispute](../../contracts/uc03-dispute/README.md).
@@ -270,6 +270,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-13. Test đầu-cuối của lát cắt.**
 - Luồng chính đi từ tạo mục tiêu tới lưu bước.
+- Nằm ở `FirstSliceTests`, chạy worker thật và chỉ gọi qua HTTP.
 - Bốn ca bắt buộc: restart giữa job, minh chứng có phiên bản mới giữa lượt chạy, AI timeout, người khác truy cập nhận `404`.
 
 ### M2
