@@ -23,7 +23,7 @@ const draft = z.strictObject({
   }),
 })
 
-function getPlan(db: DB, goalId: string): Plan {
+export function getPlan(db: DB, goalId: string): Plan {
   const prior = db.plans.get(goalId)
   if (prior) return prior
   const plan: Plan = {
@@ -140,7 +140,10 @@ export async function planning(db: DB, req: Request, resource: string, op: strin
       return json({ goalId, priority, basePlanRevisionId: plan.revision }, 201)
     })
   }
-  const parsed = draft.safeParse(body)
+  const manual = op === 'appendManualAction'
+  if (manual && !draft.omit({ priorityId: true }).safeParse(body).success)
+    return problem(422, 'invalid_plan_step')
+  const parsed = draft.safeParse(manual ? { ...(body as object), priorityId: null } : body)
   if (!parsed.success) return problem(422, 'invalid_plan_step')
   const { priorityId, expectedPlanRevisionId, step } = parsed.data
   const sourcePriority = plan.priorities.find((p) => p.id === priorityId) ?? null

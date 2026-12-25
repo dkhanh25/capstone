@@ -2,6 +2,7 @@ import { http } from 'msw'
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
 import { type DB, runStatus } from '../db/create-db'
+import { actionWrite } from './actions'
 import { accessible, applicable, assessmentHistory, snapshot } from './assessments'
 import { dispute } from './dispute'
 import { evidence } from './evidence'
@@ -11,6 +12,10 @@ import { planning } from './planning'
 import { json, problem } from './responses'
 
 const operations = [
+  ['POST', '/goals/:id/actions', 'appendManualAction'],
+  ['PATCH', '/actions/:id', 'updateAction'],
+  ['POST', '/actions/:id/transitions', 'transitionAction'],
+  ['POST', '/actions/:id/results', 'recordActionResult'],
   ['GET', '/assessments/:id/gaps', 'listAssessmentGaps'],
   ['GET', '/goals/:id/actions', 'listGoalActions'],
   ['POST', '/goals/:id/priorities', 'selectAssessmentPriority'],
@@ -100,6 +105,8 @@ async function respond(db: DB, req: Request) {
   }
   if (session === 'other')
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
+  if (id && ['updateAction', 'transitionAction', 'recordActionResult'].includes(operation))
+    return actionWrite(db, req, id, operation)
   if (id && operation === 'listGoalAssessments') return assessmentHistory(db, id, req)
   if (
     id &&
@@ -122,6 +129,7 @@ async function respond(db: DB, req: Request) {
       'listGoalActions',
       'selectAssessmentPriority',
       'savePlanStepDraft',
+      'appendManualAction',
     ].includes(operation)
   )
     return planning(db, req, id, operation)

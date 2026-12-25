@@ -72,3 +72,7 @@ Mock and test modes enable this flow. Set `VITE_ENABLE_ASSESSMENTS=true` only ag
 In mock mode, request an assessment of g1 with er8 and cv1. Select an unresolved condition, edit its reason and save the priority. Discarding the next draft keeps this selection. Saving appends a step. You can also add a manual step without an assessment. The mock starts g1 with the UC05 plan fixture. Open drafts live only in the current view.
 
 Outside mock and test mode, enable `VITE_ENABLE_PLANNING=true` alongside `VITE_ENABLE_ASSESSMENTS=true` only when the API supports gap reads, priority selection, plan revision writes and action listing.
+
+### Action workspace (UC05)
+
+Open /plan?goalId=g1 from the goal details. Plan reads and manual append use the M1 API. The linked assessment handoff continues to use UC04. Set VITE_ENABLE_ACTION_WRITES=true only where action PATCH, transitions and result recording exist. Mock and test modes enable them by default. A saved result remains pinned to the step revision, and completion can reuse it without submitting another result.

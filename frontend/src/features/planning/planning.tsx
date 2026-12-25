@@ -1,5 +1,4 @@
 import { useForm, useStore } from '@tanstack/react-form'
-import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { Assessment } from '@/api/generated/uc03-assessments'
 import {
@@ -8,15 +7,11 @@ import {
   useListAssessmentGaps,
   useSelectAssessmentPriority,
 } from '@/api/generated/uc04'
-import {
-  type Action,
-  getListGoalActionsQueryKey,
-  listGoalActions,
-} from '@/api/generated/uc05-actions'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
 import { Draft } from './draft'
+import { usePlan } from './use-plan'
 
 const kinds = {
   missing_evidence: 'Thiếu minh chứng',
@@ -29,31 +24,7 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
   const gaps = useListAssessmentGaps(item?.assessmentId ?? '', {
     query: { enabled: !!item, staleTime: 0, refetchOnWindowFocus: true },
   })
-  const plan = useQuery({
-    queryKey: [...getListGoalActionsQueryKey(goalId), 'all'],
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    queryFn: async ({ signal }) => {
-      const items: Action[] = []
-      let cursor: string | undefined
-      let planRevisionId: string | null | undefined
-      const seen = new Set<string>()
-      do {
-        const page = await listGoalActions(goalId, { cursor, limit: 100 }, undefined, signal)
-        if (
-          page.goalId !== goalId ||
-          (planRevisionId !== undefined && planRevisionId !== page.planRevisionId)
-        )
-          throw Error('Plan changed during pagination')
-        planRevisionId = page.planRevisionId
-        items.push(...page.items)
-        cursor = page.nextCursor ?? undefined
-        if (cursor && seen.has(cursor)) throw Error('Repeated cursor')
-        if (cursor) seen.add(cursor)
-      } while (cursor)
-      return { items, planRevisionId }
-    },
-  })
+  const plan = usePlan(goalId, true)
   const [choice, choose] = useState<Choice>()
   const [selected, setSelected] = useState<PrioritySelected>()
   const [draft, open] = useState<{ selection?: PrioritySelected; base: string | null }>()

@@ -116,6 +116,9 @@ export function GoalDetails({
             </p>
           )}
           <Button asChild variant="secondary">
+            <a href={`/plan?goalId=${goal.id}`}>Xem kế hoạch</a>
+          </Button>
+          <Button asChild variant="secondary">
             <a href={`/evidence?goalId=${goal.id}`}>Minh chứng ({summary.evidenceCount})</a>
           </Button>
           <div className="flex flex-wrap gap-2">

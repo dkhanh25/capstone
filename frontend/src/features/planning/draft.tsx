@@ -2,6 +2,7 @@ import { useForm, useStore } from '@tanstack/react-form'
 import { useState } from 'react'
 import { z } from 'zod'
 import { type PrioritySelected, useSavePlanStepDraft } from '@/api/generated/uc04'
+import { useAppendManualAction } from '@/api/generated/uc05-progress'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
@@ -26,21 +27,24 @@ const schema = z.object({
     ),
 })
 type Props = {
+  manualRoute?: boolean
   goalId: string
   initial: { selection?: PrioritySelected; base: string | null }
   refresh: () => Promise<void>
   latest: string | null | undefined
   close: (task?: string) => void
 }
-export function Draft({ goalId, initial, refresh, latest, close }: Props) {
+export function Draft({ manualRoute, goalId, initial, refresh, latest, close }: Props) {
   const intent = useIntent()
-  const mutation = useSavePlanStepDraft()
+  const linked = useSavePlanStepDraft()
+  const manual = useAppendManualAction()
+  const mutation = manualRoute ? manual : linked
   const [base, setBase] = useState(initial.base)
   const [priority, setPriority] = useState(initial.selection?.priority)
   const [checked, check] = useState(false)
   const form = useForm({
     defaultValues: { task: '', expectedOutput: '', completionCondition: '', minutes: '' },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
       check(true)
       const parsed = schema.safeParse(value)
       if (!parsed.success) return
@@ -50,18 +54,20 @@ export function Draft({ goalId, initial, refresh, latest, close }: Props) {
         expectedPlanRevisionId: base,
         step: { ...rest, ...(minutes ? { estimatedMinutes: Number(minutes) } : {}) },
       }
-      mutation.mutate(
-        { id: goalId, data, headers: { 'Idempotency-Key': intent.key(data) } },
-        {
-          onSuccess: async (saved) => {
-            await refresh()
-            close(saved.step.task)
-          },
-          onError: (err) => {
-            if (err.response?.status === 409) void refresh()
-          },
-        },
-      )
+      const headers = { 'Idempotency-Key': intent.key(data) }
+      try {
+        const saved = manualRoute
+          ? await manual.mutateAsync({
+              id: goalId,
+              data: { expectedPlanRevisionId: base, step: data.step },
+              headers,
+            })
+          : await linked.mutateAsync({ id: goalId, data, headers })
+        await refresh()
+        close(saved.step.task)
+      } catch {
+        await refresh()
+      }
     },
   })
   const values = useStore(form.store, (s) => s.values)

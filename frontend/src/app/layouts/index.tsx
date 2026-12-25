@@ -72,11 +72,17 @@ export function Workspace({ children }: { children: ReactNode }) {
             {navigation.map(([name, Icon], i) => (
               <div key={name}>
                 {(i === 0 || i === 5) && <small>{i === 0 ? 'Không gian' : 'Quản lý'}</small>}
-                {i === 5 || i === 2 ? (
+                {i === 5 || i === 2 || i === 1 ? (
                   <a
-                    href={i === 5 ? '/goals' : goalId ? `/evidence?goalId=${goalId}` : '/evidence'}
+                    href={
+                      i === 5
+                        ? '/goals'
+                        : `/${i === 1 ? 'plan' : 'evidence'}${goalId ? `?goalId=${goalId}` : ''}`
+                    }
                     aria-current={
-                      pathname.startsWith(i === 5 ? '/goals' : '/evidence') ? 'page' : undefined
+                      pathname.startsWith(i === 5 ? '/goals' : i === 1 ? '/plan' : '/evidence')
+                        ? 'page'
+                        : undefined
                     }
                   >
                     <Icon />

@@ -1,0 +1,305 @@
+import { useForm, useStore } from '@tanstack/react-form'
+import { isAxiosError } from 'axios'
+import { useState } from 'react'
+import { z } from 'zod'
+import {
+  type Action,
+  type ActionState,
+  type TransitionAction,
+  type UpdateAction,
+  useTransitionAction,
+  useUpdateAction,
+} from '@/api/generated/uc05-actions'
+import { useRecordActionResult } from '@/api/generated/uc05-progress'
+import { env } from '@/app/config'
+import { FormTextField } from '@/components/forms'
+import { Button } from '@/components/ui'
+import { useIntent } from '@/lib/use-intent'
+import { SourcePicker } from './source-picker'
+
+export const states: Record<ActionState, string> = {
+  planned: 'Đã lên kế hoạch',
+  in_progress: 'Đang làm',
+  paused: 'Tạm dừng',
+  blocked: 'Gặp trở ngại',
+  skipped: 'Đã bỏ qua',
+  completed: 'Đã hoàn thành',
+}
+type Mode = TransitionAction['event'] | 'edit' | 'result'
+const labels: Record<Mode, string> = {
+  start: 'Bắt đầu',
+  pause: 'Tạm dừng',
+  resume: 'Tiếp tục',
+  block: 'Ghi trở ngại',
+  continue: 'Tiếp tục làm',
+  skip: 'Bỏ qua',
+  complete: 'Hoàn thành',
+  reopen: 'Mở lại',
+  edit: 'Sửa bước',
+  result: 'Ghi kết quả',
+}
+const options: Record<ActionState, Mode[]> = {
+  planned: ['start', 'result', 'complete', 'pause', 'skip'],
+  in_progress: ['result', 'complete', 'block', 'pause'],
+  blocked: ['continue', 'result', 'pause'],
+  paused: ['resume'],
+  skipped: ['reopen'],
+  completed: ['reopen'],
+}
+type Props = { action: Action; goalId: string; refresh: () => Promise<void> }
+export function ActionCard(props: Props) {
+  const { action: a } = props
+  const [mode, setMode] = useState<Mode>()
+  const [message, notify] = useState('')
+  const r = a.latestResult
+  return (
+    <article className="panel grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="description">
+          Bước {a.position} · Bản {a.revisionNo}
+          {a.step.estimatedMinutes && ` · ${a.step.estimatedMinutes} phút`}
+        </span>
+        <strong>{states[a.state]}</strong>
+      </div>
+      <h2>{a.step.task}</h2>
+      <p>Kết quả mong đợi · {a.step.expectedOutput}</p>
+      <p>Hoàn thành khi · {a.step.completionCondition}</p>
+      {a.stateReason && <p>Lý do · {a.stateReason}</p>}
+      {a.sourcePriority && (
+        <p>
+          Ưu tiên {a.sourcePriority.basis.conditionRef} · {a.sourcePriority.reason}
+        </p>
+      )}
+      {r && (
+        <div className="rounded-lg bg-muted p-3">
+          <strong>Kết quả đã ghi{r.actionRevisionId !== a.revisionId ? ' ở bản cũ' : ''}</strong>
+          <p className="whitespace-pre-wrap">{r.note}</p>
+          {r.evidenceRevisionId && <p>Minh chứng · {r.evidenceRevisionId}</p>}
+        </div>
+      )}
+      {message && <p role="status">{message}</p>}
+      {env.VITE_ENABLE_ACTION_WRITES === 'true' &&
+        (mode ? (
+          <Editor
+            {...props}
+            mode={mode}
+            close={(s) => {
+              setMode(undefined)
+              notify(s)
+            }}
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {[...options[a.state], 'edit' as const].map((m) => (
+              <Button
+                key={m}
+                variant="outline"
+                onClick={() => {
+                  notify('')
+                  setMode(m)
+                }}
+              >
+                {labels[m]}
+              </Button>
+            ))}
+          </div>
+        ))}
+    </article>
+  )
+}
+const editSchema = z.object({
+  task: z.string().trim().min(1),
+  expectedOutput: z.string().trim().min(1),
+  completionCondition: z.string().trim().min(1),
+  minutes: z
+    .string()
+    .trim()
+    .refine((v) => !v || (/^\d+$/.test(v) && Number.isSafeInteger(+v) && +v > 0)),
+})
+function Editor({
+  action,
+  goalId,
+  mode,
+  refresh,
+  close,
+}: Props & { mode: Mode; close: (s: string) => void }) {
+  const [base, setBase] = useState(action)
+  const [original] = useState(action.step)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const intent = useIntent()
+  const update = useUpdateAction()
+  const transition = useTransitionAction()
+  const record = useRecordActionResult()
+  const stale = base.etag !== action.etag
+  const saved = base.latestResult?.actionRevisionId === base.revisionId ? base.latestResult : null
+  const form = useForm({
+    defaultValues: {
+      ...original,
+      minutes: String(original.estimatedMinutes ?? ''),
+      note: '',
+      reason: '',
+      evidence: '',
+      reuse: false,
+    },
+    onSubmit: async ({ value: v }) => {
+      if (stale || busy) return
+      const id = action.id,
+        headers = { 'If-Match': base.etag }
+      setBusy(true)
+      setError('')
+      try {
+        if (mode === 'edit') {
+          const parsed = editSchema.safeParse(v)
+          if (!parsed.success || (!v.minutes && original.estimatedMinutes))
+            return setError('Điền đủ nội dung và nhập số phút nguyên dương.')
+          const data: Partial<Action['step']> = {}
+          for (const k of ['task', 'expectedOutput', 'completionCondition'] as const)
+            if (parsed.data[k] !== original[k]) data[k] = parsed.data[k]
+          if (v.minutes && +v.minutes !== original.estimatedMinutes)
+            data.estimatedMinutes = +v.minutes
+          if (!Object.keys(data).length) return setError('Chưa có thay đổi.')
+          await update.mutateAsync({ id, headers, data: data as UpdateAction })
+        } else if (mode === 'result' || mode === 'complete') {
+          if (mode === 'complete' && saved && v.reuse)
+            await transition.mutateAsync({
+              id,
+              headers,
+              data: { event: 'complete', resultId: saved.id },
+            })
+          else {
+            const note = v.note.trim()
+            if (!note && !v.evidence) return setError('Nhập ghi chú hoặc chọn minh chứng.')
+            const result = v.evidence
+              ? { evidenceRevisionId: v.evidence, ...(note ? { note } : {}) }
+              : { note }
+            if (mode === 'result')
+              await record.mutateAsync({
+                id,
+                data: result,
+                headers: { ...headers, 'Idempotency-Key': intent.key([id, base.etag, result]) },
+              })
+            else await transition.mutateAsync({ id, headers, data: { event: 'complete', result } })
+          }
+        } else {
+          const reason = v.reason.trim()
+          if (mode === 'block' && !reason) return setError('Nhập lý do gặp trở ngại.')
+          const data: TransitionAction =
+            mode === 'block'
+              ? { event: 'block', reason }
+              : mode === 'skip'
+                ? { event: 'skip', ...(reason ? { reason } : {}) }
+                : { event: mode }
+          await transition.mutateAsync({ id, headers, data })
+        }
+        await refresh()
+        close(
+          mode === 'result' ? 'Đã ghi kết quả. Trạng thái được giữ nguyên.' : 'Đã cập nhật bước.',
+        )
+      } catch (err) {
+        const status = isAxiosError(err) ? err.response?.status : undefined
+        if (status === 409 || status === 412 || status === 404 || (!status && mode !== 'result'))
+          await refresh()
+        setError(
+          status === 404
+            ? 'Dữ liệu không còn khả dụng.'
+            : status === 422
+              ? 'Kiểm tra nội dung đã nhập.'
+              : 'Chưa xác nhận được thay đổi. Kiểm tra bản mới nhất trước khi thử lại.',
+        )
+      } finally {
+        setBusy(false)
+      }
+    },
+  })
+  const v = useStore(form.store, (s) => s.values)
+  return (
+    <form
+      className="grid min-w-0 gap-3 border-t pt-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void form.handleSubmit()
+      }}
+    >
+      <h3 className="font-semibold">{labels[mode]}</h3>
+      <fieldset disabled={busy} className="grid min-w-0 gap-3">
+        {mode === 'edit' &&
+          (
+            [
+              ['task', 'Việc cần làm'],
+              ['expectedOutput', 'Kết quả mong đợi'],
+              ['completionCondition', 'Điều kiện hoàn thành'],
+              ['minutes', 'Số phút dự kiến'],
+            ] as const
+          ).map(([k, label]) => (
+            <FormTextField
+              key={k}
+              label={label}
+              value={v[k]}
+              onChange={(s) => form.setFieldValue(k, s)}
+            />
+          ))}
+        {(mode === 'block' || mode === 'skip') && (
+          <FormTextField
+            label={mode === 'block' ? 'Lý do gặp trở ngại' : 'Lý do bỏ qua (không bắt buộc)'}
+            value={v.reason}
+            onChange={(s) => form.setFieldValue('reason', s)}
+          />
+        )}
+        {mode === 'complete' && saved && (
+          <label>
+            <input
+              type="checkbox"
+              checked={v.reuse}
+              onChange={(e) => form.setFieldValue('reuse', e.target.checked)}
+            />{' '}
+            Dùng kết quả đã ghi
+          </label>
+        )}
+        {(mode === 'complete' || mode === 'result') && !v.reuse && (
+          <>
+            <FormTextField
+              label="Ghi chú kết quả"
+              multiline
+              value={v.note}
+              onChange={(s) => form.setFieldValue('note', s)}
+            />
+            <SourcePicker
+              goalId={goalId}
+              value={v.evidence}
+              change={(s) => form.setFieldValue('evidence', s)}
+            />
+          </>
+        )}
+        {stale ? (
+          <>
+            <p role="alert">Bước đã thay đổi. Kiểm tra nội dung hiện tại phía trên.</p>
+            {(mode === 'edit' || options[action.state].includes(mode)) && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setBase(action)
+                  form.setFieldValue('reuse', false)
+                  setError('')
+                }}
+              >
+                Dùng bản mới làm mốc
+              </Button>
+            )}
+          </>
+        ) : (
+          error && <p role="alert">{error}</p>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={stale || busy} type="submit">
+            Xác nhận
+          </Button>
+          <Button variant="outline" type="button" onClick={() => close('')}>
+            Hủy
+          </Button>
+        </div>
+      </fieldset>
+    </form>
+  )
+}
