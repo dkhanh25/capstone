@@ -3,6 +3,7 @@ package com.eterate.service.impl;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ import com.eterate.repository.AccountRepository;
 import com.eterate.security.PasswordHasher;
 import com.eterate.service.AccountService;
 import com.eterate.service.RateLimitService;
+import com.eterate.util.EmailTemplate;
 import com.eterate.util.SecretTokens;
 import com.eterate.util.Sha256;
 import com.eterate.util.Texts;
@@ -34,16 +36,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 @RequiredArgsConstructor
 public class AccountServiceImpl implements AccountService {
 
-    private static final String VERIFICATION_SUBJECT = "Xác minh email cho Eterate";
-    private static final String VERIFICATION_TEXT = """
-            Chào bạn,
-
-            Mở link sau và nhập lại mật khẩu bạn đã đăng ký để hoàn tất tài khoản Eterate:
-            %s/verify-email#id=%s&token=%s
-
-            Link dùng được một lần, trong %d phút.
-            Nếu bạn không đăng ký, hãy bỏ qua thư này.
-            """;
+    private static final String VERIFICATION_SUBJECT = "Xác minh địa chỉ email cho tài khoản Eterate";
+    private static final EmailTemplate VERIFICATION = new EmailTemplate("verify-email");
 
     private final AccountRepository accounts;
     private final AccountRegistrationRepository registrations;
@@ -111,9 +105,11 @@ public class AccountServiceImpl implements AccountService {
     }
 
     private void sendLink(AccountRegistration registration, String token) {
+        String link = "%s/verify-email#id=%s&token=%s".formatted(properties.webUrl(), registration.getId(), token);
+        Map<String, String> values = Map.of("subject", VERIFICATION_SUBJECT, "email", registration.getEmail(),
+                "link", link, "minutes", String.valueOf(properties.linkLifetime().toMinutes()));
         events.publishEvent(new EmailMessage(registration.getEmail(), VERIFICATION_SUBJECT,
-                VERIFICATION_TEXT.formatted(properties.webUrl(), registration.getId(), token,
-                        properties.linkLifetime().toMinutes())));
+                VERIFICATION.text(values), VERIFICATION.html(values)));
     }
 
     private void activate(UUID registrationId, String tokenHash) {

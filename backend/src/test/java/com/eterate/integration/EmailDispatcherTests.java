@@ -29,7 +29,7 @@ class EmailDispatcherTests {
     @Test
     void emailLeavesOnlyAfterTheCommit() throws Exception {
         transactions.executeWithoutResult(status -> {
-            events.publishEvent(new EmailMessage(recipient, "a", "b"));
+            events.publishEvent(new EmailMessage(recipient, "a", "b", "c"));
             assertThat(deliveredCount()).isZero();
         });
 
@@ -39,7 +39,7 @@ class EmailDispatcherTests {
     @Test
     void rolledBackChangeSendsNothing() throws Exception {
         transactions.executeWithoutResult(status -> {
-            events.publishEvent(new EmailMessage(recipient, "a", "b"));
+            events.publishEvent(new EmailMessage(recipient, "a", "b", "c"));
             status.setRollbackOnly();
         });
 

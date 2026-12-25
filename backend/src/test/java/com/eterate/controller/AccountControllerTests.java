@@ -76,6 +76,18 @@ class AccountControllerTests {
     }
 
     @Test
+    void htmlAndPlainEmailCarryTheSameLink() throws Exception {
+        register(email, PASSWORD);
+        Link link = latestLink(1);
+
+        EmailMessage message = inbox.messagesTo(email).getFirst();
+
+        assertThat(message.html()).contains(email, "/verify-email#id=" + link.id() + "&amp;token=" + link.token() + "\"",
+                "cid:logo").doesNotContain("{{");
+        assertThat(message.text()).contains(email, "15 phút").doesNotContain("{{");
+    }
+
+    @Test
     void passwordAndTokenAreNeverStoredInReadableForm() throws Exception {
         register(email, PASSWORD);
         Link link = latestLink(1);

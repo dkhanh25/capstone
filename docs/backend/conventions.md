@@ -175,6 +175,8 @@ The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/RE
 
 Publish an `EmailMessage` inside the transaction. `EmailDispatcher` sends it after the commit on one background thread, so a slow server never delays a response or reveals whether an account exists. A failed email is logged by exception type only and is not retried; the user asks for another. In development open `http://localhost:8025` to read the mail.
 
+Each email has an HTML and a plain text file in `resources/email`, filled by `EmailTemplate`. Write formal Vietnamese. Keep the logo as the attached PNG in one color: Gmail blocks SVG and embedded images, and its dark mode would hide black lettering. Center the column with equal margins.
+
 ## Configuration
 
 `application.yaml` plus `dev` and `prod` profiles; values from environment variables, with a committed `.env.example` holding names only. `./mvnw spring-boot:run` uses `dev` and starts PostgreSQL from `compose.yaml`; Docker must be running.

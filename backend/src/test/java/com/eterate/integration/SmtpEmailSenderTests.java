@@ -28,7 +28,8 @@ class SmtpEmailSenderTests {
 
     @Test
     void vietnameseTextArrivesUnchanged() throws Exception {
-        EmailMessage message = new EmailMessage("lan@example.test", "Xác minh email", "Chào bạn,\nMở link: https://x.test/#a=b");
+        EmailMessage message = new EmailMessage("lan@example.test", "Xác minh email", "Chào bạn,\nMở link: https://x.test/#a=b",
+                "<p>Chào bạn</p><img src=\"cid:logo\">");
 
         sender(MAILPIT.getMappedPort(1025)).send(message);
 
@@ -37,17 +38,20 @@ class SmtpEmailSenderTests {
         assertThat(received.at("/To/0/Address").asString()).isEqualTo(message.to());
         assertThat(received.get("Subject").asString()).isEqualTo(message.subject());
         assertThat(received.get("Text").asString().replace("\r\n", "\n").strip()).isEqualTo(message.text());
+        assertThat(received.get("HTML").asString()).contains("<p>Chào bạn</p>");
+        assertThat(received.at("/Inline/0/ContentID").asString()).isEqualTo("logo");
+        assertThat(received.at("/Inline/0/ContentType").asString()).isEqualTo("image/png");
     }
 
     @Test
     void unreachableServerIsAMailException() {
         assertThatExceptionOfType(MailException.class)
-                .isThrownBy(() -> sender(1).send(new EmailMessage("lan@example.test", "a", "b")));
+                .isThrownBy(() -> sender(1).send(new EmailMessage("lan@example.test", "a", "b", "c")));
     }
 
     @Test
     void messageNeverPrintsItsRecipientOrText() {
-        assertThat(new EmailMessage("lan@example.test", "Xác minh", "secret-link"))
+        assertThat(new EmailMessage("lan@example.test", "Xác minh", "secret-link", "secret-link"))
                 .hasToString("EmailMessage[subject=Xác minh]");
     }
 
