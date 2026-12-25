@@ -200,3 +200,86 @@ test('a lost create response can be retried once without duplicating the goal', 
   await page.reload()
   await expect(page.getByRole('heading', { name })).toBeVisible()
 })
+
+test('two tabs compare stale revisions before saving only the edited fields', async ({
+  page,
+  context,
+  request,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  const other = await context.newPage()
+  await Promise.all([page.goto('/goals'), other.goto('/goals')])
+  for (const tab of [page, other]) {
+    await tab.getByRole('button', { name: 'Chỉnh sửa' }).click()
+    await expect(tab.getByLabel(/Tên mục tiêu/)).toBeFocused()
+  }
+  const save = page.getByRole('button', { name: 'Lưu thay đổi' })
+  await expect(save).toBeDisabled()
+  await page.getByLabel(/Tên mục tiêu/).fill('Tên tôi sửa')
+  await other.getByLabel(/Tên mục tiêu/).fill('Tên từ tab khác')
+  await other.getByLabel(/Số phút/).fill('30')
+  const path = scenarios.updateAvailability.request.path
+  const remote = other.waitForResponse((r) => r.request().method() === 'PATCH')
+  await other.getByRole('button', { name: 'Lưu thay đổi' }).click()
+  const updated = await remote
+  expect(updated.status()).toBe(200)
+  const stale = page.waitForResponse((r) => r.request().method() === 'PATCH')
+  await save.click()
+  const rejected = await stale
+  expect(rejected.status()).toBe(412)
+  expect(rejected.request().headers()['if-match']).toBe(setup.etag)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Tên từ tab khác')).toBeVisible()
+  await expect(dialog.getByLabel(/Tên mục tiêu/)).toHaveValue('Tên tôi sửa')
+  await expect(save).toBeDisabled()
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const scan = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
+  expect(
+    scan.violations
+      .filter((v) => ['critical', 'serious'].includes(v.impact ?? ''))
+      .map((v) => v.id),
+  ).toEqual([])
+  await dialog.getByRole('button', { name: 'Giữ phần tôi đã sửa' }).click()
+  await expect(dialog.getByLabel(/Số phút/)).toHaveValue('30')
+  expect((await (await request.get(path)).json()).revisionNo).toBe(4)
+  const response = page.waitForResponse((r) => r.request().method() === 'PATCH')
+  await save.click()
+  const accepted = await response
+  expect(accepted.status()).toBe(200)
+  expect(accepted.request().headers()['if-match']).toBe(updated.headers().etag)
+  expect(accepted.request().postDataJSON()).toEqual({ title: 'Tên tôi sửa' })
+  await expect(page.getByText('Bản sửa đổi 5')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Tên tôi sửa' })).toBeVisible()
+  await expect(page.getByText('30 phút')).toBeVisible()
+  await expect(page.getByText(/Phiên bản 0.1/)).toBeVisible()
+})
+
+test('UC01 patch rejects stale or invalid writes without advancing the revision', async ({
+  request,
+}) => {
+  const { path, body, headers } = scenarios.updateAvailability.request
+  expect((await request.patch(path, { data: body })).status()).toBe(400)
+  expect(
+    (
+      await request.patch(path, {
+        data: body,
+        headers: { ...headers, 'Content-Type': 'text/plain' },
+      })
+    ).status(),
+  ).toBe(415)
+  expect((await request.patch(path, { data: {}, headers })).status()).toBe(422)
+  const updated = await request.patch(path, { data: body, headers })
+  expect(updated.status()).toBe(200)
+  expect(updated.headers().etag).toBe(scenarios.updateAvailability.response.headers.ETag)
+  const goal = await updated.json()
+  expect(goal).toMatchObject({
+    revisionNo: 4,
+    minutesPerSession: 10,
+    criteria: setup.goal.criteria,
+  })
+  const rejected = await request.patch(path, { data: { title: 'Stale' }, headers })
+  expect(rejected.status()).toBe(412)
+  expect(await rejected.json()).toMatchObject({ code: 'stale_revision' })
+  expect(await (await request.get(path)).json()).toEqual(goal)
+})

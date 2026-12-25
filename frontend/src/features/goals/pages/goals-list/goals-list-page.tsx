@@ -1,11 +1,13 @@
-import { useListGoals } from '@/api/generated/uc01-goals'
+import { useState } from 'react'
+import { type Goal, useListGoals } from '@/api/generated/uc01-goals'
 import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { useWorkspace } from '@/stores'
 import { goalParams, type Search } from '../../schemas'
-import { CreateGoalSheet, GoalList } from './components'
+import { CreateGoalSheet, EditGoalSheet, GoalList } from './components'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
+  const [editing, setEditing] = useState<Goal>()
   const query = useListGoals(goalParams(search))
   const goalId = useWorkspace((state) => state.goalId)
   const select = useWorkspace((state) => state.select)
@@ -47,9 +49,21 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
           expired={query.error.response?.status === 401}
         />
       ) : selected ? (
-        <GoalList items={items} selected={selected} select={select} />
+        <GoalList items={items} selected={selected} select={select} edit={setEditing} />
       ) : (
         <EmptyState>Chưa có mục tiêu phù hợp.</EmptyState>
+      )}
+      {editing && (
+        <EditGoalSheet
+          initial={editing}
+          close={(saved) => {
+            setEditing(undefined)
+            if (saved) {
+              select(saved.id)
+              if (search.cursor) change({ state: search.state })
+            }
+          }}
+        />
       )}
       <div className="mt-4 flex justify-end gap-3">
         {search.cursor && (

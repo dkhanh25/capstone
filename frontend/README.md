@@ -46,7 +46,7 @@ Invoke-RestMethod "$api/goals"
 
 ### Implementation boundaries
 
-Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport. Session restoration is wired. Login, goal editing screens and other navigation destinations are separate tasks. Never put secrets in VITE_ variables, logs, URLs or Query keys. D36 accepts script exposure of the stored token. Use HTTPS and a restrictive deployment CSP. No secret is required in mock mode.
+Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport. Session restoration is wired. Login and other navigation destinations are separate tasks. Never put secrets in VITE_ variables, logs, URLs or Query keys. D36 accepts script exposure of the stored token. Use HTTPS and a restrictive deployment CSP. No secret is required in mock mode.
 
 The frontend generates Axios and React Query code independently of the contract-side Fetch verification client. Check spec maturity in each OpenAPI info.version and README. Run generation after branch switches. Never edit generated files. The existing goals route demonstrates typed search, query options and component imports. Each new feature should supply a shared mock scenario and regression test.
 

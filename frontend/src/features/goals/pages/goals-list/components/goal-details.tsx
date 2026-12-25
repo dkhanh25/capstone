@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { Archive, Pause, Play, RotateCcw } from 'lucide-react'
+import { Archive, Pause, Pencil, Play, RotateCcw } from 'lucide-react'
 import { responseHeaders } from '@/api'
 import {
+  type Goal,
   type GoalSummary,
   type GoalTransitionEvent,
   getGetGoalQueryKey,
@@ -19,7 +20,13 @@ const actions = {
   closed: { event: 'reopen', label: 'Mở lại', icon: RotateCcw, state: 'Đã đóng' },
 } as const
 
-export function GoalDetails({ summary }: { summary: GoalSummary }) {
+export function GoalDetails({
+  summary,
+  edit,
+}: {
+  summary: GoalSummary
+  edit: (goal: Goal) => void
+}) {
   const { id } = summary
   const client = useQueryClient()
   // The HTTP client associates each ETag with the original response object.
@@ -109,6 +116,10 @@ export function GoalDetails({ summary }: { summary: GoalSummary }) {
             </p>
           )}
           <div className="flex flex-wrap gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => edit(goal)}>
+              <Pencil aria-hidden />
+              Chỉnh sửa
+            </Button>
             <Button disabled={busy} onClick={() => submit(action.event)}>
               <action.icon aria-hidden />
               {action.label}

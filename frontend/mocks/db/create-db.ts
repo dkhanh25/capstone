@@ -62,6 +62,7 @@ export function createDb(config: Partial<Config> = {}) {
   return {
     settings,
     goals: seed(settings.dataset),
+    previousRevisions: new Map<string, Goal>(),
     runs: new Map<
       string,
       { created: number; deadlineAt: string; outcome: Config['outcome']; goalId: string }

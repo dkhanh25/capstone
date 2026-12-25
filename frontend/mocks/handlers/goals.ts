@@ -17,6 +17,13 @@ const transitions: Record<GoalState, Record<string, GoalState>> = {
   paused: { resume: 'active', close: 'closed' },
   closed: { reopen: 'active' },
 }
+function targetIds(goal: Goal) {
+  return goal.criteria
+    .filter((c) => c.role === 'target')
+    .map((c) => c.criterionVersionId)
+    .sort()
+    .join(',')
+}
 export function goals(db: DB, req: Request, id: string | undefined, body: unknown) {
   const { searchParams, pathName } = {
     searchParams: new URL(req.url).searchParams,
@@ -104,10 +111,8 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
       db.goals.unshift({ goal, version: 1, evidenceCount: 0 })
       return json(goal, 201, { ETag: `"${goal.id}-1"`, Location: `/api/v1/goals/${goal.id}` })
     }
-    if (
-      values.criteria ||
-      (values.skillContext !== undefined && values.skillContext !== item.goal.skillContext)
-    )
+    db.previousRevisions.set(item.goal.revisionId, item.goal)
+    if (goal.skillContext !== item.goal.skillContext || targetIds(goal) !== targetIds(item.goal))
       for (const run of db.runs.values())
         if (run.goalId === id && run.outcome === 'partial') run.outcome = 'historical'
     item.goal = goal

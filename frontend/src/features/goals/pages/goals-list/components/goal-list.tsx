@@ -1,5 +1,5 @@
 import { ChevronRight, Target } from 'lucide-react'
-import type { GoalSummary } from '@/api/generated/uc01-goals'
+import type { Goal, GoalSummary } from '@/api/generated/uc01-goals'
 import { GoalDetails } from './goal-details'
 
 const labels = { active: 'Đang thực hiện', paused: 'Tạm dừng', closed: 'Đã đóng' }
@@ -7,10 +7,12 @@ export function GoalList({
   items,
   selected,
   select,
+  edit,
 }: {
   items: GoalSummary[]
   selected: GoalSummary
   select: (id: string) => void
+  edit: (goal: Goal) => void
 }) {
   return (
     <div className="goals">
@@ -37,7 +39,7 @@ export function GoalList({
           </button>
         ))}
       </div>
-      <GoalDetails key={selected.id} summary={selected} />
+      <GoalDetails key={selected.id} summary={selected} edit={edit} />
     </div>
   )
 }
