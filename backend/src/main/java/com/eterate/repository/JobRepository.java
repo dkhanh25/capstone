@@ -45,6 +45,12 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     @Modifying
     @Query("""
             update Job job set job.state = DEAD, job.leaseUntil = null
+            where job.runId = :runId and job.state in (READY, CLAIMED) and job.deadlineAt > :now""")
+    int cancel(UUID runId, Instant now);
+
+    @Modifying
+    @Query("""
+            update Job job set job.state = DEAD, job.leaseUntil = null
             where job.state in (READY, CLAIMED) and job.deadlineAt <= :now""")
     int retireOverdue(Instant now);
 

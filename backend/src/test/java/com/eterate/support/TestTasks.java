@@ -23,7 +23,7 @@ public final class TestTasks {
 
     public static AssessmentTask task() {
         UUID revision = UUID.randomUUID();
-        CriterionBrief criterion = new CriterionBrief("Giải thích ca kiểm thử", List.of(
+        CriterionBrief criterion = new CriterionBrief("Giải thích ca kiểm thử", null, List.of(
                 new ConditionBrief("R1", "Hành vi", "Nêu hành vi."), new ConditionBrief("R2", "Lỗi", "Nêu lỗi."),
                 new ConditionBrief("R3", "Giới hạn", "Nêu giới hạn.")), null, List.of(), null, List.of());
         List<EvidenceBrief> evidence = List.of(

@@ -133,7 +133,7 @@ public class RunExecutionServiceImpl implements RunExecutionService {
     }
 
     private CriterionBrief describe(CriterionVersion version) {
-        return new CriterionBrief(version.getTitle(), version.getConditions().stream()
+        return new CriterionBrief(version.getTitle(), version.getGoalContext(), version.getConditions().stream()
                 .map(condition -> new ConditionBrief(condition.getRef(), condition.getTitle(), condition.getText()))
                 .toList(), version.getAcceptedEvidence(), version.getOptionalEnrichments(),
                 version.getInferenceLimits(), version.getExamples());

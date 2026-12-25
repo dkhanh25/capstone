@@ -66,7 +66,7 @@ where id = :id and state = 'claimed' and claim_generation = :generation
 ## Rules
 
 - **Deadline is truthful on read.** At or after `deadline_at`, a pending run reads as `failed/timed_out` even if no worker has recorded it. A periodic sweep persists it.
-- **Cancel and finalize race on the same run row** with `where state = 'pending'`. Whoever commits first wins; canceling a terminal run changes nothing.
+- **Cancel and finalize race on the job row.** Each updates it conditionally before touching the run, so the first commit wins and the loser changes nothing. Cancel sets the job to `dead`; canceling a terminal run only reads its state.
 - **Retries** cover transient failures only, with backoff and jitter, inside the original deadline, attempt limit and reservation. Every attempt is accounted.
 - **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
 - **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.

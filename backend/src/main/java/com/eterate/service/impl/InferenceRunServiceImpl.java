@@ -75,10 +75,31 @@ public class InferenceRunServiceImpl implements InferenceRunService {
 
     @Override
     public RunStatusResponse get(UUID ownerId, UUID runId) {
-        InferenceRun run = runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
+        return toStatus(findRun(ownerId, runId));
+    }
+
+    @Override
+    @Transactional
+    public RunStatusResponse cancel(UUID ownerId, UUID runId) {
+        if (!runs.existsByIdAndOwnerId(runId, ownerId)) {
+            throw new NotFoundException();
+        }
+        boolean canceled = jobs.cancel(runId);
+        InferenceRun run = findRun(ownerId, runId);
+        if (canceled) {
+            run.cancel();
+        }
+        return toStatus(run);
+    }
+
+    private InferenceRun findRun(UUID ownerId, UUID runId) {
+        return runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
+    }
+
+    private RunStatusResponse toStatus(InferenceRun run) {
         Instant now = clock.instant();
         return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(),
-                assessments.findByRun(runId).stream().map(assessmentMapper::toRefResponse).toList());
+                assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList());
     }
 
     private void requireReadable(UUID ownerId, CreateRunRequest request) {

@@ -27,6 +27,7 @@ import com.eterate.common.enums.RunReason;
 import com.eterate.common.enums.SourceKind;
 import com.eterate.exception.ModelException;
 import com.eterate.service.EvidenceService;
+import com.eterate.service.InferenceRunService;
 import com.eterate.service.JobService;
 import com.eterate.service.RunExecutionService;
 import com.eterate.support.ApiClient;
@@ -64,6 +65,9 @@ class InferenceWorkerTests {
 
     @Autowired
     RunExecutionService runs;
+
+    @Autowired
+    InferenceRunService inferenceRuns;
 
     @Autowired
     EvidenceService evidence;
@@ -253,8 +257,7 @@ class InferenceWorkerTests {
     void answerForACanceledRunIsDiscarded() throws Exception {
         UUID run = admit();
         model.answer(prompt -> {
-            jdbc.sql("update inference_run set state = 'canceled', reason = 'canceled_by_owner' where id = :id")
-                    .param("id", run).update();
+            inferenceRuns.cancel(owner, run);
             return partial("S1", "S2");
         });
 
@@ -342,6 +345,7 @@ class InferenceWorkerTests {
         assertThat(prompt.evidence()).flatExtracting("segments").extracting("ref")
                 .containsExactly("S1", "S2", "S3", "S4");
         assertThat(prompt.evidence().getLast().contribution()).isEqualTo("Phần của nhóm");
+        assertThat(prompt.criterion().goalContext()).isNotBlank();
         assertThat(prompt.criterion().conditions()).extracting("ref").containsExactly("R1", "R2", "R3");
         assertThat(json.writeValueAsString(prompt)).contains("reported_opinion").doesNotContain("Tên riêng",
                 "Chị Nguyễn", "example.test", owner.toString(), item.id().toString(),

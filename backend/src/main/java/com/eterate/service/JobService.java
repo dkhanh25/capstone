@@ -2,6 +2,7 @@ package com.eterate.service;
 
 import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.entity.InferenceRun;
@@ -16,6 +17,8 @@ public interface JobService {
     boolean renew(JobClaim claim);
 
     boolean finish(JobClaim claim);
+
+    boolean cancel(UUID runId);
 
     void retireOverdue(Instant now);
 

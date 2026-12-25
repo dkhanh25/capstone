@@ -65,6 +65,12 @@ public class JobServiceImpl implements JobService {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
+    public boolean cancel(UUID runId) {
+        return jobs.cancel(runId, clock.instant()) == 1;
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
     public void retireOverdue(Instant now) {
         jobs.retireOverdue(now);
     }

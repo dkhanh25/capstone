@@ -81,6 +81,11 @@ public class InferenceRun extends BaseEntity {
         this.reason = reason;
     }
 
+    public void cancel() {
+        this.state = RunState.CANCELED;
+        this.reason = RunReason.CANCELED_BY_OWNER;
+    }
+
     public RunState stateAt(Instant now) {
         return hasTimedOutAt(now) ? RunState.FAILED : state;
     }

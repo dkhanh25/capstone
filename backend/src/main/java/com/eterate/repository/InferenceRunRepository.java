@@ -16,6 +16,8 @@ public interface InferenceRunRepository extends JpaRepository<InferenceRun, UUID
 
     Optional<InferenceRun> findByIdAndOwnerId(UUID id, UUID ownerId);
 
+    boolean existsByIdAndOwnerId(UUID id, UUID ownerId);
+
     @Query(value = "select id from account where id = :ownerId for no key update", nativeQuery = true)
     UUID lockOwner(UUID ownerId);
 
