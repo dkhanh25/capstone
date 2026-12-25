@@ -4,7 +4,7 @@ import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { useWorkspace } from '@/stores'
 import { goalParams, type Search } from '../../schemas'
-import { GoalList } from './components'
+import { CreateGoalSheet, GoalList } from './components'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
   const query = useListGoals(goalParams(search))
   const goalId = useWorkspace((state) => state.goalId)
@@ -15,17 +15,29 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
   return (
     <>
       <PageHeader title="Mục tiêu">
-        <select
-          className="filter"
-          aria-label="Trạng thái mục tiêu"
-          value={search.state ?? ''}
-          onChange={(e) => change({ state: (e.target.value || undefined) as Search['state'] })}
-        >
-          <option value="">Tất cả trạng thái</option>
-          <option value="active">Đang thực hiện</option>
-          <option value="paused">Tạm dừng</option>
-          <option value="closed">Đã đóng</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-3">
+          {query.data &&
+            query.error?.response?.status !== 401 &&
+            query.error?.response?.status !== 403 && (
+              <CreateGoalSheet
+                onCreated={(id) => {
+                  select(id)
+                  if (search.cursor || search.state) change({})
+                }}
+              />
+            )}
+          <select
+            className="filter"
+            aria-label="Trạng thái mục tiêu"
+            value={search.state ?? ''}
+            onChange={(e) => change({ state: (e.target.value || undefined) as Search['state'] })}
+          >
+            <option value="">Tất cả trạng thái</option>
+            <option value="active">Đang thực hiện</option>
+            <option value="paused">Tạm dừng</option>
+            <option value="closed">Đã đóng</option>
+          </select>
+        </div>
       </PageHeader>
       {query.isPending ? (
         <LoadingState />

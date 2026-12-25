@@ -4,7 +4,7 @@ import type { Goal, GoalState } from '../../src/api/generated/uc01-goals'
 import type { DB } from '../db/create-db'
 import { json, problem } from './responses'
 
-const input = z.strictObject({
+export const goalInput = z.strictObject({
   title: z.string().trim().min(1),
   skillContext: z.string().trim().min(1).nullable(),
   minutesPerSession: z.number().int().positive().nullable(),
@@ -67,7 +67,7 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
     if (!state) return problem(409, 'invalid_transition')
     item.goal = { ...item.goal, state, updatedAt: now }
   } else {
-    const parsed = (item ? input.partial() : input).safeParse(body)
+    const parsed = (item ? goalInput.partial() : goalInput).safeParse(body)
     if (!parsed.success || !Object.keys(parsed.data).length)
       return problem(
         422,

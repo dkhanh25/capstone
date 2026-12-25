@@ -2,7 +2,7 @@ import { http } from 'msw'
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
 import { type DB, runStatus } from '../db/create-db'
-import { goals } from './goals'
+import { goalInput, goals } from './goals'
 import { json, problem } from './responses'
 
 const operations = [
@@ -65,15 +65,20 @@ async function respond(db: DB, req: Request) {
   const key = req.headers.get('idempotency-key')
   if (!key || !/^[A-Za-z0-9._:-]+$/.test(key)) return problem(400)
   const receiptKey = `${operation}:${key}`
-  const parsed = scope.safeParse(body)
-  const normalized = parsed.success
+  if (operation === 'createGoal') {
+    if (key.length > 128) return problem(400)
+    if (req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
+      return problem(415, 'unsupported_media_type')
+  }
+  const parsed = operation === 'createAssessmentRun' ? scope.safeParse(body) : undefined
+  const normalized = parsed?.success
     ? {
         ...parsed.data,
         evidenceRevisionIds: parsed.data.evidenceRevisionIds.sort(),
         criterionVersionIds: parsed.data.criterionVersionIds.sort(),
         mappingDecisionIds: parsed.data.mappingDecisionIds.sort(),
       }
-    : body
+    : (goalInput.safeParse(body).data ?? body)
   const hash = JSON.stringify([id, normalized])
   const receipt = db.receipts.get(receiptKey)
   if (receipt) return receipt.hash === hash ? receipt.response.clone() : problem(409)
@@ -82,7 +87,7 @@ async function respond(db: DB, req: Request) {
   else {
     const goal = db.goals.find((row) => row.goal.id === id)
     if (!goal) return problem(404)
-    if (!parsed.success || goal.goal.revisionId !== parsed.data.goalRevisionId) return problem(400)
+    if (!parsed?.success || goal.goal.revisionId !== parsed.data.goalRevisionId) return problem(400)
     const { taskKind: _, ...acceptedScope } = parsed.data
     if (
       [
