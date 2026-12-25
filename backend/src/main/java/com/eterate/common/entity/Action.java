@@ -35,10 +35,15 @@ public class Action extends BaseEntity {
     @JoinColumn(name = "current_revision_id")
     private ActionRevision currentRevision;
 
-    public Action(UUID ownerId, UUID goalId) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "source_priority_id", updatable = false)
+    private PrioritySelection sourcePriority;
+
+    public Action(UUID ownerId, UUID goalId, PrioritySelection sourcePriority) {
         this.ownerId = ownerId;
         this.goalId = goalId;
         this.state = ActionState.PLANNED;
+        this.sourcePriority = sourcePriority;
     }
 
     public void moveTo(ActionRevision revision) {

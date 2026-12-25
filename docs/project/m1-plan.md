@@ -98,6 +98,6 @@ Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main`
 - `goal_workspace` giữ con trỏ ưu tiên và kế hoạch, tạo ở BE-11a. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.
 - Khóa dòng `goal_workspace` rồi mới so con trỏ dự kiến. Dòng này được tạo khi lưu bước đầu tiên.
 - `gapId` chính là mã của kết quả điều kiện, nên khoảng trống không có bảng riêng. Lý do gợi ý là câu mẫu theo loại, không do AI viết.
-- Con trỏ ưu tiên đã nằm trong `goal_workspace` từ BE-10. `GoalWorkspaceRepository.lockOrCreate` khóa dòng này cho cả ưu tiên lẫn kế hoạch. BE-11b thêm nguồn ưu tiên cho bước. `sourcePriority`, `stateReason` và `latestResult` đang là `Void` trong response, đổi kiểu khi ticket tương ứng cần.
+- Con trỏ ưu tiên đã nằm trong `goal_workspace` từ BE-10. `GoalWorkspaceRepository.lockOrCreate` khóa dòng này cho cả ưu tiên lẫn kế hoạch. Nguồn ưu tiên nằm ở `action.source_priority_id` và không đổi sau khi lưu. `stateReason` và `latestResult` đang là `Void` trong response, đổi kiểu khi ticket tương ứng cần.
 - Hai API lưu bước dùng chung `PlanServiceImpl.appendStep`, khóa gửi lại tách riêng.
 - `estimatedMinutes` trống thì bỏ khỏi response, contract không cho `null`. `latestResult` là `null` tới BE-18.

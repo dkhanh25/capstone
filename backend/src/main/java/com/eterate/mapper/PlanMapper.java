@@ -7,12 +7,11 @@ import com.eterate.common.entity.ActionRevision;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper
+@Mapper(uses = GapMapper.class)
 public interface PlanMapper {
 
     @Mapping(target = "step", source = "row")
     @Mapping(target = "stateReason", ignore = true)
-    @Mapping(target = "sourcePriority", ignore = true)
     @Mapping(target = "latestResult", ignore = true)
     ActionResponse toActionResponse(PlanStepRow row, String etag);
 
