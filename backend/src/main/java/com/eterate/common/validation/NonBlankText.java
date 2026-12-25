@@ -14,7 +14,7 @@ import jakarta.validation.constraints.Pattern;
 @Documented
 @Constraint(validatedBy = {})
 @ReportAsSingleViolation
-@Pattern(regexp = "(?sU)(?!.*\\x00).*\\S.*")
+@Pattern(regexp = "(?sU)(?!.*[\\x00\\p{Cs}]).*\\S.*")
 @Target({ ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER, ElementType.TYPE_USE })
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NonBlankText {

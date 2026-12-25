@@ -71,7 +71,7 @@ Merge vào `main` là deploy thật. Migration đã merge thì không sửa, ch�
 **BE-05.** Bảng: `evidence`, `evidence_revision`, `goal_evidence`.
 - Giới hạn 20.000 tính theo code point, `@Size` đếm sai.
 - `invalid_provenance` chỉ trả khi mọi trường sai đều thuộc nhóm link, nguồn, ngày.
-- Ngày rỗng `""` phải bị từ chối, không đọc thành `null`. ID đã xử lý ở `IdDeserializer`, ngày thì chưa.
+- Ngày rỗng `""` phải bị từ chối, không đọc thành `null`. Request giữ ngày ở dạng chữ và kiểm bằng `@ObservedDate`, nhờ vậy lỗi chỉ đúng trường.
 - "Không ở tương lai" tính theo UTC+14. Tính theo UTC thì trước 7 giờ sáng ở Việt Nam, ngày hôm nay bị từ chối.
 
 **BE-06.** Bảng: `inference_run`, các bảng đầu vào đã ghim, `job`, `budget_period`, `budget_reservation`.

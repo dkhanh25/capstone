@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-05 → BE-06 → BE-07. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**Làm tiếp ngay:** BE-11a → BE-06 → BE-07. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -87,7 +87,7 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 | --- | --- | --- | --- | --- | --- |
 | BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Xong |
 | BE-04 | Mục tiêu | Có | BE-03 | L | Xong |
-| BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Chưa làm |
+| BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Xong |
 | BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Chưa làm |
 | BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
 | KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
@@ -208,12 +208,13 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - API: `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions`
 - Đây là bảng riêng tư đầu tiên, nên tạo luôn bảng `account` tối thiểu để có khóa chủ sở hữu.
 - Sửa thì thêm phiên bản, đổi trạng thái thì không. Làm mẫu phân trang và `If-Match` cho các ticket sau.
-- `evidenceCount` luôn là 0 tới BE-05. Đánh dấu nhận định cũ khi sửa mục tiêu nằm ở BE-07.
+- Đánh dấu nhận định cũ khi sửa mục tiêu nằm ở BE-07.
 - AC: FR02-AC01, FR02-AC02, FR02-AC03, FR02-AC04, FR02-AC05, FR02-AC06, FR02-AC07, FR03-AC03, FR16-AC06
 
 **BE-05. Minh chứng và ý kiến bên ngoài.** Contract [uc02-evidence](../../contracts/uc02-evidence/README.md).
 - API: `GET /goals/{id}/evidence`, `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}`
 - Lưu link nhưng không bao giờ tải nội dung link. Phần thiếu để trống, không tự điền.
+- `inUse` luôn là `false` tới BE-07. Đánh dấu nhận định cũ khi sửa minh chứng cũng nằm ở BE-07.
 - AC: FR04-AC01, FR04-AC02, FR04-AC03, FR04-AC06, FR11-AC01, FR11-AC02, FR11-AC03, FR11-AC04
 
 **BE-06. Tạo và xem lượt phân tích.** Contract [assessment](../../contracts/assessment/README.md), hướng dẫn [jobs](../backend/jobs.md).

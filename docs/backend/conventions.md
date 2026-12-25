@@ -132,7 +132,8 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 - `ETag` identifies the current revision. Updates send `If-Match`.
 - Controllers map under `ApiPaths.V1`. Lists take `cursor` and `limit`, read `limit + 1` rows and return `PageResponse`; `CursorCodec` encodes a small position record and rejects a bad cursor with `400`.
 - A `PATCH` body uses `Change<T>` for each field: omitted keeps the value, `null` clears it. Constraints go on the type argument, as in `UpdateGoalRequest`.
-- Text fields take `@NonBlankText`, which also refuses the NUL character PostgreSQL cannot store.
+- Text fields take `@NonBlankText`, which also refuses the NUL character and unpaired surrogates, since PostgreSQL cannot store them. Trim names and notes, but keep evidence text exactly as submitted: citations point into it.
+- Limits count Unicode code points: use `@CodePointLength`, not `@Size`.
 - Enum query parameters use the contract's lowercase values. Spring also accepts the constant name and treats an empty value as absent.
 - JSON nulls in the contract stay in the body. Do not configure `NON_NULL`.
 
@@ -151,7 +152,7 @@ Chosen by Nam on 2026-12-22 to match an earlier project.
 Five traps, each covered by a passing test (Boot 4.2.1, Java 21, PostgreSQL 17):
 
 1. **A constraint on any header or query parameter moves body violations** from `MethodArgumentNotValidException` into `HandlerMethodValidationException`. Inspect `getParameterValidationResults()`: if every failing parameter has `@RequestBody`, answer `422`; otherwise `400`.
-2. **`HttpMessageNotReadableException` covers both cases.** Cause `StreamReadException` or none is `400`; any other cause is the operation's `422`. Put the code on the handler method with a small `@InvalidBody(ErrorCode.X)` annotation and read it through `HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE`.
+2. **`HttpMessageNotReadableException` covers both cases.** Cause `StreamReadException` or none is `400`; any other cause is the operation's `422`. Put the code on the handler method with a small `@InvalidBody(ErrorCode.X)` annotation and read it through `HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE`. When a group of fields has its own code, add `@InvalidFields` to the controller, as in `EvidenceController`; it applies only if every invalid field is in the group. Jackson stops at the first value of the wrong type, so a wrong type in the group hides problems in other fields until it is fixed.
 3. **Unknown properties are accepted by default.** Set `spring.jackson.deserialization.fail-on-unknown-properties: true`.
 4. **Required but nullable fields** such as `expectedPriorityId` need `@JsonProperty(required = true)` without `@NotNull`, so an absent key fails and an explicit `null` passes.
 5. **Jackson converts types silently.** `15.5` becomes `15`, `5` becomes `"5"` and an empty ID becomes `null`. `application.yaml` and `JsonConfig` turn this off. An ID that fits the contract pattern but is not a UUID answers `404`; any other malformed ID is the operation's `422`.

@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Finished BE-05: list, save and revise evidence, reflections and reported opinions, plus reading revisions. Evidence text is stored exactly as submitted and links are never fetched. The goal list now counts evidence. `inUse` stays false and marking old assessments stale waits for BE-07. All 211 tests pass. The implementation column in the traceability view still needs syncing.
 - Finished BE-04: the five goal operations, the goal tables and a minimal `account` table. It sets the pattern for revisions, `If-Match`, `PATCH` fields and owner-scoped lists. All 125 tests pass. The [persistence](docs/backend/persistence.md) and [API slice](docs/backend/api-slice.md) guides now describe locking the head row, which replaces the deferred pointer key. The implementation column in the traceability view still needs syncing.
 - Finished BE-03: `GET /catalog/criteria`, the criterion tables and a development-only SWE-TST-02 seed marked as unreviewed. Production starts with an empty catalog. Also added cursor paging and strict JSON reading for later tickets. All 64 tests pass. The implementation column in the traceability view still needs syncing.
 - Added the [M1 plan](docs/project/m1-plan.md). Nam took over the job worker (KH-01) from Khánh and settled how evidence text is normalized for citations; Khánh still has to be told.

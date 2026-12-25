@@ -1,6 +1,5 @@
 package com.eterate.controller;
 
-import static com.eterate.support.TestUsers.signedInAs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,8 +12,8 @@ import java.util.List;
 import java.util.UUID;
 
 import com.eterate.common.constants.ApiHeaders;
+import com.eterate.support.ApiClient;
 import com.eterate.support.Concurrently;
-import com.eterate.support.ContractSchemas;
 import com.eterate.support.IntegrationTest;
 import com.eterate.support.MutableClock;
 import com.eterate.support.TestAccounts;
@@ -27,13 +26,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 @IntegrationTest
@@ -45,7 +41,7 @@ class GoalControllerTests {
     MockMvc mvc;
 
     @Autowired
-    JsonMapper json;
+    ApiClient api;
 
     @Autowired
     JdbcClient jdbc;
@@ -196,7 +192,7 @@ class GoalControllerTests {
             expected.addFirst(expectGoal(create("key-" + i, goalBody("goal " + i)), 201).get("id").asString());
         }
         UUID otherOwner = accounts.create();
-        send(otherOwner, post(GOALS).header(ApiHeaders.IDEMPOTENCY_KEY, "key"), goalBody("other"));
+        api.send(otherOwner, post(GOALS).header(ApiHeaders.IDEMPOTENCY_KEY, "key"), goalBody("other"));
 
         assertThat(goalIds("limit=2")).containsExactlyElementsOf(expected);
         assertThat(goalIds("limit=5")).containsExactlyElementsOf(expected);
@@ -217,7 +213,7 @@ class GoalControllerTests {
     @ParameterizedTest
     @ValueSource(strings = { "state=unknown", "limit=0", "limit=101", "cursor=x" })
     void invalidQueryIs400(String query) throws Exception {
-        expectProblem(send(owner, get(GOALS + "?" + query)), 400, "invalid_request");
+        expectProblem(api.send(owner, get(GOALS + "?" + query)), 400, "invalid_request");
     }
 
     @Test
@@ -229,10 +225,10 @@ class GoalControllerTests {
 
         for (String target : List.of(id, UUID.randomUUID().toString(), "g1")) {
             String path = GOALS + "/" + target;
-            bodies.add(notFoundBody(send(otherOwner, get(path))));
-            bodies.add(notFoundBody(send(otherOwner, patch(path).header(HttpHeaders.IF_MATCH, tag(created)),
+            bodies.add(notFoundBody(api.send(otherOwner, get(path))));
+            bodies.add(notFoundBody(api.send(otherOwner, patch(path).header(HttpHeaders.IF_MATCH, tag(created)),
                     "{\"title\":\"b\"}")));
-            bodies.add(notFoundBody(send(otherOwner, post(path + "/transitions")
+            bodies.add(notFoundBody(api.send(otherOwner, post(path + "/transitions")
                     .header(HttpHeaders.IF_MATCH, tag(created)), "{\"event\":\"pause\"}")));
         }
 
@@ -325,9 +321,9 @@ class GoalControllerTests {
 
         expectProblem(update(goal, tag(created), "{\"title\":\"c\"}"), 412, "stale_revision");
         expectProblem(transition(goal, tag(created), "pause"), 412, "stale_revision");
-        expectProblem(send(owner, patch(path), "{\"title\":\"c\"}"), 400, "invalid_request");
+        expectProblem(api.send(owner, patch(path), "{\"title\":\"c\"}"), 400, "invalid_request");
         expectProblem(update(goal, "g1", "{\"title\":\"c\"}"), 400, "invalid_request");
-        expectProblem(send(owner, post(path + "/transitions"), "{\"event\":\"pause\"}"), 400, "invalid_request");
+        expectProblem(api.send(owner, post(path + "/transitions"), "{\"event\":\"pause\"}"), 400, "invalid_request");
     }
 
     @Test
@@ -389,7 +385,7 @@ class GoalControllerTests {
         MockHttpServletResponse created = create("key", goalBody("a"));
         JsonNode goal = expectGoal(created, 201);
 
-        expectProblem(send(owner, post(GOALS + "/" + goal.get("id").asString() + "/transitions")
+        expectProblem(api.send(owner, post(GOALS + "/" + goal.get("id").asString() + "/transitions")
                 .header(HttpHeaders.IF_MATCH, tag(created)), body), 422, "invalid_goal");
     }
 
@@ -423,49 +419,25 @@ class GoalControllerTests {
     }
 
     private MockHttpServletResponse create(String key, String body) throws Exception {
-        return send(owner, post(GOALS).header(ApiHeaders.IDEMPOTENCY_KEY, key), body);
+        return api.send(owner, post(GOALS).header(ApiHeaders.IDEMPOTENCY_KEY, key), body);
     }
 
     private MockHttpServletResponse read(JsonNode goal) throws Exception {
-        return send(owner, get(GOALS + "/" + goal.get("id").asString()));
+        return api.send(owner, get(GOALS + "/" + goal.get("id").asString()));
     }
 
     private MockHttpServletResponse update(JsonNode goal, String tag, String body) throws Exception {
-        return send(owner, patch(GOALS + "/" + goal.get("id").asString()).header(HttpHeaders.IF_MATCH, tag), body);
+        return api.send(owner, patch(GOALS + "/" + goal.get("id").asString()).header(HttpHeaders.IF_MATCH, tag), body);
     }
 
     private MockHttpServletResponse transition(JsonNode goal, String tag, String event) throws Exception {
-        return send(owner, post(GOALS + "/" + goal.get("id").asString() + "/transitions")
+        return api.send(owner, post(GOALS + "/" + goal.get("id").asString() + "/transitions")
                 .header(HttpHeaders.IF_MATCH, tag), "{\"event\":\"" + event + "\"}");
     }
 
-    private MockHttpServletResponse send(UUID user, MockHttpServletRequestBuilder request, String body)
-            throws Exception {
-        return send(user, request.contentType(MediaType.APPLICATION_JSON).content(body));
-    }
-
-    private MockHttpServletResponse send(UUID user, MockHttpServletRequestBuilder request) throws Exception {
-        MockHttpServletResponse response = mvc.perform(request.with(signedInAs(user))).andReturn().getResponse();
-        response.setCharacterEncoding("UTF-8");
-        return response;
-    }
-
     private List<String> goalIds(String query) throws Exception {
-        List<String> ids = new ArrayList<>();
-        String cursor = null;
-        do {
-            MockHttpServletRequestBuilder request = get(GOALS + "?" + query);
-            if (cursor != null) {
-                request.param("cursor", cursor);
-            }
-            MockHttpServletResponse response = send(owner, request);
-            assertThat(response.getStatus()).isEqualTo(200);
-            ContractSchemas.assertMatches("uc01-goals", "GoalList", response.getContentAsString());
-            JsonNode page = json.readTree(response.getContentAsString());
-            ids.addAll(page.get("items").findValuesAsString("id"));
-            cursor = page.get("nextCursor").isNull() ? null : page.get("nextCursor").asString();
-        } while (cursor != null);
-        return ids;
+        return api.listAll(owner, GOALS + "?" + query, "uc01-goals", "GoalList").stream()
+                .map(goal -> goal.get("id").asString()).toList();
     }
 
     private List<String> savedRevisions(JsonNode goal) {
@@ -481,27 +453,17 @@ class GoalControllerTests {
     }
 
     private JsonNode expectGoal(MockHttpServletResponse response, int status) throws Exception {
-        String body = response.getContentAsString();
-        assertThat(response.getStatus()).as(body).isEqualTo(status);
-        assertThat(response.getHeaders(HttpHeaders.CACHE_CONTROL)).containsExactly("no-store");
+        JsonNode goal = api.expectBody(response, status, "uc01-goals", "Goal");
         assertThat(tag(response)).matches(ApiHeaders.ENTITY_TAG_PATTERN);
-        ContractSchemas.assertMatches("uc01-goals", "Goal", body);
-        return json.readTree(body);
+        return goal;
     }
 
     private JsonNode expectProblem(MockHttpServletResponse response, int status, String code) throws Exception {
-        String body = response.getContentAsString();
-        assertThat(response.getStatus()).as(body).isEqualTo(status);
-        ContractSchemas.assertMatches("uc01-goals", "Problem", body);
-        JsonNode problem = json.readTree(body);
-        assertThat(problem.get("code").asString()).isEqualTo(code);
-        return problem;
+        return api.expectProblem(response, status, code, "uc01-goals");
     }
 
     private String notFoundBody(MockHttpServletResponse response) throws Exception {
-        ObjectNode problem = (ObjectNode) expectProblem(response, 404, "resource_not_found");
-        problem.remove("correlationId");
-        return problem.toString();
+        return api.notFoundBody(response, "uc01-goals");
     }
 
     private void assertSameGoal(MockHttpServletResponse actual, MockHttpServletResponse expected) throws Exception {

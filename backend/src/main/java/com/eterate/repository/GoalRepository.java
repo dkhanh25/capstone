@@ -18,6 +18,8 @@ public interface GoalRepository extends JpaRepository<Goal, UUID> {
 
     Optional<Goal> findByIdAndOwnerId(UUID id, UUID ownerId);
 
+    boolean existsByIdAndOwnerId(UUID id, UUID ownerId);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select goal from Goal goal where goal.id = :id and goal.ownerId = :ownerId")
     Optional<Goal> findForUpdate(UUID id, UUID ownerId);

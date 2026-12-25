@@ -22,11 +22,10 @@ public interface GoalMapper {
     @Mapping(target = "criteria", source = "criteria")
     GoalResponse toResponse(Goal goal, List<GoalCriterionResponse> criteria);
 
-    @Mapping(target = "revisionId", source = "currentRevision.id")
-    @Mapping(target = "title", source = "currentRevision.title")
-    @Mapping(target = "minutesPerSession", source = "currentRevision.minutesPerSession")
-    @Mapping(target = "evidenceCount", constant = "0")
-    GoalSummaryResponse toSummaryResponse(Goal goal);
+    @Mapping(target = "revisionId", source = "goal.currentRevision.id")
+    @Mapping(target = "title", source = "goal.currentRevision.title")
+    @Mapping(target = "minutesPerSession", source = "goal.currentRevision.minutesPerSession")
+    GoalSummaryResponse toSummaryResponse(Goal goal, long evidenceCount);
 
     @Mapping(target = "scope", constant = "SHARED")
     @Mapping(target = "title", source = "version.title")

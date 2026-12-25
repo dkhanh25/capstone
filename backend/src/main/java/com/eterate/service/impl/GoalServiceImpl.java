@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.eterate.common.dto.GoalEvidenceCount;
 import com.eterate.common.dto.GoalSnapshot;
 import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.UpdatedAtPosition;
@@ -33,6 +34,7 @@ import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
 import com.eterate.mapper.GoalMapper;
 import com.eterate.repository.CriterionVersionRepository;
+import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.GoalRepository;
 import com.eterate.repository.GoalRevisionRepository;
 import com.eterate.service.GoalService;
@@ -53,6 +55,7 @@ public class GoalServiceImpl implements GoalService {
     private final GoalRepository goals;
     private final GoalRevisionRepository revisions;
     private final CriterionVersionRepository criterionVersions;
+    private final EvidenceRepository evidenceItems;
     private final IdempotencyService idempotency;
     private final GoalMapper mapper;
     private final CursorCodec cursors;
@@ -64,7 +67,9 @@ public class GoalServiceImpl implements GoalService {
                 : cursors.decode(cursor, UpdatedAtPosition.class);
         Set<GoalState> states = state == null ? EnumSet.allOf(GoalState.class) : EnumSet.of(state);
         List<Goal> rows = goals.findPageAfter(ownerId, states, after.updatedAt(), after.id(), Limit.of(limit + 1));
-        return PageResponse.of(rows, limit, mapper::toSummaryResponse, this::cursorAt);
+        Map<UUID, Long> evidenceCounts = countEvidence(ownerId, rows);
+        return PageResponse.of(rows, limit,
+                goal -> mapper.toSummaryResponse(goal, evidenceCounts.getOrDefault(goal.getId(), 0L)), this::cursorAt);
     }
 
     @Override
@@ -106,6 +111,11 @@ public class GoalServiceImpl implements GoalService {
         goal.changeState(event.getTarget());
         goals.flush();
         return snapshot(goal);
+    }
+
+    private Map<UUID, Long> countEvidence(UUID ownerId, List<Goal> rows) {
+        return evidenceItems.countByGoal(ownerId, rows.stream().map(Goal::getId).toList()).stream()
+                .collect(Collectors.toMap(GoalEvidenceCount::goalId, GoalEvidenceCount::evidenceCount));
     }
 
     private CreateGoalRequest normalize(CreateGoalRequest request) {
