@@ -34,3 +34,10 @@ jobs:
           java-version: 21
           cache: maven
       - run: sh mvnw -B -ntp verify
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'pull_request'
+        with:
+          name: backend-jar
+          path: backend/target/eterate-backend-*.jar
+          if-no-files-found: error
+          retention-days: 1

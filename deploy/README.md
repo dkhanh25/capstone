@@ -4,7 +4,7 @@ One Oracle VM runs the backend in Docker Compose behind the nginx already on tha
 
 ## How a release works
 
-1. A push to `main` that changes `backend/` or `contracts/` starts [deploy.yml](../.github/workflows/deploy.yml). It runs the backend tests and builds an `arm64` image tagged with the commit in GitHub Packages.
+1. A push to `main` that changes `backend/` or `contracts/` starts [deploy.yml](../.github/workflows/deploy.yml). It runs the backend tests, then puts the tested jar into an `arm64` image tagged with the commit in GitHub Packages. The Java base image is pinned by digest in `backend/Dockerfile`; update the digest on purpose, not automatically.
 2. GitHub connects to the VM and asks for one exact image digest.
 3. `eterate-deploy` starts it, waits for the health check, then expects readiness `200` and `401` from `/api/v1/sessions/current`. If any of this fails, it restores the previous version and the workflow turns red.
 

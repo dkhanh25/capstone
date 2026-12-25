@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- The first deployment stopped before reaching the VM, because the image job downloaded Java from the Adoptium API, which is offline after a security incident. The image now uses the jar the tests produced and a Java base image pinned to a digest from October 2026.
 - Finished BE-45: the backend now returns `403 forbidden` and the bearer challenge from D36, and all 35 tests pass. Added the [backend workflow](.github/workflows/backend.yml) for BE-02; its first run on GitHub is pending. Started BE-42 with an image, Compose file, restricted deploy script, nginx configuration and workflow in [deploy](deploy/README.md), tested end to end in a local container and installed on the VM. No version is running there yet. The domain `eterate.dpdns.org` points to the VM and serves HTTPS.
 - Recorded [D40](docs/decisions/d40.md): the demo runs on an Oracle Cloud A1 VM instead of Render Free, with PostgreSQL on Neon Free and rules that let Neon sleep. The production profile now uses a pool of 5 that closes idle connections after 2 minutes. Updated BE-06, BE-42, BE-47, the job and configuration guides and the email direction in D39. The report still describes Render Free.
 - Recorded Nam's review in [D39](docs/decisions/d39.md): approved D36–D38, settled DEC-6, 8, 9 and 16, and updated the affected contracts, fixtures, backend guides and RP11. DEC-15 adds `PATCH /accounts/current`, the 57th operation. DEC-14 limits priority ranking to gaps. DEC-13 and 17 and draft storage stay open. No application code changed.
