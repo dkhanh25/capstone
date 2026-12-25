@@ -50,4 +50,5 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
 - [ ] Xác nhận DEC-17.
+- [ ] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

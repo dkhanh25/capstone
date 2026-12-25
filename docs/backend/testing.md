@@ -53,7 +53,7 @@ static void assertMatches(String contract, String schema, String json) {
 
 Fixture IDs such as `g1` are aliases. Map each to a generated UUID when seeding, and translate before comparing bodies.
 
-`ApiClient` in the test support package sends a request as a user, walks every page of a list and checks the body and `no-store` header against a contract.
+`TestInbox` replaces the email server and waits for the background thread before answering. `ApiClient` in the test support package sends a request as a user, walks every page of a list and checks the body and `no-store` header against a contract.
 
 ## Cases that earn their cost
 

@@ -16,3 +16,7 @@ logging:
   structured:
     format:
       console: ecs
+
+eterate:
+  account:
+    web-url: https://eterate.dpdns.org

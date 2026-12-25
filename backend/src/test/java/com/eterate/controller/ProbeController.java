@@ -66,7 +66,7 @@ class ProbeController {
     }
 
     @GetMapping("/operator")
-    @PreAuthorize("hasAuthority('catalog_operator')")
+    @PreAuthorize("hasAuthority('operator')")
     String operator() {
         return "ok";
     }

@@ -1,6 +1,9 @@
 package com.eterate.security;
 
+import java.util.List;
 import java.util.UUID;
 
-public record CurrentUser(UUID id) {
+import com.eterate.common.enums.Role;
+
+public record CurrentUser(UUID id, UUID sessionId, List<Role> roles) {
 }

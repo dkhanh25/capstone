@@ -15,6 +15,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.dao.TransientDataAccessException;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -58,8 +59,8 @@ public class GlobalExceptionHandler {
         return render(ex.getErrorCode(), ex.getProblems());
     }
 
-    @ExceptionHandler(AdmissionLimitedException.class)
-    public ResponseEntity<ProblemResponse> handleAdmissionLimited(AdmissionLimitedException ex) {
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<ProblemResponse> handleTooManyRequests(TooManyRequestsException ex) {
         ResponseEntity<ProblemResponse> problem = render(ex.getErrorCode());
         return ResponseEntity.status(problem.getStatusCode()).headers(problem.getHeaders())
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.getRetryAfter().plusMillis(999).toSeconds()))
@@ -152,7 +153,7 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ProblemResponse> render(ErrorCode errorCode, List<FieldProblem> errors) {
         ResponseEntity.BodyBuilder response = ResponseEntity.status(errorCode.getStatus())
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON);
-        if (errorCode == ErrorCode.AUTHENTICATION_REQUIRED) {
+        if (errorCode.getStatus() == HttpStatus.UNAUTHORIZED) {
             response.header(HttpHeaders.WWW_AUTHENTICATE, AUTHENTICATE_CHALLENGE);
         }
         return response.body(ProblemResponse.of(errorCode, MDC.get(CorrelationIdFilter.MDC_KEY), errors));

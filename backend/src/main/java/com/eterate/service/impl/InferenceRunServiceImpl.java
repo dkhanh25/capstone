@@ -21,9 +21,9 @@ import com.eterate.common.entity.RunEvidence;
 import com.eterate.common.enums.CriterionRole;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.config.InferenceProperties;
-import com.eterate.exception.AdmissionLimitedException;
 import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
+import com.eterate.exception.TooManyRequestsException;
 import com.eterate.mapper.InferenceRunMapper;
 import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.repository.EvidenceRepository;
@@ -144,7 +144,8 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         runs.lockOwner(ownerId);
         List<Instant> pendingDeadlines = runs.findPendingDeadlines(ownerId, now);
         if (pendingDeadlines.size() >= properties.maxPendingRuns()) {
-            throw new AdmissionLimitedException(Duration.between(now, pendingDeadlines.getFirst()));
+            throw new TooManyRequestsException(ErrorCode.ADMISSION_LIMITED,
+                    Duration.between(now, pendingDeadlines.getFirst()));
         }
     }
 }

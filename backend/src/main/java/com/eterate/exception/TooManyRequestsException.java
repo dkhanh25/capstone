@@ -6,12 +6,12 @@ import com.eterate.common.enums.ErrorCode;
 import lombok.Getter;
 
 @Getter
-public class AdmissionLimitedException extends ApiException {
+public class TooManyRequestsException extends ApiException {
 
     private final Duration retryAfter;
 
-    public AdmissionLimitedException(Duration retryAfter) {
-        super(ErrorCode.ADMISSION_LIMITED);
+    public TooManyRequestsException(ErrorCode errorCode, Duration retryAfter) {
+        super(errorCode);
         this.retryAfter = retryAfter;
     }
 }

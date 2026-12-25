@@ -12,6 +12,7 @@ public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Invalid request"),
     AUTHENTICATION_REQUIRED(HttpStatus.UNAUTHORIZED, "Authentication required"),
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Invalid credentials"),
     FORBIDDEN(HttpStatus.FORBIDDEN, "Forbidden"),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
@@ -27,6 +28,8 @@ public enum ErrorCode {
     INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),
     INVALID_PROVENANCE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid source details"),
     INVALID_SCOPE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid scope"),
+    INVALID_VERIFICATION_CHALLENGE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid verification challenge"),
+    RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Rate limited"),
     ADMISSION_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many pending runs"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"),
     SERVICE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Service unavailable");
