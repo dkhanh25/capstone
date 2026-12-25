@@ -4,7 +4,7 @@ title: "Backend tickets"
 description: "Backend work split into tickets by milestone, with dependencies, open decisions and acceptance criteria."
 tags: ["planning", "backend"]
 status: "draft"
-generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-23T13:02:09+00:00"}
+generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-25T02:58:35+00:00"}
 x-language: "vi"
 x-owners: ["unassigned"]
 x-review-state: "pending"
@@ -18,13 +18,13 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-03 → BE-04 → BE-05. Song song, Nam review DEC-1, DEC-2 và DEC-3.
+**Làm tiếp ngay:** BE-45 → BE-02 → BE-03 → BE-04 → BE-05. BE-45 đứng đầu vì test trên `main` đang hỏng. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào.
 
 ## Feature và ticket tương ứng
 
 | Feature | FR | Ticket |
 | --- | --- | --- |
-| Tài khoản, phiên, khôi phục | FR01 | BE-14, BE-15, BE-16 |
+| Tài khoản, phiên, khôi phục | FR01 | BE-14, BE-46, BE-15, BE-16, BE-47 |
 | Xuất và xóa dữ liệu | FR01, FR04 | BE-37, BE-38, BE-39 |
 | Mục tiêu và bối cảnh | FR02 | BE-04 |
 | Tra cứu bộ tiêu chí chung | FR03 | BE-03 |
@@ -44,33 +44,40 @@ FR14 (tự động import) đã bị loại khỏi phạm vi, không làm.
 
 ## Quyết định cần chốt
 
-Chi tiết và đề xuất nằm ở [PENDING](../../contracts/PENDING.md). Chốt xong thì ghi lại quyết định và cập nhật PENDING.
+Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file theo dõi](dec-review.md). Chênh lệch UI nằm ở [PENDING](../../contracts/PENDING.md).
 
-| Mã | Cần chốt | Ai | Ảnh hưởng | Trạng thái |
-| --- | --- | --- | --- | --- |
-| DEC-1 | Đăng nhập, Bearer token, `WWW-Authenticate` | Nam + Khánh | **Chặn** BE-14 | [D36](../decisions/d36.md) · Khánh đã chọn, chờ Nam |
-| DEC-2 | Mapping gắn vào điều kiện hay cả tiêu chí | Nam + Khánh | **Chặn** BE-21 | [D37](../decisions/d37.md) · Khánh đã chọn, chờ Nam |
-| DEC-3 | Một lượt nhận định nhiều tiêu chí thì trả gì | Nam + Khánh | **Chặn** BE-07, nằm trong lát cắt đầu | [Bản nháp](../../contracts/uc03-assessments/README.md) chờ Nam review |
-| DEC-4 | Lưu bước là thêm hay thay | Khánh | BE-11 | [D35](../decisions/d35.md) · Thêm bước mới |
-| DEC-5 | Loại minh chứng: có thêm "Đoạn mã", "Tài liệu" không | Khánh | BE-05 | [D35](../decisions/d35.md) · Giữ loại theo FR04 |
-| DEC-6 | Khánh review 29 API đề xuất 0.1.0 và các giả định nhỏ | Khánh | Có thể đổi mọi ticket dùng contract 0.1.0 | Chưa chốt |
-| DEC-7 | Giữ thêm bước thủ công và kết quả độc lập | Nam + Khánh | BE-11, BE-18 | [D38](../decisions/d38.md) · Chờ Nam |
-| DEC-8 | `observed_unmet` có trong contract UC04 nhưng RP11 không tạo ra được | Nam + Khánh | **Chặn** BE-09 | Chưa chốt |
-| DEC-9 | Nhà cung cấp email và cách đối soát khi gửi không rõ kết quả | Nam + Khánh | **Chặn** BE-15 (xác minh email), BE-16, BE-36 | Chưa chốt |
-| DEC-10 | Cách lưu nháp, giá trị `nextChoice`, loại sự kiện lịch sử, nghĩa của "Bỏ qua" ở D19 | Nam + Khánh | **Chặn** BE-25, BE-26, BE-27 | [D38](../decisions/d38.md) · Chờ Nam |
-| DEC-11 | Checkpoint lấy khoảng thời gian nào, khi nào biến mất, có gắn bước không | Nam + Khánh | **Chặn** BE-35 | [D38](../decisions/d38.md) · Chờ Nam |
-| DEC-12 | Phạm vi được xóa, xem trạng thái sau khi xóa tài khoản, nơi giữ dấu xóa ngoài bản sao lưu | Nam + Khánh | **Chặn** BE-38, BE-43 | [D38](../decisions/d38.md) · Chờ Nam |
+| Mã | Cần chốt | Ảnh hưởng | Trạng thái |
+| --- | --- | --- | --- |
+| DEC-1 | Đăng nhập, Bearer token, `WWW-Authenticate` | BE-14 | Đã chốt ([D36](../decisions/d36.md), [D39](../decisions/d39.md)) |
+| DEC-2 | Mapping gắn theo từng điều kiện | BE-21 | Đã chốt ([D37](../decisions/d37.md), [D39](../decisions/d39.md)) |
+| DEC-3 | Một nhận định chứa nhiều tiêu chí | BE-07 | Đã chốt ([D39](../decisions/d39.md)) |
+| DEC-4 | Lưu bước là thêm bước mới | BE-11 | Đã chốt ([D35](../decisions/d35.md)) |
+| DEC-5 | Giữ loại minh chứng theo FR04 | BE-05 | Đã chốt ([D35](../decisions/d35.md)) |
+| DEC-6 | 8 chỗ UI khác contract và 7 giả định nhỏ | Có thể đổi BE-04, BE-05, BE-17, BE-18, BE-29, BE-31, BE-34 | Đã chốt theo contract ([D39](../decisions/d39.md)) |
+| DEC-7 | Giữ thêm bước thủ công và ghi kết quả riêng | BE-11, BE-18 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
+| DEC-8 | `observed_unmet` chưa có nguồn tạo ra | BE-09 | Đã chốt: giữ, thêm `unmet` ([D39](../decisions/d39.md)) |
+| DEC-9 | Nhà cung cấp email và cách đối soát | BE-47 | Đã chốt: Gmail cho demo ([D39](../decisions/d39.md)) |
+| DEC-10 | Rà soát, lịch sử, `nextChoice`, bản nháp | **Chặn** BE-25 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)), trừ nơi lưu bản nháp |
+| DEC-11 | Khoảng thời gian và điều kiện ẩn checkpoint | BE-35 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
+| DEC-12 | Phạm vi xóa, biên nhận, nơi giữ dấu xóa | BE-38, BE-43 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
+| DEC-13 | Ai rà soát SWE-TST-02 để công bố | Công bố thật. BE-03 vẫn làm được với dữ liệu dev | Chưa chốt |
+| DEC-14 | Chỉ xếp các khoảng trống, mục đầu là ưu tiên hiện tại | BE-20 | Đã chốt ([D39](../decisions/d39.md)) |
+| DEC-15 | Có API sửa tên hiển thị | BE-15 | Đã chốt: có ([D39](../decisions/d39.md)) |
+| DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
+| DEC-17 | Model AI cho demo | BE-40 | Nam đã chọn, chờ Khánh |
+| DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
 
-Cột "Contract" ghi phiên bản gốc, xem [bản review](../../contracts/README.md) cho các thay đổi gần đây. `1.0` đã chốt, `0.1` đề xuất chờ Khánh review, `Thiếu` phải viết trước khi code, `—` không cần.
+Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 57 API](../../contracts/README.md).
 
 ### M0. Nền tảng
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-01 | Scaffold Spring Boot | — | — | M | Xong |
-| BE-02 | CI chạy test cho mỗi PR | — | — | S | Chưa làm |
+| BE-45 | Khớp scaffold với contract mới (sửa test đang hỏng) | Có | BE-01 | S | Chưa làm |
+| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Chưa làm |
 
 ### M1. Lát cắt đầu tiên với AI giả lập
 
@@ -78,35 +85,37 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-03 | Bảng tiêu chí và danh sách đã công bố | 0.1 | BE-01 | M | Chưa làm |
-| BE-04 | Mục tiêu | 0.1 | BE-03 | L | Chưa làm |
-| BE-05 | Minh chứng và ý kiến bên ngoài | 0.1 | BE-04 | M | Chưa làm |
-| BE-06 | Tạo và xem lượt phân tích, bảng `job` | 1.0 | BE-05 | L | Chưa làm |
-| BE-07 | Lưu và đọc nhận định | 0.1 (DEC-3) | BE-06, DEC-3 | L | Chưa làm |
-| KH-01 | Worker xử lý lượt phân tích với AI giả lập (Khánh) | 1.0 | BE-06, BE-07 | L | Chưa làm |
-| BE-08 | Hủy lượt phân tích | 0.1 | BE-06 | S | Chưa làm |
-| BE-09 | Đọc khoảng trống | 1.0 | BE-07, DEC-8 | M | Chưa làm |
-| BE-10 | Chọn ưu tiên | 1.0 | BE-09 | M | Chưa làm |
-| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | 1.0 và 0.1 | BE-10 | L | Chưa làm |
-| BE-12 | Phản biện nhận định | 1.0 | BE-07 | S | Chưa làm |
+| BE-03 | Bảng tiêu chí và danh sách đã công bố | Có | BE-45 | M | Chưa làm |
+| BE-04 | Mục tiêu | Có | BE-03 | L | Chưa làm |
+| BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Chưa làm |
+| BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Chưa làm |
+| BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
+| KH-01 | Worker xử lý lượt phân tích với AI giả lập (Khánh) | Có | BE-06, BE-07 | L | Chưa làm |
+| BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
+| BE-09 | Đọc khoảng trống | Có | BE-07 | M | Chưa làm |
+| BE-10 | Chọn ưu tiên | Có | BE-09 | M | Chưa làm |
+| BE-11 | Lưu bước vào kế hoạch và đọc danh sách bước | Có | BE-10 | L | Chưa làm |
+| BE-12 | Phản biện nhận định | Có | BE-07 | S | Chưa làm |
 | BE-13 | Test đầu-cuối của lát cắt | — | KH-01, BE-08, BE-11, BE-12 | M | Chưa làm |
 
 ### M2. Tài khoản
 
-Làm song song với M1 ngay khi chốt DEC-1. Trước đó test đăng nhập giả qua `CurrentUser`, nhưng frontend chưa ghép thật được.
+Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `CurrentUser`, nhưng frontend chưa ghép thật được.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-14 | Viết contract auth và security scheme chung | 0.1 (review) | DEC-1 | S | Chờ Nam review |
-| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | 0.1 (review) | BE-14, DEC-9 (email) | L | Chưa làm |
-| BE-16 | Khôi phục truy cập | 0.1 (review) | BE-15, DEC-9 | M | Chưa làm |
+| BE-14 | Viết contract auth và security scheme chung | Có | BE-01 | S | Xong |
+| BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Chưa làm |
+| BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Chưa làm |
+| BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
+| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chưa làm |
 
 ### M3. Kế hoạch và các bước
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-17 | Sửa bước | 0.1 | BE-11 | M | Chưa làm |
-| BE-18 | Đổi trạng thái bước và ghi kết quả | 0.1 | BE-11 | M | Chưa làm |
+| BE-17 | Sửa bước | Có | BE-11 | M | Chưa làm |
+| BE-18 | Đổi trạng thái bước và ghi kết quả | Có | BE-11 | M | Chưa làm |
 | BE-19 | Đổi thứ tự và tách bước | Thiếu | BE-17 | M | Chưa làm |
 | BE-20 | Sắp xếp thứ tự ưu tiên | Thiếu | BE-10 | M | Chưa làm |
 
@@ -114,42 +123,42 @@ Làm song song với M1 ngay khi chốt DEC-1. Trước đó test đăng nhập 
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-21 | Lượt chạy mapping và đọc đề xuất | 0.1 (review) | BE-06, DEC-2 | L | Chưa làm |
-| BE-22 | Xác nhận, sửa, từ chối đề xuất | 0.1 (review) | BE-21, BE-07 | M | Chưa làm |
+| BE-21 | Lượt chạy mapping và đọc đề xuất | Có | BE-06 | L | Chưa làm |
+| BE-22 | Xác nhận, sửa, từ chối đề xuất | Có | BE-21, BE-07 | M | Chưa làm |
 
 ### M5. Gợi ý bước và phản hồi
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-23 | Lượt chạy gợi ý kế hoạch và đọc gợi ý | Thiếu | BE-11, KH-01 | L | Chưa làm |
-| BE-24 | Gửi, sửa, gỡ phản hồi | 0.1 (review) | BE-23 | S | Chưa làm |
+| BE-24 | Gửi, sửa, gỡ phản hồi | Có | BE-23 | S | Chưa làm |
 
 ### M6. Rà soát và quay lại
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-25 | Lưu và đọc bản nháp | Thiếu | BE-18, DEC-10 | S | Chưa làm |
-| BE-26 | Ghi rà soát | 0.1 (review) | BE-18, DEC-10 | M | Chưa làm |
-| BE-27 | Lịch sử mục tiêu | 0.1 (review) | BE-26, DEC-10 | M | Chưa làm |
-| BE-28 | Tiếp tục công việc | 0.1 (review) | BE-25, BE-26 | M | Chưa làm |
+| BE-26 | Ghi rà soát | Có | BE-18 | M | Chưa làm |
+| BE-27 | Lịch sử mục tiêu | Có | BE-26 | M | Chưa làm |
+| BE-28 | Tiếp tục công việc | Có | BE-25, BE-26 | M | Chưa làm |
 
 ### M7. Tiêu chí cá nhân và catalog
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-29 | Tạo và xem phiên bản tiêu chí cá nhân | 0.1 | BE-04 | M | Chưa làm |
+| BE-29 | Tạo và xem phiên bản tiêu chí cá nhân | Có | BE-04 | M | Chưa làm |
 | BE-30 | Danh sách và lưu trữ tiêu chí cá nhân | Thiếu | BE-29 | S | Chưa làm |
-| BE-31 | Operator soạn bản nháp | 0.1 | BE-03 | M | Chưa làm |
-| BE-32 | Operator rà soát, công bố, ngừng dùng | 0.1 | BE-31 | M | Chưa làm |
+| BE-31 | Operator soạn bản nháp | Có | BE-03 | M | Chưa làm |
+| BE-32 | Operator rà soát, công bố, ngừng dùng | Có | BE-31 | M | Chưa làm |
 | BE-33 | Operator đọc lại bản nháp và lịch sử công bố | Thiếu | BE-31 | S | Chưa làm |
 
 ### M8. Nhắc rà soát
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-34 | Đọc và lưu lịch nhắc | 0.1 | BE-04 | M | Chưa làm |
-| BE-35 | Checkpoint trong ứng dụng | 0.1 (review) | BE-34, DEC-11 | S | Chưa làm |
-| BE-36 | Gửi email nhắc và xem trạng thái gửi | 0.1 | BE-06, BE-15, BE-34, DEC-9 | L | Chưa làm |
+| BE-34 | Đọc và lưu lịch nhắc | Có | BE-04 | M | Chưa làm |
+| BE-35 | Checkpoint trong ứng dụng | Có | BE-34 | S | Chưa làm |
+| BE-36 | Gửi email nhắc và xem trạng thái gửi | Có | BE-06, BE-15, BE-34, BE-47 | L | Chưa làm |
 
 ### M9. Xuất và xóa dữ liệu
 
@@ -157,9 +166,9 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-37 | Xuất dữ liệu | 0.1 | BE-06, BE-22, BE-24, BE-26 | L | Chưa làm |
-| BE-38 | Xem trước và yêu cầu xóa, chặn đọc ngay | 0.1 (review) | BE-15, BE-36, BE-37, DEC-12 | L | Chưa làm |
-| BE-39 | Dọn dữ liệu trong 24 giờ và xem trạng thái | 0.1 (review) | BE-38 | L | Chưa làm |
+| BE-37 | Xuất dữ liệu | Có | BE-06, BE-22, BE-24, BE-26 | L | Chưa làm |
+| BE-38 | Xem trước và yêu cầu xóa, chặn đọc ngay | Có | BE-15, BE-36, BE-37 | L | Chưa làm |
+| BE-39 | Dọn dữ liệu trong 24 giờ và xem trạng thái | Có | BE-38 | L | Chưa làm |
 
 ### M10. AI thật, triển khai và đo
 
@@ -167,8 +176,8 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 | --- | --- | --- | --- | --- | --- |
 | BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Chưa làm |
 | BE-41 | Đánh giá model trên bộ ca đã đóng băng (cùng Khánh) | — | BE-22, BE-23, BE-40 | L | Chưa làm |
-| BE-42 | Triển khai Render và Neon | — | BE-13, BE-15 | M | Chưa làm |
-| BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42, DEC-12 | M | Chưa làm |
+| BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Chưa làm |
+| BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42 | M | Chưa làm |
 | BE-44 | Đo tải W1 và W2 | — | BE-40, BE-42 | M | Chưa làm |
 
 ## Chi tiết ticket
@@ -182,6 +191,11 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-02. CI.** Việc đề xuất thêm, docs chưa yêu cầu.
 - GitHub Actions chạy build và test cho mỗi PR vào `main`.
 - Runner Linux: gọi `sh mvnw verify`, vì `mvnw` chưa có quyền thực thi.
+- Phải chạy cả khi chỉ `contracts/` thay đổi, vì test backend đối chiếu trực tiếp với contract. Thay đổi chỉ ở `docs/` hoặc `report/` thì bỏ qua.
+
+**BE-45. Khớp scaffold với contract mới.** Test `missingRoleIs403` đang hỏng trên `main`.
+- Đổi mã `catalog_permission_required` thành `forbidden` trong `ErrorCode`, handler và test.
+- Đổi `WWW-Authenticate: Session` thành `Bearer realm="eterate"` theo [D36](../decisions/d36.md), test đúng giá trị.
 
 ### M1
 
@@ -205,13 +219,17 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-06. Tạo và xem lượt phân tích.** Contract [assessment](../../contracts/assessment/README.md), hướng dẫn [jobs](../backend/jobs.md).
 - API: `POST /goals/{id}/inference-runs`, `GET /inference-runs/{id}`
 - Bảng lượt chạy, đầu vào đã ghim, `job` và ngân sách. Tạo tất cả trong một giao dịch.
+- Ticket này chỉ làm `taskKind: assessment`. Nhánh `mapping` thuộc BE-21.
 - Quá hạn 120 giây thì đọc ra `failed/timed_out`, kể cả khi worker chưa ghi.
+- Không quét bảng `job` liên tục: báo worker ngay sau commit, chỉ quét dự phòng tối đa 30 phút một lần để Neon ngủ được.
 - Chốt với Khánh cách nhận và hoàn tất job trước khi merge.
 - AC: FR04-AC04
 
-**BE-07. Lưu và đọc nhận định.** [Bản nháp](../../contracts/uc03-assessments/README.md) chờ thống nhất DEC-3.
+**BE-07. Lưu và đọc nhận định.** Contract [uc03-assessments](../../contracts/uc03-assessments/README.md).
 - API: `GET /goals/{id}/assessments`
-- Kết quả từng điều kiện, trích dẫn, phương pháp, mức hỗ trợ tách khỏi độ mới.
+- Lưu một nhận định chung và một dòng kết quả cho mỗi tiêu chí, có mức hỗ trợ và độ mới riêng.
+- Trả kết quả từng điều kiện, trích dẫn và phương pháp. Kết quả `unmet` bắt buộc có trích dẫn và không tính là có hỗ trợ.
+- Bật trường `inUse` của danh sách minh chứng.
 - Mỗi mục tiêu và tiêu chí chỉ có một nhận định hiện hành. Sửa mục tiêu hoặc minh chứng làm nhận định cũ hết hiệu lực trong cùng giao dịch.
 - AC: FR06-AC01, FR06-AC02, FR06-AC04, FR06-AC05, FR09-AC02
 
@@ -227,6 +245,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-09. Đọc khoảng trống.** Contract [uc04](../../contracts/uc04/README.md).
 - API: `GET /assessments/{id}/gaps`
 - `gapId` ổn định cho mỗi điều kiện trong một nhận định. Thiếu minh chứng không được diễn đạt là thiếu năng lực.
+- `currentness` theo từng khoảng trống, lấy từ kết quả của tiêu chí đó. Kết quả `unmet` thành loại `observed_unmet`.
 - AC: FR07-AC01, FR07-AC02, FR07-AC04, FR07-AC05
 
 **BE-10. Chọn ưu tiên.** Contract [uc04](../../contracts/uc04/README.md).
@@ -235,7 +254,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - AC: FR07-AC03 (phần chọn; phần sắp xếp ở BE-20)
 
 **BE-11. Lưu bước và đọc danh sách bước.** Contract [uc04](../../contracts/uc04/README.md) và [uc05-actions](../../contracts/uc05-actions/README.md).
-- API: `POST /goals/{id}/plan-revisions`, `GET /goals/{id}/actions`, [thêm bước thủ công](../../contracts/uc05-progress/README.md)
+- API: `POST /goals/{id}/plan-revisions`, `GET /goals/{id}/actions`, `POST /goals/{id}/actions`
+- [Thêm bước thủ công](../../contracts/uc05-progress/README.md) dùng chung service với `plan-revisions`, không viết logic hai lần.
 - Bước thủ công (`priorityId: null`) phải chạy được khi không có AI hay nhận định. Có thể làm nhánh này trước.
 - AC: FR08-AC02 (phần tạo thủ công), FR08-AC06
 
@@ -250,17 +270,26 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 ### M2
 
-**BE-14. Contract auth.** Nam review [8 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract.
+**BE-46. Khung gửi email.** Tách interface gửi email khỏi nhà cung cấp. Bản dev đưa thư vào hộp thư giả trên máy để lấy link, không ghi link ra log. Gửi sau khi commit; mất thư thì người dùng bấm gửi lại.
+
+**BE-47. Nối email thật.** Demo dùng một tài khoản Google riêng, gửi qua SMTP cổng 587 với mật khẩu ứng dụng, không cần tên miền.
+- Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
+- Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
+- Mật khẩu ứng dụng không đưa vào repo.
+
+**BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 
 **BE-15. Đăng ký, đăng nhập, đăng xuất.**
-- API: `POST /accounts`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm`
+- API: `POST /accounts`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm`, `PATCH /accounts/current`
+- Link xác minh sống 15 phút. Mỗi email gửi lại tối đa 3 lần trong 15 phút, tính cả email chưa đăng ký.
 - Đăng xuất thu hồi phiên ngay. Kiểm tra token, giới hạn 30 phút không hoạt động và 24 giờ tuyệt đối.
+- Mỗi request hợp lệ dời hạn 30 phút. Contract tính theo từng request, nên cân nhắc số lần ghi database.
 - Quyền operator tách khỏi quyền xem dữ liệu cá nhân.
 - AC: FR01-AC01, FR01-AC02
 
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
 - API: `POST /recoveries`, `POST /recoveries/{id}/confirm`
-- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Giới hạn số lần gọi.
+- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Giới hạn gửi lại như BE-15.
 - AC: FR01-AC01 (phần lấy lại quyền truy cập)
 
 ### M3
@@ -272,25 +301,28 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-18. Đổi trạng thái bước.** Contract [uc05-actions](../../contracts/uc05-actions/README.md).
 - API: `POST /actions/{id}/transitions`, `POST /actions/{id}/results` (ghi kết quả riêng, giữ nguyên trạng thái)
-- Hoàn thành phải lưu kết quả trong cùng giao dịch, không đổi nhận định. Tạm dừng nhớ trạng thái trước đó. Mở lại giữ kết quả cũ.
+- Hoàn thành nhận kết quả mới hoặc `resultId` đã lưu của đúng phiên bản bước, trong cùng giao dịch, không đổi nhận định. Tạm dừng nhớ trạng thái trước đó. Mở lại giữ kết quả cũ.
 - AC: FR08-AC04, FR09-AC04, FR16-AC03
 
 **BE-19. Đổi thứ tự và tách bước.** API mới, chưa có trong RP10. Xem màn D34.02–06.
 - AC: FR08-AC02 (phần sắp lại, chia nhỏ)
 
 **BE-20. Sắp xếp ưu tiên.** API mới, chưa có trong RP10. Contract UC04 hiện chỉ giữ một ưu tiên. Xem màn D33.01–05.
+- Chỉ nhận `gapId`. Mục đầu danh sách là ưu tiên hiện tại. Điều kiện đã đủ căn cứ thì người dùng thêm bước thủ công.
 - AC: FR07-AC03 (phần sắp xếp)
 
 ### M4
 
 **BE-21. Lượt chạy mapping và đọc đề xuất.**
-- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`, đọc [đề xuất theo điều kiện](../../contracts/uc03-mapping/README.md) qua `GET /inference-runs/{id}/mapping-proposals`. Cần Khánh thêm phần xử lý trong worker.
+- API: `GET /inference-runs/{id}/mapping-proposals`
+- Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Cần Khánh thêm phần xử lý trong worker.
 - Đoạn trích phải khớp đúng phiên bản minh chứng.
 - AC: FR05-AC01
 
 **BE-22. Quyết định mapping.**
 - API: `POST /mapping-proposals/{id}/decisions`
 - Quyết định là bản ghi riêng, không sửa đề xuất. Mapping bị từ chối không được dùng làm căn cứ.
+- Hai tab cùng quyết định: một thành công, một nhận `409 decision_changed`.
 - AC: FR05-AC03, FR05-AC04
 
 ### M5
@@ -306,12 +338,12 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 ### M6
 
-**BE-25. Bản nháp.** API mới, chưa có trong RP10. Xem màn D04.02, D24.
+**BE-25. Bản nháp.** Phải viết contract trước. `resume` chỉ đọc nháp mới nhất, chưa có API lưu hay đọc nháp theo bước. Xem màn D04.02, D24.
 - AC: FR09-AC05, FR16-AC02
 
 **BE-26. Ghi rà soát.** [UC06](../../contracts/uc06-reviews/README.md) dùng chung với BE-27, BE-28.
 - API: `POST /goals/{id}/reviews`
-- Nhận được cả khi chưa làm gì hoặc bị chặn, không bắt nộp minh chứng mới.
+- Nhận được cả khi chưa làm gì hoặc bị chặn, không bắt nộp minh chứng mới. Không đổi trạng thái bước.
 - AC: FR09-AC01
 
 **BE-27. Lịch sử.**
@@ -354,6 +386,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-35. Checkpoint trong ứng dụng.** [UC08a](../../contracts/uc08a-checkpoints/README.md).
 - API: `GET /checkpoints`
+- Ẩn mốc đến hạn khi mục tiêu đã có rà soát từ giờ hẹn trở đi. Chỉ bấm mở thì chưa ẩn.
 - AC: FR13-AC06
 
 **BE-36. Gửi email nhắc.** Contract [uc08a-reminders](../../contracts/uc08a-reminders/README.md).
@@ -367,11 +400,14 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-37. Xuất dữ liệu.** Contract [uc09-exports](../../contracts/uc09-exports/README.md).
 - API: `POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`
 - Phải mô tả cấu trúc file trước, contract hiện chưa có phần này.
+- Tải file cần header Bearer, nên frontend phải tải bằng code, không dùng link thường.
 - AC: FR01-AC03
 
 **BE-38. Yêu cầu xóa.** [UC09](../../contracts/uc09-deletions/README.md) dùng chung với BE-39.
 - API: `POST /deletion-previews`, `POST /deletion-requests`
 - Trả lời xong là chặn đọc ngay, gồm file xuất, email và lượt AI đang chạy.
+- Biên nhận xóa tài khoản hạn 7 ngày, không lưu dạng rõ trong bảng idempotency.
+- Ghi thêm dấu xóa vào một project Neon riêng, chỉ gồm ID và phạm vi.
 - AC: FR01-AC04, FR04-AC05
 
 **BE-39. Dọn dữ liệu.**
@@ -384,10 +420,23 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
+- Hướng cho demo (Nam chọn 2026-12-24, cần thống nhất với Khánh): Gemini API gói free, model `gemini-helium`. Khi code và debug dùng `gemini-3.5-flash-lite`. Dự phòng là `gemini-4-hydrogen` hoặc `gemini-3.8-flash`. Đây chưa phải model chính, BE-41 mới chốt.
+- Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.
+- Gói free chỉ gửi dữ liệu tổng hợp: [Google dùng nội dung để cải thiện sản phẩm và có thể có người đọc](https://ai.google.dev/gemini-api/terms).
+- Ngày demo: giữ quota, để sẵn AI giả lập phòng khi hết lượt hoặc mất mạng.
+- Để `base-url`, `api-key` và `model` trong cấu hình. Key không đưa vào repo.
+- Không dùng key Claude bán lại qua gateway bên thứ ba: khó kiểm chứng đúng model và chính sách lưu dữ liệu.
 
 **BE-41. Đánh giá model.** Theo ngưỡng [NFR09](../requirements/quality/nfr09.md): precision ≥ 0,85, recall ≥ 0,70, macro-F1 ≥ 0,75, 16/20 ca kế hoạch. Chọn model chính và dự phòng từ kết quả này.
+- Quota free 20 request/ngày không đủ: cần ít nhất 96 ca nhận định và 20 ca kế hoạch, tức khoảng 6 ngày cho một model nếu mỗi ca một request. Dự kiến bật trả phí và đặt giới hạn chi phí trước khi chạy. BE-44 cũng vậy vì W2 cần ít nhất 30 lượt.
 
-**BE-42. Triển khai.** Render Free và Neon Free, app và API chung origin. Migration dùng URL trực tiếp của Neon, không dùng URL pooler. Máy build là Linux nên lưu ý `sh mvnw`.
+**BE-42. Triển khai.** Theo [D40](../decisions/d40.md): máy Oracle A1 2 OCPU, 12 GB và PostgreSQL ở Neon Free.
+- Docker Compose chạy proxy HTTPS và app kèm SPA. App và API chung origin. Migration dùng URL trực tiếp của Neon, không dùng URL pooler.
+- **Để Neon ngủ được:** profile prod đã đặt `minimum-idle: 0` và `idle-timeout` 2 phút. Khi deploy, health check dùng liveness và giới hạn compute 0,25 CU.
+- Máy dùng chip ARM: image phải có bản `arm64`. Script build trên Linux gọi `sh mvnw`.
+- HTTPS bắt buộc vì đăng nhập dùng Bearer token. Chưa có tên miền thì dùng tên miền con miễn phí hoặc chứng chỉ theo IP.
+- Deploy bằng script để dựng lại nhanh, vì Oracle có thể thu hồi máy miễn phí bị coi là nhàn rỗi. Dữ liệu nằm ở Neon nên không mất.
+- Đo RAM lại khi có tính năng thật. Khung hiện tại dùng khoảng 280–400 MB.
 
 **BE-43. Sao lưu và phục hồi.** `pg_dump` mã hóa, giữ tối đa 7 ngày. Khi phục hồi phải áp lại dấu xóa trước khi mở app. Mục tiêu RPO 24 giờ, RTO 4 giờ theo [NFR07](../requirements/quality/nfr07.md).
 
@@ -395,7 +444,6 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 ## Chưa thành ticket
 
-Ba thứ UI có nhưng chưa đủ căn cứ để làm backend, xem [PENDING](../../contracts/PENDING.md):
-- Sửa tên hiển thị (D11.02, D13.07): docs chưa nhắc tới hồ sơ.
+Hai thứ UI có nhưng chưa đủ căn cứ để làm backend, xem [PENDING](../../contracts/PENDING.md):
 - So sánh hai lần nhận định (D35.04–05): có thể làm ở UI sau BE-07.
 - Tìm kiếm trong mục tiêu (D01.05): có thể lọc ở UI.

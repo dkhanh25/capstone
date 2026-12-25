@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate evidence
-  version: 0.2.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  version: 0.2.0-rc.2
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC02 evidence and UC10 reflections and reported opinions. Deletion belongs to UC09.
     Every request requires a valid application session and current owner access. The
@@ -24,6 +24,10 @@ paths:
         in: query
         required: false
         schema: { $ref: '#/components/schemas/SourceKind' }
+      - name: inUse
+        in: query
+        required: false
+        schema: {type: boolean}
       - { $ref: '#/components/parameters/Cursor' }
       - { $ref: '#/components/parameters/Limit' }
       responses:
@@ -367,7 +371,7 @@ components:
     EvidenceSummary:
       type: object
       additionalProperties: false
-      required: [id, sourceKind, etag, revisionId, revisionNo, title, updatedAt]
+      required: [id, sourceKind, etag, revisionId, revisionNo, title, inUse, updatedAt]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         sourceKind: { $ref: '#/components/schemas/SourceKind' }
@@ -375,6 +379,7 @@ components:
         revisionId: { $ref: '#/components/schemas/Id' }
         revisionNo: {type: integer, minimum: 1}
         title: { $ref: '#/components/schemas/Text' }
+        inUse: {type: boolean, description: True while a current assessment result of this goal uses this item.}
         updatedAt: {type: string, format: date-time}
     EvidenceList:
       type: object

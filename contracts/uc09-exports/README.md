@@ -1,6 +1,6 @@
 # UC09 data export
 
-**Status: 0.2.0-rc.2, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.2, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover requesting an export, reading its progress and downloading it. Sources: [RP10](../../report/research/rp10-data-api.md), FR01-AC03, NFR07-AC01, SD10 and Figma D11.06, D22.01–10, D25.10.
 

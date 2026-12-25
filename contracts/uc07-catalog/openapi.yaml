@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Eterate shared catalog
   version: 0.2.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC07 catalog operation and the published list used by UC01. Every request requires
     a valid application session. The account contract defines session transport. All

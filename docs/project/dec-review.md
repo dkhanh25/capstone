@@ -1,0 +1,54 @@
+---
+type: "Project Plan"
+title: "Decision review tracker"
+description: "What Khánh proposed and Nam settled for DEC-1 to DEC-18, and what is still open."
+tags: ["planning", "backend", "contracts"]
+status: "draft"
+generated: {"by": "claude-code/claude-opus-5-6", "at": "2026-12-25T02:58:35+00:00"}
+x-language: "vi"
+x-owners: ["unassigned"]
+x-review-state: "pending"
+x-evidence-state: "mixed"
+sources: [{"id": "D35", "resource": "/docs/decisions/d35.md", "title": "Step saving and evidence types"}, {"id": "D36", "resource": "/docs/decisions/d36.md", "title": "Account access and bearer tokens"}, {"id": "D37", "resource": "/docs/decisions/d37.md", "title": "Condition-level mapping"}, {"id": "D38", "resource": "/docs/decisions/d38.md", "title": "Remaining API decisions"}, {"id": "D39", "resource": "/docs/decisions/d39.md", "title": "Nam's review"}]
+---
+
+# Theo dõi các điểm chốt
+
+Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.md), trạng thái từng mã ở [bảng DEC](tickets.md#quyết-định-cần-chốt). "Khuyến nghị" là của trợ lý, chưa ai duyệt.
+
+## Còn phải chốt
+
+| Mã | Câu hỏi | Khuyến nghị | Cần trước |
+| --- | --- | --- | --- |
+| DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
+| DEC-13 | Ai soạn, ai rà soát SWE-TST-02 | Hai người khác nhau, ghi đúng tên và ngày | Công bố thật |
+| DEC-17 | Dùng Gemini gói free cho demo | Chờ Khánh xác nhận | BE-40 |
+
+## Đã chốt
+
+| Mã | Kết quả |
+| --- | --- |
+| DEC-1 | Theo Khánh: Bearer token trong `localStorage`, mật khẩu từ 15 ký tự, xác minh email. Link sống 15 phút, gửi lại tối đa 3 lần trong 15 phút |
+| DEC-2 | Theo Khánh: mỗi đề xuất gắn một điều kiện. Đề xuất chưa duyệt được dùng với nhãn tạm thời |
+| DEC-3 | Theo Khánh. UC04 đổi sang độ mới theo từng khoảng trống |
+| DEC-4, DEC-5 | Đã chốt ở D35 |
+| DEC-6 | Theo contract. Thêm `inUse` cho minh chứng. Chỉ bỏ qua được bước chưa bắt đầu |
+| DEC-7 | Theo Khánh: giữ cả hai API |
+| DEC-8 | Giữ `observed_unmet`, AI trả thêm `unmet` kèm trích dẫn |
+| DEC-9 | Tài khoản Google cho demo, gửi qua SMTP cổng 587 |
+| DEC-10 | Rà soát không đổi trạng thái bước. Bỏ `continue`, thêm sự kiện `goal_change` và `dispute` |
+| DEC-11 | Theo Khánh, ẩn thêm mốc đã được rà soát. Chuông xem lùi 30 ngày |
+| DEC-12 | Theo Khánh. Biên nhận 7 ngày, dấu xóa có bản ở database riêng |
+| DEC-16 | Mọi contract có `422` đều khai báo `errors` |
+| DEC-14 | Chỉ xếp khoảng trống, mục đầu là ưu tiên hiện tại |
+| DEC-15 | Có API sửa tên: `PATCH /accounts/current`. Khánh dùng hay không tùy UI |
+| DEC-18 | App chạy trên máy Oracle A1, PostgreSQL ở Neon Free ([D40](../decisions/d40.md)) |
+
+## Việc báo cho Khánh
+
+- [ ] Sinh lại client, vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
+- [ ] Worker và AI giả lập trả thêm `unmet`.
+- [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
+- [ ] Xác nhận DEC-17.
+- [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.
+- [ ] Worker không quét bảng `job` liên tục, để Neon ngủ được.

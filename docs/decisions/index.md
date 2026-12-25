@@ -60,8 +60,12 @@
 
 - [D35 Step saving and evidence types](d35.md) — DEC-4 and DEC-5 confirmed.
 
-- [D36 DEC-1 Account access and bearer tokens](d36.md) — Khánh approved the direction. Nam review pending.
+- [D36 DEC-1 Account access and bearer tokens](d36.md) — Approved by Khánh and Nam.
 
-- [D37 DEC-2 Condition-level evidence mapping](d37.md) — Khánh approved the direction. Nam review pending.
+- [D37 DEC-2 Condition-level evidence mapping](d37.md) — Approved by Khánh and Nam.
 
-- [D38 Remaining API decisions for frontend generation](d38.md) — Khánh approved the direction. Nam review pending.
+- [D38 Remaining API decisions for frontend generation](d38.md) — Approved by Khánh and Nam.
+
+- [D39 Nam's review of D36–D38 and remaining contract choices](d39.md) — Approvals, contract changes and the demo email direction.
+
+- [D40 Host the demo on an Oracle Cloud free VM with Neon](d40.md) — Replaces Render Free; notice to Khánh pending.

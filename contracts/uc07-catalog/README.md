@@ -1,6 +1,6 @@
 # UC07 shared catalog
 
-**Status: 0.2.0-rc.1, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.1, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover the published list used in UC01 and the operator steps: create, add a version, edit, review, publish and retire. Sources: [RP10](../../report/research/rp10-data-api.md), FR03, FR15, ST06, SD08, the [criterion contract](../../docs/domain/skill-catalog-and-rubric.md) and Figma D08.06–08, D20, D26.
 

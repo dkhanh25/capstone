@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate manual actions, results and feedback
-  version: 0.1.0
+  version: 0.1.1
   description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
     allowed.
 servers:
@@ -622,3 +622,13 @@ components:
         correlationId:
           type: string
           format: uuid
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

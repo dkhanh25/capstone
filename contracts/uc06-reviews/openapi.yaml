@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate review, history and resume
-  version: 0.1.0
+  version: 0.2.0-rc.1
   description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
     allowed.
 servers:
@@ -315,7 +315,6 @@ components:
         nextChoice:
           type: string
           enum:
-            - continue
             - keep_plan
             - revise_plan
             - clarify
@@ -393,7 +392,6 @@ components:
         nextChoice:
           type: string
           enum:
-            - continue
             - keep_plan
             - revise_plan
             - clarify
@@ -429,6 +427,8 @@ components:
                 - review
                 - plan_revision
                 - assessment
+                - goal_change
+                - dispute
             eventId:
               $ref: '#/components/schemas/Id'
             occurredAt:
@@ -594,7 +594,6 @@ components:
             choice:
               type: string
               enum:
-                - continue
                 - keep_plan
                 - revise_plan
                 - clarify
@@ -654,3 +653,13 @@ components:
         correlationId:
           type: string
           format: uuid
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

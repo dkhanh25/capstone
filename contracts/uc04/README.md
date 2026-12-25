@@ -19,11 +19,11 @@ These collection POSTs compare the expected current pointer in the body. The con
 | --- | --- |
 | `missing_evidence` | Explain what evidence or explanation is missing and allow an empty citations list. |
 | `conflicting_evidence` | Present both sourced sides with their authorized citations. |
-| `observed_unmet` | Show the expected condition and the cited observation that failed it. |
+| `observed_unmet` | Comes from the condition finding `unmet` ([D39](../../docs/decisions/d39.md)). Show the expected condition and the cited observation that failed it. |
 | `assessment_changed` | Keep the edit. Reopen the current assessment, or let the owner explicitly continue manually. |
 | `priority_changed` | Keep the draft. Reload the selected priority and ask the owner to confirm any re-linking. |
 | `plan_changed` | Keep the draft. Reload the plan, review the change and save with the new base revision after confirmation. |
 | `resource_not_found` | Show an unavailable state. Do not infer whether a private resource was deleted, absent or belongs to a different owner. |
 | `invalid_priority` / `invalid_plan_step` | Keep the entered values and let the owner correct them. |
 
-Historical but readable assessment gaps are read-only. Successful saved actions can retain their original provenance subject to deletion and authorization rules. Citations use the RP11 half-open Unicode code point locator. The backend verifies that citations belong to the pinned evidence and that offsets and excerpts agree.
+Each gap carries its own `currentness`, taken from the result of its criterion. Stale and historical gaps are read-only. Successful saved actions can retain their original provenance subject to deletion and authorization rules. Citations use the RP11 half-open Unicode code point locator. The backend verifies that citations belong to the pinned evidence and that offsets and excerpts agree.

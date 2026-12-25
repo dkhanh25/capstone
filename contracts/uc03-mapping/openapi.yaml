@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate mapping review
-  version: 0.1.1
-  description: Khánh approved the direction. Draft wire contract pending Nam review.
+  version: 0.1.2
+  description: Approved by Khánh and Nam, see D39. Not implemented yet.
 servers:
   - url: /api/v1
 paths:
@@ -510,3 +510,13 @@ components:
         correlationId:
           type: string
           format: uuid
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

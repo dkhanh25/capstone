@@ -146,6 +146,29 @@
         }
       },
       "expectedEffects": "No delivery, completion or change to support."
+    },
+    "reviewed": {
+      "operationId": "listCheckpoints",
+      "given": "The due reminder was followed by a review of the goal after dueAt.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/checkpoints?from=2026-12-24T10:00:00Z&to=2026-12-25T00:00:00Z",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [],
+          "nextCursor": null
+        }
+      },
+      "expectedEffects": "No delivery, completion or change to support."
     }
   }
 }

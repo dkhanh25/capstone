@@ -15,7 +15,6 @@
       "body": {
         "assessmentId": "as1",
         "goalId": "g1",
-        "currentness": "current",
         "currentPriorityId": null,
         "currentPlanRevisionId": "plan-r4",
         "items": [
@@ -29,6 +28,7 @@
                 "er8"
               ]
             },
+            "currentness": "current",
             "kind": "missing_evidence",
             "expectedCondition": "Giải thích giới hạn và phạm vi ca kiểm thử.",
             "observedSupport": "Chỉ giải thích ca biên dưới, chưa nêu biên trên.",

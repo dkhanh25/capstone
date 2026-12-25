@@ -1,6 +1,6 @@
 # UC08a review reminders
 
-**Status: 0.2.0-rc.2, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.2, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover reading and saving a goal's reminder and reading email handover states. Sources: [RP10](../../report/research/rp10-data-api.md), FR13, ST07, ST08, SD09 and Figma D10.02–04, D21, D28.
 

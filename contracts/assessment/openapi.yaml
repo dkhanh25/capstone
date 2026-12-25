@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate inference runs
-  version: 2.0.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  version: 2.0.0-rc.2
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: >-
     Assessment and mapping contract for UC03. Both operations require a valid
     application session and current owner access. Session transport is defined
@@ -444,7 +444,10 @@ components:
       required: [assessmentId, currentness]
       properties:
         assessmentId: { $ref: '#/components/schemas/Id' }
-        currentness: { type: string, enum: [current, historical] }
+        currentness:
+          type: string
+          enum: [current, historical]
+          description: current while every criterion result is current, otherwise historical. Read each criterion in the assessment list.
     AssessmentRunStatus:
       type: object
       additionalProperties: false
@@ -492,3 +495,13 @@ components:
         detail:
           type: string
           description: Optional safe user-facing detail. Never include private or provider data.
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

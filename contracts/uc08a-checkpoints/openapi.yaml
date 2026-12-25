@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate in-app checkpoints
-  version: 0.1.0
+  version: 0.1.1
   description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
     allowed.
 servers:
@@ -11,7 +11,8 @@ paths:
     get:
       operationId: listCheckpoints
       description: Return current enabled goal reminders in [from, to), ordered by dueAt then reminderId. Require
-        from before to. Due includes equality with server time. Exclude paused, closed or deleted goals.
+        from before to. Due includes equality with server time. Exclude paused, closed or deleted goals
+        and due reminders already followed by a review of the goal at or after dueAt.
       security:
         - BearerToken: []
       parameters:

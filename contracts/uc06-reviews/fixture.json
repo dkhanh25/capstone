@@ -361,6 +361,26 @@
         "body": {
           "items": [
             {
+              "kind": "goal_change",
+              "eventId": "h4",
+              "occurredAt": "2026-12-24T10:20:00Z",
+              "resourceId": "g1",
+              "planRevisionId": null,
+              "reviewId": null,
+              "summary": "Goal paused",
+              "comparison": "not_applicable"
+            },
+            {
+              "kind": "dispute",
+              "eventId": "h3",
+              "occurredAt": "2026-12-24T10:10:00Z",
+              "resourceId": "d1",
+              "planRevisionId": null,
+              "reviewId": null,
+              "summary": "R3 disputed",
+              "comparison": "not_applicable"
+            },
+            {
               "kind": "assessment",
               "eventId": "h2",
               "occurredAt": "2026-12-24T10:00:00Z",
@@ -511,7 +531,7 @@
             "updatedAt": "2026-12-24T10:00:00Z"
           },
           "nextStep": {
-            "choice": "continue",
+            "choice": "keep_plan",
             "reason": "Finish the draft",
             "basisReviewId": "rv1"
           },

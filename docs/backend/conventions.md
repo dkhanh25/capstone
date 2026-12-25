@@ -155,9 +155,9 @@ Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 
 
 ## Security
 
-The [DEC-1 draft](../decisions/d36.md) replaces the earlier cookie proposal, pending Nam review. Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
+[D36](../decisions/d36.md) replaces the earlier cookie proposal and is approved in [D39](../decisions/d39.md). Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
 
-The SPA can read this credential. Review the localStorage risk and [UC00](../../contracts/uc00-accounts/README.md) before implementation. Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The current scaffold has no login and still returns a placeholder challenge.
+The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The current scaffold has no login and still returns a placeholder challenge.
 
 ## Configuration
 
@@ -167,7 +167,7 @@ The SPA can read this credential. Review the localStorage risk and [UC00](../../
 - The inference adapter defaults to `fake`. Refuse to start a paid adapter without run and period cost bounds.
 - Readiness includes the database: `management.endpoint.health.group.readiness.include: readinessState,db`.
 - Neon: the application may use the pooled URL; Flyway and `pg_dump` need the direct one (`spring.flyway.url`). Keep the Hikari pool small and size it so inference slots cannot starve requests.
-- The demo host is small and sleeps. Cap heap relative to container memory and measure cold start before promising a figure.
+- Let Neon sleep: keep `minimum-idle: 0` and the 2-minute `idle-timeout` in the production profile, and use liveness for container checks ([D40](../decisions/d40.md)). Do not set a database session time zone; instants stay in UTC. Cap heap relative to container memory.
 
 ## Logging
 

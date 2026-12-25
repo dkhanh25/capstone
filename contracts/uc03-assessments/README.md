@@ -2,7 +2,7 @@
 
 [OpenAPI 3.1](openapi.yaml) · [Independent examples](fixture.json) · [BE-07 and DEC-3](../../docs/project/tickets.md)
 
-Draft 0.2.0-rc.1 for Nam and Khánh to review. Khánh selected one ID per successful run for this draft. BE-07 still depends on joint agreement and BE-06.
+Draft 0.2.0-rc.2. Khánh selected one ID per successful run and Nam approved it in [D39](../../docs/decisions/d39.md). BE-07 depends on BE-06.
 
 ## Reading a result
 
@@ -12,10 +12,10 @@ Call `GET /api/v1/goals/{id}/assessments` as the goal owner. Follow `nextCursor`
 - In `mixed`, cv1 is stale while cv2 remains current. Display each badge separately. Only a current criterion can supply a new priority. Reads never change a priority or start a run.
 - Compare pinned inputs, method and model across runs for D35.04–05. Show the changed sources beside the findings. A method-only change is a reinterpretation. No proficiency level is inferred. A [dispute](../uc03-dispute/README.md) still references the original assessment.
 
-## Review before implementation
+## Settled storage and currentness rules
 
-1. [RP10 §1](../../report/research/rp10-data-api.md) stores the criterion on Assessment. Proposed split into an assessment header and one result per selected criterion version, unique within the assessment. Enforce at most one current result per goal and logical criterion. Apply [ST05](../../report/images/rp08/st05-state.svg) per result. Preserve the run receipt as issued at completion.
-2. [UC04](../uc04/openapi.yaml) has a single currentness field. Agree how to expose mixed freshness before enabling selection. Recommend returning currentness per gap and rechecking its criterion on writes. Until then disable selection for mixed snapshots. DEC-8 remains separate. [RP11](../../report/research/rp11-inference.md) only emits supported, missing or conflicting findings.
+1. [RP10 §1](../../report/research/rp10-data-api.md) stores the criterion on Assessment. Split it into an assessment header and one result per selected criterion version, unique within the assessment. Enforce at most one current result per goal and logical criterion. Apply [ST05](../../report/images/rp08/st05-state.svg) per result. Preserve the run receipt as issued at completion.
+2. [UC04](../uc04/openapi.yaml) returns currentness per gap and rechecks its criterion on writes. The finding `unmet` needs a citation, counts as not supported and becomes the UC04 kind `observed_unmet`.
 3. Draft assumptions include omitting the entire snapshot when a dependency is redacted, filtering before pagination, and binding cursors to owner and goal. Use the shared limit of 1–100, default 20. The 401 example follows [D36](../../docs/decisions/d36.md).
 
 ## Failure and retry

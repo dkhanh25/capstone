@@ -3,7 +3,8 @@
   "setup": {
     "ownerId": "owner-1",
     "goalId": "g1",
-    "er8": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.\nNếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
+    "er8": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.\nNếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+    "er12": "Chạy với đầu vào 6, chương trình chấp nhận 6."
   },
   "expectedEffects": "Independent reads only. No write, promotion, job or budget use. Repeat under unchanged access and data returns the same items.",
   "scenarios": {
@@ -81,6 +82,100 @@
                       "reason": "Coverage limits are missing.",
                       "citations": [],
                       "gapId": "gap-r3-a1"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "unmet": {
+      "given": "Successful run whose evidence shows that R3 was not achieved.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/assessments"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-a8e4-000000000016",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "assessmentId": "as9",
+              "runId": "r9",
+              "goalRevisionId": "gr3",
+              "createdAt": "2026-12-20T10:00:20Z",
+              "methodVersion": "rubric-0.1",
+              "modelOrigin": "fixture-adapter",
+              "evidenceRevisionIds": [
+                "er8",
+                "er12"
+              ],
+              "mappingDecisionIds": [
+                "md1"
+              ],
+              "criteria": [
+                {
+                  "criterionVersionId": "cv1",
+                  "support": "partial",
+                  "currentness": "current",
+                  "explanation": "The lower boundary is explained. The run log shows the stated limit is wrong.",
+                  "limitation": "Only the submitted explanation was reviewed.",
+                  "unresolvedQuestion": "Which cases remain untested?",
+                  "conditions": [
+                    {
+                      "conditionRef": "R1",
+                      "finding": "supported",
+                      "reason": "Zero is outside the range.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 0,
+                          "end": 56,
+                          "excerpt": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối.",
+                          "mappingStatus": "reviewed",
+                          "mappingDecisionId": "md1"
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R2",
+                      "finding": "supported",
+                      "reason": "The assertion detects an incorrect lower bound.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er8",
+                          "start": 57,
+                          "end": 153,
+                          "excerpt": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": null
+                    },
+                    {
+                      "conditionRef": "R3",
+                      "finding": "unmet",
+                      "reason": "The submitted log shows that input 6 is accepted.",
+                      "citations": [
+                        {
+                          "evidenceRevisionId": "er12",
+                          "start": 0,
+                          "end": 45,
+                          "excerpt": "Chạy với đầu vào 6, chương trình chấp nhận 6.",
+                          "mappingStatus": "direct",
+                          "mappingDecisionId": null
+                        }
+                      ],
+                      "gapId": "gap-r3-a9"
                     }
                   ]
                 }

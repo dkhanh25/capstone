@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate assessment dispute
-  version: 2.0.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  version: 2.0.0-rc.2
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC03-A03 and FR06-AC06. The operation requires a valid application
     session and current owner access. The account contract defines session
@@ -218,3 +218,13 @@ components:
         detail:
           type: string
           description: Optional safe detail without private text or inaccessible references.
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

@@ -1,6 +1,6 @@
 # UC01 goals
 
-**Status: 0.2.0-rc.1, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.1, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover creating, listing, reading, revising and pausing, resuming, closing or reopening a goal. Sources: [RP10](../../report/research/rp10-data-api.md), FR02, FR03, ST01, SD02 and Figma D09, D14, D29, D35.10–12.
 

@@ -1,6 +1,6 @@
 # UC05 plan steps
 
-**Status: 0.2.0-rc.2, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.2, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover reading the current plan, editing a step and changing its state. New steps are saved with `POST /goals/{id}/plan-revisions` in the [UC04 contract](../uc04/README.md). Sources: [RP10](../../report/research/rp10-data-api.md), FR08, ST02, SD06 and Figma D03, D04, D34.
 

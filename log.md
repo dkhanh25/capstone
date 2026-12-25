@@ -1,5 +1,15 @@
 # Knowledge update log
 
+## 2026-12-25
+
+- Recorded [D40](docs/decisions/d40.md): the demo runs on an Oracle Cloud A1 VM instead of Render Free, with PostgreSQL on Neon Free and rules that let Neon sleep. The production profile now uses a pool of 5 that closes idle connections after 2 minutes. Updated BE-06, BE-42, BE-47, the job and configuration guides and the email direction in D39. The report still describes Render Free.
+- Recorded Nam's review in [D39](docs/decisions/d39.md): approved D36–D38, settled DEC-6, 8, 9 and 16, and updated the affected contracts, fixtures, backend guides and RP11. DEC-15 adds `PATCH /accounts/current`, the 57th operation. DEC-14 limits priority ranking to gaps. DEC-13 and 17 and draft storage stay open. No application code changed.
+- Compared D35–D38 and the 56 contracts with the earlier proposals in the new [decision review tracker](docs/project/dec-review.md), and updated [backend tickets](docs/project/tickets.md) with BE-45 to BE-47 and DEC-13 to DEC-17. One backend test fails on `main` because the contracts renamed an error code; no code changed here.
+
+## 2026-12-24
+
+- Noted the demo provider direction in [BE-40 and BE-41](docs/project/tickets.md): Gemini API free tier with synthetic data only, plus observed quotas and why evaluation needs a paid tier. Chosen by Nam, pending agreement with Khánh. The primary and fallback models still wait for evaluation under RP13.
+
 ## 2026-12-23
 
 - Added [backend tickets](docs/project/tickets.md): 45 tickets and 12 open decisions derived from RP04, RP10, RP13, the contracts and PENDING. Order and size are proposals. No requirement, contract or code changed.

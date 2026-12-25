@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate accounts and sessions
-  version: 0.1.0
-  description: Khánh approved the direction. Draft wire contract pending Nam review.
+  version: 0.2.0-rc.1
+  description: Approved by Khánh and Nam, see D39. Not implemented yet.
 servers:
   - url: /api/v1
 paths:
@@ -42,10 +42,49 @@ paths:
           $ref: '#/components/responses/InternalError'
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
+  /accounts/current:
+    patch:
+      operationId: updateCurrentAccount
+      description: Change the display name of the signed-in account. The last accepted write wins, so no
+        If-Match or Idempotency-Key applies. Email and password have their own flows.
+      security:
+        - BearerToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAccount'
+      responses:
+        '200':
+          description: Saved. The body matches GET /sessions/current with the new name.
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /email-verifications:
     post:
       operationId: requestEmailVerification
       description: Resend only for a pending account. Return the same response for every valid email.
+        The new link expires after 15 minutes and replaces the previous one. Allow three resends per
+        email in any 15 minutes, counted whether or not the account exists, then return 429.
       security: []
       requestBody:
         required: true
@@ -80,7 +119,7 @@ paths:
   /email-verifications/{id}/confirm:
     post:
       operationId: confirmEmailVerification
-      description: Match the pending registration password and single-use email token. Activate atomically.
+      description: Match the pending registration password and single-use email token within 15 minutes. Activate atomically.
         Sign in separately.
       security: []
       parameters:
@@ -200,7 +239,7 @@ paths:
     post:
       operationId: requestRecovery
       description: Always return the same receipt for valid emails. Send a single-use link only for eligible
-        accounts. Expire after 15 minutes.
+        accounts. Expire after 15 minutes. Allow three resends per email in any 15 minutes, then return 429.
       security: []
       requestBody:
         required: true
@@ -438,6 +477,16 @@ components:
           minLength: 15
           writeOnly: true
           description: Allow spaces and passphrases. No character class requirements.
+    UpdateAccount:
+      type: object
+      additionalProperties: false
+      required:
+        - displayName
+      properties:
+        displayName:
+          type: string
+          minLength: 1
+          pattern: \S
     Login:
       type: object
       additionalProperties: false
@@ -592,3 +641,13 @@ components:
         correlationId:
           type: string
           format: uuid
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

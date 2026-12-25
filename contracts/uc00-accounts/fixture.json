@@ -724,6 +724,105 @@
         }
       },
       "expectedEffects": "No token issued."
+    },
+    "rename": {
+      "operationId": "updateCurrentAccount",
+      "given": "Valid token.",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/accounts/current",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "displayName": "Minh Anh"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000031",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "accountId": "owner-1",
+          "displayName": "Minh Anh",
+          "roles": [
+            "learner"
+          ],
+          "idleExpiresAt": "2026-12-24T10:30:00Z",
+          "absoluteExpiresAt": "2026-12-25T10:00:00Z"
+        }
+      },
+      "expectedEffects": "Only the display name changes. Sessions stay valid."
+    },
+    "renameBlank": {
+      "operationId": "updateCurrentAccount",
+      "given": "Valid token, blank name.",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/accounts/current",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "displayName": " "
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000032",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "errors": [
+            {
+              "pointer": "#/displayName",
+              "detail": "must not be blank"
+            }
+          ],
+          "correlationId": "d8000000-0000-4000-8000-000000000032"
+        }
+      },
+      "expectedEffects": "The previous name is kept."
+    },
+    "renameSignedOut": {
+      "operationId": "updateCurrentAccount",
+      "given": "Revoked token.",
+      "request": {
+        "method": "PATCH",
+        "path": "/api/v1/accounts/current",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "displayName": "Minh Anh"
+        }
+      },
+      "response": {
+        "status": 401,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000033",
+          "Cache-Control": "no-store",
+          "WWW-Authenticate": "Bearer realm=\"eterate\""
+        },
+        "body": {
+          "type": "/problems/authentication-required",
+          "title": "Authentication required",
+          "status": 401,
+          "code": "authentication_required",
+          "correlationId": "d8000000-0000-4000-8000-000000000033"
+        }
+      },
+      "expectedEffects": "No change. Keep the typed name and sign in again."
     }
   }
 }

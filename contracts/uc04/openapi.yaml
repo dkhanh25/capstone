@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate assessment gaps and plan handoff
-  version: 2.0.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  version: 2.0.0-rc.2
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC04 and the UC05 save operation reached from UC04. Every request
     requires a valid application session and current owner access. The
@@ -18,8 +18,9 @@ paths:
       summary: Read the condition-level gaps of an assessment
       description: |
         Return one gap per affected condition, with the condition, basis and
-        pinned criterion and evidence revisions. A readable old assessment is
-        historical and read-only. If a deletion blocks access to the assessment,
+        pinned criterion and evidence revisions. Currentness belongs to each
+        gap and follows the result of its criterion. A gap that is not current
+        is read-only. If a deletion blocks access to the assessment,
         return 404. If all conditions are supported, return an empty items list.
         Editable reasons are suggestions, not saved priority reasons.
       parameters:
@@ -43,7 +44,7 @@ paths:
       summary: Confirm or replace the current priority for one gap
       description: |
         Resolve gapId server-side to its owning goal and exact assessment,
-        criterion version and condition. Check that basis is current, then
+        criterion version and condition. Check that this criterion result is current, then
         compare expectedPriorityId against the current priority (null means
         no current priority). Commit a new immutable selection and update the
         goal's current priority in one transaction. Preserve prior selections
@@ -284,9 +285,10 @@ components:
     Gap:
       type: object
       additionalProperties: false
-      required: [basis, kind, expectedCondition, observedSupport, citations, suggestedReason]
+      required: [basis, currentness, kind, expectedCondition, observedSupport, citations, suggestedReason]
       properties:
         basis: { $ref: '#/components/schemas/GapBasis' }
+        currentness: { type: string, enum: [current, stale, historical], description: Only a current gap can become a priority. }
         kind: { type: string, enum: [missing_evidence, conflicting_evidence, observed_unmet] }
         expectedCondition: { $ref: '#/components/schemas/Text' }
         observedSupport: { $ref: '#/components/schemas/Text' }
@@ -317,11 +319,10 @@ components:
     AssessmentGaps:
       type: object
       additionalProperties: false
-      required: [assessmentId, goalId, currentness, currentPriorityId, currentPlanRevisionId, items]
+      required: [assessmentId, goalId, currentPriorityId, currentPlanRevisionId, items]
       properties:
         assessmentId: { $ref: '#/components/schemas/Id' }
         goalId: { $ref: '#/components/schemas/Id' }
-        currentness: { type: string, enum: [current, historical] }
         currentPriorityId: { $ref: '#/components/schemas/NullableId' }
         currentPlanRevisionId: { $ref: '#/components/schemas/NullableId' }
         items:
@@ -397,3 +398,13 @@ components:
         detail:
           type: string
           description: Optional safe detail, with no inaccessible references or source text.
+        errors:
+          type: array
+          description: Optional field-level reasons on 422. Never echoes the submitted text.
+          items:
+            type: object
+            additionalProperties: false
+            required: [pointer, detail]
+            properties:
+              pointer: {type: string, description: 'JSON Pointer into the request body, e.g. #/title.'}
+              detail: {type: string}

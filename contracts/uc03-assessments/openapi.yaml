@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Eterate assessment history
-  version: 0.2.0-rc.1
-  x-review: Pending Nam review of DEC-1 and applicable DEC-2 changes
+  version: 0.2.0-rc.2
+  x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: UC03 draft for DEC-3 review. Requires a valid owner session.
 servers:
   - url: /api/v1
@@ -167,14 +167,14 @@ components:
       required: [conditionRef, finding, reason, citations, gapId]
       properties:
         conditionRef: { $ref: '#/components/schemas/Id' }
-        finding: {type: string, enum: [supported, missing, conflicting]}
+        finding: {type: string, enum: [supported, missing, conflicting, unmet], description: unmet means the cited evidence shows the condition was not achieved. It counts as not supported.}
         reason: { $ref: '#/components/schemas/Text' }
         citations:
           type: array
           uniqueItems: true
           items: { $ref: '#/components/schemas/Citation' }
         gapId:
-          description: Stable UC04 reference for a missing or conflicting condition.
+          description: Stable UC04 reference for a missing, conflicting or unmet condition.
           anyOf:
             - { $ref: '#/components/schemas/Id' }
             - {type: 'null'}
@@ -189,6 +189,10 @@ components:
             properties: {finding: {const: conflicting}}
           then:
             properties: {citations: {minItems: 2}}
+        - if:
+            properties: {finding: {const: unmet}}
+          then:
+            properties: {citations: {minItems: 1}}
     Citation:
       type: object
       additionalProperties: false

@@ -1,6 +1,6 @@
 # UC11 personal criteria
 
-**Status: 0.2.0-rc.1, pending review.** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
+**Status: 0.2.0-rc.1, approved by Nam in [D39](../../docs/decisions/d39.md).** Shared conventions and assumptions: [contracts index](../README.md). Open points: [PENDING](../PENDING.md).
 
 [OpenAPI](openapi.yaml) and [fixture](fixture.json) cover creating a private criterion, adding a version and reading versions. Sources: [RP10](../../report/research/rp10-data-api.md), FR12, SD02 and Figma D15, D30.01–04.
 

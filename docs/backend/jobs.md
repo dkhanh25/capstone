@@ -58,11 +58,11 @@ Zero rows means this attempt lost the right to write: discard the output. With o
 - **Retries** cover transient failures only, with backoff and jitter, inside the original deadline, attempt limit and reservation. Every attempt is accounted.
 - **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
 - **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.
-- **Validation happens outside the model**: allow-listed references, exact excerpts, backend aggregation. Order: unresolved applicable conflict → `conflicting`; all required conditions supported → `supported`; some → `partial`; none → `insufficient`.
+- **Validation happens outside the model**: allow-listed references, exact excerpts, backend aggregation. Order: unresolved applicable conflict → `conflicting`; all required conditions supported → `supported`; some → `partial`; none → `insufficient`. A condition finding of `unmet` needs a citation and counts as not supported ([D39](../decisions/d39.md)).
 - **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
 - **Evidence is data.** Instructions inside it change nothing, and its links are never fetched.
 - **Email**: recheck consent, schedule version and target just before handoff. An unclear outcome is `unknown`, reconciled before any resend. After sleep, skip expired reminders instead of sending a backlog.
 
 ## Waking the worker
 
-Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits, and use a slower poll as the recovery path for restarts, retries and expired leases. Pick the interval from the retry and reminder tolerances, and measure it.
+Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits, and use a slower poll as the recovery path for restarts, retries and expired leases. Under [D40](../decisions/d40.md) the host never sleeps and Neon Free allows 100 CU-hours a month, so run the recovery poll at most every 30 minutes and keep an in-memory timer for the next retry or due reminder. Measure the real usage.

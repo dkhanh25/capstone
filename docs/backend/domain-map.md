@@ -61,11 +61,11 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
 
-Routes are under `/api/v1`. All 56 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
+Routes are under `/api/v1`. All 57 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
 
 | Module | Use cases, FR | Operations |
 | --- | --- | --- |
-| `account` | UC00 · FR01 | `POST /accounts`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /recoveries`, `POST /recoveries/{id}/confirm`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm` |
+| `account` | UC00 · FR01 | `POST /accounts`, `PATCH /accounts/current`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /recoveries`, `POST /recoveries/{id}/confirm`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm` |
 | `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | `GET /catalog/criteria`; operator `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`; owner `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions` |
 | `goal` | UC01 · FR02 | `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
 | `evidence` | UC02, UC10 · FR04, FR11 | `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
@@ -89,11 +89,9 @@ Raise the relevant row when its slice starts. Do not settle it silently in code.
 
 | Gap | Where it shows |
 | --- | --- |
-| Review [D36](../decisions/d36.md) and the [account contract](../../contracts/uc00-accounts/README.md) before implementing bearer authentication | Every contract, UC00 |
-| `observed_unmet` is a gap kind in the UC04 contract and FR07-AC01, but the RP11 condition finding is only `supported`, `missing` or `conflicting`, so nothing can produce it | `contracts/uc04`, RP11 §2 |
 | ST02 lists `complete` only from `in_progress`, while its review note allows direct completion of work done off-platform | ST02, FR08-AC04 |
-| Plan runs still need a contract. [Mapping](../../contracts/uc03-mapping/README.md) awaits Nam review | UC03, UC05 |
+| Plan runs still need a contract. Mapping has [one](../../contracts/uc03-mapping/README.md) | UC03, UC05 |
 | No operation for: reordering priorities (FR07-AC03), reordering or splitting actions (FR08-AC02), archiving a personal criterion (FR12-AC05), saving a draft response (FR16-AC02), listing catalog drafts for an operator (UC07-M01) | RP10 §3 |
 | Response when `If-Match` is absent is unspecified. The proposed contracts assume `400 invalid_request` | All `PATCH`, UC08a `PUT` |
-| Receipt retention, email provider, unknown-delivery reconciliation, receipt lifetime after account deletion, and a deletion-marker source that survives restore are open | RP13–RP16 handoff |
+| Idempotency receipt retention is open. [D39](../decisions/d39.md) settles email, the deletion receipt and the marker store | RP13–RP16 handoff |
 | RP10's sample inference body omits `mappingDecisionIds`, which the assessment branch requires | The OpenAPI wins |

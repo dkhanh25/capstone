@@ -2,7 +2,7 @@
 
 [OpenAPI](openapi.yaml) · [HTTP cases](fixture.json) · [D37](../../docs/decisions/d37.md) · [FR05 AC01–05](../../docs/requirements/functional/fr05.md)
 
-Khánh approved the direction. Nam should review these wire choices, including the expected-decision pointer, before implementing BE-21 and BE-22.
+Approved by Khánh in D37 and by Nam in [D39](../../docs/decisions/d39.md).
 
 ## From worker to UI
 
@@ -16,6 +16,6 @@ Khánh approved the direction. Nam should review these wire choices, including t
 
 Recheck access before replay. Replay an accepted identical intent before evaluating the current pointer. A different payload under the same key returns 409 idempotency_conflict. For a fresh key, lock the proposal, check current inputs and expectedDecisionId, then append and move the pointer in one transaction. A losing tab gets 409 decision_changed. Reload before reconsidering. A superseded basis gives 409 mapping_stale. Deleted, unknown and foreign resources give the same 404. A non-successful run gives 409 mapping_not_ready. Poll status before retrying. Handle 401 by signing in again, 400/415/422 by correcting input, and 500/503 by retrying the unchanged intent with backoff.
 
-For assessment admission, pin explicit applicable mappingDecisionIds. Exclude rejected proposals even when the caller omits a rejection. Proposed worker rule for Nam to review: snapshot eligible unreviewed proposal IDs within the selected scope at admission, label them provisional and invalidate dependent results on a relevant change. Never silently substitute later decisions. Preserve the existing assessment request shape. A review decision never upgrades support by itself.
+For assessment admission, pin explicit applicable mappingDecisionIds. Exclude rejected proposals even when the caller omits a rejection. Worker rule: snapshot eligible unreviewed proposal IDs within the selected scope at admission, label them provisional and invalidate dependent results on a relevant change. Never silently substitute later decisions. Preserve the existing assessment request shape. A review decision never upgrades support by itself.
 
 The fixture follows g1/gr3, er8 and cv1 before assessment r1. Each case starts from its own given state. The two proposals share a passage. Rejecting mp2 preserves mp1. Correcting mp2 produces md3 without changing the original. The assessment fixture can use md1 independently.
