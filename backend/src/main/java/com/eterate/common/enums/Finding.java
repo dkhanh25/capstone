@@ -9,12 +9,13 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum Finding {
 
-    SUPPORTED("supported"),
-    MISSING("missing"),
-    CONFLICTING("conflicting"),
-    UNMET("unmet");
+    SUPPORTED("supported", 1),
+    MISSING("missing", 0),
+    CONFLICTING("conflicting", 2),
+    UNMET("unmet", 1);
 
     @JsonValue
     @EnumeratedValue
     private final String value;
+    private final int minCitations;
 }

@@ -14,6 +14,7 @@ import com.eterate.common.dto.request.CreateRunRequest;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.RunAcceptedResponse;
 import com.eterate.common.dto.response.RunStatusResponse;
+import com.eterate.common.entity.Evidence;
 import com.eterate.common.entity.Goal;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
@@ -122,16 +123,20 @@ public class InferenceRunServiceImpl implements InferenceRunService {
 
     private Set<RunEvidence> pinEvidence(Goal goal, CreateRunRequest scope) {
         List<UUID> ids = scope.evidenceRevisionIds();
-        Set<RunEvidence> pins = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids).stream()
-                .map(RunEvidence::new).collect(Collectors.toSet());
-        if (pins.size() != ids.size()) {
+        requireAtMost(properties.maxEvidence(), ids.size(), "#/evidenceRevisionIds", "items");
+        List<Evidence> items = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids);
+        if (items.size() != ids.size()) {
             throw invalidScope("#/evidenceRevisionIds", "must be current revisions of evidence in this goal");
         }
-        return pins;
+        int characters = items.stream().map(item -> item.getCurrentRevision().getText())
+                .mapToInt(text -> text.codePointCount(0, text.length())).sum();
+        requireAtMost(properties.maxEvidenceCharacters(), characters, "#/evidenceRevisionIds", "characters in total");
+        return items.stream().map(RunEvidence::new).collect(Collectors.toSet());
     }
 
     private Set<RunCriterion> pinCriteria(Goal goal, CreateRunRequest scope) {
         List<UUID> ids = scope.criterionVersionIds();
+        requireAtMost(properties.maxCriteria(), ids.size(), "#/criterionVersionIds", "items");
         Set<RunCriterion> pins = goal.getCurrentRevision().getCriteria().stream()
                 .filter(pin -> pin.getRole() == CriterionRole.TARGET && ids.contains(pin.getCriterionVersionId()))
                 .map(RunCriterion::new).collect(Collectors.toSet());
@@ -139,6 +144,12 @@ public class InferenceRunServiceImpl implements InferenceRunService {
             throw invalidScope("#/criterionVersionIds", "must be target criteria of this goal");
         }
         return pins;
+    }
+
+    private void requireAtMost(int limit, int actual, String pointer, String unit) {
+        if (actual > limit) {
+            throw invalidScope(pointer, "must have at most " + limit + " " + unit);
+        }
     }
 
     private InvalidInputException invalidScope(String pointer, String detail) {

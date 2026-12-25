@@ -1,8 +1,23 @@
 package com.eterate.service;
 
+import java.time.Instant;
+import java.util.Optional;
+
+import com.eterate.common.dto.JobClaim;
 import com.eterate.common.entity.InferenceRun;
+import com.eterate.common.enums.JobKind;
 
 public interface JobService {
 
     void enqueue(InferenceRun run);
+
+    Optional<JobClaim> claim(JobKind kind);
+
+    boolean renew(JobClaim claim);
+
+    boolean finish(JobClaim claim);
+
+    void retireOverdue(Instant now);
+
+    Optional<Instant> findNextDue(JobKind kind);
 }

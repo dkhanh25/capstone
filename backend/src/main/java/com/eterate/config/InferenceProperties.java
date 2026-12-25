@@ -13,5 +13,8 @@ import org.springframework.validation.annotation.Validated;
 public record InferenceProperties(
         @NotBlank String methodVersion,
         @NotNull Duration deadline,
-        @Min(1) int maxPendingRuns) {
+        @Min(1) int maxPendingRuns,
+        @Min(1) int maxEvidence,
+        @Min(1) int maxEvidenceCharacters,
+        @Min(1) int maxCriteria) {
 }

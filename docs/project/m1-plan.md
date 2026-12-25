@@ -86,8 +86,11 @@ Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main`
 **KH-01**
 - Nhận job và hoàn tất là hai giao dịch ngắn. Không giữ khóa hay kết nối trong lúc gọi AI.
 - Phần hoàn tất gọi `AssessmentService.record` trong cùng giao dịch. Hàm này kiểm tra tham chiếu, tự trích đoạn, tự tính mức hỗ trợ và độ mới. `InvalidAssessmentException` nghĩa là `invalid_output`.
+- `AnswerChecker` kiểm tra từng câu trả lời ngay sau khi gọi để còn kịp hỏi lại. `AssessmentService.record` vẫn kiểm tra lại lần cuối.
+- Khóa theo thứ tự `job` → `inference_run` → `goal` → `evidence`. BE-08 phải theo thứ tự này.
 
 **BE-08, BE-12**
+- Hủy phải chuyển luôn `job` sang `dead`, nếu không worker vẫn nhận và gọi AI cho lượt đã hủy.
 - Hủy là cập nhật có điều kiện `state = 'pending'` và chưa quá hạn. Không trúng dòng nào thì đọc lại trạng thái thật.
 - Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`.
 

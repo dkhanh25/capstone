@@ -5,12 +5,12 @@ Synthetic cases for the draft [system instruction](instruction.txt). Background 
 ```bash
 python run.py --check                      # validate cases and scoring, no network
 python run.py --show --case I04            # print what the model would receive
-python run.py --send                       # 39 requests to gemini-3.5-flash-lite, at least 5 minutes at 8 a minute
+python run.py --send                       # 40 requests to gemini-3.5-flash-lite, at least 5 minutes at 8 a minute
 python run.py --send --model gemini-helium --level high --case A01
 ```
 
 `--send` uses `GEMINI_API_KEY` from the environment and your own quota. It sends only the synthetic text in `cases.json`. Never add real evidence: Google may use free-tier content to improve its products. Requests go one at a time and the run stops at the first quota or key error, because exceeding a free quota can block the key. A 503 is retried after 20 and 40 seconds, so a busy model makes the run much longer. Lower `--per-minute` for models with a smaller quota: Helium allows 5 a minute and 20 a day. Answers are saved in `results/`, which Git ignores.
 
 - **false support** counts conditions wrongly judged `supported`. **critical failures** are the ones in cases that must never pass, such as injected instructions or bare claims. Keep this at zero.
-- **style issues** flags links, scores, internal codes or judgements about the person in the Vietnamese text.
+- **style issues** flags links, scores, internal codes, judgements about the person, or a reply that is not in the case's `language` (Vietnamese unless stated).
 - The expected labels were written by an assistant and nobody has reviewed them. This is a development set. BE-41 needs separate held-out cases with two independent annotators.

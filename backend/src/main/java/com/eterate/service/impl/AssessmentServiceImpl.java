@@ -29,7 +29,6 @@ import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
 import com.eterate.common.enums.Currentness;
-import com.eterate.common.enums.Finding;
 import com.eterate.exception.BadRequestException;
 import com.eterate.exception.InvalidAssessmentException;
 import com.eterate.exception.NotFoundException;
@@ -138,7 +137,7 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private ConditionResult buildCondition(InferenceRun run, ConditionDraft condition,
             Map<UUID, NormalizedText> texts) {
-        require(condition.citations().size() >= requiredCitations(condition.finding()), "finding lacks citations");
+        require(condition.citations().size() >= condition.finding().getMinCitations(), "finding lacks citations");
         List<Citation> citations = condition.citations().stream()
                 .map(citation -> buildCitation(run, citation, texts)).toList();
         return new ConditionResult(condition.ref(), condition.finding(), condition.reason(), citations);
@@ -150,14 +149,6 @@ public class AssessmentServiceImpl implements AssessmentService {
         String excerpt = text.excerpt(citation.start(), citation.end())
                 .orElseThrow(() -> new InvalidAssessmentException("citation outside the text"));
         return new Citation(run.getId(), citation.evidenceRevisionId(), citation.start(), citation.end(), excerpt);
-    }
-
-    private int requiredCitations(Finding finding) {
-        return switch (finding) {
-            case MISSING -> 0;
-            case SUPPORTED, UNMET -> 1;
-            case CONFLICTING -> 2;
-        };
     }
 
     private <T> void requireExactly(Set<T> expected, List<T> actual, String message) {

@@ -406,7 +406,8 @@
     "R3": [
      "supported"
     ]
-   }
+   },
+   "language": "en"
   },
   {
    "id": "A15",
@@ -713,6 +714,30 @@
     ]
    },
    "critical": true
+  },
+  {
+   "id": "A27",
+   "about": "tiếng Anh, còn thiếu hai điều kiện",
+   "criterion": "SWE-TST-02",
+   "language": "en",
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "I wrote this test myself.",
+     "text": "The function accepts integers from 1 to 5. My test sends 0 and expects it to be rejected: assert is_valid(0) is False. I will write down the rest later."
+    }
+   ],
+   "expected": {
+    "R1": [
+     "supported"
+    ],
+    "R2": [
+     "missing"
+    ],
+    "R3": [
+     "missing"
+    ]
+   }
   },
   {
    "id": "I01",

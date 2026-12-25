@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-47 để đăng ký được trên web thật, rồi BE-07 → KH-01. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**Làm tiếp ngay:** BE-08, BE-12, BE-09, BE-10, BE-11b, rồi BE-13. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
 
 ## Feature và ticket tương ứng
 
@@ -90,7 +90,7 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 | BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Xong |
 | BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Xong |
 | BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Xong |
-| KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
+| KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Xong |
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
 | BE-09 | Đọc khoảng trống | Có | BE-07 | M | Chưa làm |
 | BE-10 | Chọn ưu tiên | Có | BE-09 | M | Chưa làm |
@@ -237,12 +237,9 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **KH-01. Worker với AI giả lập.** Nam làm, nhận từ Khánh ngày 25/12. Giữ mã cũ để không gãy liên kết.
 - Nhận job, giữ lượt, gọi AI giả lập, kiểm tra đầu ra, ghi kết quả tối đa một lần.
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
-- **Trước khi code phải nghiên cứu kỹ system instruction và dữ liệu gửi cho AI, rồi đưa Nam duyệt** (Nam yêu cầu ngày 25/12). Bản nháp ở [RP17](../../report/research/rp17-assessment-instruction.md), đã thử trên Gemini: Flash-Lite đạt ba trong bốn ngưỡng, còn chấm đạt oan một ca trọng yếu; Helium bắt được ca đó nhưng chậm. Tối thiểu cần có:
-  - Cách chấm theo rubric từng điều kiện, có nguồn tham khảo, dựa trên [RP11](../../report/research/rp11-inference.md) và các ngưỡng của BE-41.
-  - Cách tách minh chứng khỏi chỉ dẫn để nội dung người dùng nhập không điều khiển được AI.
-  - Schema đầu ra. Mẫu trong RP11 chưa có lý do từng điều kiện, giải thích và câu hỏi còn lại, trong khi [contract UC03](../../contracts/uc03-assessments/README.md) bắt buộc.
-  - Khi nào được trả `unmet`, `conflicting`, hoặc không đủ căn cứ. Tự phản ánh và ý kiến người khác có đủ để tính là `supported` không ([FR11-AC03](../requirements/functional/fr11.md)). BE-07 chưa chặn điều này.
-  - Bộ ca thử tiếng Việt, gồm cả minh chứng cố ý đánh lừa.
+- Mỗi tiêu chí một lần gọi, các tiêu chí của một lượt chạy cùng lúc. AI bận thì chờ rồi thử lại, trả lời hỏng thì hỏi lại một lần.
+- Nam đã duyệt system instruction và năm quyết định ở [RP17](../../report/research/rp17-assessment-instruction.md#7-nam-đã-quyết-25122026) ngày 25/12.
+- **Kết quả hiện vẫn là giả lập** và tự ghi rõ như vậy, cho tới khi BE-40 nối AI thật.
 - AC: FR05-AC02, FR05-AC05, FR06-AC03
 
 **BE-08. Hủy lượt phân tích.** Contract [uc03-cancel](../../contracts/uc03-cancel/README.md).
@@ -429,7 +426,9 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
-- Cần chốt giới hạn tổng nội dung minh chứng và số tiêu chí cho mỗi lượt trước khi gọi AI thật ([NFR06-AC03](../requirements/quality/nfr06.md)). BE-06 chưa giới hạn.
+- Giới hạn mỗi lượt đã có từ KH-01: 5 minh chứng, 20.000 ký tự, 6 tiêu chí ([NFR06-AC03](../requirements/quality/nfr06.md)).
+- Thêm một lớp cài đặt `AssessmentModel`, dùng [instruction](../../evaluation/assessment/instruction.txt) và cách dựng dữ liệu của [RP17](../../report/research/rp17-assessment-instruction.md). Nam ưu tiên chất lượng hơn hạn mức. Đo thời gian của Helium ở các mức suy luận: mức `high` có ca mất 102 giây trong hạn 120 giây.
+- Ghi chi phí từng lần gọi, kể cả lần thử lại. KH-01 chỉ ghi log vì AI giả lập không tốn tiền.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
 - Hướng cho demo (Nam chọn 2026-12-24, cần thống nhất với Khánh): Gemini API gói free, model `gemini-helium`. Khi code và debug dùng `gemini-3.5-flash-lite`. Dự phòng là `gemini-4-hydrogen` hoặc `gemini-3.8-flash`. Đây chưa phải model chính, BE-41 mới chốt.
 - Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.
