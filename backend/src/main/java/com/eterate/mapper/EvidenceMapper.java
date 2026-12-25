@@ -18,6 +18,5 @@ public interface EvidenceMapper {
     @Mapping(target = "revisionId", source = "id")
     EvidenceRevisionResponse toRevisionResponse(EvidenceRevision revision);
 
-    @Mapping(target = "inUse", constant = "false")
     EvidenceSummaryResponse toSummaryResponse(EvidenceRow row, String etag);
 }

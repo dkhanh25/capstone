@@ -18,7 +18,7 @@ Phạm vi và AC của từng ticket nằm ở [tickets](tickets.md#m1). File n�
 
 ## Thứ tự
 
-Mỗi dòng là một nhánh và một PR.
+Từ BE-07, các ticket còn lại của M1 nằm chung nhánh `feat/m1-assessment-flow`, mỗi ticket một commit, xong hết mới mở một PR (Nam quyết định ngày 25/12).
 
 | PR | Ticket | Cần xong trước |
 | --- | --- | --- |
@@ -78,14 +78,14 @@ Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main`
 - Chưa có bảng mapping, nên `mappingDecisionIds` khác rỗng trả `404`. Test thay `md1` trong fixture bằng `[]`.
 - Báo worker sau khi commit, không phải trong giao dịch. BE-06 phát `JobQueued`, KH-01 nghe bằng `@TransactionalEventListener`.
 
-**BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn, slot hiện hành theo `(goal_id, criterion_id)`.
+**BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn. Không cần bảng slot: chỉ mục duy nhất trên các dòng `current` theo `(goal_id, criterion_id)` đã chặn trùng.
 - `gapId` là ID của dòng điều kiện chưa đạt.
-- Ghi kết quả: khóa `for share` mục tiêu rồi minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: khóa dòng gốc trước (`findForUpdate`), rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
-- Sửa minh chứng làm cũ mọi kết quả của lượt đã dùng nó. Đổi `skillContext` làm cũ tất cả. Đổi một tiêu chí `target` chỉ làm cũ kết quả của tiêu chí đó.
+- Ghi kết quả: khóa dòng mục tiêu để hai lượt không ghi cùng lúc, rồi khóa `for share` minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: khóa dòng gốc trước (`findForUpdate`), rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
+- Sửa minh chứng làm cũ mọi kết quả của lượt đã dùng nó. Đổi `skillContext` làm cũ tất cả. Đổi một tiêu chí `target` chỉ làm cũ kết quả của tiêu chí đó. Đổi tên, thời gian hoặc trạng thái mục tiêu thì không.
 
 **KH-01**
 - Nhận job và hoàn tất là hai giao dịch ngắn. Không giữ khóa hay kết nối trong lúc gọi AI.
-- Phần hoàn tất gọi hàm lưu nhận định của BE-07 trong cùng giao dịch.
+- Phần hoàn tất gọi `AssessmentService.record` trong cùng giao dịch. Hàm này kiểm tra tham chiếu, tự trích đoạn, tự tính mức hỗ trợ và độ mới. `InvalidAssessmentException` nghĩa là `invalid_output`.
 
 **BE-08, BE-12**
 - Hủy là cập nhật có điều kiện `state = 'pending'` và chưa quá hạn. Không trúng dòng nào thì đọc lại trạng thái thật.

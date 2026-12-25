@@ -284,7 +284,7 @@ class InferenceRunControllerTests {
         UUID otherOwner = accounts.create();
         GoalSnapshot otherGoal = createGoal(otherOwner, "goal");
         UUID foreignEvidence = revisionOf(createEvidence(otherOwner, otherGoal, "item"));
-        UUID draft = criteria.createVersion(criteria.createCriterion("D-" + target), 1, "draft");
+        UUID draft = criteria.createVersion(criteria.createCriterion(TestCriteria.newCode()), 1, "draft");
         List<UUID> mine = List.of(revisionOf(item));
         List<String> bodies = new ArrayList<>();
 

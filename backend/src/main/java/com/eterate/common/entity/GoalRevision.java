@@ -1,8 +1,12 @@
 package com.eterate.common.entity;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import com.eterate.common.enums.CriterionRole;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -54,5 +58,14 @@ public class GoalRevision extends ImmutableEntity {
         this.skillContext = skillContext;
         this.minutesPerSession = minutesPerSession;
         this.criteria = criteria;
+    }
+
+    public boolean hasSameSkillContext(GoalRevision other) {
+        return Objects.equals(skillContext, other.getSkillContext());
+    }
+
+    public Set<UUID> getTargetVersionIds() {
+        return criteria.stream().filter(pin -> pin.getRole() == CriterionRole.TARGET)
+                .map(GoalCriterion::getCriterionVersionId).collect(Collectors.toSet());
     }
 }

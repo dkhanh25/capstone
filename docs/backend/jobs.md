@@ -52,7 +52,7 @@ where id = :id and state = 'claimed' and claim_generation = :generation
   and lease_until > :now and deadline_at > :now
 ```
 
-Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then compare pinned revisions with current ones. Matching inputs give a `current` assessment; changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
+Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then call `AssessmentService.record`. It locks the goal and evidence and compares pinned inputs with current ones: matching inputs give a `current` result per criterion, changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
 
 ## Rules
 

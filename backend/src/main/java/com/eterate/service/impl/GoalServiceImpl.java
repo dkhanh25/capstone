@@ -37,6 +37,7 @@ import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.GoalRepository;
 import com.eterate.repository.GoalRevisionRepository;
+import com.eterate.service.CurrentnessService;
 import com.eterate.service.GoalService;
 import com.eterate.service.IdempotencyService;
 import com.eterate.util.CursorCodec;
@@ -56,6 +57,7 @@ public class GoalServiceImpl implements GoalService {
     private final GoalRevisionRepository revisions;
     private final CriterionVersionRepository criterionVersions;
     private final EvidenceRepository evidenceItems;
+    private final CurrentnessService currentness;
     private final IdempotencyService idempotency;
     private final GoalMapper mapper;
     private final CursorCodec cursors;
@@ -95,10 +97,13 @@ public class GoalServiceImpl implements GoalService {
         List<GoalCriterion> criteria = request.criteria().present()
                 ? pinCriteria(request.criteria().value(), pinnedVersionIds(current))
                 : List.copyOf(current.getCriteria());
-        return moveTo(goal, new GoalRevision(goal, current.getRevisionNo() + 1,
+        GoalRevision next = new GoalRevision(goal, current.getRevisionNo() + 1,
                 Texts.strip(request.title().orElse(current.getTitle())),
                 Texts.strip(request.skillContext().orElse(current.getSkillContext())),
-                request.minutesPerSession().orElse(current.getMinutesPerSession()), criteria));
+                request.minutesPerSession().orElse(current.getMinutesPerSession()), criteria);
+        GoalSnapshot updated = moveTo(goal, next);
+        currentness.goalChanged(current, next);
+        return updated;
     }
 
     @Override

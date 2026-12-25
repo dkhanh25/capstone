@@ -89,7 +89,7 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 | BE-04 | Mục tiêu | Có | BE-03 | L | Xong |
 | BE-05 | Minh chứng và ý kiến bên ngoài | Có | BE-04 | M | Xong |
 | BE-06 | Tạo và xem lượt phân tích, bảng `job` | Có | BE-05 | L | Xong |
-| BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Chưa làm |
+| BE-07 | Lưu và đọc nhận định | Có | BE-06 | L | Xong |
 | KH-01 | Worker xử lý lượt phân tích với AI giả lập | Có | BE-06, BE-07 | L | Chưa làm |
 | BE-08 | Hủy lượt phân tích | Có | BE-06 | S | Chưa làm |
 | BE-09 | Đọc khoảng trống | Có | BE-07 | M | Chưa làm |
@@ -237,6 +237,12 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **KH-01. Worker với AI giả lập.** Nam làm, nhận từ Khánh ngày 25/12. Giữ mã cũ để không gãy liên kết.
 - Nhận job, giữ lượt, gọi AI giả lập, kiểm tra đầu ra, ghi kết quả tối đa một lần.
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
+- **Trước khi code phải nghiên cứu kỹ system instruction và dữ liệu gửi cho AI, rồi đưa Nam duyệt** (Nam yêu cầu ngày 25/12). Tối thiểu cần có:
+  - Cách chấm theo rubric từng điều kiện, có nguồn tham khảo, dựa trên [RP11](../../report/research/rp11-inference.md) và các ngưỡng của BE-41.
+  - Cách tách minh chứng khỏi chỉ dẫn để nội dung người dùng nhập không điều khiển được AI.
+  - Schema đầu ra. Mẫu trong RP11 chưa có lý do từng điều kiện, giải thích và câu hỏi còn lại, trong khi [contract UC03](../../contracts/uc03-assessments/README.md) bắt buộc.
+  - Khi nào được trả `unmet`, `conflicting`, hoặc không đủ căn cứ. Tự phản ánh và ý kiến người khác có đủ để tính là `supported` không ([FR11-AC03](../requirements/functional/fr11.md)). BE-07 chưa chặn điều này.
+  - Bộ ca thử tiếng Việt, gồm cả minh chứng cố ý đánh lừa.
 - AC: FR05-AC02, FR05-AC05, FR06-AC03
 
 **BE-08. Hủy lượt phân tích.** Contract [uc03-cancel](../../contracts/uc03-cancel/README.md).

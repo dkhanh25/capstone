@@ -67,7 +67,7 @@ public abstract class BaseEntity extends ImmutableEntity {   // goal, evidence, 
 ## Provenance and currentness
 
 - Record sources in join tables (`run_evidence`, `assessment_source`, `export_source`) indexed by source revision. Deletion walks them backwards, including through assessment → plan → review.
-- At most one current assessment per goal and logical criterion: keep a slot table keyed `(goal_id, criterion_id)` that points at the snapshot, and lock that row to replace it.
+- At most one current result per goal and logical criterion: `criterion_result` has a unique index over its `current` rows. Lock the goal row before replacing one, so the index is a safety net and not the control flow. `CurrentnessService` marks results stale inside the edit's transaction.
 - When an input changes, update dependents in the same transaction or have the read compare pinned revisions with current ones. Changing only availability affects plans, not evidence support.
 - Support never changes when currentness does.
 

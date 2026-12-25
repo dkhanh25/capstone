@@ -24,7 +24,9 @@ import com.eterate.config.InferenceProperties;
 import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
 import com.eterate.exception.TooManyRequestsException;
+import com.eterate.mapper.AssessmentMapper;
 import com.eterate.mapper.InferenceRunMapper;
+import com.eterate.repository.AssessmentRepository;
 import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.EvidenceRevisionRepository;
@@ -45,6 +47,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class InferenceRunServiceImpl implements InferenceRunService {
 
     private final InferenceRunRepository runs;
+    private final AssessmentRepository assessments;
     private final GoalRepository goals;
     private final GoalRevisionRepository goalRevisions;
     private final EvidenceRepository evidenceItems;
@@ -54,6 +57,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private final BudgetService budget;
     private final JobService jobs;
     private final InferenceRunMapper mapper;
+    private final AssessmentMapper assessmentMapper;
     private final InferenceProperties properties;
     private final Clock clock;
 
@@ -72,7 +76,8 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     public RunStatusResponse get(UUID ownerId, UUID runId) {
         InferenceRun run = runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
         Instant now = clock.instant();
-        return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(), List.of());
+        return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(),
+                assessments.findByRun(runId).stream().map(assessmentMapper::toRefResponse).toList());
     }
 
     private void requireReadable(UUID ownerId, CreateRunRequest request) {

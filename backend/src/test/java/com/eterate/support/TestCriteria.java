@@ -19,6 +19,10 @@ public class TestCriteria {
         this.jdbc = jdbc;
     }
 
+    public static String newCode() {
+        return "T-" + UUID.randomUUID().toString().substring(0, 23).toUpperCase(Locale.ROOT);
+    }
+
     @Transactional
     public UUID createCriterion(String code) {
         UUID id = UUID.randomUUID();
@@ -28,8 +32,7 @@ public class TestCriteria {
     }
 
     public UUID createPublishedVersion() {
-        return createVersion(createCriterion("T-" + UUID.randomUUID().toString().toUpperCase(Locale.ROOT)), 1,
-                "published");
+        return createVersion(createCriterion(newCode()), 1, "published");
     }
 
     public void retire(UUID versionId) {
