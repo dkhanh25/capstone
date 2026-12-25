@@ -53,12 +53,14 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
     const etag = `"${id}-${item.version}"`
     if (req.method === 'GET') return json(item.goal, 200, { ETag: etag })
     const match = req.headers.get('if-match')
-    if (!match || !/^"[^"]+"$/.test(match)) return problem(400)
+    if (!match || !/^"[A-Za-z0-9._:-]+"$/.test(match)) return problem(400)
     if (match !== etag) return problem(412)
+    if (req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
+      return problem(415, 'unsupported_media_type')
   }
   if (item && pathName.endsWith('/transitions')) {
     const event = z
-      .object({ event: z.enum(['pause', 'resume', 'close', 'reopen']) })
+      .strictObject({ event: z.enum(['pause', 'resume', 'close', 'reopen']) })
       .safeParse(body)
     if (!event.success) return problem(400)
     const state = transitions[item.goal.state][event.data.event]

@@ -1,8 +1,8 @@
 import { ChevronRight, Target } from 'lucide-react'
 import type { GoalSummary } from '@/api/generated/uc01-goals'
-import { formatDate } from '@/lib/date'
+import { GoalDetails } from './goal-details'
 
-const labels = { active: 'Có thể tiếp tục', paused: 'Tạm dừng', closed: 'Đã đóng' }
+const labels = { active: 'Đang thực hiện', paused: 'Tạm dừng', closed: 'Đã đóng' }
 export function GoalList({
   items,
   selected,
@@ -19,6 +19,7 @@ export function GoalList({
           <button
             type="button"
             key={item.id}
+            className="rounded-lg aria-pressed:bg-muted"
             aria-pressed={selected.id === item.id}
             onClick={() => select(item.id)}
           >
@@ -36,14 +37,7 @@ export function GoalList({
           </button>
         ))}
       </div>
-      <section className="panel details" aria-live="polite">
-        <h2>{selected.title}</h2>
-        <p>
-          Thời gian mỗi lần làm việc ·{' '}
-          {selected.minutesPerSession ? `${selected.minutesPerSession} phút` : 'Chưa xác định'}
-        </p>
-        <p className="text-muted-foreground">Cập nhật {formatDate(selected.updatedAt)}</p>
-      </section>
+      <GoalDetails key={selected.id} summary={selected} />
     </div>
   )
 }

@@ -190,9 +190,6 @@
     font-size: 13px;
     margin-top: 5px;
   }
-  .details p {
-    margin-top: 20px;
-  }
   @media (max-width: 960px) {
     .goals {
       grid-template-columns: 1fr;

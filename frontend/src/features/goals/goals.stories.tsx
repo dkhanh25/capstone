@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { GoalsPage } from './index'
 import type { Search } from './schemas'
 
-function Demo() {
-  const [search, change] = useState<Search>({})
+function Demo({ initial = {} }: { initial?: Search }) {
+  const [search, change] = useState<Search>(initial)
   return (
     <main>
       <GoalsPage search={search} change={change} />
@@ -19,3 +19,5 @@ export const Empty: Story = { parameters: { mock: { dataset: 'empty' } } }
 export const Loading: Story = { parameters: { mock: { delay: 8000 } } }
 export const Failure: Story = { parameters: { mock: { failure: '500' } } }
 export const PageTwo: Story = { parameters: { mock: { dataset: 'large' } } }
+export const Paused: Story = { args: { initial: { state: 'paused' } } }
+export const Closed: Story = { args: { initial: { state: 'closed' } } }

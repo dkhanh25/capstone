@@ -28,3 +28,58 @@ describe('Goals', () => {
     expect(await screen.findByRole('heading', { name: 'Kiểm thử phần mềm' })).toBeVisible()
   })
 })
+
+describe('Goal transitions', () => {
+  const button = (name: string) => screen.findByRole('button', { name })
+  it('keeps pinned criteria and revision through the full lifecycle', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    const original = structuredClone(db.goals[0]?.goal)
+    for (const name of ['Tạm dừng', 'Tiếp tục', 'Đóng mục tiêu', 'Mở lại']) {
+      await user.click(await button(name))
+    }
+    expect(await button('Tạm dừng')).toBeEnabled()
+    expect(db.goals[0]?.goal).toMatchObject({
+      state: 'active',
+      revisionId: original?.revisionId,
+      revisionNo: original?.revisionNo,
+      criteria: original?.criteria,
+    })
+    expect(screen.getByText(/Phiên bản 0.1/)).toBeVisible()
+  })
+  it('refreshes an outdated tag without replaying the write', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    const pause = await button('Tạm dừng')
+    const first = db.goals[0]
+    if (!first) throw Error('Expected a seeded goal')
+    first.version++
+    await user.click(pause)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Mục tiêu đã thay đổi')
+    expect(first.goal.state).toBe('active')
+    await user.click(await button('Tạm dừng'))
+    expect(await button('Tiếp tục')).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+  it('blocks repeated submits and recovers after a failed transition', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    const pause = await button('Tạm dừng')
+    db.settings.delay = 80
+    db.settings.failure = '500'
+    await user.click(pause)
+    expect(pause).toBeDisabled()
+    expect(await button('Đóng mục tiêu')).toBeDisabled()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa xác nhận')
+    db.settings.delay = 0
+    await user.click(pause)
+    expect(await button('Tiếp tục')).toBeVisible()
+  })
+  it('isolates manual goals from the previous selection', async () => {
+    renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    await screen.findByText(/Phiên bản 0.1/)
+    await userEvent.click(screen.getByRole('button', { name: /Thiết kế REST/ }))
+    expect(await screen.findByText(/làm việc thủ công/)).toBeVisible()
+    expect(screen.queryByText(/Phiên bản 0.1/)).toBeNull()
+  })
+})

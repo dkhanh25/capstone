@@ -1,0 +1,128 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { Archive, Pause, Play, RotateCcw } from 'lucide-react'
+import { responseHeaders } from '@/api'
+import {
+  type GoalSummary,
+  type GoalTransitionEvent,
+  getGetGoalQueryKey,
+  getListGoalsQueryKey,
+  useGetGoal,
+  useTransitionGoal,
+} from '@/api/generated/uc01-goals'
+import { ErrorState, LoadingState } from '@/components/feedback'
+import { Button } from '@/components/ui'
+import { formatDate } from '@/lib/date'
+
+const actions = {
+  active: { event: 'pause', label: 'Tạm dừng', icon: Pause, state: 'Đang thực hiện' },
+  paused: { event: 'resume', label: 'Tiếp tục', icon: Play, state: 'Tạm dừng' },
+  closed: { event: 'reopen', label: 'Mở lại', icon: RotateCcw, state: 'Đã đóng' },
+} as const
+
+export function GoalDetails({ summary }: { summary: GoalSummary }) {
+  const { id } = summary
+  const client = useQueryClient()
+  // The HTTP client associates each ETag with the original response object.
+  const detail = useGetGoal(id, { query: { structuralSharing: false } })
+  const transition = useTransitionGoal({
+    mutation: {
+      onSettled: async (_, error) => {
+        if (error?.response?.status === 401) return
+        // A lost response can still mean the transition was committed.
+        await Promise.all([
+          client.invalidateQueries({ queryKey: getGetGoalQueryKey(id) }),
+          client.invalidateQueries({ queryKey: getListGoalsQueryKey() }),
+        ])
+      },
+    },
+  })
+  const goal = detail.data
+  const tag = goal && responseHeaders(goal)?.etag
+  const status = transition.error?.response?.status
+  const expired = status === 401 || detail.error?.response?.status === 401
+  const action = actions[goal?.state ?? summary.state]
+  const busy = transition.isPending || detail.isFetching
+  function submit(event: GoalTransitionEvent) {
+    if (busy || typeof tag !== 'string') return
+    transition.mutate({ id, data: { event }, headers: { 'If-Match': tag } })
+  }
+  return (
+    <section className="panel grid gap-5" aria-live="polite" aria-label="Chi tiết mục tiêu">
+      <h2>{goal?.title ?? summary.title}</h2>
+      {detail.isPending ? (
+        <LoadingState />
+      ) : detail.isError || !goal || !tag || expired ? (
+        <ErrorState
+          expired={expired}
+          retry={() => {
+            transition.reset()
+            void detail.refetch()
+          }}
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span>Bản sửa đổi {goal.revisionNo}</span>
+            <strong className="rounded-full bg-muted px-3 py-1">{action.state}</strong>
+            <span className="text-muted-foreground">Cập nhật {formatDate(goal.updatedAt)}</span>
+          </div>
+          <dl className="grid gap-3">
+            <div>
+              <dt className="text-sm text-muted-foreground">Bối cảnh</dt>
+              <dd>{goal.skillContext ?? 'Chưa xác định'}</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-muted-foreground">Thời gian mỗi lần làm việc</dt>
+              <dd>{goal.minutesPerSession ? `${goal.minutesPerSession} phút` : 'Chưa xác định'}</dd>
+            </div>
+          </dl>
+          <div className="border-y py-4">
+            <h3 className="font-semibold">Tiêu chí</h3>
+            {goal.criteria.length ? (
+              <ul className="grid gap-3 pt-2">
+                {goal.criteria.map((c) => (
+                  <li key={c.criterionVersionId}>
+                    {c.title ?? 'Nội dung không còn khả dụng'}
+                    <span className="description">
+                      {c.scope === 'personal' ? `Cá nhân · ${c.criterionId}` : 'Bộ chung'} ·{' '}
+                      {c.role === 'target' ? 'Mục tiêu chính' : 'Khám phá'} · Phiên bản{' '}
+                      {c.versionLabel}
+                      {!c.selectable && ' · Ngừng cho chọn mới'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="description">
+                Chưa có tiêu chí để đánh giá. Bạn vẫn có thể làm việc thủ công.
+              </p>
+            )}
+          </div>
+          {goal.state !== 'active' && (
+            <p>Nhắc nhở đã dừng. Lịch sử và tiêu chí vẫn được giữ lại.</p>
+          )}
+          {transition.isError && (
+            <p role="alert" className="text-destructive">
+              {status === 409 || status === 412
+                ? 'Mục tiêu đã thay đổi. Hãy kiểm tra trạng thái mới trước khi thao tác lại.'
+                : 'Chưa xác nhận được thay đổi. Hãy kiểm tra trạng thái và thử lại nếu cần.'}
+            </p>
+          )}
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={busy} onClick={() => submit(action.event)}>
+              <action.icon aria-hidden />
+              {action.label}
+            </Button>
+            {goal.state !== 'closed' && (
+              <Button variant="outline" disabled={busy} onClick={() => submit('close')}>
+                <Archive aria-hidden />
+                Đóng mục tiêu
+              </Button>
+            )}
+          </div>
+          {transition.isPending && <span role="status">Đang cập nhật…</span>}
+        </>
+      )}
+    </section>
+  )
+}
