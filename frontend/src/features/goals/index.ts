@@ -1,0 +1,2 @@
+export { GoalsPage } from './pages/goals-list/goals-list-page'
+export { goalParams, goalSearch } from './schemas'

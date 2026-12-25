@@ -20,4 +20,6 @@ Use `capstone-work`, `capstone-knowledge`, `capstone-requirements`, `capstone-re
 
 For Java, API, database or job work start at [the backend guide](docs/backend/index.md).
 
+For React, UI, generated API clients, mock scenarios and browser tests start at [the frontend guide](docs/frontend/index.md). See [development commands](frontend/README.md) for the application toolchain.
+
 These are prompt-based instructions. No local command runner, dependency installation or runtime is needed. Keep substantive rules in the shared files rather than copying them into app-specific configuration.

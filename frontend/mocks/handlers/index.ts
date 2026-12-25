@@ -1,0 +1,112 @@
+import { http } from 'msw'
+import { z } from 'zod'
+import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
+import { type DB, runStatus } from '../db/create-db'
+import { goals } from './goals'
+import { json, problem } from './responses'
+
+const operations = [
+  ['GET', '/sessions/current', 'getCurrentSession'],
+  ['DELETE', '/sessions/current', 'endCurrentSession'],
+  ['GET', '/goals', 'listGoals'],
+  ['POST', '/goals', 'createGoal'],
+  ['GET', '/goals/:id', 'getGoal'],
+  ['PATCH', '/goals/:id', 'updateGoal'],
+  ['POST', '/goals/:id/transitions', 'transitionGoal'],
+  ['POST', '/goals/:id/inference-runs', 'createAssessmentRun'],
+  ['GET', '/inference-runs/:id', 'getAssessmentRun'],
+] as const
+export function identify(req: Request) {
+  const path = new URL(req.url).pathname.slice('/api/v1'.length)
+  const route = operations.find(
+    ([method, pattern]) =>
+      method === req.method &&
+      new RegExp(`^${pattern.replace(':id', '[a-zA-Z0-9_-]+')}$`).test(path),
+  )
+  return { operation: route?.[2], path: route?.[1] ?? 'unknown', id: path.split('/')[2] }
+}
+const scope = z.object({
+  taskKind: z.literal('assessment'),
+  goalRevisionId: z.string(),
+  evidenceRevisionIds: z.array(z.string()).min(1),
+  criterionVersionIds: z.array(z.string()).min(1),
+  mappingDecisionIds: z.array(z.string()),
+})
+async function respond(db: DB, req: Request) {
+  const { operation, id } = identify(req)
+  if (!operation) return problem(501)
+  const { delay, failure, session } = db.settings
+  db.settings.failure = 'none'
+  if (delay) await new Promise((resolve) => setTimeout(resolve, delay))
+  if (failure === 'offline') return Response.error()
+  if (failure !== 'none') return problem(Number(failure))
+  if (session === 'expired') return problem(401)
+  if (operation === 'getCurrentSession')
+    return json({
+      ...scenarios.restore.response.body,
+      displayName: session === 'owner' ? 'Minh Anh' : 'An',
+      accountId: session === 'owner' ? 'owner-1' : 'owner-2',
+      idleExpiresAt: new Date(Date.now() + 1800000),
+      absoluteExpiresAt: new Date(Date.now() + 86400000),
+    })
+  if (operation === 'endCurrentSession') {
+    db.settings.session = 'expired'
+    return new Response(null, { status: 204 })
+  }
+  if (session === 'other')
+    return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
+  if (operation === 'getAssessmentRun') {
+    const result = runStatus(db, id ?? '')
+    return result ? json(result) : problem(404)
+  }
+  const body: unknown = req.method === 'GET' ? null : await req.json().catch(() => null)
+  if (operation !== 'createGoal' && operation !== 'createAssessmentRun')
+    return goals(db, req, id, body)
+  const key = req.headers.get('idempotency-key')
+  if (!key || !/^[A-Za-z0-9._:-]+$/.test(key)) return problem(400)
+  const receiptKey = `${operation}:${key}`
+  const parsed = scope.safeParse(body)
+  const normalized = parsed.success
+    ? {
+        ...parsed.data,
+        evidenceRevisionIds: parsed.data.evidenceRevisionIds.sort(),
+        criterionVersionIds: parsed.data.criterionVersionIds.sort(),
+        mappingDecisionIds: parsed.data.mappingDecisionIds.sort(),
+      }
+    : body
+  const hash = JSON.stringify([id, normalized])
+  const receipt = db.receipts.get(receiptKey)
+  if (receipt) return receipt.hash === hash ? receipt.response.clone() : problem(409)
+  let response: Response
+  if (operation === 'createGoal') response = goals(db, req, id, body)
+  else {
+    const goal = db.goals.find((row) => row.goal.id === id)
+    if (!goal) return problem(404)
+    if (!parsed.success || goal.goal.revisionId !== parsed.data.goalRevisionId) return problem(400)
+    const { taskKind: _, ...acceptedScope } = parsed.data
+    if (
+      [
+        acceptedScope.criterionVersionIds,
+        acceptedScope.mappingDecisionIds,
+        acceptedScope.evidenceRevisionIds,
+      ].some((ids) => new Set(ids).size !== ids.length)
+    )
+      return problem(400)
+    const runId = `r${++db.next}`
+    const deadlineAt = new Date(Date.now() + 120000).toISOString()
+    db.runs.set(runId, {
+      created: Date.now(),
+      deadlineAt,
+      outcome: db.settings.outcome,
+      goalId: goal.goal.id,
+    })
+    response = json({ id: runId, state: 'pending', acceptedScope, deadlineAt }, 202, {
+      Location: `/api/v1/inference-runs/${runId}`,
+    })
+  }
+  if (response.ok) db.receipts.set(receiptKey, { response: response.clone(), hash })
+  return response
+}
+export function handlers(db: DB) {
+  return [http.all('*/api/v1/*', ({ request }) => respond(db, request))]
+}

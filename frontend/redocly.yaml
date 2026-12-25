@@ -1,0 +1,6 @@
+extends:
+  - minimal
+rules:
+  no-unresolved-refs: error
+  struct: error
+  operation-operationId: error
