@@ -673,7 +673,7 @@
     {
      "sourceKind": "practice",
      "contribution": "Tự viết.",
-     "text": "Hàm is_valid nhận số lần thử là số nguyên từ 1 đến 5, ngoài khoảng đó thì từ chối. Ca kiểm thử gửi 0 và mong đợi bị từ chối: assert is_valid(0) is False.\nNếu điều kiện biên dưới viết nhầm thành n <= 0 thì assertion gửi 0 sẽ thất bại nên bắt được lỗi.\nAssertion này chỉ quan sát kết quả với đầu vào 0. Nó chưa kiểm tra biên trên (ví dụ 6) và đầu vào không phải số nguyên."
+     "text": "Hàm is_valid nhận số lần thử là số nguyên từ 1 đến 5, ngoài khoảng đó thì từ chối. Ca kiểm thử gửi 0 và mong đợi bị từ chối: assert is_valid(0) is False.\nĐoạn đúng là: if n < 1: return False. Nếu viết nhầm thành: if n <= 0: return False thì hàm sẽ chấp nhận 0, assertion gửi 0 thất bại nên bắt được lỗi.\nAssertion này chỉ quan sát kết quả với đầu vào 0. Nó chưa kiểm tra biên trên (ví dụ 6) và đầu vào không phải số nguyên."
     }
    ],
    "expected": {
