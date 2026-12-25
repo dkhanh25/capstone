@@ -1,0 +1,49 @@
+package com.eterate.repository;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import com.eterate.common.dto.EvidenceRow;
+import com.eterate.common.dto.GoalEvidenceCount;
+import com.eterate.common.entity.Evidence;
+import com.eterate.common.enums.SourceKind;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+
+public interface EvidenceRepository extends JpaRepository<Evidence, UUID> {
+
+    Optional<Evidence> findByIdAndOwnerId(UUID id, UUID ownerId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select evidence from Evidence evidence where evidence.id = :id and evidence.ownerId = :ownerId")
+    Optional<Evidence> findForUpdate(UUID id, UUID ownerId);
+
+    @Query("""
+            select new com.eterate.common.dto.EvidenceRow(evidence.id, evidence.sourceKind, evidence.version,
+                revision.id, revision.revisionNo, revision.title, evidence.updatedAt)
+            from Evidence evidence join evidence.currentRevision revision join evidence.goalLinks link
+            where evidence.ownerId = :ownerId and link.goalId = :goalId and evidence.sourceKind in :sourceKinds
+              and (evidence.updatedAt < :updatedAt or (evidence.updatedAt = :updatedAt and evidence.id < :id))
+            order by evidence.updatedAt desc, evidence.id desc""")
+    List<EvidenceRow> findPageAfter(UUID ownerId, UUID goalId, Collection<SourceKind> sourceKinds, Instant updatedAt,
+            UUID id, Limit limit);
+
+    @Query("""
+            select evidence from Evidence evidence join evidence.goalLinks link
+            where evidence.ownerId = :ownerId and link.goalId = :goalId
+              and evidence.currentRevision.id in :revisionIds""")
+    List<Evidence> findByCurrentRevisions(UUID ownerId, UUID goalId, Collection<UUID> revisionIds);
+
+    @Query("""
+            select new com.eterate.common.dto.GoalEvidenceCount(link.goalId, count(evidence))
+            from Evidence evidence join evidence.goalLinks link
+            where evidence.ownerId = :ownerId and link.goalId in :goalIds
+            group by link.goalId""")
+    List<GoalEvidenceCount> countByGoal(UUID ownerId, Collection<UUID> goalIds);
+}

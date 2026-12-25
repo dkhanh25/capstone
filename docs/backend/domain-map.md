@@ -81,7 +81,7 @@ First slice, from the report: goal with SWE-TST-02 → evidence revision → asy
 
 ## Who builds what
 
-RP13 assigns backend, migrations, auth and the main APIs (including creating and reading jobs) to Nam, and frontend plus the first inference processing (retry, restart, writing results) to Khánh. The seam is the `job` table and the [assessment fixture](../../contracts/assessment/README.md). Agree before changing either.
+RP13 assigns backend, migrations, auth and the main APIs (including creating and reading jobs) to Nam, and frontend plus the first inference processing (retry, restart, writing results) to Khánh. Nam took over that processing on 2026-12-25 (KH-01), so Khánh now covers the frontend. The [assessment fixture](../../contracts/assessment/README.md) is still shared; agree before changing it.
 
 ## Specification gaps found while mapping
 

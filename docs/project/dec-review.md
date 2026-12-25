@@ -47,8 +47,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 ## Việc báo cho Khánh
 
 - [ ] Sinh lại client, vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
-- [ ] Worker và AI giả lập trả thêm `unmet`.
+- [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
 - [ ] Xác nhận DEC-17.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.
-- [ ] Worker không quét bảng `job` liên tục, để Neon ngủ được.

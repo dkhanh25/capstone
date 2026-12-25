@@ -21,6 +21,7 @@ Schema meaning comes from [RP10 §1–2](../../report/research/rp10-data-api.md)
 - `V<n>__<verb>_<object>.sql`, one concern each. Never edit one that has left your machine; add another.
 - `timestamptz` for instants. Reminders also keep the IANA zone and local time.
 - Finite states are `text` with a `check` constraint using the contract's lowercase values. Native enums are harder to change.
+- Sample data goes into a repeatable script in `db/dev`, which only the `dev` profile loads. Anything in `db/migration` reaches production on the next merge.
 - Name constraints and indexes, and index only the query you are adding.
 - Rolling back the app does not roll back the schema. Add first, switch, remove in a later release.
 - Migrations and dumps use Neon's direct URL, not the `-pooler` one.
@@ -56,7 +57,8 @@ public abstract class BaseEntity extends ImmutableEntity {   // goal, evidence, 
 ```
 
 - The head stores identity, state and `current_revision_id`. The revision stores content with `unique (entity_id, revision_no)` and is annotated `@Immutable`.
-- Head and revision reference each other: make the pointer key `deferrable initially deferred`, and include the head ID in it so the pointer cannot name another object's revision.
+- Head and revision reference each other. The pointer column is nullable because Hibernate inserts the head before its first revision; the service sets it in the same transaction. Include the head ID in the pointer key so it cannot name another object's revision. See `V3__create_goal.sql`.
+- Load the head with a write lock before appending. Two edits would otherwise compute the same `revision_no`, and the loser would fail on the unique key instead of getting `412`.
 - Compare entities by ID with a constant class-based `hashCode`. Add `createdBy`/`updatedBy` where the actor is not already the owner, which means the catalog.
 - Audit timestamps come from the injected `Clock`, truncated to microseconds. PostgreSQL drops nanoseconds, so an untruncated value differs between the create response and the next read.
 - Reference other aggregates by UUID, not by association. Inside an aggregate, associations are `LAZY`; load what a response needs with a fetch join or projection.

@@ -1,0 +1,28 @@
+package com.eterate.repository;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+import com.eterate.common.dto.PlanStepRow;
+import com.eterate.common.entity.PlanRevision;
+import com.eterate.common.enums.ActionState;
+import org.springframework.data.domain.Limit;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface PlanRevisionRepository extends JpaRepository<PlanRevision, UUID> {
+
+    @Query("""
+            select new com.eterate.common.dto.PlanStepRow(action.id, action.version, revision.id,
+                revision.revisionNo, index(entry), action.state, revision.task, revision.expectedOutput,
+                revision.completionCondition, revision.estimatedMinutes, action.updatedAt)
+            from PlanRevision plan join plan.actions entry
+                join Action action on action.id = entry.actionId
+                join ActionRevision revision on revision.id = entry.actionRevisionId
+            where plan.id = :planRevisionId and plan.ownerId = :ownerId and action.state in :states
+              and index(entry) > :position
+            order by index(entry)""")
+    List<PlanStepRow> findStepsAfter(UUID ownerId, UUID planRevisionId, Collection<ActionState> states, int position,
+            Limit limit);
+}

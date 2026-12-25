@@ -80,6 +80,22 @@ class ErrorHandlingTests {
     }
 
     @Test
+    void numberOutOfRangeIs422() throws Exception {
+        expectProblem(send(post("/probe/amount"), "{\"amount\":99999999999}"), 422, "invalid_input");
+    }
+
+    @Test
+    void wellFormedButUnknownIdInTheBodyIs404() throws Exception {
+        expectProblem(send(post("/probe/reference"), "{\"id\":\"gap-r3-a1\"}"), 404, "resource_not_found");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "{\"id\":\"a b\"}", "{\"id\":\"\"}", "{\"id\":7}", "{\"id\":null}" })
+    void malformedIdInTheBodyIs422(String body) throws Exception {
+        expectProblem(send(post("/probe/reference"), body), 422, "invalid_input");
+    }
+
+    @Test
     void invalidFieldsAreNamedByPointer() throws Exception {
         String body = """
                 {"title":"a","expectedId":null,"items":[{"name":" "}]}""";
