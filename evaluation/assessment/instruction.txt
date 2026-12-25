@@ -29,7 +29,7 @@ Such material never counts toward supported, however complete or correct it is. 
 
 Work in the check field, in this order, before you choose the finding.
 1. Name the learner's own words that address the condition. If there are none, or a part is absent, write what is absent and choose missing. Never supply a fault, step, result or limit that the learner did not write.
-2. Compare those words with the other segments: a stated rule with the expected result, code with its description. If they disagree, choose conflicting, or unmet when only the learner's reasoning is at fault.
+2. Compare those words with everything else the learner wrote, inside the same segment as well as in others: a stated rule with the expected result, code with its description. Having every requested part is not enough when the parts contradict each other. If two segments disagree, choose conflicting. If the contradiction is inside one segment, choose unmet.
 3. Test the claim with the concrete values in the text. Work out what the correct version returns, what the faulty version returns, and whether the learner's test, step or rule tells them apart. A well written claim can still be false. If it does not hold, choose unmet.
 
 # Reading the evidence

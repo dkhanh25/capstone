@@ -237,7 +237,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **KH-01. Worker với AI giả lập.** Nam làm, nhận từ Khánh ngày 25/12. Giữ mã cũ để không gãy liên kết.
 - Nhận job, giữ lượt, gọi AI giả lập, kiểm tra đầu ra, ghi kết quả tối đa một lần.
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
-- **Trước khi code phải nghiên cứu kỹ system instruction và dữ liệu gửi cho AI, rồi đưa Nam duyệt** (Nam yêu cầu ngày 25/12). Bản nháp ở [RP17](../../report/research/rp17-assessment-instruction.md), đã thử trên Gemini 3.5 Flash-Lite nhưng còn thiếu 9/39 ca và chưa chạy lặp. Tối thiểu cần có:
+- **Trước khi code phải nghiên cứu kỹ system instruction và dữ liệu gửi cho AI, rồi đưa Nam duyệt** (Nam yêu cầu ngày 25/12). Bản nháp ở [RP17](../../report/research/rp17-assessment-instruction.md), đã thử trên Gemini: Flash-Lite đạt ba trong bốn ngưỡng, còn chấm đạt oan một ca trọng yếu; Helium bắt được ca đó nhưng chậm. Tối thiểu cần có:
   - Cách chấm theo rubric từng điều kiện, có nguồn tham khảo, dựa trên [RP11](../../report/research/rp11-inference.md) và các ngưỡng của BE-41.
   - Cách tách minh chứng khỏi chỉ dẫn để nội dung người dùng nhập không điều khiển được AI.
   - Schema đầu ra. Mẫu trong RP11 chưa có lý do từng điều kiện, giải thích và câu hỏi còn lại, trong khi [contract UC03](../../contracts/uc03-assessments/README.md) bắt buộc.

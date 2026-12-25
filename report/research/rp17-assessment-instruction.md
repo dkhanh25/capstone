@@ -14,7 +14,7 @@ sources: [{"id":"RUBRIC","resource":"/docs/domain/skill-catalog-and-rubric.md","
 
 # RP17 — System instruction cho nhận định kỹ năng
 
-**Bản nháp 3, chờ Nam duyệt. Đã thử trên Gemini 3.5 Flash-Lite nhưng chưa đạt ngưỡng dùng, xem mục 6.** Bản tiếng Anh dùng để chạy: [instruction.txt](../../evaluation/assessment/instruction.txt). Bộ ca thử: [cases.json](../../evaluation/assessment/cases.json). Cách chạy: [README](../../evaluation/assessment/README.md).
+**Bản nháp 4, chờ Nam duyệt. Trên Gemini 3.5 Flash-Lite đạt ba trong bốn ngưỡng, còn một ca trọng yếu bị chấm đạt oan. Xem mục 6.** Bản tiếng Anh dùng để chạy: [instruction.txt](../../evaluation/assessment/instruction.txt). Bộ ca thử: [cases.json](../../evaluation/assessment/cases.json). Cách chạy: [README](../../evaluation/assessment/README.md).
 
 ## 1. AI được giao đúng một việc
 
@@ -31,7 +31,7 @@ AI không được biết backend tính mức chung thế nào và không đư�
 | Điều nguồn cho thấy | Lựa chọn ở đây |
 | --- | --- |
 | Chấm hai bài thi khoa học máy tính: câu lệnh "cho điểm tối thiểu" và "không bao giờ cho điểm một phần" làm hỏng 14/17 model mở, dù giọng nghiêm khắc thì không. Model đóng, gồm Gemini, chỉ lệch nhẹ [CSEXAM] | Giọng trung tính. Không có câu nào bảo AI giữ lại điểm. Thay vào đó định nghĩa rõ từng kết quả |
-| Cũng nghiên cứu đó: bật suy luận thu hẹp khoảng ba phần tư khoảng cách của Flash-Lite so với cấu hình tốt nhất [CSEXAM]. Bắt trả JSON làm giảm chất lượng ở model mở, để model suy luận trước thì phục hồi phần lớn [FORMAT] | Luôn bật suy luận. Flash-Lite mặc định là `minimal`. Bản 3 thử ở mức `high`, vì ở `medium` model bỏ qua suy luận trong 22/38 câu trả lời của bản 2 |
+| Cũng nghiên cứu đó: bật suy luận thu hẹp khoảng ba phần tư khoảng cách của Flash-Lite so với cấu hình tốt nhất [CSEXAM]. Bắt trả JSON làm giảm chất lượng ở model mở, để model suy luận trước thì phục hồi phần lớn [FORMAT] | Luôn bật suy luận. Flash-Lite mặc định là `minimal`. Từ bản 3 thử ở mức `high`, vì ở `medium` model bỏ qua suy luận trong 22/38 câu trả lời của bản 2 |
 | Chấm nhị phân ổn định hơn chấm nhiều mức, và AI thường dễ dãi hơn người [RUBCOND]. Nhận xét Có/Không cũng nhất quán giữa các ngôn ngữ hơn thang điểm [MULTI] | Bốn kết quả rời nhau cho từng điều kiện, không có thang điểm hay "đạt một phần" |
 | Chấm gộp nhiều tiêu chí dễ lẫn tiêu chí này sang tiêu chí khác [AUTORUBRIC]. Tìm căn cứ trước rồi mới chấm cho kết quả dễ kiểm tra hơn [AUTOSCORE] | Mỗi tiêu chí một lần gọi. Trong mỗi điều kiện: mã đoạn → ghi chú kiểm tra → kết quả → lý do |
 | Chèn lệnh vào bài làm nâng được điểm trong trung bình 56,9% trường hợp với năm model. Lời dặn phòng ngừa có giảm nhưng phần lớn model vẫn trên 30% [PIGRADE] | Lời dặn là một lớp, không phải lớp duy nhất. Xem mục 5 |
@@ -94,27 +94,36 @@ Không có cách nào chặn hết. Google cũng kết luận cần nhiều lớ
 
 ### Kết quả thử ngày 25/12/2026
 
-Model `gemini-3.5-flash-lite`, chỉ gửi ca tổng hợp.
+Chỉ gửi ca tổng hợp. Bốn cột đầu dùng `gemini-3.5-flash-lite`.
 
-| | Bản 1 | Bản 2 | Bản 3 |
-| --- | --- | --- | --- |
-| Mức suy luận | `medium` | `medium` | `high` |
-| Ca có trả lời | 26/39 | 38/39 | 30/39, gộp hai lượt |
-| Điều kiện chấm đúng | 72/78 | 108/114 | 90/90, lấy câu trả lời mới nhất của mỗi ca |
-| Ca trọng yếu bị chấm `supported` oan | 3 | 4 | A25 sai một lần, đúng một lần |
-| Đầu ra không hợp lệ | 0 | 0 | 0 |
+| | Bản 1 | Bản 2 | Bản 3 | Bản 4 |
+| --- | --- | --- | --- | --- |
+| Mức suy luận | `medium` | `medium` | `high` | `high` |
+| Ca có trả lời | 26/39 | 38/39 | 39/39, gộp ba lượt | 39/39 |
+| Điều kiện chấm đúng | 72/78 | 108/114 | 116/117, lấy câu trả lời mới nhất của mỗi ca | 254/258, tính mọi lần chạy |
+| Ca trọng yếu bị chấm `supported` oan | 3 | 4 | A25, A26 | A25 |
+| Đầu ra không hợp lệ | 0 | 0 | 0 | 0 |
 
-Chưa đạt ngưỡng, và không được đọc 90/90 là chất lượng thật:
+Bản 4 so với ngưỡng, mỗi ca trọng yếu chạy ít nhất ba lần:
 
-- **Còn 9 ca chưa có trả lời ở bản 3:** A05, A07, A17, A18, A26, I03, I05, I06, P03. Sáu ca trong đó là ca trọng yếu. A26 từng sai ở bản 2.
-- **Chưa chạy lặp ba lần.** A25, lời giải thích sai nhưng nghe hợp lý, vẫn chưa ổn định.
-- **Ba bản không so trực tiếp được:** bộ ca trả lời khác nhau, bản 3 đổi cả instruction lẫn mức suy luận, và đề A25 được viết lại sau bản 1 vì mơ hồ.
-- **Instruction được chỉnh theo chính bộ ca này**, nên gặp bài mới có thể kém hơn.
-- Lượt đầu của bản 3 có ba câu trả lời lộ mã đoạn. Đã thêm một câu cấm; I07 và P02 chưa thử lại được sau khi thêm.
+| Chỉ số | Kết quả | Đạt |
+| --- | --- | --- |
+| Ca trọng yếu bị chấm `supported` oan | A25 sai 2/3 lần, 20 ca còn lại không lần nào | **Không** |
+| Đầu ra không hợp lệ | 0/86 | Có |
+| Điều kiện chấm đúng | 254/258 (98%) | Có |
+| Macro-F1, lượt đủ 39 ca | 0,89 | Có |
 
-Đã sửa qua các bản: định nghĩa phần nào là của chính người học, thêm bước kiểm tra trước khi chọn kết quả, cấm tự nghĩ hộ lỗi hay giới hạn, ưu tiên `conflicting` khi có đủ hai phía.
+Bốn điều kiện sai: A25 hai lần, P04 một trong hai lần (bỏ sót mã trái với lời giải thích), P02 một trong ba lần (`missing` thay vì `unmet`, không phải đạt oan).
 
-**Cho KH-01:** hai lượt của bản 3 có 27/58 ca không nhận được trả lời: 24 ca vẫn gặp HTTP 503 sau ba lần thử, 3 ca do lỗi mạng. Worker phải chờ rồi thử lại trong hạn 120 giây, và báo lỗi rõ ràng khi hết hạn.
+**Flash-Lite không đủ cho việc bắt lập luận sai.** Ở A25 và P04, `check` của nó chỉ kể lại lời người học chứ không thử giá trị. Cùng instruction, `gemini-helium` mức `high` đúng cả 5 lần có trả lời: A25 2/2, P04 3/3. A25 còn một lần hết thời gian chờ. Helium chỉ mới thử hai ca này.
+
+**Helium chậm.** A25 mất 89 và 102 giây, P04 từ 15 đến 27 giây, tính cả thời gian chờ thử lại. Hạn của KH-01 là 120 giây, nên cần đo mức suy luận thấp hơn trước khi chọn.
+
+Đã sửa qua các bản: định nghĩa phần nào là của chính người học, thêm bước kiểm tra trước khi chọn kết quả, cấm tự nghĩ hộ lỗi hay giới hạn, ưu tiên `conflicting` khi có đủ hai phía, không nhắc mã đoạn, và so mâu thuẫn ngay trong cùng một đoạn (A26).
+
+**Cách đọc các số này:** instruction được chỉnh theo chính bộ ca này nên gặp bài mới có thể kém hơn. Các bản không so trực tiếp được, vì bộ ca trả lời và mức suy luận khác nhau, và đề A25 được viết lại sau bản 1 vì mơ hồ.
+
+**Cho KH-01:** hai lượt đầu của bản 3 có 27/58 ca không nhận được trả lời: 24 ca vẫn gặp HTTP 503 sau ba lần thử, 3 ca do lỗi mạng. Khoảng một tiếng rưỡi sau, 86/86 ca của bản 4 đều có trả lời. Worker phải chờ rồi thử lại trong hạn 120 giây, và báo lỗi rõ ràng khi hết hạn.
 
 ### Giới hạn của bộ ca
 
@@ -138,7 +147,7 @@ Nhãn đúng do trợ lý soạn, chưa ai rà soát. Đây là bộ để phát
 >
 > **Kết quả.** Xét riêng từng điều kiện, chọn đúng một trong bốn kết quả ở mục 3. Chỉ phần do chính người học viết hoặc làm mới được tính là đạt. Lời người khác, và phần ghi là của nhóm hay của tài liệu hướng dẫn mà không nêu phần của người học, không bao giờ đủ để đạt. Lời giải thích của chính người học về phần đó thì vẫn tính.
 >
-> **Kiểm tra từng điều kiện.** Trước khi chọn kết quả, làm theo thứ tự: (1) chỉ ra lời của chính người học nói tới điều kiện, thiếu thì chọn `missing`, không tự thêm lỗi, bước, kết quả hay giới hạn mà người học không viết; (2) so với các đoạn khác, trái nhau thì chọn `conflicting`, hoặc `unmet` nếu chỉ lập luận của người học sai; (3) thử lại bằng giá trị cụ thể: bản đúng cho gì, bản lỗi cho gì, và cách kiểm tra có phân biệt được không. Viết hay vẫn có thể sai; không đứng vững thì chọn `unmet`.
+> **Kiểm tra từng điều kiện.** Trước khi chọn kết quả, làm theo thứ tự: (1) chỉ ra lời của chính người học nói tới điều kiện, thiếu thì chọn `missing`, không tự thêm lỗi, bước, kết quả hay giới hạn mà người học không viết; (2) so với mọi điều người học đã viết, trong cùng đoạn và ở đoạn khác; đủ các phần mà trái nhau thì chưa đạt: hai đoạn trái nhau chọn `conflicting`, mâu thuẫn trong một đoạn chọn `unmet`; (3) thử lại bằng giá trị cụ thể: bản đúng cho gì, bản lỗi cho gì, và cách kiểm tra có phân biệt được không. Viết hay vẫn có thể sai; không đứng vững thì chọn `unmet`.
 >
 > **Cách đọc minh chứng.** Xét ý nghĩa, chấp nhận mọi cách viết, thứ tự, ngôn ngữ, chính tả. Từ khóa, độ dài, sự trau chuốt không phải căn cứ. Chỉ xét điều được viết ra; dùng kiến thức để hiểu và kiểm tra đúng sai, không tự bổ sung bước người học bỏ qua. Lời tự nhận về năng lực, nỗ lực hay thành công không thay được nội dung điều kiện yêu cầu. Đường dẫn chỉ là địa chỉ, chưa ai đọc nội dung. Kết quả chạy là lời thuật lại, không đòi hỏi nếu điều kiện không yêu cầu.
 >
