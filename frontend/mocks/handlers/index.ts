@@ -11,7 +11,12 @@ import { admitMapping, mapping } from './mapping'
 import { planning } from './planning'
 import { json, problem } from './responses'
 
+import { reviews } from './reviews'
+
 const operations = [
+  ['POST', '/goals/:id/reviews', 'createGoalReview'],
+  ['GET', '/goals/:id/history', 'listGoalHistory'],
+  ['GET', '/goals/:id/resume', 'getGoalResume'],
   ['POST', '/goals/:id/actions', 'appendManualAction'],
   ['PATCH', '/actions/:id', 'updateAction'],
   ['POST', '/actions/:id/transitions', 'transitionAction'],
@@ -107,6 +112,8 @@ async function respond(db: DB, req: Request) {
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
   if (id && ['updateAction', 'transitionAction', 'recordActionResult'].includes(operation))
     return actionWrite(db, req, id, operation)
+  if (id && ['createGoalReview', 'listGoalHistory', 'getGoalResume'].includes(operation))
+    return reviews(db, req, id, operation)
   if (id && operation === 'listGoalAssessments') return assessmentHistory(db, id, req)
   if (
     id &&

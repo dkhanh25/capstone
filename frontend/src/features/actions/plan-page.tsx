@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import { getListGoalActionsQueryKey } from '@/api/generated/uc05-actions'
+import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
@@ -61,6 +62,11 @@ function Plan({ goalId }: { goalId: string }) {
     <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto">{goal.data.title}</h2>
+        {env.VITE_ENABLE_REVIEWS === 'true' && (
+          <a className="underline" href={`/history?goalId=${goalId}`}>
+            Tổng kết và lịch sử
+          </a>
+        )}
         <a className="underline" href="/goals">
           Mục tiêu
         </a>

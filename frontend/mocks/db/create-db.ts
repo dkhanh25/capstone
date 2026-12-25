@@ -118,6 +118,8 @@ export function createDb(config: Partial<Config> = {}) {
     goals: seed(settings.dataset),
     evidence: seedEvidence(settings.dataset),
     previousRevisions: new Map<string, Goal>(),
+    reviews: [] as import('../../src/api/generated/uc06-reviews').Review[],
+    events: new Map<string, import('../../src/api/generated/uc06-reviews').HistoryEvent[]>(),
     actionResults: new Map<string, import('../../src/api/generated/uc05-actions').ActionResult[]>(),
     paused: new Map<
       string,

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-
 import type { Goal, GoalCriterion, GoalState } from '../../src/api/generated/uc01-goals'
 import type { DB } from '../db/create-db'
+import { logEvent } from './events'
 import { json, problem } from './responses'
 
 export const goalInput = z.strictObject({
@@ -148,6 +148,7 @@ export function goals(db: DB, req: Request, id: string | undefined, body: unknow
         if (run.goalId === id && run.outcome === 'partial') run.outcome = 'historical'
     item.goal = goal
   }
+  logEvent(db, item.goal.id, 'goal_change', item.goal.id, 'Cập nhật mục tiêu')
   item.version++
   db.goals = [item, ...db.goals.filter((row) => row !== item)]
   return json(withAvailability(db, item.goal), 200, { ETag: `"${id}-${item.version}"` })

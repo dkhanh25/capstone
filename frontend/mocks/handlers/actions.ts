@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { Action, ActionState, TransitionAction } from '../../src/api/generated/uc05-actions'
 import type { DB } from '../db/create-db'
+import { logEvent } from './events'
 import { getPlan } from './planning'
 import { receipt } from './receipt'
 import { json, problem } from './responses'
@@ -77,6 +78,7 @@ export async function actionWrite(db: DB, req: Request, id: string, op: string) 
       if (!['planned', 'in_progress', 'blocked'].includes(a.state))
         return problem(409, 'invalid_transition')
       const saved = record(db, a, parsed.data)
+      logEvent(db, goalId, 'action_result', saved.id, 'Ghi kết quả của bước')
       touch(a)
       return json(saved, 201, { ETag: a.etag })
     })
@@ -104,7 +106,8 @@ export async function actionWrite(db: DB, req: Request, id: string, op: string) 
     if (t.event === 'complete') {
       if ('result' in t) {
         if (!accessible(t.result.evidenceRevisionId)) return problem(404)
-        record(db, a, t.result)
+        const result = record(db, a, t.result)
+        logEvent(db, goalId, 'action_result', result.id, 'Ghi kết quả khi hoàn thành')
       } else {
         const prior = (db.actionResults.get(id) ?? (a.latestResult ? [a.latestResult] : [])).find(
           (r) => r.id === t.resultId,
@@ -119,5 +122,8 @@ export async function actionWrite(db: DB, req: Request, id: string, op: string) 
     a.stateReason = origin?.reason ?? ('reason' in t ? (t.reason ?? null) : null)
   }
   touch(a)
+  if (op === 'updateAction')
+    logEvent(db, goalId, 'plan_revision', plan.revision ?? id, 'Chỉnh sửa nội dung bước')
+  else logEvent(db, goalId, 'action_transition', id, `Đổi trạng thái bước ${a.position}`)
   return json({ goalId, planRevisionId: plan.revision, action: a }, 200, { ETag: a.etag })
 }

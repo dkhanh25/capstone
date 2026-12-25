@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type { DB } from '../db/create-db'
 import { results } from './assessments'
+import { logEvent } from './events'
 import { receipt } from './receipt'
 import { json, problem } from './responses'
 
@@ -37,6 +38,7 @@ export async function dispute(db: DB, req: Request, id: string) {
         mappingDecisionIds: decisions,
       },
     }
+    logEvent(db, goalId, 'dispute', value.id, 'Ghi nhận phản hồi đánh giá')
     db.disputes.set(value.id, value)
     return json(value, 201)
   })

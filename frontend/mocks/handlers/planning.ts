@@ -5,6 +5,7 @@ import type { Gap, PrioritySelection } from '../../src/api/generated/uc04'
 import type { Action } from '../../src/api/generated/uc05-actions'
 import type { DB } from '../db/create-db'
 import { results } from './assessments'
+import { logEvent } from './events'
 import { receipt } from './receipt'
 import { json, problem } from './responses'
 
@@ -158,6 +159,7 @@ export async function planning(db: DB, req: Request, resource: string, op: strin
     const previousPlanRevisionId = plan.revision
     const actionId = `act${++db.next}`
     plan.revision = `plan-r${db.next}`
+    logEvent(db, goalId, 'plan_revision', plan.revision, 'Thêm bước vào kế hoạch')
     plan.items.push({
       id: actionId,
       revisionId: `${actionId}r1`,

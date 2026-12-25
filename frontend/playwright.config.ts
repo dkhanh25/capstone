@@ -21,6 +21,7 @@ export default defineConfig({
         API_TARGET: target,
         VITE_ENABLE_MAPPING: 'true',
         VITE_ENABLE_ACTION_WRITES: 'true',
+        VITE_ENABLE_REVIEWS: 'true',
         VITE_ENABLE_ASSESSMENTS: 'true',
         VITE_ENABLE_PLANNING: 'true',
       },

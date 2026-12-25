@@ -3,6 +3,9 @@ import { z } from 'zod'
 export const env = createEnv({
   clientPrefix: 'VITE_',
   client: {
+    VITE_ENABLE_REVIEWS: z
+      .enum(['true', 'false'])
+      .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
     VITE_ENABLE_ACTION_WRITES: z
       .enum(['true', 'false'])
       .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
@@ -18,6 +21,7 @@ export const env = createEnv({
     VITE_APP_NAME: z.string().min(1).default('Eterate'),
   },
   runtimeEnv: {
+    VITE_ENABLE_REVIEWS: import.meta.env.VITE_ENABLE_REVIEWS,
     VITE_ENABLE_ACTION_WRITES: import.meta.env.VITE_ENABLE_ACTION_WRITES,
     VITE_ENABLE_PLANNING: import.meta.env.VITE_ENABLE_PLANNING,
     VITE_ENABLE_ASSESSMENTS: import.meta.env.VITE_ENABLE_ASSESSMENTS,

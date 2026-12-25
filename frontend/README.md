@@ -76,3 +76,7 @@ Outside mock and test mode, enable `VITE_ENABLE_PLANNING=true` alongside `VITE_E
 ### Action workspace (UC05)
 
 Open /plan?goalId=g1 from the goal details. Plan reads and manual append use the M1 API. The linked assessment handoff continues to use UC04. Set VITE_ENABLE_ACTION_WRITES=true only where action PATCH, transitions and result recording exist. Mock and test modes enable them by default. A saved result remains pinned to the step revision, and completion can reuse it without submitting another result.
+
+### Reviews and history (UC06)
+
+Open /history?goalId=g1 from the plan in mock mode. Record a review of a goal or a step, optionally linking its latest result and a current evidence revision. The choice of next step is recorded without executing it. History and resume recheck access, and display unavailable entries without their private content. A review draft returned by the server pre-fills the reflection. There is no draft-write operation in this contract. Enable VITE_ENABLE_REVIEWS=true only on APIs providing reviews, history and resume.
