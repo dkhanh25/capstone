@@ -46,4 +46,9 @@ public class InferenceRunController {
     public RunStatusResponse get(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
         return runs.get(user.id(), id);
     }
+
+    @PostMapping(RUNS + "/{id}/cancel")
+    public RunStatusResponse cancel(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id) {
+        return runs.cancel(user.id(), id);
+    }
 }

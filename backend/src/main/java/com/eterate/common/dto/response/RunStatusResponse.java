@@ -8,5 +8,5 @@ import com.eterate.common.enums.RunReason;
 import com.eterate.common.enums.RunState;
 
 public record RunStatusResponse(UUID id, RunState state, RunReason reason, Instant deadlineAt,
-        List<Void> resultRefs) {
+        List<AssessmentRefResponse> resultRefs) {
 }

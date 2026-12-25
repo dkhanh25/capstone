@@ -22,7 +22,7 @@ A **run** is the business object the client sees. A **job** is an execution reco
 
 1. Load the goal by owner and check that every reference is readable. Anything else is `404`.
 2. Claim the receipt; replay if it exists. A replay succeeds even when the scope has changed since.
-3. Check that the scope still fits: current goal and evidence revisions, evidence linked to this goal, `target` criteria. Reject with `422 invalid_scope` rather than trimming it.
+3. Check the size limits (5 evidence revisions, 20,000 characters in total, 6 criteria), then that the scope still fits: current goal and evidence revisions, evidence linked to this goal, `target` criteria. Reject with `422 invalid_scope` rather than trimming it.
 4. Lock the owner's account row, then count unexpired pending runs. At the limit answer `429 admission_limited` with `Retry-After` up to the earliest deadline.
 5. Insert run, scope rows and job with `deadline_at = created_at + 120s` and the origin correlation ID, and reserve budget with a conditional update on the period row so two requests cannot both take the last amount. No configured bound means no run: `409 budget_unavailable`. Return `202` and `Location`.
 
@@ -42,7 +42,16 @@ where id = (
 returning id, claim_generation, deadline_at, origin_correlation_id
 ```
 
-Commit before preparing input or calling the provider. Holding the row lock or a connection across a 60-second model call would drain the pool and slow ordinary requests.
+`JobRepository.findClaimable` does this with a `skip locked` read and an entity update in one transaction. Commit before calling the provider. Holding the row lock or a connection across a 60-second model call would drain the pool and slow ordinary requests.
+
+## Process, no transaction
+
+- `InferenceWorker` prepares the input in a short read, then makes one call per criterion. The calls of a run go out together on virtual threads; two runs may be processed at once.
+- The claim lasts 30 seconds and is renewed every 10 while the call runs, never past the deadline. A crashed process therefore frees its job within 30 seconds.
+- `AssessmentModel` is the provider seam. An adapter honors the given timeout and throws `ModelException` with a run reason and whether a retry makes sense. `FakeAssessmentModel` is the only one until BE-40; its text says it is simulated.
+- `CriterionAssessor` retries a retryable failure up to 5 attempts, waiting about 2, 4, 8 and 16 seconds with jitter, and stops when the wait would cross the deadline. An invalid answer is asked again once.
+- `AnswerChecker` turns segment refs into citations. It rejects unknown refs, more than four citations, links in the text and `supported` that cites only reported opinions.
+- An unexpected exception leaves the claim to expire, so another claim can try again.
 
 ## Finalize, one transaction
 
@@ -52,12 +61,12 @@ where id = :id and state = 'claimed' and claim_generation = :generation
   and lease_until > :now and deadline_at > :now
 ```
 
-Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then compare pinned revisions with current ones. Matching inputs give a `current` assessment; changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
+`RunExecutionService` does this. Lock in the order job, run, goal, evidence everywhere. Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then call `AssessmentService.record`. It locks the goal and evidence and compares pinned inputs with current ones: matching inputs give a `current` result per criterion, changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
 
 ## Rules
 
 - **Deadline is truthful on read.** At or after `deadline_at`, a pending run reads as `failed/timed_out` even if no worker has recorded it. A periodic sweep persists it.
-- **Cancel and finalize race on the same run row** with `where state = 'pending'`. Whoever commits first wins; canceling a terminal run changes nothing.
+- **Cancel and finalize race on the job row.** Each updates it conditionally before touching the run, so the first commit wins and the loser changes nothing. Cancel sets the job to `dead`; canceling a terminal run only reads its state.
 - **Retries** cover transient failures only, with backoff and jitter, inside the original deadline, attempt limit and reservation. Every attempt is accounted.
 - **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
 - **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.
@@ -68,4 +77,4 @@ Zero rows means this attempt lost the right to write: discard the output. With o
 
 ## Waking the worker
 
-Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits. Admission publishes `JobQueued` inside the transaction, so listen with `@TransactionalEventListener`, whose default phase is after commit. Add a slower poll as the recovery path for restarts, retries and expired leases. Under [D40](../decisions/d40.md) the host never sleeps and Neon Free allows 100 CU-hours a month, so run the recovery poll at most every 30 minutes and keep an in-memory timer for the next retry or due reminder. Measure the real usage.
+Constant short polling keeps a serverless database awake and burns its free compute. In a single process, signal the local worker after the admission transaction commits. Admission publishes `JobQueued` inside the transaction, so listen with `@TransactionalEventListener`, whose default phase is after commit. Add a slower poll as the recovery path for restarts, retries and expired leases. `InferenceDispatcher` holds the listener, the 30-minute recovery poll and one timer set to the next expiring lease or waiting job. Under [D40](../decisions/d40.md) the host never sleeps and Neon Free allows 100 CU-hours a month, so run the recovery poll at most every 30 minutes and keep an in-memory timer for the next retry or due reminder. Measure the real usage.

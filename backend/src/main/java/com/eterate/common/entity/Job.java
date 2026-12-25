@@ -40,6 +40,14 @@ public class Job extends ImmutableEntity {
     @Column(nullable = false, updatable = false)
     private UUID originCorrelationId;
 
+    private Instant leaseUntil;
+
+    @Column(nullable = false)
+    private int claimGeneration;
+
+    @Column(nullable = false)
+    private int attempts;
+
     public Job(JobKind kind, UUID runId, Instant availableAt, Instant deadlineAt, UUID originCorrelationId) {
         this.kind = kind;
         this.state = JobState.READY;
@@ -47,5 +55,12 @@ public class Job extends ImmutableEntity {
         this.availableAt = availableAt;
         this.deadlineAt = deadlineAt;
         this.originCorrelationId = originCorrelationId;
+    }
+
+    public void claimUntil(Instant leaseUntil) {
+        this.state = JobState.CLAIMED;
+        this.leaseUntil = leaseUntil;
+        this.claimGeneration++;
+        this.attempts++;
     }
 }

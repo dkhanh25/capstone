@@ -18,7 +18,7 @@ Phạm vi và AC của từng ticket nằm ở [tickets](tickets.md#m1). File n�
 
 ## Thứ tự
 
-Mỗi dòng là một nhánh và một PR.
+Từ BE-07, các ticket còn lại của M1 nằm chung nhánh `feat/m1-assessment-flow`, mỗi ticket một commit, xong hết mới mở một PR (Nam quyết định ngày 25/12).
 
 | PR | Ticket | Cần xong trước |
 | --- | --- | --- |
@@ -78,22 +78,26 @@ Merge bằng squash để `main` gọn, mỗi PR một commit. Merge vào `main`
 - Chưa có bảng mapping, nên `mappingDecisionIds` khác rỗng trả `404`. Test thay `md1` trong fixture bằng `[]`.
 - Báo worker sau khi commit, không phải trong giao dịch. BE-06 phát `JobQueued`, KH-01 nghe bằng `@TransactionalEventListener`.
 
-**BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn, slot hiện hành theo `(goal_id, criterion_id)`.
+**BE-07.** Bảng: `assessment`, kết quả theo tiêu chí, kết quả theo điều kiện, trích dẫn. Không cần bảng slot: chỉ mục duy nhất trên các dòng `current` theo `(goal_id, criterion_id)` đã chặn trùng.
 - `gapId` là ID của dòng điều kiện chưa đạt.
-- Ghi kết quả: khóa `for share` mục tiêu rồi minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: khóa dòng gốc trước (`findForUpdate`), rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
-- Sửa minh chứng làm cũ mọi kết quả của lượt đã dùng nó. Đổi `skillContext` làm cũ tất cả. Đổi một tiêu chí `target` chỉ làm cũ kết quả của tiêu chí đó.
+- Ghi kết quả: khóa dòng mục tiêu để hai lượt không ghi cùng lúc, rồi khóa `for share` minh chứng, sau đó mới so phiên bản. Sửa mục tiêu hoặc minh chứng: khóa dòng gốc trước (`findForUpdate`), rồi mới đánh dấu `stale`. Sai thứ tự thì nhận định cũ vẫn hiện là `current`.
+- Sửa minh chứng làm cũ mọi kết quả của lượt đã dùng nó. Đổi `skillContext` làm cũ tất cả. Đổi một tiêu chí `target` chỉ làm cũ kết quả của tiêu chí đó. Đổi tên, thời gian hoặc trạng thái mục tiêu thì không.
 
 **KH-01**
 - Nhận job và hoàn tất là hai giao dịch ngắn. Không giữ khóa hay kết nối trong lúc gọi AI.
-- Phần hoàn tất gọi hàm lưu nhận định của BE-07 trong cùng giao dịch.
+- Phần hoàn tất gọi `AssessmentService.record` trong cùng giao dịch. Hàm này kiểm tra tham chiếu, tự trích đoạn, tự tính mức hỗ trợ và độ mới. `InvalidAssessmentException` nghĩa là `invalid_output`.
+- `AnswerChecker` kiểm tra từng câu trả lời ngay sau khi gọi để còn kịp hỏi lại. `AssessmentService.record` vẫn kiểm tra lại lần cuối.
+- Khóa theo thứ tự `job` → `inference_run` → `goal` → `evidence`. BE-08 phải theo thứ tự này.
 
 **BE-08, BE-12**
-- Hủy là cập nhật có điều kiện `state = 'pending'` và chưa quá hạn. Không trúng dòng nào thì đọc lại trạng thái thật.
-- Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`.
+- Hủy phải chuyển luôn `job` sang `dead`, nếu không worker vẫn nhận và gọi AI cho lượt đã hủy.
+- Hủy và hoàn tất tranh nhau ở dòng `job`: ai cập nhật trước thì thắng, bên kia không ghi gì. Hủy không trúng dòng nào thì đọc lại trạng thái thật.
+- Trong M1, `reviewTarget: mapping` luôn trả `422 mapping_review_unavailable`, và khóa gửi lại không bị dùng mất. Phần này nằm ở `DisputeServiceImpl`, đổi khi có BE-21.
 
 **BE-10, BE-11.** Bảng: `goal_workspace`, `priority_selection`, `plan_revision`, `plan_action`, `action`, `action_revision`.
 - `goal_workspace` giữ con trỏ ưu tiên và kế hoạch, tạo ở BE-11a. Để trên `goal` thì chọn ưu tiên sẽ đổi `ETag` của mục tiêu và gây `412` oan.
 - Khóa dòng `goal_workspace` rồi mới so con trỏ dự kiến. Dòng này được tạo khi lưu bước đầu tiên.
-- BE-11b thêm con trỏ ưu tiên vào `goal_workspace` và nguồn ưu tiên cho bước. `sourcePriority`, `stateReason` và `latestResult` đang là `Void` trong response, đổi kiểu khi ticket tương ứng cần.
+- `gapId` chính là mã của kết quả điều kiện, nên khoảng trống không có bảng riêng. Lý do gợi ý là câu mẫu theo loại, không do AI viết.
+- Con trỏ ưu tiên đã nằm trong `goal_workspace` từ BE-10. `GoalWorkspaceRepository.lockOrCreate` khóa dòng này cho cả ưu tiên lẫn kế hoạch. Nguồn ưu tiên nằm ở `action.source_priority_id` và không đổi sau khi lưu. `stateReason` và `latestResult` đang là `Void` trong response, đổi kiểu khi ticket tương ứng cần.
 - Hai API lưu bước dùng chung `PlanServiceImpl.appendStep`, khóa gửi lại tách riêng.
 - `estimatedMinutes` trống thì bỏ khỏi response, contract không cho `null`. `latestResult` là `null` tới BE-18.

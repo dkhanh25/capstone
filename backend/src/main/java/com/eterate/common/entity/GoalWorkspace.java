@@ -29,8 +29,16 @@ public class GoalWorkspace {
     @JoinColumn(name = "current_plan_revision_id")
     private PlanRevision currentPlan;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "current_priority_id")
+    private PrioritySelection currentPriority;
+
     public UUID getCurrentPlanId() {
         return currentPlan == null ? null : currentPlan.getId();
+    }
+
+    public UUID getCurrentPriorityId() {
+        return currentPriority == null ? null : currentPriority.getId();
     }
 
     public PlanRevision planWith(Action action) {
@@ -39,5 +47,9 @@ public class GoalWorkspace {
 
     public void moveTo(PlanRevision plan) {
         this.currentPlan = plan;
+    }
+
+    public void focusOn(PrioritySelection priority) {
+        this.currentPriority = priority;
     }
 }

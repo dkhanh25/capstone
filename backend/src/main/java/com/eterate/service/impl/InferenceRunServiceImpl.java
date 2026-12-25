@@ -14,6 +14,7 @@ import com.eterate.common.dto.request.CreateRunRequest;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.RunAcceptedResponse;
 import com.eterate.common.dto.response.RunStatusResponse;
+import com.eterate.common.entity.Evidence;
 import com.eterate.common.entity.Goal;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
@@ -24,7 +25,9 @@ import com.eterate.config.InferenceProperties;
 import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
 import com.eterate.exception.TooManyRequestsException;
+import com.eterate.mapper.AssessmentMapper;
 import com.eterate.mapper.InferenceRunMapper;
+import com.eterate.repository.AssessmentRepository;
 import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.EvidenceRevisionRepository;
@@ -45,6 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class InferenceRunServiceImpl implements InferenceRunService {
 
     private final InferenceRunRepository runs;
+    private final AssessmentRepository assessments;
     private final GoalRepository goals;
     private final GoalRevisionRepository goalRevisions;
     private final EvidenceRepository evidenceItems;
@@ -54,6 +58,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private final BudgetService budget;
     private final JobService jobs;
     private final InferenceRunMapper mapper;
+    private final AssessmentMapper assessmentMapper;
     private final InferenceProperties properties;
     private final Clock clock;
 
@@ -70,9 +75,31 @@ public class InferenceRunServiceImpl implements InferenceRunService {
 
     @Override
     public RunStatusResponse get(UUID ownerId, UUID runId) {
-        InferenceRun run = runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
+        return toStatus(findRun(ownerId, runId));
+    }
+
+    @Override
+    @Transactional
+    public RunStatusResponse cancel(UUID ownerId, UUID runId) {
+        if (!runs.existsByIdAndOwnerId(runId, ownerId)) {
+            throw new NotFoundException();
+        }
+        boolean canceled = jobs.cancel(runId);
+        InferenceRun run = findRun(ownerId, runId);
+        if (canceled) {
+            run.cancel();
+        }
+        return toStatus(run);
+    }
+
+    private InferenceRun findRun(UUID ownerId, UUID runId) {
+        return runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
+    }
+
+    private RunStatusResponse toStatus(InferenceRun run) {
         Instant now = clock.instant();
-        return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(), List.of());
+        return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(),
+                assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList());
     }
 
     private void requireReadable(UUID ownerId, CreateRunRequest request) {
@@ -117,16 +144,20 @@ public class InferenceRunServiceImpl implements InferenceRunService {
 
     private Set<RunEvidence> pinEvidence(Goal goal, CreateRunRequest scope) {
         List<UUID> ids = scope.evidenceRevisionIds();
-        Set<RunEvidence> pins = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids).stream()
-                .map(RunEvidence::new).collect(Collectors.toSet());
-        if (pins.size() != ids.size()) {
+        requireAtMost(properties.maxEvidence(), ids.size(), "#/evidenceRevisionIds", "items");
+        List<Evidence> items = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids);
+        if (items.size() != ids.size()) {
             throw invalidScope("#/evidenceRevisionIds", "must be current revisions of evidence in this goal");
         }
-        return pins;
+        int characters = items.stream().map(item -> item.getCurrentRevision().getText())
+                .mapToInt(text -> text.codePointCount(0, text.length())).sum();
+        requireAtMost(properties.maxEvidenceCharacters(), characters, "#/evidenceRevisionIds", "characters in total");
+        return items.stream().map(RunEvidence::new).collect(Collectors.toSet());
     }
 
     private Set<RunCriterion> pinCriteria(Goal goal, CreateRunRequest scope) {
         List<UUID> ids = scope.criterionVersionIds();
+        requireAtMost(properties.maxCriteria(), ids.size(), "#/criterionVersionIds", "items");
         Set<RunCriterion> pins = goal.getCurrentRevision().getCriteria().stream()
                 .filter(pin -> pin.getRole() == CriterionRole.TARGET && ids.contains(pin.getCriterionVersionId()))
                 .map(RunCriterion::new).collect(Collectors.toSet());
@@ -134,6 +165,12 @@ public class InferenceRunServiceImpl implements InferenceRunService {
             throw invalidScope("#/criterionVersionIds", "must be target criteria of this goal");
         }
         return pins;
+    }
+
+    private void requireAtMost(int limit, int actual, String pointer, String unit) {
+        if (actual > limit) {
+            throw invalidScope(pointer, "must have at most " + limit + " " + unit);
+        }
     }
 
     private InvalidInputException invalidScope(String pointer, String detail) {

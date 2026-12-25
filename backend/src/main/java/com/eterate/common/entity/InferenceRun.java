@@ -72,6 +72,20 @@ public class InferenceRun extends BaseEntity {
         this.criteria = criteria;
     }
 
+    public void succeed() {
+        this.state = RunState.SUCCEEDED;
+    }
+
+    public void fail(RunReason reason) {
+        this.state = RunState.FAILED;
+        this.reason = reason;
+    }
+
+    public void cancel() {
+        this.state = RunState.CANCELED;
+        this.reason = RunReason.CANCELED_BY_OWNER;
+    }
+
     public RunState stateAt(Instant now) {
         return hasTimedOutAt(now) ? RunState.FAILED : state;
     }

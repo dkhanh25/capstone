@@ -60,6 +60,15 @@ eterate:
     method-version: assessment-v1
     deadline: 120s
     max-pending-runs: 2
+    max-evidence: 5
+    max-evidence-characters: 20000
+    max-criteria: 6
+    worker:
+      slots: 2
+      lease: 30s
+      max-attempts: 5
+      retry-delay: 2s
+      recovery-interval: 30m
     budget:
       per-run: 0
       per-period: 0

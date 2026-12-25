@@ -18,6 +18,13 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface EvidenceRepository extends JpaRepository<Evidence, UUID> {
 
+    String IN_USE = """
+            (case when exists (
+                select 1 from CriterionResult result join result.assessment assessment join assessment.run run
+                    join run.evidence used
+                where result.goalId = :goalId and result.currentness = CURRENT and used.evidenceId = evidence.id)
+            then true else false end)""";
+
     Optional<Evidence> findByIdAndOwnerId(UUID id, UUID ownerId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
@@ -26,13 +33,24 @@ public interface EvidenceRepository extends JpaRepository<Evidence, UUID> {
 
     @Query("""
             select new com.eterate.common.dto.EvidenceRow(evidence.id, evidence.sourceKind, evidence.version,
-                revision.id, revision.revisionNo, revision.title, evidence.updatedAt)
+                revision.id, revision.revisionNo, revision.title, evidence.updatedAt,
+            """ + IN_USE + """
+            )
             from Evidence evidence join evidence.currentRevision revision join evidence.goalLinks link
             where evidence.ownerId = :ownerId and link.goalId = :goalId and evidence.sourceKind in :sourceKinds
+              and (:inUse is null or :inUse =
+            """ + IN_USE + """
+            )
               and (evidence.updatedAt < :updatedAt or (evidence.updatedAt = :updatedAt and evidence.id < :id))
             order by evidence.updatedAt desc, evidence.id desc""")
-    List<EvidenceRow> findPageAfter(UUID ownerId, UUID goalId, Collection<SourceKind> sourceKinds, Instant updatedAt,
-            UUID id, Limit limit);
+    List<EvidenceRow> findPageAfter(UUID ownerId, UUID goalId, Collection<SourceKind> sourceKinds, Boolean inUse,
+            Instant updatedAt, UUID id, Limit limit);
+
+    @Lock(LockModeType.PESSIMISTIC_READ)
+    @Query("""
+            select evidence from Evidence evidence
+            where evidence.ownerId = :ownerId and evidence.id in :ids order by evidence.id""")
+    List<Evidence> lockForShare(UUID ownerId, Collection<UUID> ids);
 
     @Query("""
             select evidence from Evidence evidence join evidence.goalLinks link

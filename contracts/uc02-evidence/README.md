@@ -24,4 +24,4 @@
 - The kind cannot change after creation, since RP10 stores it on the evidence item. The edit screens D06.01–03 still show a selector.
 - Text is limited to 20,000 code points. The number is borrowed from the W2 run limit; no record sets a per-item limit.
 - `title` comes from FR04-AC01 and the UI. `referenceUrl` is separate from `sourceRef` because the UI has both. Both are missing from RP10.
-- `inUse` drives the "Đang dùng" badge and filter ([D39](../../docs/decisions/d39.md)). It is true while a current assessment result of the goal uses the item, so it stays false until BE-07 exists.
+- `inUse` drives the "Đang dùng" badge and filter ([D39](../../docs/decisions/d39.md)). It is true while a current assessment result of the goal uses the item.
