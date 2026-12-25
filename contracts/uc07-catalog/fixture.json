@@ -471,8 +471,8 @@
           "Cache-Control": "no-store"
         },
         "body": {
-          "type": "/problems/catalog-permission-required",
-          "title": "Catalog permission required",
+          "type": "/problems/forbidden",
+          "title": "Forbidden",
           "status": 403,
           "code": "forbidden",
           "correlationId": "a1070000-0000-4000-8000-000000000005"

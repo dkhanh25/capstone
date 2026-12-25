@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**Làm tiếp ngay:** BE-45 → BE-02 → BE-03 → BE-04 → BE-05. BE-45 đứng đầu vì test trên `main` đang hỏng. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào.
+**Làm tiếp ngay:** BE-03 → BE-04 → BE-05. Song song: BE-46 → BE-15. Lát cắt đầu không còn chờ quyết định nào.
 
 ## Feature và ticket tương ứng
 
@@ -76,8 +76,8 @@ Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Th
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-01 | Scaffold Spring Boot | — | — | M | Xong |
-| BE-45 | Khớp scaffold với contract mới (sửa test đang hỏng) | Có | BE-01 | S | Chưa làm |
-| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Chưa làm |
+| BE-45 | Khớp scaffold với contract mới (sửa test đang hỏng) | Có | BE-01 | S | Xong |
+| BE-02 | CI chạy test cho mỗi PR | — | BE-45 | S | Đang làm |
 
 ### M1. Lát cắt đầu tiên với AI giả lập
 
@@ -176,7 +176,7 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 | --- | --- | --- | --- | --- | --- |
 | BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Chưa làm |
 | BE-41 | Đánh giá model trên bộ ca đã đóng băng (cùng Khánh) | — | BE-22, BE-23, BE-40 | L | Chưa làm |
-| BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Chưa làm |
+| BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Đang làm |
 | BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42 | M | Chưa làm |
 | BE-44 | Đo tải W1 và W2 | — | BE-40, BE-42 | M | Chưa làm |
 
@@ -189,11 +189,11 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-01. Scaffold.** Đã merge ở [PR 1](https://github.com/dkhanh25/capstone/pull/1): xử lý lỗi, idempotency, entity gốc, test.
 
 **BE-02. CI.** Việc đề xuất thêm, docs chưa yêu cầu.
-- GitHub Actions chạy build và test cho mỗi PR vào `main`.
-- Runner Linux: gọi `sh mvnw verify`, vì `mvnw` chưa có quyền thực thi.
-- Phải chạy cả khi chỉ `contracts/` thay đổi, vì test backend đối chiếu trực tiếp với contract. Thay đổi chỉ ở `docs/` hoặc `report/` thì bỏ qua.
+- [backend.yml](../../.github/workflows/backend.yml) chạy `sh mvnw verify` trên Linux cho mỗi PR vào `main`. Khi push lên `main`, [deploy.yml](../../.github/workflows/deploy.yml) gọi lại đúng phần test này trước khi build.
+- Chỉ chạy khi `backend/`, `contracts/` hoặc workflow thay đổi, vì test backend đối chiếu trực tiếp với contract. Chỉ sửa docs thì không chạy.
+- Chuyển sang `Xong` sau khi lần chạy đầu trên GitHub qua.
 
-**BE-45. Khớp scaffold với contract mới.** Test `missingRoleIs403` đang hỏng trên `main`.
+**BE-45. Khớp scaffold với contract mới.** Contract ngày 24/12 đổi mã lỗi nên test `missingRoleIs403` bị hỏng.
 - Đổi mã `catalog_permission_required` thành `forbidden` trong `ErrorCode`, handler và test.
 - Đổi `WWW-Authenticate: Session` thành `Bearer realm="eterate"` theo [D36](../decisions/d36.md), test đúng giá trị.
 
@@ -430,13 +430,14 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-41. Đánh giá model.** Theo ngưỡng [NFR09](../requirements/quality/nfr09.md): precision ≥ 0,85, recall ≥ 0,70, macro-F1 ≥ 0,75, 16/20 ca kế hoạch. Chọn model chính và dự phòng từ kết quả này.
 - Quota free 20 request/ngày không đủ: cần ít nhất 96 ca nhận định và 20 ca kế hoạch, tức khoảng 6 ngày cho một model nếu mỗi ca một request. Dự kiến bật trả phí và đặt giới hạn chi phí trước khi chạy. BE-44 cũng vậy vì W2 cần ít nhất 30 lượt.
 
-**BE-42. Triển khai.** Theo [D40](../decisions/d40.md): máy Oracle A1 2 OCPU, 12 GB và PostgreSQL ở Neon Free.
-- Docker Compose chạy proxy HTTPS và app kèm SPA. App và API chung origin. Migration dùng URL trực tiếp của Neon, không dùng URL pooler.
-- **Để Neon ngủ được:** profile prod đã đặt `minimum-idle: 0` và `idle-timeout` 2 phút. Khi deploy, health check dùng liveness và giới hạn compute 0,25 CU.
-- Máy dùng chip ARM: image phải có bản `arm64`. Script build trên Linux gọi `sh mvnw`.
-- HTTPS bắt buộc vì đăng nhập dùng Bearer token. Chưa có tên miền thì dùng tên miền con miễn phí hoặc chứng chỉ theo IP.
-- Deploy bằng script để dựng lại nhanh, vì Oracle có thể thu hồi máy miễn phí bị coi là nhàn rỗi. Dữ liệu nằm ở Neon nên không mất.
-- Đo RAM lại khi có tính năng thật. Khung hiện tại dùng khoảng 280–400 MB.
+**BE-42. Triển khai.** Theo [D40](../decisions/d40.md), cách làm ở [hướng dẫn deploy](../../deploy/README.md).
+- Đã có: image Docker, Compose, script deploy và quay lại bản cũ, cấu hình nginx, workflow [deploy.yml](../../.github/workflows/deploy.yml). Đã chạy thử trọn quy trình trên máy local và cài lên VM ngày 25/12. App chưa chạy vì chưa có thông tin database.
+- Tên miền: `eterate.dpdns.org`, quản lý DNS ở Cloudflare, để DNS only. HTTPS đã bật trên VM ngày 25/12, chứng chỉ hạn tới 25/3/2027 và tự gia hạn.
+- Đã điền thông tin Neon trên VM và thêm secrets vào GitHub ngày 25/12.
+- Còn lại: đưa code lên `main`, rồi đặt biến `DEPLOY_ENABLED` thành `true`. Nếu VM không tải được image đầu tiên thì nhờ Khánh chuyển package sang public.
+- Khi có frontend thì thêm bước build và phục vụ SPA cùng origin.
+- Health check của container dùng liveness để Neon ngủ được. Giới hạn compute Neon ở 0,25 CU. Migration dùng URL trực tiếp, không dùng URL pooler.
+- Đo RAM lại khi có tính năng thật. Container hiện dùng khoảng 330 MB trên mức tối đa 1 GB.
 
 **BE-43. Sao lưu và phục hồi.** `pg_dump` mã hóa, giữ tối đa 7 ngày. Khi phục hồi phải áp lại dấu xóa trước khi mở app. Mục tiêu RPO 24 giờ, RTO 4 giờ theo [NFR07](../requirements/quality/nfr07.md).
 

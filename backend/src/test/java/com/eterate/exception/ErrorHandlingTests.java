@@ -45,12 +45,13 @@ class ErrorHandlingTests {
     @Test
     void missingSessionIs401() throws Exception {
         ResultActions result = mvc.perform(get("/probe/items/" + UUID.randomUUID()));
-        expectProblem(result, 401, "authentication_required").andExpect(header().exists(HttpHeaders.WWW_AUTHENTICATE));
+        expectProblem(result, 401, "authentication_required")
+                .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, "Bearer realm=\"eterate\""));
     }
 
     @Test
     void missingRoleIs403() throws Exception {
-        expectProblem(send(get("/probe/operator")), 403, "catalog_permission_required");
+        expectProblem(send(get("/probe/operator")), 403, "forbidden");
     }
 
     @ParameterizedTest
@@ -135,7 +136,7 @@ class ErrorHandlingTests {
         assertProblem(result, status, code);
         String body = result.andReturn().getResponse().getContentAsString();
         String contract = switch (code) {
-            case "catalog_permission_required" -> "uc07-catalog";
+            case "forbidden" -> "uc07-catalog";
             case "invalid_input" -> "uc02-evidence";
             default -> "uc01-goals";
         };

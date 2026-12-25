@@ -12,7 +12,7 @@ public enum ErrorCode {
 
     INVALID_REQUEST(HttpStatus.BAD_REQUEST, "Invalid request"),
     AUTHENTICATION_REQUIRED(HttpStatus.UNAUTHORIZED, "Authentication required"),
-    CATALOG_PERMISSION_REQUIRED(HttpStatus.FORBIDDEN, "Catalog permission required"),
+    FORBIDDEN(HttpStatus.FORBIDDEN, "Forbidden"),
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
     IDEMPOTENCY_CONFLICT(HttpStatus.CONFLICT, "Idempotency key reused"),

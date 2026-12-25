@@ -40,7 +40,7 @@ import tools.jackson.core.exc.StreamReadException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final String AUTHENTICATE_SCHEME = "Session";
+    private static final String AUTHENTICATE_CHALLENGE = "Bearer realm=\"eterate\"";
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ProblemResponse> handleApiException(ApiException ex) {
@@ -96,7 +96,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ProblemResponse> handleAccessDenied(AccessDeniedException ex) {
-        return render(ErrorCode.CATALOG_PERMISSION_REQUIRED);
+        return render(ErrorCode.FORBIDDEN);
     }
 
     @ExceptionHandler(OptimisticLockingFailureException.class)
@@ -128,7 +128,7 @@ public class GlobalExceptionHandler {
         ResponseEntity.BodyBuilder response = ResponseEntity.status(errorCode.getStatus())
                 .contentType(MediaType.APPLICATION_PROBLEM_JSON);
         if (errorCode == ErrorCode.AUTHENTICATION_REQUIRED) {
-            response.header(HttpHeaders.WWW_AUTHENTICATE, AUTHENTICATE_SCHEME);
+            response.header(HttpHeaders.WWW_AUTHENTICATE, AUTHENTICATE_CHALLENGE);
         }
         return response.body(ProblemResponse.of(errorCode, MDC.get(CorrelationIdFilter.MDC_KEY), errors));
     }

@@ -1,0 +1,36 @@
+name: Backend
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - backend/**
+      - contracts/**
+      - .github/workflows/**
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: sh mvnw -B -ntp verify

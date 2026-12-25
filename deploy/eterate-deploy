@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+readonly app_dir=/srv/eterate
+readonly state_dir=$app_dir/state
+readonly secrets=/etc/eterate/backend.env
+readonly log=/var/log/eterate-deploy.log
+readonly base_url=http://127.0.0.1:8080
+
+say() { printf '%s\n' "$*" || true; }
+fail() { say "$*" >&2; exit 1; }
+
+[[ $EUID -eq 0 ]] || fail 'Run with sudo.'
+source /etc/eterate/deploy.conf
+[[ -n ${IMAGE:-} ]] || fail 'IMAGE is missing in /etc/eterate/deploy.conf.'
+
+read_state() { cat "$state_dir/$1" 2>/dev/null || true; }
+
+write_state() {
+    printf '%s\n' "$2" > "$state_dir/.$1.new"
+    mv -f "$state_dir/.$1.new" "$state_dir/$1"
+}
+
+compose() {
+    local digest=$1
+    shift
+    BACKEND_IMAGE="$IMAGE@$digest" docker compose --project-directory "$app_dir" -f "$app_dir/compose.yaml" "$@" >> "$log" 2>&1
+}
+
+status_code() { curl -s -o /dev/null -m 5 -w '%{http_code}' "$base_url$1" || true; }
+
+answers_correctly() {
+    local attempt
+    for attempt in 1 2 3 4 5; do
+        if [[ $(status_code /actuator/health/readiness) == 200 && $(status_code /api/v1/sessions/current) == 401 ]]; then
+            return 0
+        fi
+        sleep 3
+    done
+    return 1
+}
+
+start() { compose "$1" up -d --wait --wait-timeout 150 && answers_correctly; }
+
+remove_old_images() {
+    local digest
+    while read -r digest; do
+        [[ $digest == "$(read_state current)" || $digest == "$(read_state previous)" || $digest == '<none>' ]] && continue
+        docker image rm "$IMAGE@$digest" >> "$log" 2>&1 || true
+    done < <(docker image ls --digests --format '{{.Digest}}' "$IMAGE")
+}
+
+activate() {
+    local target=$1 current
+    current=$(read_state current)
+    printf '\n%s activate %s\n' "$(date -u +%FT%TZ)" "$target" >> "$log"
+    docker pull -q "$IMAGE@$target" >> "$log" 2>&1 || fail 'The image could not be pulled. Nothing changed.'
+
+    if start "$target"; then
+        [[ -z $current || $current == "$target" ]] || write_state previous "$current"
+        write_state current "$target"
+        remove_old_images
+        say "Running $target"
+        return
+    fi
+
+    if [[ -n $current && $current != "$target" ]] && start "$current"; then
+        fail "The new version failed. Restored $current. Details are in $log on the server."
+    fi
+    [[ -n $current ]] || compose "$target" down || true
+    fail "The new version failed and no earlier version is running. Details are in $log on the server."
+}
+
+lock() {
+    exec 9> /run/lock/eterate-deploy.lock
+    flock -n 9 || fail 'Another deployment is running.'
+    trap '' HUP
+}
+
+case "${1:-}" in
+    deploy)
+        [[ ${2:-} =~ ^sha256:[0-9a-f]{64}$ ]] || fail 'Usage: eterate-deploy deploy sha256:<digest>'
+        grep -qE '^DATABASE_URL=.+' "$secrets" || fail "Fill in $secrets first."
+        lock
+        activate "$2"
+        ;;
+    rollback)
+        previous=$(read_state previous)
+        [[ -n $previous ]] || fail 'There is no earlier version.'
+        lock
+        activate "$previous"
+        ;;
+    status)
+        say "current:  $(read_state current)"
+        say "previous: $(read_state previous)"
+        say "health:   $(docker inspect --format '{{.State.Health.Status}}' eterate-backend-1 2>/dev/null || echo 'not running')"
+        ;;
+    *)
+        fail 'Usage: eterate-deploy deploy sha256:<digest> | rollback | status'
+        ;;
+esac
