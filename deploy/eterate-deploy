@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 readonly app_dir=/srv/eterate
 readonly state_dir=$app_dir/state
+readonly web_dir=$app_dir/web
 readonly secrets=/etc/eterate/backend.env
 readonly log=/var/log/eterate-deploy.log
 readonly base_url=http://127.0.0.1:8080
@@ -13,6 +14,7 @@ fail() { say "$*" >&2; exit 1; }
 [[ $EUID -eq 0 ]] || fail 'Run with sudo.'
 source /etc/eterate/deploy.conf
 [[ -n ${IMAGE:-} ]] || fail 'IMAGE is missing in /etc/eterate/deploy.conf.'
+readonly web_image=${WEB_IMAGE:-${IMAGE%-backend}-frontend}
 
 read_state() { cat "$state_dir/$1" 2>/dev/null || true; }
 
@@ -71,8 +73,45 @@ activate() {
     fail "The new version failed and no earlier version is running. Details are in $log on the server."
 }
 
+web_release() { basename "$(readlink "$web_dir/$1" 2>/dev/null || true)"; }
+
+point_web() {
+    ln -sfn "releases/$2" "$web_dir/.$1.new"
+    mv -fT "$web_dir/.$1.new" "$web_dir/$1"
+}
+
+unpack_web() {
+    local digest=$1 target=$2 container
+    docker pull -q "$web_image@$digest" >> "$log" 2>&1 || fail 'The image could not be pulled. Nothing changed.'
+    rm -rf "$target.new"
+    container=$(docker create "$web_image@$digest" none 2>> "$log") || fail 'The image could not be opened. Nothing changed.'
+    docker cp -q "$container:/site" "$target.new" >> "$log" 2>&1 || true
+    docker rm "$container" >> "$log" 2>&1
+    docker image rm "$web_image@$digest" >> "$log" 2>&1 || true
+    if [[ ! -f $target.new/_shell.html || -n $(find "$target.new" ! -type f ! -type d) ]]; then
+        rm -rf "$target.new"
+        fail 'The image does not hold a valid site. Nothing changed.'
+    fi
+    chown -R root:root "$target.new"
+    chmod -R u=rwX,go=rX "$target.new"
+    mv -T "$target.new" "$target"
+}
+
+activate_web() {
+    local release=$1 current path
+    current=$(web_release current)
+    if [[ -n $current && $current != "$release" ]]; then
+        point_web previous "$current"
+    fi
+    point_web current "$release"
+    for path in "$web_dir"/releases/*; do
+        [[ ${path##*/} == "$(web_release current)" || ${path##*/} == "$(web_release previous)" ]] || rm -rf "$path"
+    done
+    say "Serving $release"
+}
+
 lock() {
-    exec 9> /run/lock/eterate-deploy.lock
+    exec 9> "/run/lock/$1.lock"
     flock -n 9 || fail 'Another deployment is running.'
     trap '' HUP
 }
@@ -81,21 +120,37 @@ case "${1:-}" in
     deploy)
         [[ ${2:-} =~ ^sha256:[0-9a-f]{64}$ ]] || fail 'Usage: eterate-deploy deploy sha256:<digest>'
         grep -qE '^DATABASE_URL=.+' "$secrets" || fail "Fill in $secrets first."
-        lock
+        lock eterate-deploy
         activate "$2"
         ;;
     rollback)
         previous=$(read_state previous)
         [[ -n $previous ]] || fail 'There is no earlier version.'
-        lock
+        lock eterate-deploy
         activate "$previous"
+        ;;
+    deploy-web)
+        [[ ${2:-} =~ ^sha256:[0-9a-f]{64}$ ]] || fail 'Usage: eterate-deploy deploy-web sha256:<digest>'
+        lock eterate-deploy-web
+        printf '\n%s web %s\n' "$(date -u +%FT%TZ)" "$2" >> "$log"
+        release=${2#sha256:}
+        [[ -d $web_dir/releases/$release ]] || unpack_web "$2" "$web_dir/releases/$release"
+        activate_web "$release"
+        ;;
+    rollback-web)
+        lock eterate-deploy-web
+        previous=$(web_release previous)
+        [[ -n $previous ]] || fail 'There is no earlier website.'
+        activate_web "$previous"
         ;;
     status)
         say "current:  $(read_state current)"
         say "previous: $(read_state previous)"
         say "health:   $(docker inspect --format '{{.State.Health.Status}}' eterate-backend-1 2>/dev/null || echo 'not running')"
+        say "web:      $(web_release current)"
+        say "web prev: $(web_release previous)"
         ;;
     *)
-        fail 'Usage: eterate-deploy deploy sha256:<digest> | rollback | status'
+        fail 'Usage: eterate-deploy deploy sha256:<digest> | rollback | deploy-web sha256:<digest> | rollback-web | status'
         ;;
 esac

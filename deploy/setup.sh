@@ -7,7 +7,7 @@ readonly deploy_user=deploy-eterate
 [[ $EUID -eq 0 ]] || { echo 'Run with sudo.' >&2; exit 1; }
 
 install_app() {
-    install -d -m 0755 /srv/eterate /srv/eterate/state
+    install -d -m 0755 /srv/eterate /srv/eterate/state /srv/eterate/web /srv/eterate/web/releases
     install -d -m 0750 /etc/eterate
     install -m 0644 "$here/compose.yaml" /srv/eterate/compose.yaml
     install -m 0755 "$here/eterate-deploy" /usr/local/sbin/eterate-deploy

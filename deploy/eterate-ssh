@@ -2,11 +2,11 @@
 set -euo pipefail
 
 request=${SSH_ORIGINAL_COMMAND:-}
-if [[ $request =~ ^deploy\ (sha256:[0-9a-f]{64})$ ]]; then
-    exec sudo -n /usr/local/sbin/eterate-deploy deploy "${BASH_REMATCH[1]}"
+if [[ $request =~ ^(deploy|deploy-web)\ (sha256:[0-9a-f]{64})$ ]]; then
+    exec sudo -n /usr/local/sbin/eterate-deploy "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
 fi
 case $request in
-    rollback | status) exec sudo -n /usr/local/sbin/eterate-deploy "$request" ;;
+    rollback | rollback-web | status) exec sudo -n /usr/local/sbin/eterate-deploy "$request" ;;
 esac
-echo 'This key can only run: deploy sha256:<digest>, rollback, status.' >&2
+echo 'This key can only run: deploy sha256:<digest>, deploy-web sha256:<digest>, rollback, rollback-web, status.' >&2
 exit 1

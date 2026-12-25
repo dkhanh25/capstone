@@ -1,6 +1,6 @@
 # Eterate deployment
 
-One Oracle VM runs the backend in Docker Compose behind the nginx already on that machine. PostgreSQL is on Neon. Decision: [D40](../docs/decisions/d40.md). Other products share this VM, so nothing here touches their users, ports or files.
+One Oracle VM runs the backend in Docker Compose behind the nginx already on that machine. The same nginx serves the frontend as static files, so both share one origin. PostgreSQL is on Neon. Decision: [D40](../docs/decisions/d40.md). Other products share this VM, so nothing here touches their users, ports or files.
 
 ## How a release works
 
@@ -10,18 +10,27 @@ One Oracle VM runs the backend in Docker Compose behind the nginx already on tha
 
 The backend is down for roughly 15 seconds while it restarts. A database migration is never rolled back, so add columns first and remove them in a later release.
 
+The frontend is released separately and never restarts the backend:
+
+1. A push to `main` that changes `frontend/` or `contracts/` starts [deploy-frontend.yml](../.github/workflows/deploy-frontend.yml). It runs the frontend checks, then puts the tested `dist/client` into an image that holds only those files.
+2. `eterate-deploy deploy-web` unpacks that image into its own folder and switches a link, so visitors never see a half-copied site.
+3. The previous release stays on disk. A tab opened before the switch can still load its old scripts, and `rollback-web` goes back at once.
+
+The page contains two small inline scripts from TanStack Start. nginx gives every script tag a fresh nonce per request, because the Content-Security-Policy blocks inline scripts without one.
+
 ## What is on the VM
 
 | Path | Purpose |
 | --- | --- |
 | `/srv/eterate/compose.yaml` | Container definition, listening on `127.0.0.1:8080` only |
 | `/srv/eterate/state/` | Digests of the current and previous version |
+| `/srv/eterate/web/` | Website releases, with links to the current and previous one |
 | `/etc/eterate/backend.env` | Database credentials, readable by root only |
 | `/etc/eterate/deploy.conf` | Image repository |
-| `/usr/local/sbin/eterate-deploy` | Deploy, roll back, status |
+| `/usr/local/sbin/eterate-deploy` | Deploy, roll back and status for both parts |
 | `/var/log/eterate-deploy.log` | Deployment log. Never copied to GitHub, because the repository is public |
 
-The GitHub key belongs to `deploy-eterate`. It can only run `deploy sha256:<digest>`, `rollback` and `status`. It opens no shell and cannot reach the other products. CI cannot change files in this folder on the VM; an administrator applies them.
+The GitHub key belongs to `deploy-eterate`. It can only run `deploy sha256:<digest>`, `deploy-web sha256:<digest>`, `rollback`, `rollback-web` and `status`. It opens no shell and cannot reach the other products. CI cannot change files in this folder on the VM; an administrator applies them.
 
 ## Set up or update the VM
 
@@ -49,17 +58,25 @@ A collaborator can add these under Settings → Secrets and variables → Action
 | Repository secret | `DEPLOY_HOST_KEY` | `ssh-ed25519 ...` from `/etc/ssh/ssh_host_ed25519_key.pub` |
 | Repository secret | `SITE_URL` | `https://eterate.dpdns.org` |
 | Repository variable | `DEPLOY_ENABLED` | `true` when everything above is ready |
+| Repository variable | `DEPLOY_WEB_ENABLED` | `true` when the VM can serve the frontend |
 
 GitHub creates the `production` environment on the first deployment. If the VM cannot pull the first image, the repository owner makes the `eterate-backend` package public.
+
+## Turn on the frontend
+
+1. Copy this folder to the VM again and run `sudo bash deploy/setup.sh app`, then `sudo bash deploy/setup.sh site eterate.dpdns.org`. The site answers `404` outside `/api/` until the first release.
+2. Merge a frontend change, or run the Deploy frontend workflow by hand, so the `eterate-frontend` package exists. The repository owner then makes that package public.
+3. Set `DEPLOY_WEB_ENABLED` to `true` and run the workflow again.
 
 ## Daily use
 
 ```bash
 ssh ubuntu@<vm> sudo eterate-deploy status
 ssh ubuntu@<vm> sudo eterate-deploy rollback
+ssh ubuntu@<vm> sudo eterate-deploy rollback-web
 ssh ubuntu@<vm> sudo docker logs --tail 100 eterate-backend-1
 ```
 
 ## Not covered yet
 
-The frontend is not in the repository, so nginx answers `404` outside `/api/`. Database backups belong to BE-43.
+Database backups belong to BE-43.
