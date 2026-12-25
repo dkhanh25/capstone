@@ -3,14 +3,17 @@ import { useEffect, useState } from 'react'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import {
   type Evidence,
+  type EvidenceRevision,
   type EvidenceSummary,
   SourceKind,
   useListEvidence,
   useListEvidenceRevisions,
 } from '@/api/generated/uc02-evidence'
+import { env } from '@/app/config'
 import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
+import { MappingPanel } from '@/features/mapping'
 import { formatDate } from '@/lib/date'
 import { useWorkspace } from '@/stores'
 import { kinds, params, type Search } from '../../model'
@@ -36,6 +39,11 @@ export function EvidencePage({ search, change }: Props) {
 function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
   const goal = useGetGoal(goalId, { query: { structuralSharing: false } })
   const list = useListEvidence(goalId, params(search), { query: { enabled: goal.isSuccess } })
+  const enabled = env.VITE_ENABLE_MAPPING === 'true'
+  const [sources, setSources] = useState<EvidenceRevision[]>([])
+  function remove(id: string) {
+    setSources((prev) => prev.filter((s) => s.revisionId !== id))
+  }
   const [selected, select] = useState<string>()
   const [editing, edit] = useState<Evidence | 'new'>()
   const active = list.data?.items.find((e) => e.id === selected) ?? list.data?.items[0]
@@ -131,7 +139,29 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
               </button>
             ))}
           </div>
-          <Revisions key={active.revisionId} item={active} edit={edit} />
+          <Revisions
+            key={active.revisionId}
+            item={active}
+            edit={edit}
+            selectSource={
+              enabled
+                ? (r) => (
+                    <label className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={sources.some((s) => s.revisionId === r.revisionId)}
+                        onChange={(e) =>
+                          e.target.checked
+                            ? setSources((prev) => [...prev, r])
+                            : remove(r.revisionId)
+                        }
+                      />
+                      Chọn bản này để đối chiếu
+                    </label>
+                  )
+                : undefined
+            }
+          />
         </div>
       )}
       <div className="mt-4 flex justify-end gap-2">
@@ -146,6 +176,14 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
           </Button>
         )}
       </div>
+      {enabled && !list.isError && (
+        <MappingPanel
+          key={goal.data.revisionId}
+          goal={goal.data}
+          sources={sources}
+          remove={remove}
+        />
+      )}
       {editing && (
         <EvidenceEditor
           initial={editing === 'new' ? undefined : editing}
@@ -163,7 +201,15 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
     </>
   )
 }
-function Revisions({ item, edit }: { item: EvidenceSummary; edit: (e: Evidence) => void }) {
+function Revisions({
+  item,
+  edit,
+  selectSource,
+}: {
+  selectSource: ((r: EvidenceRevision) => React.ReactNode) | undefined
+  item: EvidenceSummary
+  edit: (e: Evidence) => void
+}) {
   const [cursor, setCursor] = useState<string>()
   const [revisionId, setRevisionId] = useState<string>()
   const query = useListEvidenceRevisions(item.id, { cursor })
@@ -229,6 +275,7 @@ function Revisions({ item, edit }: { item: EvidenceSummary; edit: (e: Evidence) 
           <div className="whitespace-pre-wrap rounded-lg bg-muted p-4 leading-relaxed">
             {current.text}
           </div>
+          {selectSource?.(current)}
           <dl className="grid gap-3">
             {[
               ['Phần bạn đóng góp', current.contribution],

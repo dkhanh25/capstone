@@ -147,6 +147,9 @@ export function EvidenceEditor({
         client.invalidateQueries({ queryKey: getListEvidenceQueryKey(goalId) }),
         client.invalidateQueries({ queryKey: getListEvidenceRevisionsQueryKey(saved.id) }),
         client.invalidateQueries({ queryKey: getListGoalsQueryKey() }),
+        client.invalidateQueries({
+          predicate: ({ queryKey }) => String(queryKey[0]).endsWith('/mapping-proposals'),
+        }),
       ])
       close(saved)
     },
