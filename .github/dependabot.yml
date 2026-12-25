@@ -1,0 +1,13 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      tanstack:
+        patterns: ['@tanstack/*']
+      storybook:
+        patterns: ['storybook', '@storybook/*']
+      react:
+        patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']

@@ -28,11 +28,15 @@ These five core skills are available as local project skills. Their substantive 
 
 ## Antigravity
 
-Antigravity discovers skills under `.agents/skills/`. All 12 skills live there: the five core skills above plus the seven backend skills listed below. Each `.agents/skills/*/SKILL.md` adds an "On Antigravity" pointer to [Antigravity orchestration](antigravity-orchestration.md).
+Antigravity discovers the five core, seven backend and six frontend skills under `.agents/skills/`. Each `.agents/skills/*/SKILL.md` adds an "On Antigravity" pointer to [Antigravity orchestration](antigravity-orchestration.md).
 
 ## Claude Code and backend skills
 
 Claude Code discovers skills under `.claude/skills/`, which keeps the plain thin pointers without the Antigravity section. All five core skills are present there, and seven more cover backend work and point at [the backend guide](../backend/index.md): `capstone-domain`, `capstone-backend`, `capstone-contract`, `capstone-api`, `capstone-db`, `capstone-jobs` and `capstone-be-test`. Edit the linked documents rather than the entries, so every app gets the change.
+
+## Frontend skills
+
+Both skill directories include `capstone-frontend`, `capstone-fe-feature`, `capstone-fe-api`, `capstone-fe-ui`, `capstone-fe-form` and `capstone-fe-test`. Start at the [frontend guide](../frontend/index.md) and use [the setup instructions](../../frontend/README.md) for development.
 
 ## Moving apps
 

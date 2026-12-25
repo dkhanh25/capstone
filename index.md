@@ -4,6 +4,8 @@ okf_version: "0.2"
 
 # Knowledge bundle
 
+[Frontend guide](docs/frontend/index.md) · [Run the application and mock server](frontend/README.md)
+
 Start with [project context](docs/project/overview.md). Use [project skills](docs/governance/team-setup.md) for focused prompting workflows and follow the relevant topic index.
 
 - [Contributor and agent entry point](AGENTS.md) — Thin assistant entry point to shared rules and prompt-based project skills.

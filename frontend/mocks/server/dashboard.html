@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eterate · Mock API</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;width:min(92%,1120px);background:#f8f8f4;color:#21231e;font:15px system-ui}header,section,.actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}h1{letter-spacing:-1.4px}b{color:#dd4712}section,article{padding:24px;background:white;border:1px solid #dddcd6;border-radius:14px;margin:18px 0}label{flex:1;color:#57574f;font-size:13px}select,button{display:block;font:inherit;padding:10px;border-radius:8px;border:1px solid #ccc;background:#fff;color:inherit;cursor:pointer}select{width:100%;margin-top:6px;min-width:120px}.actions{justify-content:flex-start}button:first-child{background:#232421;color:white}article{overflow:auto}table{width:100%;text-align:left;white-space:nowrap;font:13px monospace;border-collapse:collapse}td,th{padding:12px 8px;border-bottom:1px solid #eee}.bad{color:#bd3410}output{color:#56664f}
+</style>
+<header><h1><b>///</b> Eterate · Mock API</h1><output id="status">Connecting…</output></header>
+<section id="settings"></section>
+<div class="actions"><button type="button" data-action="assess">Run assessment on g1</button><button type="button" data-action="reset">Reset database</button><button type="button" data-action="clear">Clear logs</button><output id="result"></output></div>
+<p>Changing the dataset reseeds all records. Failure applies once. Reload the app to restore a changed session.</p>
+<article><h2>Requests</h2><table><thead><tr><th>Time</th><th>Method</th><th>Resource</th><th>Operation</th><th>Status</th><th>Duration</th><th>Scenario</th><th>Correlation</th></tr></thead><tbody></tbody></table></article>
+<script>
+const controls={dataset:['normal','empty','large'],session:['owner','other','expired'],delay:[0,250,500,1500,3000,8000],failure:['none','offline',401,403,404,409,412,422,429,500,503],outcome:['partial','insufficient','historical','invalidOutput','timeout','canceled','pending']}
+const $=s=>document.querySelector(s)
+async function send(action,data){
+try{
+const response=await fetch(`/__mock/${action}`,{method:'POST',headers:{'X-Mock-Control':'1'},body:JSON.stringify(data)})
+$('#result').textContent=response.ok?`Applied · ${response.status}`:`Request failed · ${response.status}`
+}catch{$('#result').textContent='Disconnected'}
+}
+for(const [key,values] of Object.entries(controls)){
+const label=document.createElement('label')
+label.textContent=({dataset:'Dataset',session:'Session',delay:'Delay (ms)',failure:'Fail next request',outcome:'Assessment'})[key]
+const select=document.createElement('select')
+select.id=key
+for(const value of values)select.add(new Option(value,value))
+select.onchange=()=>send('config',{[key]:key==='delay'?Number(select.value):select.value})
+label.append(select)
+$('#settings').append(label)
+}
+for(const btn of document.querySelectorAll('button'))btn.onclick=()=>send(btn.dataset.action)
+const stream=new EventSource('/__mock/events')
+stream.onerror=()=>$('#status').textContent='Reconnecting…'
+stream.onmessage=event=>{
+const {settings,goals,runs,history}=JSON.parse(event.data)
+$('#status').textContent=`● Live · ${goals} goals · ${runs} runs`
+for(const [key,value] of Object.entries(settings))$(`#${key}`).value=value
+const tbody=$('tbody')
+tbody.replaceChildren()
+for(const item of history){
+const row=tbody.insertRow()
+if(!item.status||item.status>=400)row.className='bad'
+for(const text of [new Date(item.time).toLocaleTimeString(),item.method,item.path,item.operation,item.status||'offline',`${item.ms} ms`,item.failure==='none'?`${item.dataset} / ${item.outcome}`:item.failure,item.correlation||'—'])row.insertCell().textContent=text
+}
+}
+</script></html>
