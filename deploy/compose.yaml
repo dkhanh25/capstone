@@ -1,0 +1,33 @@
+name: eterate
+
+services:
+  backend:
+    image: ${BACKEND_IMAGE:?set by eterate-deploy}
+    restart: unless-stopped
+    env_file: /etc/eterate/backend.env
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    pids_limit: 512
+    stop_grace_period: 45s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/actuator/health/liveness"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+      start_interval: 3s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"

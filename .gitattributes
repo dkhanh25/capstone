@@ -1,0 +1,2 @@
+deploy/** text eol=lf
+backend/Dockerfile text eol=lf

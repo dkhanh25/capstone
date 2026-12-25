@@ -28,3 +28,7 @@ node_modules/
 /exports/prism-report/
 
 .archify/
+
+*.key
+*.key.pub
+*.pem

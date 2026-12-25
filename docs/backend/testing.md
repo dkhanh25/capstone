@@ -78,6 +78,8 @@ Name tests after behavior and mention the AC, for example `FR05-AC05`, so result
 ./mvnw verify                                # everything, before reporting done
 ```
 
+GitHub Actions runs the same `verify` on Linux for pull requests and pushes to `main` that touch `backend/` or `contracts/`.
+
 After compiling once, independent groups can run in parallel with `surefire:test -Dtest=…` and a different `-Dsurefire.reportNameSuffix` each. Docker must be running. If a parallel group fails with `Could not find a valid Docker environment`, rerun that group alone before looking for a code fault. `JAVA_HOME` must point at an installed JDK 21.
 
 Passing tests show the listed cases hold. They do not establish W1/W2 latency, model quality or recovery targets; those need their own [measured runs](../research/quality-measurement-contract.md).

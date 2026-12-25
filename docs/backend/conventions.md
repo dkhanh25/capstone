@@ -157,7 +157,7 @@ Four traps, each covered by a passing test in a trial build on 2026-12-22 (Boot 
 
 [D36](../decisions/d36.md) replaces the earlier cookie proposal and is approved in [D39](../decisions/d39.md). Public API exceptions are registration, login, verification and recovery, plus health. All other routes require an opaque bearer token. Use role checks for catalog writes and service-level ownership checks for private data. Keep authentication behind `CurrentUser`.
 
-The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The current scaffold has no login and still returns a placeholder challenge.
+The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. The scaffold already returns the bearer challenge but has no login yet.
 
 ## Configuration
 
