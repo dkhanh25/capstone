@@ -53,6 +53,12 @@ returning id, claim_generation, deadline_at, origin_correlation_id
 - `AnswerChecker` turns segment refs into citations. It rejects unknown refs, more than four citations, links in the text and `supported` that cites only reported opinions.
 - An unexpected exception leaves the claim to expire, so another claim can try again.
 
+### Cancellation and provider boundary
+
+Each claim registers its criterion calls before rechecking its lease. After a successful cancellation commits, the local worker cancels every outstanding future for that run. A rejected lease renewal cancels only that generation. The worker releases its slot even if the adapter ignores interruption. The database finalization checks remain authoritative. Provider transports must honor interruption to stop the underlying request.
+
+`GeminiAssessmentModel` implements the RP17 request and response conversion against an injected exchange. The adapter tests use synthetic data and the instruction under `evaluation/assessment`. No production exchange is registered. Keep the fake model as the only runtime bean pending the 40-case provider evaluation, retention decision and a metered transport that reserves and reconciles costs per attempt, including ambiguous outcomes. HTTP retry decisions are bounded by the worker deadline. Provider response bodies and exception messages stay out of worker logs.
+
 ## Finalize, one transaction
 
 ```sql
