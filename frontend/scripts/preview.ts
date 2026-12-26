@@ -16,9 +16,11 @@ const server = await preview({
     {
       name: 'spa-rewrite',
       configurePreviewServer(server) {
-        server.middlewares.use((req, _res, next) => {
+        server.middlewares.use((req, res, next) => {
           if (req.headers.accept?.includes('text/html') && !req.url?.startsWith('/api/'))
             req.url = '/_shell.html'
+          else if (req.url?.startsWith('/assets/'))
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
           next()
         })
       },

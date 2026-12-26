@@ -11,6 +11,20 @@ test.beforeEach(async ({ request }) => {
   expect((await request.post(`${mock}/reset`, { headers })).ok()).toBe(true)
   await request.post(`${mock}/config`, { headers, data: { session: 'expired' } })
 })
+test('cached sign-in renders without hydration errors after a protected redirect', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/login?mode=register')
+  await expect(page.getByLabel('Tên hiển thị')).toBeVisible()
+  await page.goto('/plan')
+  await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeVisible()
+  expect(new URL(page.url()).searchParams.get('next')).toBe('/plan')
+  await page.reload()
+  await expect(page.getByLabel('Mật khẩu', { exact: true })).toBeVisible()
+  expect(errors).toEqual([])
+})
 for (const [path, width] of [
   ['/plan', 320],
   ['/criteria?tab=shared', 390],
