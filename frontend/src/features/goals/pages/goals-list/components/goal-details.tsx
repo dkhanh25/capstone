@@ -116,6 +116,9 @@ export function GoalDetails({
             </p>
           )}
           <Button asChild variant="secondary">
+            <a href={`/criteria?goalId=${goal.id}`}>Xem bộ tiêu chí</a>
+          </Button>
+          <Button asChild variant="secondary">
             <a href={`/plan?goalId=${goal.id}`}>Xem kế hoạch</a>
           </Button>
           <Button asChild variant="secondary">

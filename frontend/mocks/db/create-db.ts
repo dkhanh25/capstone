@@ -109,7 +109,9 @@ export function createDb(config: Partial<Config> = {}) {
     { criterionId, criterionVersionId, code, versionLabel, content, publishedAt },
     ...catalog.listPublished.response.body.items,
   ] as PublishedCriterion[]
-  const personal = privateCriteria.listVersions.response.body.items as PersonalCriterionVersion[]
+  const personal = structuredClone(
+    privateCriteria.listVersions.response.body.items,
+  ) as PersonalCriterionVersion[]
   return {
     settings,
     published,

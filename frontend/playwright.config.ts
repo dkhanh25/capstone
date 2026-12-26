@@ -20,6 +20,7 @@ export default defineConfig({
       env: {
         API_TARGET: target,
         VITE_ENABLE_MAPPING: 'true',
+        VITE_ENABLE_PERSONAL_CRITERIA: 'true',
         VITE_ENABLE_ACTION_WRITES: 'true',
         VITE_ENABLE_REVIEWS: 'true',
         VITE_ENABLE_ASSESSMENTS: 'true',

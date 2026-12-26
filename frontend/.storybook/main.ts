@@ -17,6 +17,10 @@ export default {
   staticDirs: ['./static'],
   core: { disableTelemetry: true },
   viteFinal: async (config) => {
+    config.define = {
+      ...config.define,
+      'import.meta.env.VITE_ENABLE_PERSONAL_CRITERIA': JSON.stringify('true'),
+    }
     config.resolve ??= {}
     config.resolve.alias = {
       ...config.resolve.alias,

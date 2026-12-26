@@ -8,12 +8,14 @@ import { dispute } from './dispute'
 import { evidence } from './evidence'
 import { goalInput, goals } from './goals'
 import { admitMapping, mapping } from './mapping'
+import { writePersonal } from './personal'
 import { planning } from './planning'
 import { json, problem } from './responses'
-
 import { reviews } from './reviews'
 
 const operations = [
+  ['POST', '/personal-criteria', 'createPersonalCriterion'],
+  ['POST', '/personal-criteria/:id/versions', 'createPersonalCriterionVersion'],
   ['POST', '/goals/:id/reviews', 'createGoalReview'],
   ['GET', '/goals/:id/history', 'listGoalHistory'],
   ['GET', '/goals/:id/resume', 'getGoalResume'],
@@ -82,6 +84,10 @@ async function respond(db: DB, req: Request) {
   if (operation === 'endCurrentSession') {
     db.settings.session = 'expired'
     return new Response(null, { status: 204 })
+  }
+  if (operation === 'createPersonalCriterion' || operation === 'createPersonalCriterionVersion') {
+    if (session === 'other') return problem(404)
+    return writePersonal(db, req, id)
   }
   if (operation === 'listPublishedCriteria' || operation === 'listPersonalCriterionVersions') {
     const shared = operation === 'listPublishedCriteria'

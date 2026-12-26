@@ -80,3 +80,9 @@ Open /plan?goalId=g1 from the goal details. Plan reads and manual append use the
 ### Reviews and history (UC06)
 
 Open /history?goalId=g1 from the plan in mock mode. Record a review of a goal or a step, optionally linking its latest result and a current evidence revision. The choice of next step is recorded without executing it. History and resume recheck access, and display unavailable entries without their private content. A review draft returned by the server pre-fills the reflection. There is no draft-write operation in this contract. Enable VITE_ENABLE_REVIEWS=true only on APIs providing reviews, history and resume.
+
+### Learner criteria (UC07 and UC11)
+
+Open /criteria?goalId=g1 from goal details. Search published versions by title, code or domain. Confirm an exact version and its role before updating the goal. In mock mode, open /criteria?goalId=g3&tab=personal&personalId=pc1 to inspect a private example. Keep the ID returned after creation. UC11 currently offers a version list by ID only. Publishing a new personal version never moves a goal automatically.
+
+VITE_ENABLE_PERSONAL_CRITERIA=true enables private reads and writes for an API implementing UC11. The default is off outside mock and test modes. The published catalog uses the existing shared read API. Operator publishing and retirement are separate from this learner view.

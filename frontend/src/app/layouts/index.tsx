@@ -19,12 +19,12 @@ import { useWorkspace } from '@/stores'
 
 const navigation = [
   ['Hôm nay', PanelsTopLeft],
-  ['Kế hoạch', ListChecks],
-  ['Minh chứng', FolderOpen],
+  ['Kế hoạch', ListChecks, '/plan'],
+  ['Minh chứng', FolderOpen, '/evidence'],
   ['Nhận định', ScanLine],
-  ['Lịch sử', History],
-  ['Mục tiêu', Target],
-  ['Bộ tiêu chí', BookOpen],
+  ['Lịch sử', History, env.VITE_ENABLE_REVIEWS === 'true' ? '/history' : undefined],
+  ['Mục tiêu', Target, '/goals'],
+  ['Bộ tiêu chí', BookOpen, '/criteria'],
 ] as const
 function Brand() {
   return (
@@ -69,26 +69,13 @@ export function Workspace({ children }: { children: ReactNode }) {
         <aside className="hidden md:block">
           <Brand />
           <nav aria-label="Không gian">
-            {navigation.map(([name, Icon], i) => (
+            {navigation.map(([name, Icon, path], i) => (
               <div key={name}>
                 {(i === 0 || i === 5) && <small>{i === 0 ? 'Không gian' : 'Quản lý'}</small>}
-                {i === 5 ||
-                i === 2 ||
-                i === 1 ||
-                (i === 4 && env.VITE_ENABLE_REVIEWS === 'true') ? (
+                {path ? (
                   <a
-                    href={
-                      i === 5
-                        ? '/goals'
-                        : `/${i === 1 ? 'plan' : i === 4 ? 'history' : 'evidence'}${goalId ? `?goalId=${goalId}` : ''}`
-                    }
-                    aria-current={
-                      pathname.startsWith(
-                        i === 5 ? '/goals' : i === 1 ? '/plan' : i === 4 ? '/history' : '/evidence',
-                      )
-                        ? 'page'
-                        : undefined
-                    }
+                    href={path + (goalId && path !== '/goals' ? `?goalId=${goalId}` : '')}
+                    aria-current={pathname === path ? 'page' : undefined}
                   >
                     <Icon />
                     {name}
