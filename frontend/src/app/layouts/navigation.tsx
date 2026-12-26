@@ -5,6 +5,7 @@ import {
   FolderOpen,
   History,
   ListChecks,
+  Sun,
   Target,
   X,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ import {
 } from '@/components/ui/sheet'
 
 const primary = [
+  ['Hôm nay', Sun, '/today'],
   ['Mục tiêu', Target, '/goals'],
   ['Kế hoạch', ListChecks, '/plan'],
   ['Minh chứng', FolderOpen, '/evidence'],

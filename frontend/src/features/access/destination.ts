@@ -1,4 +1,4 @@
-const paths = ['/goals', '/criteria', '/plan', '/history', '/evidence']
+const paths = ['/today', '/goals', '/criteria', '/plan', '/history', '/evidence']
 const filters = ['goalId', 'state', 'tab', 'personalId', 'cursor', 'sourceKind', 'inUse']
 export function destination(next?: string) {
   const [path = '', query] = (next ?? '').replace(/#.*/, '').split('?')
