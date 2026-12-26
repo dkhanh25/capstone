@@ -6,7 +6,17 @@ export default defineConfig({
   testDir: './e2e',
   workers: 1,
   timeout: 45000,
-  use: { baseURL, trace: 'retain-on-failure' },
+  use: {
+    baseURL,
+    trace: 'retain-on-failure',
+    storageState: {
+      cookies: [],
+      origins: [baseURL, 'http://127.0.0.1:4180'].map((origin) => ({
+        origin,
+        localStorage: [{ name: 'eterate.access', value: 'fixture-access' }],
+      })),
+    },
+  },
   projects: process.env.CI
     ? [{ name: 'chromium' }]
     : [

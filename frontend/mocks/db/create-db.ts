@@ -114,6 +114,7 @@ export function createDb(config: Partial<Config> = {}) {
   ) as PersonalCriterionVersion[]
   return {
     settings,
+    access: { verified: false, reset: false },
     published,
     retired: new Set([setup.retiredCriterionVersionId]),
     personal,

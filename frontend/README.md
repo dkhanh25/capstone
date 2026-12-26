@@ -32,7 +32,7 @@ The HTTP server, Storybook and tests reuse [MSW handlers](mocks/handlers/index.t
 - Pick normal, empty or large data. Changing datasets reseeds data. Refresh the app after changing session or dataset. Writes survive page reloads until reset or server restart.
 - Inject one HTTP failure, disconnect a request, or delay responses. Transient failures may be followed by a successful Query retry. To test UI retry select 500 after loading the page, then change a filter.
 - Run a sample assessment for g1 and watch the live, bounded request log. Select the outcome before admission. A historical result remains a successful run. The timeout fixture accelerates time. The dashboard polls the same run until terminal.
-- Goal list, detail, create, patch, transition, published catalog, private criterion version reads, demo session restoration/logout, and assessment submission and polling are covered. Other API routes return 501. The simulated lifecycle is intentionally narrower than full backend validation. Unknown operations never go to Spring.
+- Goal list, detail, create, patch, transition, published catalog, private criterion version reads, account access, and assessment submission and polling are covered. Unhandled API routes return 501. The simulated lifecycle is intentionally narrower than full backend validation. Unknown operations never go to Spring.
 - In the goal editor, try the two published versions of SWE-TST-02. Goal g5 retains a retired version. Open g3 to see a private pin, then create a goal on the same page to reuse it, or look up pc1 in the personal picker. [UC11](../contracts/uc11-personal-criteria/README.md) only lists versions by known ID. A full private library still needs [D14.05](../contracts/PENDING.md).
 - For scripts, POST JSON to /__mock/config with X-Mock-Control set to 1. Read /__mock/state, stream /__mock/events or POST /__mock/reset and /__mock/clear with the same control header. Controls bind to loopback only. See [settings](mocks/db/create-db.ts).
 
@@ -47,7 +47,9 @@ Invoke-RestMethod "$api/goals"
 
 ### Implementation boundaries
 
-Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport. Session restoration is wired. Login and other navigation destinations are separate tasks. Never put secrets in VITE_ variables, logs, URLs or Query keys. D36 accepts script exposure of the stored token. Use HTTPS and a restrictive deployment CSP. No secret is required in mock mode.
+Follow [D36](../docs/decisions/d36.md) for same-origin bearer transport and [UC00](../docs/frontend/uc00-access.md) for access states. Private pages redirect signed-out users to /login. Registration, verification resend and recovery start there. Email links open /verify-email or /reset-password and supply a one-time fragment. Never put credentials in VITE_ variables, logs, query strings or Query keys. D36 accepts script exposure of the stored token. Use HTTPS and a restrictive deployment CSP.
+
+In mock mode open /login directly or select the expired session on the dashboard. Use only the [synthetic login fixture](../contracts/uc00-accounts/fixture.json). The mock accepts the existing learner, returns neutral registration and recovery receipts and sends no mail. Use /verify-email#id=ev1&token=fixture-verify and /reset-password#id=rec1&token=fixture-reset locally. After reset use the fixture's reset password. Each confirmation works once per mock reset. Playwright seeds the owner for workspace suites and starts the access suite with empty browser storage.
 
 The frontend generates Axios and React Query code independently of the contract-side Fetch verification client. Check spec maturity in each OpenAPI info.version and README. Run generation after branch switches. Never edit generated files. The existing goals route demonstrates typed search, query options and component imports. Each new feature should supply a shared mock scenario and regression test.
 

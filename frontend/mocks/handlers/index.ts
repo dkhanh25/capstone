@@ -2,6 +2,7 @@ import { http } from 'msw'
 import { z } from 'zod'
 import { scenarios } from '../../../contracts/uc00-accounts/fixture.json'
 import { type DB, runStatus } from '../db/create-db'
+import { access } from './access'
 import { actionWrite } from './actions'
 import { accessible, applicable, assessmentHistory, snapshot } from './assessments'
 import { dispute } from './dispute'
@@ -14,6 +15,12 @@ import { json, problem } from './responses'
 import { reviews } from './reviews'
 
 const operations = [
+  ['POST', '/accounts', 'registerAccount'],
+  ['POST', '/email-verifications', 'requestEmailVerification'],
+  ['POST', '/email-verifications/:id/confirm', 'confirmEmailVerification'],
+  ['POST', '/recoveries', 'requestRecovery'],
+  ['POST', '/recoveries/:id/confirm', 'confirmRecovery'],
+  ['POST', '/sessions', 'createSession'],
   ['POST', '/personal-criteria', 'createPersonalCriterion'],
   ['POST', '/personal-criteria/:id/versions', 'createPersonalCriterionVersion'],
   ['POST', '/goals/:id/reviews', 'createGoalReview'],
@@ -72,6 +79,8 @@ async function respond(db: DB, req: Request) {
   if (delay) await new Promise((resolve) => setTimeout(resolve, delay))
   if (failure === 'offline') return Response.error()
   if (failure !== 'none') return problem(Number(failure))
+  const publicResponse = await access(db, operation, id, req)
+  if (publicResponse) return publicResponse
   if (session === 'expired') return problem(401)
   if (operation === 'getCurrentSession')
     return json({

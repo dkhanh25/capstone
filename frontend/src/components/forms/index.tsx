@@ -8,7 +8,9 @@ type Props = {
   onBlur?: () => void
   error?: string
   multiline?: boolean
-  type?: 'text' | 'date'
+  type?: 'text' | 'date' | 'email' | 'password'
+  name?: string
+  autoComplete?: string
 }
 function Field({
   label,
@@ -19,10 +21,14 @@ function Field({
   options,
   multiline,
   type,
+  name,
+  autoComplete,
 }: Props & { options?: string[] }) {
   const id = useId()
   const props = {
     id,
+    name,
+    autoComplete,
     value,
     onBlur,
     'aria-invalid': Boolean(error),
