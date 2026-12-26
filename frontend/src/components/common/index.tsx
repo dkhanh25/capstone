@@ -22,7 +22,7 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
 export function EmptyState({ children }: { children: ReactNode }) {
   return (
     <div className="panel flex items-center gap-3">
-      <Target aria-hidden />
+      <Target aria-hidden className="shrink-0" />
       {children}
     </div>
   )

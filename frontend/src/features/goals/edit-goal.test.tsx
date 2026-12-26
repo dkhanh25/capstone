@@ -11,6 +11,8 @@ import { GoalsPage } from './index'
 async function edit() {
   const user = userEvent.setup()
   renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+  // List selection renders the heading before the detail request enables editing.
+  expect(await screen.findByRole('heading', { name: 'Kiểm thử phần mềm' })).toBeVisible()
   await user.click(await screen.findByRole('button', { name: 'Chỉnh sửa' }))
   const dialog = within(screen.getByRole('dialog'))
   return {

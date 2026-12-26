@@ -1,45 +1,21 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouterState } from '@tanstack/react-router'
-import {
-  BookOpen,
-  FolderOpen,
-  History,
-  ListChecks,
-  PanelLeft,
-  PanelsTopLeft,
-  ScanLine,
-  Target,
-} from 'lucide-react'
+import { PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { sessionKey } from '@/api'
 import { useGetCurrentSession } from '@/api/generated/uc00-accounts'
-import { env } from '@/app/config'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { loginUrl } from '@/features/access'
 import { AccountPanel } from '@/features/account'
 import { useWorkspace } from '@/stores'
+import { Brand, MobileNav, Sidebar } from './navigation'
 
-const navigation = [
-  ['Hôm nay', PanelsTopLeft],
-  ['Kế hoạch', ListChecks, '/plan'],
-  ['Minh chứng', FolderOpen, '/evidence'],
-  ['Nhận định', ScanLine],
-  ['Lịch sử', History, env.VITE_ENABLE_REVIEWS === 'true' ? '/history' : undefined],
-  ['Mục tiêu', Target, '/goals'],
-  ['Bộ tiêu chí', BookOpen, '/criteria'],
-] as const
-function Brand() {
-  return (
-    <strong className="brand">
-      <i aria-hidden /> {env.VITE_APP_NAME}
-    </strong>
-  )
-}
 export function Workspace({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const goalId = useWorkspace((s) => s.goalId)
   const client = useQueryClient()
   const [collapsed, toggle] = useState(false)
+
   const session = useGetCurrentSession({ query: { refetchOnWindowFocus: false } })
   useEffect(() => {
     function reset(event: Event) {
@@ -71,32 +47,7 @@ export function Workspace({ children }: { children: ReactNode }) {
     )
   return (
     <div className="flex min-h-screen">
-      {!collapsed && (
-        <aside className="hidden md:block">
-          <Brand />
-          <nav aria-label="Không gian">
-            {navigation.map(([name, Icon, path], i) => (
-              <div key={name}>
-                {(i === 0 || i === 5) && <small>{i === 0 ? 'Không gian' : 'Quản lý'}</small>}
-                {path ? (
-                  <a
-                    href={path + (goalId && path !== '/goals' ? `?goalId=${goalId}` : '')}
-                    aria-current={pathname === path ? 'page' : undefined}
-                  >
-                    <Icon />
-                    {name}
-                  </a>
-                ) : (
-                  <span aria-disabled="true">
-                    <Icon />
-                    {name}
-                  </span>
-                )}
-              </div>
-            ))}
-          </nav>
-        </aside>
-      )}
+      {!collapsed && <Sidebar pathname={pathname} goalId={goalId} />}
       <div className="min-w-0 flex-1">
         <header>
           <button
@@ -112,7 +63,8 @@ export function Workspace({ children }: { children: ReactNode }) {
           </div>
           <AccountPanel session={session.data} />
         </header>
-        <main>{children}</main>
+        <main className="workspace-content">{children}</main>
+        <MobileNav pathname={pathname} goalId={goalId} />
       </div>
     </div>
   )

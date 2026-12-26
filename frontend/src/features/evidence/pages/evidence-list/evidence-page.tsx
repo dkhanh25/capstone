@@ -58,7 +58,10 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
     )
   return (
     <>
-      <a href="/goals" className="mb-2 inline-block text-sm text-muted-foreground hover:underline">
+      <a
+        href={`/goals?goalId=${goalId}`}
+        className="mb-2 hidden text-sm text-muted-foreground hover:underline md:inline-block"
+      >
         ← Mục tiêu
       </a>
       <span id="evidence-workspace" />
@@ -114,7 +117,11 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
           retry={() => void list.refetch()}
         />
       ) : !active ? (
-        <EmptyState>Chưa có minh chứng phù hợp.</EmptyState>
+        <EmptyState>
+          {search.sourceKind || search.inUse !== undefined || search.cursor
+            ? 'Chưa có minh chứng phù hợp.'
+            : 'Chọn “Thêm minh chứng” để ghi lại bài làm, phần bạn đã thực hiện và kết quả quan sát được.'}
+        </EmptyState>
       ) : (
         <div className="goals">
           <div className="panel list">

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { type Goal, useListGoals } from '@/api/generated/uc01-goals'
 import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
@@ -9,10 +9,14 @@ import { CreateGoalSheet, EditGoalSheet, GoalList } from './components'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
   const [editing, setEditing] = useState<Goal>()
   const query = useListGoals(goalParams(search))
-  const goalId = useWorkspace((state) => state.goalId)
-  const select = useWorkspace((state) => state.select)
+  // A newly created goal may be outside the old filter until the next list loads.
+  const [goalId, select] = useState(() => search.goalId ?? useWorkspace.getState().goalId)
+  const showInNavigation = useWorkspace((state) => state.select)
   const items = query.data?.items ?? []
   const selected = items.find((item) => item.id === goalId) ?? items[0]
+  useEffect(() => {
+    showInNavigation(selected?.id)
+  }, [selected?.id, showInNavigation])
   const next = query.data?.nextCursor
   return (
     <>
@@ -52,7 +56,22 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
       ) : selected ? (
         <GoalList items={items} selected={selected} select={select} edit={setEditing} />
       ) : (
-        <EmptyState>Chưa có mục tiêu phù hợp.</EmptyState>
+        <EmptyState>
+          {search.state || search.cursor ? (
+            'Chưa có mục tiêu phù hợp.'
+          ) : (
+            <div className="grid gap-2">
+              <strong>Chưa có mục tiêu nào.</strong>
+              <p>
+                Chọn “Tạo mục tiêu” ở trên và ghi kỹ năng bạn muốn luyện, ví dụ “Viết ca kiểm thử
+                cho giá trị biên”.
+              </p>
+              <a className="text-ring underline" href="/guide">
+                Xem ví dụ từng bước
+              </a>
+            </div>
+          )}
+        </EmptyState>
       )}
       {editing && (
         <EditGoalSheet

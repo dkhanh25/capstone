@@ -67,10 +67,10 @@ function Plan({ goalId }: { goalId: string }) {
             Tổng kết và lịch sử
           </a>
         )}
-        <a className="underline" href="/goals">
+        <a className="hidden underline md:inline" href={`/goals?goalId=${goalId}`}>
           Mục tiêu
         </a>
-        <a className="underline" href={`/evidence?goalId=${goalId}`}>
+        <a className="hidden underline md:inline" href={`/evidence?goalId=${goalId}`}>
           Minh chứng
         </a>
       </div>
@@ -115,8 +115,12 @@ function Plan({ goalId }: { goalId: string }) {
           }}
         />
       )}
-      {!rows.length && (
-        <p className="panel">{filter ? 'Không có bước phù hợp.' : 'Kế hoạch chưa có bước nào.'}</p>
+      {!rows.length && base === undefined && (
+        <p className="panel">
+          {filter
+            ? 'Không có bước phù hợp.'
+            : 'Kế hoạch chưa có bước nào. Chọn “Thêm bước thủ công” và ghi một việc bạn có thể hoàn thành trong buổi luyện tiếp theo.'}
+        </p>
       )}
       {rows.map((action) => (
         <ActionCard key={action.id} action={action} goalId={goalId} refresh={refresh} />

@@ -109,6 +109,61 @@
   nav a[aria-current] svg {
     color: #ce4115;
   }
+  @media (width < 48rem) {
+    html:has(.mobile-bar) {
+      scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    main.workspace-content {
+      padding-bottom: calc(94px + env(safe-area-inset-bottom));
+    }
+    .mobile-bar {
+      position: fixed;
+      z-index: 30;
+      inset: auto 0 0;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: var(--color-card);
+      border-top: 1px solid var(--color-border);
+      box-shadow: 0 -4px 16px #23242106;
+    }
+    .mobile-bar .mobile-tab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 64px;
+      margin: 0;
+      padding: 7px 0;
+      gap: 5px;
+      font-size: clamp(11px, 3vw, 13px);
+      font-weight: 500;
+      color: var(--color-muted-foreground);
+      border: none;
+      border-radius: 0;
+      outline-offset: -3px;
+    }
+    .mobile-tab svg {
+      width: 21px;
+      height: 21px;
+    }
+    .mobile-tab:is([aria-current], [data-active="true"], [data-state="open"]) {
+      color: var(--color-foreground);
+      font-weight: 650;
+    }
+    .mobile-tab:is([aria-current], [data-active="true"], [data-state="open"]) svg {
+      color: var(--color-ring);
+    }
+    .mobile-tab:is([aria-current], [data-active="true"], [data-state="open"])::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      width: 32px;
+      height: 3px;
+      background: #f34f1d;
+    }
+  }
   header {
     height: 72px;
     padding: 0 44px;
