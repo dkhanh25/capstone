@@ -115,6 +115,7 @@ export function createDb(config: Partial<Config> = {}) {
   return {
     settings,
     access: { verified: false, reset: false },
+    displayNames: { owner: 'Minh Anh', other: 'An' },
     published,
     retired: new Set([setup.retiredCriterionVersionId]),
     personal,

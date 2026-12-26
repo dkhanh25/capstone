@@ -16,6 +16,7 @@ import { reviews } from './reviews'
 
 const operations = [
   ['POST', '/accounts', 'registerAccount'],
+  ['PATCH', '/accounts/current', 'updateCurrentAccount'],
   ['POST', '/email-verifications', 'requestEmailVerification'],
   ['POST', '/email-verifications/:id/confirm', 'confirmEmailVerification'],
   ['POST', '/recoveries', 'requestRecovery'],
@@ -82,10 +83,17 @@ async function respond(db: DB, req: Request) {
   const publicResponse = await access(db, operation, id, req)
   if (publicResponse) return publicResponse
   if (session === 'expired') return problem(401)
-  if (operation === 'getCurrentSession')
+  if (operation === 'updateCurrentAccount') {
+    const input = z
+      .strictObject({ displayName: z.string().trim().min(1) })
+      .safeParse(await req.json())
+    if (!input.success) return problem(422, 'invalid_input', 'displayName')
+    db.displayNames[session] = input.data.displayName
+  }
+  if (operation === 'getCurrentSession' || operation === 'updateCurrentAccount')
     return json({
       ...scenarios.restore.response.body,
-      displayName: session === 'owner' ? 'Minh Anh' : 'An',
+      displayName: db.displayNames[session],
       accountId: session === 'owner' ? 'owner-1' : 'owner-2',
       idleExpiresAt: new Date(Date.now() + 1800000),
       absoluteExpiresAt: new Date(Date.now() + 86400000),
