@@ -23,6 +23,7 @@ Use the narrowest playbook below. Run `pnpm check` and `pnpm build` for shared i
 ## Interaction design
 
 - [UC00 account access](uc00-access.md) — Direct entry, session expiry, email links and return from reminders on mobile and desktop.
+- [First visit and mobile navigation](navigation.md) — Public walkthrough, workspace shortcuts and goal selection.
 
 ## Task playbooks
 
