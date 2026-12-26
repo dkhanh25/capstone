@@ -53,7 +53,7 @@ public class SessionServiceImpl implements SessionService {
         Optional<Account> account = accounts.findByEmail(email);
         String passwordHash = account.map(Account::getPasswordHash).orElse(null);
         if (!passwords.matches(request.password(), passwordHash)) {
-            throw new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS);
+            throw invalidCredentials();
         }
         limits.clear(RateLimit.LOGIN, attemptedBy);
         return transactions.execute(status -> open(account.orElseThrow()));
@@ -84,13 +84,20 @@ public class SessionServiceImpl implements SessionService {
         sessions.revoke(sessionId);
     }
 
-    private AccessGrantResponse open(Account account) {
+    private AccessGrantResponse open(Account verified) {
+        Account account = accounts.findForUpdate(verified.getId())
+                .filter(current -> current.getPasswordHash().equals(verified.getPasswordHash()))
+                .orElseThrow(this::invalidCredentials);
         Instant now = now();
         sessions.deleteExpired(account.getId(), now);
         String accessToken = SecretTokens.generate();
         AccessSession session = sessions.save(new AccessSession(account, Sha256.hex(accessToken),
                 now.plus(properties.idleTimeout()), now.plus(properties.absoluteTimeout())));
         return new AccessGrantResponse(accessToken, TOKEN_TYPE, mapper.toResponse(session));
+    }
+
+    private UnauthorizedException invalidCredentials() {
+        return new UnauthorizedException(ErrorCode.INVALID_CREDENTIALS);
     }
 
     private Instant now() {

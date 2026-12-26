@@ -32,4 +32,8 @@ public interface AccessSessionRepository extends JpaRepository<AccessSession, UU
     @Modifying
     @Query("delete from AccessSession where id = :id")
     int revoke(UUID id);
+
+    @Modifying
+    @Query("delete from AccessSession where account.id = :accountId")
+    int revokeAll(UUID accountId);
 }

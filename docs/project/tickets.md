@@ -107,8 +107,8 @@ Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `C
 | BE-14 | Viết contract auth và security scheme chung | Có | BE-01 | S | Xong |
 | BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Xong |
 | BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Xong |
-| BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
-| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chờ Nam nhập tài khoản Gmail trên VM |
+| BE-16 | Khôi phục truy cập | Có | BE-15 | M | Xong |
+| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Xong |
 
 ### M3. Kế hoạch và các bước
 
@@ -281,7 +281,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
 - Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
 - Mật khẩu ứng dụng không đưa vào repo.
-- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Còn lại: chạy [lệnh nhập mật khẩu](../../deploy/README.md#turn-on-email) trên VM, rồi đăng ký thử một tài khoản. Trước đó web thật nhận đăng ký nhưng thư không tới.
+- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Nam đã [nhập tài khoản trên VM](../../deploy/README.md#turn-on-email) và thư xác minh thật đã được gửi đi (25/12).
+- Đang gửi từ tài khoản cá nhân. Đổi sang tài khoản Google riêng trước buổi demo.
 
 **BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 
@@ -296,7 +297,9 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
 - API: `POST /recoveries`, `POST /recoveries/{id}/confirm`
-- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Giới hạn gửi lại như BE-15.
+- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Mỗi email yêu cầu được 1 lần và gửi lại 3 lần trong 15 phút, tính cả email chưa đăng ký.
+- Link trong thư mở trang `/reset-password`. Frontend chưa có trang này.
+- Đăng nhập bằng mật khẩu cũ đúng lúc đang đổi mật khẩu cũng bị từ chối.
 - AC: FR01-AC01 (phần lấy lại quyền truy cập)
 
 ### M3

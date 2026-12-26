@@ -2,6 +2,7 @@
 
 ## 2026-12-26
 
+- Finished BE-16, which completes the backend of M2: an owner can reset a forgotten password through a single-use email link that lasts 15 minutes, and the reset ends every session. BE-47 is done too: Nam entered the Gmail account on the VM and a real verification email was sent. The frontend still needs the register, verify, sign-in and reset pages.
 - Nam provisionally chose Gemini 4 Hydrogen for the demo with Helium as the fallback, after small trials of free models. Results are in [RP17](report/research/rp17-assessment-instruction.md). The full 40 cases must run on Hydrogen before BE-40 connects it.
 - Finished BE-11b and BE-13, which completes the backend of M1: a step can be saved from the chosen priority and keeps that source, and an end-to-end test covers goal to saved step plus restart, edited evidence, model timeout and another learner. All 467 tests pass. Analysis results stay simulated until BE-40.
 - Tried GLM-5.4 on FPT's free tier with the approved instruction. Seven cases were answered, all correctly, but each took over three minutes because the servers were overloaded. Findings are in [RP17](report/research/rp17-assessment-instruction.md); the 40-case comparison is still open.

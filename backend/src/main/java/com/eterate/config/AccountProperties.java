@@ -19,12 +19,14 @@ public record AccountProperties(
         @NotNull Duration limitWindow,
         @Min(1) int registrationsPerWindow,
         @Min(1) int resendsPerWindow,
+        @Min(1) int recoveriesPerWindow,
         @Min(1) int loginsPerWindow) {
 
     public int maxPerWindow(RateLimit limit) {
         return switch (limit) {
             case REGISTRATION -> registrationsPerWindow;
             case VERIFICATION_RESEND -> resendsPerWindow;
+            case RECOVERY -> recoveriesPerWindow;
             case LOGIN -> loginsPerWindow;
         };
     }
