@@ -17,7 +17,7 @@ test('manual action, result replay, completion, reopening and pause origin', asy
 }) => {
   await page.setViewportSize({ width: 320, height: 840 })
   await page.goto('/plan?goalId=g2')
-  await page.getByText('Thêm bước thủ công').press('Enter')
+  await page.getByRole('button', { name: 'Thêm bước thủ công' }).press('Enter')
   await page.getByLabel('Việc cần làm').fill('Viết kiểm thử')
   await page.getByLabel('Kết quả mong đợi').fill('Ca biên')
   await page.getByLabel('Điều kiện hoàn thành').fill('Chạy thành công')

@@ -38,7 +38,9 @@ for (const width of [320, 390, 1280])
     )
     const violations = (await new AxeBuilder({ page }).analyze()).violations
     expect(
-      violations.filter((v) => ['critical', 'serious'].includes(v.impact ?? '')).map((v) => v.id),
+      violations
+        .filter((v) => ['critical', 'serious'].includes(v.impact ?? ''))
+        .map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })),
     ).toEqual([])
     await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
     const dialog = page.getByRole('dialog')

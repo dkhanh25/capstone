@@ -25,9 +25,11 @@ import {
 const nameSchema = z.string().trim().min(1)
 function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden className="avatar shrink-0">
-      {Array.from(name.trim())[0]}
-    </span>
+    <span
+      aria-hidden
+      className="avatar shrink-0 before:content-[attr(data-initial)]"
+      data-initial={Array.from(name.trim())[0]}
+    />
   )
 }
 

@@ -67,7 +67,7 @@ test('preserves drafts on plan conflicts and requires an explicit new base', asy
   request,
 }) => {
   await page.goto('/evidence?goalId=g1')
-  await page.getByText('Thêm bước thủ công').click()
+  await page.getByRole('button', { name: 'Thêm bước thủ công' }).click()
   await fill(page)
   const other = await request.post('/api/v1/goals/g1/plan-revisions', {
     headers: { 'Idempotency-Key': 'other' },
