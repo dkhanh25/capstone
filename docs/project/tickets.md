@@ -18,7 +18,26 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 đã xong phần backend ngày 26/12.** Kết quả phân tích vẫn là giả lập cho tới BE-40. Lát cắt đầu không còn chờ quyết định nào. Thứ tự PR và cách làm ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, tức 29/57 API. Kết quả phân tích vẫn là giả lập cho tới BE-40. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+
+## Thứ tự làm tiếp
+
+Người dùng thật chưa đi hết luồng chính trên web được, vì còn thiếu bốn thứ:
+
+| Thiếu | Ai làm |
+| --- | --- |
+| Màn đăng ký, xác minh, đăng nhập, đặt lại mật khẩu | Khánh |
+| Bản web thật đang tắt phần phân tích và kế hoạch (`VITE_ENABLE_ASSESSMENTS`, `VITE_ENABLE_PLANNING`). API đã đủ để bật, riêng mapping phải chờ BE-22 | Khánh |
+| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32; cả nhóm chốt DEC-13 |
+| AI thật | Nam và Khánh, BE-40 |
+
+Thứ tự đề xuất cho backend, Nam chưa duyệt:
+
+1. BE-31, BE-32, BE-33: có đường công bố tiêu chí thật.
+2. BE-40: nối AI thật. Chạy 40 ca trên Hydrogen ngay từ lúc làm bước 1, vì gói miễn phí chỉ cho 20 lượt mỗi ngày.
+3. BE-17 đến BE-20 (M3), rồi BE-25 đến BE-28 (M6): hoàn thành vòng làm bước, rà soát, quay lại.
+4. BE-21 đến BE-24 (M4, M5): mapping và gợi ý kế hoạch, dùng lại phần nối AI của BE-40.
+5. BE-29, BE-30, BE-34 đến BE-39, sau đó đo và diễn tập (BE-41, BE-43, BE-44).
 
 ## Feature và ticket tương ứng
 
@@ -100,15 +119,15 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 
 ### M2. Tài khoản
 
-Làm song song với M1. Trước khi có BE-15, test đăng nhập giả qua `CurrentUser`, nhưng frontend chưa ghép thật được.
+Backend xong ngày 26/12. Frontend chưa có màn nào của phần này.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
 | BE-14 | Viết contract auth và security scheme chung | Có | BE-01 | S | Xong |
 | BE-46 | Khung gửi email và bản xem thư trên máy dev | — | BE-45 | S | Xong |
 | BE-15 | Đăng ký, đăng nhập, đăng xuất, xác minh email, quyền | Có | BE-14, BE-46 | L | Xong |
-| BE-16 | Khôi phục truy cập | Có | BE-15 | M | Chưa làm |
-| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Chờ Nam nhập tài khoản Gmail trên VM |
+| BE-16 | Khôi phục truy cập | Có | BE-15 | M | Xong |
+| BE-47 | Nối nhà cung cấp email thật | — | BE-46 | S | Xong |
 
 ### M3. Kế hoạch và các bước
 
@@ -176,7 +195,7 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 | --- | --- | --- | --- | --- | --- |
 | BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Chưa làm |
 | BE-41 | Đánh giá model trên bộ ca đã đóng băng (cùng Khánh) | — | BE-22, BE-23, BE-40 | L | Chưa làm |
-| BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Đang làm |
+| BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Xong |
 | BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42 | M | Chưa làm |
 | BE-44 | Đo tải W1 và W2 | — | BE-40, BE-42 | M | Chưa làm |
 
@@ -281,7 +300,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Nếu quay lại Render Free thì phải đổi sang Gmail API, vì Render Free chặn SMTP.
 - Không có khóa chống gửi trùng: kết quả không rõ thì giữ `unknown`, không tự gửi lại.
 - Mật khẩu ứng dụng không đưa vào repo.
-- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Còn lại: chạy [lệnh nhập mật khẩu](../../deploy/README.md#turn-on-email) trên VM, rồi đăng ký thử một tài khoản. Trước đó web thật nhận đăng ký nhưng thư không tới.
+- Code xong: bắt buộc mã hóa, kiểm tra chứng chỉ và đăng nhập. Nam đã [nhập tài khoản trên VM](../../deploy/README.md#turn-on-email) và thư xác minh thật đã được gửi đi (25/12).
+- Đang gửi từ tài khoản cá nhân. Đổi sang tài khoản Google riêng trước buổi demo.
 
 **BE-14. Contract auth.** Khánh đã viết 8 API, Nam thêm API sửa tên thành [9 API tài khoản](../../contracts/uc00-accounts/README.md) và Bearer trong mọi contract. Nam duyệt ở [D39](../decisions/d39.md).
 
@@ -296,7 +316,9 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
 - API: `POST /recoveries`, `POST /recoveries/{id}/confirm`
-- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Giới hạn gửi lại như BE-15.
+- Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Mỗi email yêu cầu được 1 lần và gửi lại 3 lần trong 15 phút, tính cả email chưa đăng ký.
+- Link trong thư mở trang `/reset-password`. Frontend chưa có trang này.
+- Đăng nhập bằng mật khẩu cũ đúng lúc đang đổi mật khẩu cũng bị từ chối.
 - AC: FR01-AC01 (phần lấy lại quyền truy cập)
 
 ### M3
@@ -449,7 +471,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Backend đã chạy tại `https://eterate.dpdns.org/api/v1` từ ngày 25/12. Mỗi lần push backend lên `main` sẽ tự test và deploy.
 - Frontend đã deploy cùng origin từ ngày 25/12.
 - Health check của container dùng liveness để Neon ngủ được. Giới hạn compute Neon ở 0,25 CU. Migration dùng URL trực tiếp, không dùng URL pooler.
-- Đo RAM lại khi có tính năng thật. Container hiện dùng khoảng 330 MB trên mức tối đa 1 GB.
+- Đo lại ngày 26/12 với M1: container dùng khoảng 380 MB trên mức tối đa 1 GB, chưa có tải.
 
 **BE-43. Sao lưu và phục hồi.** `pg_dump` mã hóa, giữ tối đa 7 ngày. Khi phục hồi phải áp lại dấu xóa trước khi mở app. Mục tiêu RPO 24 giờ, RTO 4 giờ theo [NFR07](../requirements/quality/nfr07.md).
 

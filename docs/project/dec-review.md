@@ -46,9 +46,11 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 
 ## Việc báo cho Khánh
 
-- [ ] Sinh lại client, vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
+- [x] Sinh lại client (tự sinh mỗi lần cài frontend), vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
 - [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
 - [ ] Xác nhận DEC-17.
 - [ ] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
+- [ ] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
+- [ ] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

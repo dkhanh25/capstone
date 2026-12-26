@@ -37,6 +37,28 @@ sources: [{"id": "D19", "resource": "/docs/decisions/d19.md", "title": "Approved
 
 Tất cả VF là nhóm kiểm tra kế hoạch, chưa có kết quả thực thi. Với từng FR trong scope, C07–C18 ở [sổ artifact](../docs/project/report-completeness.md) vẫn phải được hoàn thiện phù hợp; bảng này chỉ xác định nghĩa vụ, không đánh dấu diagram/design đã xong. Các trường dữ liệu/API/UI cụ thể được chốt ở RP09–RP15, không tự chọn kiến trúc từ tên artifact.
 
+## Tiến độ hiện thực
+
+Cập nhật 2026-12-26. "Backend" là phần API của AC, đã có test tự động đi kèm từng [ticket](../docs/project/tickets.md), không phải nghiệm thu cả AC. Chưa có nhóm VF hay VQ nào được chạy. Trạng thái giao diện đọc từ code frontend trên `main`.
+
+| FR | Backend đã có | Backend còn thiếu | Giao diện |
+| --- | --- | --- | --- |
+| FR01 | AC01, AC02 | AC03 (BE-37), AC04 (BE-38), AC05 (BE-39) | Chưa có màn tài khoản |
+| FR02 | AC01–AC07 | — | Có |
+| FR03 | AC01–AC04 | AC05 (BE-29) | Có phần chọn tiêu chí. Production chưa có tiêu chí công bố |
+| FR04 | AC01–AC04, AC06 | AC05 (BE-38) | Có |
+| FR05 | AC02, AC05 | AC01 (BE-21), AC03–AC04 (BE-22) | Có với API giả, đang tắt trên web thật |
+| FR06 | AC01–AC06, kết quả AI giả lập | AI thật (BE-40) | Có, đang tắt trên web thật |
+| FR07 | AC01, AC02, AC04, AC05, phần chọn của AC03 | Phần sắp xếp của AC03 (BE-20) | Có, đang tắt trên web thật |
+| FR08 | AC06, phần tạo thủ công của AC02 | AC01, AC03, AC05 (BE-23), AC04 (BE-18), phần còn lại của AC02 (BE-17, BE-19) | Có phần thêm bước, đang tắt trên web thật |
+| FR09 | AC02 | AC01 (BE-26), AC03, AC06 (BE-27), AC04 (BE-18), AC05 (BE-25) | Chưa có |
+| FR10 | — | AC01–AC04 (BE-24) | Chưa có |
+| FR11 | AC01–AC04 | — | Có |
+| FR12 | — | AC01–AC04 (BE-29), AC05 (BE-30) | Có phần chọn với API giả |
+| FR13 | — | AC01, AC02 (BE-34), AC06 (BE-35), AC03–AC05 (BE-36) | Chưa có |
+| FR15 | — | AC01, AC04, AC06 (BE-31), AC02, AC03, AC05 (BE-32) | Chưa có |
+| FR16 | AC06 | AC01, AC04, AC05 (BE-28), AC02 (BE-25), AC03 (BE-18) | Chưa có |
+
 ## UC theo đặc tả RP07 (approved under D27)
 
 | Mã | Mục đích dự kiến | FR liên quan |

@@ -38,6 +38,10 @@ public class Account extends ImmutableEntity {
         this.displayName = displayName;
     }
 
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public List<Role> getRoles() {
         return operator ? List.of(Role.LEARNER, Role.OPERATOR) : List.of(Role.LEARNER);
     }

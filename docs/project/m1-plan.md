@@ -14,6 +14,8 @@ sources: [{"id": "TICKETS", "resource": "/docs/project/tickets.md", "title": "Ba
 
 # Plan code M1
 
+**Đã xong ngày 26/12.** Giữ file này vì quy trình và các chỗ dễ sai vẫn dùng cho ticket sau.
+
 Phạm vi và AC của từng ticket nằm ở [tickets](tickets.md#m1). File này ghi thứ tự, cách làm và các chỗ dễ sai. Nam làm cả M1, kể cả worker KH-01 (Nam quyết định ngày 25/12).
 
 ## Thứ tự
@@ -34,7 +36,7 @@ Từ BE-07, các ticket còn lại của M1 nằm chung nhánh `feat/m1-assessme
 | 10 | BE-11b: lưu bước từ ưu tiên | PR 4, PR 9 |
 | 11 | BE-13 | PR 7, PR 8, PR 10 |
 
-M2 (BE-46 → BE-15) nên làm xen kẽ từ sau PR 3. Chưa có đăng nhập và tiêu chí đã công bố (DEC-13) thì chưa demo được trên web.
+M2 đã làm xen kẽ và xong ngày 26/12. Những thứ còn thiếu để demo trên web nằm ở [thứ tự làm tiếp](tickets.md#thứ-tự-làm-tiếp).
 
 ## Quy trình cho mỗi PR
 
