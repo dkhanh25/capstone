@@ -8,6 +8,7 @@ import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
+import { GoalSwitcher } from '@/features/goals'
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
 import { ActionCard, states } from './action-card'
@@ -62,6 +63,7 @@ function Plan({ goalId }: { goalId: string }) {
     <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto">{goal.data.title}</h2>
+        <GoalSwitcher goalId={goalId} path="/plan" />
         {env.VITE_ENABLE_REVIEWS === 'true' && (
           <a className="underline" href={`/history?goalId=${goalId}`}>
             Tổng kết và lịch sử

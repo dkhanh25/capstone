@@ -13,6 +13,7 @@ import { env } from '@/app/config'
 import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
+import { GoalSwitcher } from '@/features/goals'
 import { MappingPanel } from '@/features/mapping'
 import { formatDate } from '@/lib/date'
 import { useWorkspace } from '@/stores'
@@ -73,6 +74,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
       </PageHeader>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <strong className="mr-auto [overflow-wrap:anywhere]">{goal.data.title}</strong>
+        <GoalSwitcher goalId={goalId} path="/evidence" />
         <select
           className="filter"
           aria-label="Lọc loại nguồn"
