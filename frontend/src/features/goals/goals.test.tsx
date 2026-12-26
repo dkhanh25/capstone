@@ -1,17 +1,33 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { db } from '../../../mocks/node'
 import { GoalsPage } from './index'
+import type { Search } from './schemas'
+
+function Page({ change }: { change?: (next: Search) => void }) {
+  const [search, setSearch] = useState<Search>({})
+  return (
+    <GoalsPage
+      search={search}
+      change={(next) => {
+        change?.(next)
+        setSearch(next)
+      }}
+    />
+  )
+}
 
 describe('Goals', () => {
   it('loads and selects a goal and requests a filter change', async () => {
     const user = userEvent.setup()
     const change = vi.fn()
-    renderWithProviders(<GoalsPage search={{}} change={change} />)
+    renderWithProviders(<Page change={change} />)
     expect(screen.getByRole('status')).toBeVisible()
     await user.click(await screen.findByRole('button', { name: /Thiết kế REST/ }))
+    expect(change).toHaveBeenCalledWith({ goalId: 'g2' })
     expect(screen.getByRole('heading', { name: 'Thiết kế REST API' })).toBeVisible()
     await user.selectOptions(screen.getByRole('combobox'), 'paused')
     expect(change).toHaveBeenCalledWith({ state: 'paused' })
@@ -76,7 +92,7 @@ describe('Goal transitions', () => {
     expect(await button('Tiếp tục')).toBeVisible()
   })
   it('isolates manual goals from the previous selection', async () => {
-    renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    renderWithProviders(<Page />)
     await screen.findByText(/Phiên bản 0.1/)
     await userEvent.click(screen.getByRole('button', { name: /Thiết kế REST/ }))
     expect(await screen.findByText(/làm việc thủ công/)).toBeVisible()

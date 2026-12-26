@@ -1,22 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { type Goal, useListGoals } from '@/api/generated/uc01-goals'
 import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
-import { useWorkspace } from '@/stores'
 import { goalParams, type Search } from '../../schemas'
 import { CreateGoalSheet, EditGoalSheet, GoalList } from './components'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
   const [editing, setEditing] = useState<Goal>()
   const query = useListGoals(goalParams(search))
-  // A newly created goal may be outside the old filter until the next list loads.
-  const [goalId, select] = useState(() => search.goalId ?? useWorkspace.getState().goalId)
-  const showInNavigation = useWorkspace((state) => state.select)
   const items = query.data?.items ?? []
-  const selected = items.find((item) => item.id === goalId) ?? items[0]
-  useEffect(() => {
-    showInNavigation(selected?.id)
-  }, [selected?.id, showInNavigation])
+  const selected = search.goalId ?? items[0]?.id
   const next = query.data?.nextCursor
   return (
     <>
@@ -25,13 +18,7 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
           {query.data &&
             query.error?.response?.status !== 401 &&
             query.error?.response?.status !== 403 && (
-              <CreateGoalSheet
-                items={items}
-                onCreated={(id) => {
-                  select(id)
-                  if (search.cursor || search.state) change({})
-                }}
-              />
+              <CreateGoalSheet items={items} onCreated={(goalId) => change({ goalId })} />
             )}
           <select
             className="filter"
@@ -54,7 +41,12 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
           expired={query.error.response?.status === 401}
         />
       ) : selected ? (
-        <GoalList items={items} selected={selected} select={select} edit={setEditing} />
+        <GoalList
+          items={items}
+          selected={selected}
+          select={(goalId) => change({ ...search, goalId })}
+          edit={setEditing}
+        />
       ) : (
         <EmptyState>
           {search.state || search.cursor ? (
@@ -78,10 +70,7 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
           initial={editing}
           close={(saved) => {
             setEditing(undefined)
-            if (saved) {
-              select(saved.id)
-              if (search.cursor) change({ state: search.state })
-            }
+            if (saved && search.cursor) change({ state: search.state, goalId: saved.id })
           }}
         />
       )}
@@ -91,7 +80,9 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
             Trang đầu
           </Button>
         )}
-        {next && <Button onClick={() => change({ ...search, cursor: next })}>Tiếp theo</Button>}
+        {next && (
+          <Button onClick={() => change({ state: search.state, cursor: next })}>Tiếp theo</Button>
+        )}
       </div>
     </>
   )

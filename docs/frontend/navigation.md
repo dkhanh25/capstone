@@ -36,7 +36,9 @@ The [M08.17 export](../../report/images/eterate/mobile-plan-draft.png) shows a p
 | Minh chứng | Evidence for the selected goal |
 | Thêm | Bottom sheet with Bộ tiêu chí, Lịch sử when enabled, and Hướng dẫn |
 
-The desktop sidebar exposes the same destinations directly. Carry the visible goal ID between workspace pages. Keep the user's pending selection separate from the navigation target while list filters change. A goal ID in a link does not grant access.
+The desktop sidebar exposes the same destinations directly. Carry the visible goal ID between workspace pages. Selecting a row updates the URL so reload and browser history preserve the choice. Changing the list page or filter clears the explicit selection.
+
+On return to **Mục tiêu**, resolve an explicit `goalId` even when the first page omits that goal. Show its details above the list on small screens and explain why no row is highlighted. Only list summaries supply the evidence count, so omit the count for a goal outside the page. A missing or inaccessible goal must never select another goal automatically. See the [pagination and return tests](../../frontend/e2e/goals.spec.ts).
 
 ## Account
 

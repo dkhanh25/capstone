@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Archive, Pause, Pencil, Play, RotateCcw } from 'lucide-react'
+import { useEffect } from 'react'
 import { responseHeaders } from '@/api'
 import {
   type Goal,
@@ -13,6 +14,7 @@ import {
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { formatDate } from '@/lib/date'
+import { useWorkspace } from '@/stores'
 
 const actions = {
   active: { event: 'pause', label: 'Tạm dừng', icon: Pause, state: 'Đang thực hiện' },
@@ -21,13 +23,14 @@ const actions = {
 } as const
 
 export function GoalDetails({
+  id,
   summary,
   edit,
 }: {
-  summary: GoalSummary
+  id: string
+  summary?: GoalSummary
   edit: (goal: Goal) => void
 }) {
-  const { id } = summary
   const client = useQueryClient()
   // The HTTP client associates each ETag with the original response object.
   const detail = useGetGoal(id, { query: { structuralSharing: false } })
@@ -47,18 +50,33 @@ export function GoalDetails({
   const tag = goal && responseHeaders(goal)?.etag
   const status = transition.error?.response?.status
   const expired = status === 401 || detail.error?.response?.status === 401
-  const action = actions[goal?.state ?? summary.state]
+  const select = useWorkspace((state) => state.select)
+  const readableId = expired || detail.isError ? undefined : (summary?.id ?? goal?.id)
+  useEffect(() => {
+    select(readableId)
+    return () => select()
+  }, [readableId, select])
+  const action = goal && actions[goal.state]
   const busy = transition.isPending || detail.isFetching
   function submit(event: GoalTransitionEvent) {
     if (busy || typeof tag !== 'string') return
     transition.mutate({ id, data: { event }, headers: { 'If-Match': tag } })
   }
   return (
-    <section className="panel grid gap-5" aria-live="polite" aria-label="Chi tiết mục tiêu">
-      <h2>{goal?.title ?? summary.title}</h2>
+    <section
+      className={summary ? 'panel grid gap-5' : 'panel grid gap-5 max-[961px]:order-first'}
+      aria-live="polite"
+      aria-label="Chi tiết mục tiêu"
+    >
+      <h2>{goal?.title ?? summary?.title ?? 'Chi tiết mục tiêu'}</h2>
+      {!summary && goal && (
+        <p className="description">Mục tiêu này nằm ngoài danh sách đang hiển thị.</p>
+      )}
       {detail.isPending ? (
         <LoadingState />
-      ) : detail.isError || !goal || !tag || expired ? (
+      ) : detail.error?.response?.status === 404 ? (
+        <p role="alert">Không tìm thấy mục tiêu này. Hãy chọn mục tiêu khác trong danh sách.</p>
+      ) : detail.isError || !goal || !action || !tag || expired ? (
         <ErrorState
           expired={expired}
           retry={() => {
@@ -122,7 +140,9 @@ export function GoalDetails({
             <a href={`/plan?goalId=${goal.id}`}>Xem kế hoạch</a>
           </Button>
           <Button asChild variant="secondary">
-            <a href={`/evidence?goalId=${goal.id}`}>Minh chứng ({summary.evidenceCount})</a>
+            <a href={`/evidence?goalId=${goal.id}`}>
+              Minh chứng{summary && ` (${summary.evidenceCount})`}
+            </a>
           </Button>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={busy} onClick={() => edit(goal)}>

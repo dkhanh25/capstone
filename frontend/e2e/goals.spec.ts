@@ -24,6 +24,53 @@ test('navigation, filters and pagination', async ({ page, request, browser }) =>
   await expect(page).toHaveURL(/state=paused/)
   await expect(page.getByRole('button', { name: /Tạm dừng/ }).first()).toBeVisible()
 })
+for (const width of [320, 1280])
+  test(`return from a plan keeps the goal beyond page one at ${width}`, async ({
+    page,
+    request,
+  }) => {
+    await request.post(`${mock}/config`, { headers, data: { dataset: 'large' } })
+    await page.setViewportSize({ width, height: 856 })
+    await page.goto('/goals')
+    await page.getByRole('button', { name: 'Tiếp theo' }).click()
+    await expect(page.getByRole('button', { name: 'Trang đầu' })).toBeVisible()
+    const details = page.getByRole('region', { name: 'Chi tiết mục tiêu' })
+    const plan = details.getByRole('link', { name: 'Xem kế hoạch' })
+    const href = '/plan?goalId=g6'
+    await expect(plan).toHaveAttribute('href', href)
+    const title = await details.getByRole('heading', { level: 2 }).innerText()
+    await plan.click()
+    const nav = page.getByRole('navigation', {
+      name: width < 768 ? 'Điều hướng chính' : 'Không gian',
+    })
+    const back = nav.getByRole('link', { name: 'Mục tiêu' })
+    await expect(back).toHaveAttribute('href', '/goals?goalId=g6')
+    await back.click()
+    await expect(plan).toHaveAttribute('href', href)
+    await expect(details.getByRole('heading', { level: 2 })).toHaveText(title)
+    await page.getByRole('button', { name: /Kiểm thử phần mềm/ }).click()
+    await expect(page).toHaveURL(/goalId=g1/)
+    await page.reload()
+    await expect(plan).toHaveAttribute('href', '/plan?goalId=g1')
+    await page.goBack()
+    await expect(plan).toHaveAttribute('href', href)
+  })
+
+test('unavailable goal never opens a different goal', async ({ page }) => {
+  await page.goto('/goals?goalId=missing')
+  await expect(page.getByRole('alert')).toContainText('Không tìm thấy mục tiêu')
+  await expect(page.getByRole('button', { name: 'Chỉnh sửa' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Kế hoạch', exact: true })).toHaveAttribute(
+    'href',
+    '/plan',
+  )
+  await page.getByRole('button', { name: /Kiểm thử phần mềm/ }).click()
+  await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toHaveAttribute(
+    'href',
+    '/plan?goalId=g1',
+  )
+})
+
 for (const width of [320, 390, 1280])
   test(`reflow ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 856 })
