@@ -16,7 +16,7 @@ sources: [{"id": "S06", "resource": "/docs/references/documentation-instructions
 
 Repository: [dkhanh25/capstone](https://github.com/dkhanh25/capstone).
 
-**Current checkpoint:** RP00–RP07 approved; RP08 has 35 draft analysis diagrams ready for compiled-report review under D30 under D28/D29. Start at [REVIEW.md](REVIEW.md), then [accepted decisions](docs/decisions/approved-direction.md). Application implementation and runtime validation are not present.
+**Current checkpoint:** RP00–RP07 approved; RP08 has 35 draft analysis diagrams ready for compiled-report review under D30 under D28/D29. Start at [REVIEW.md](REVIEW.md), then [accepted decisions](docs/decisions/approved-direction.md). The backend and frontend are partly implemented and run at `https://eterate.dpdns.org`. See [progress per requirement](report/requirement-traceability.md#tiến-độ-hiện-thực) and the [backend tickets](docs/project/tickets.md). Quality targets and model quality have not been measured.
 
 **API contracts:** [status by folder](contracts/README.md). Khánh, please read [the open points](contracts/PENDING.md) and remind Nam to settle them.
 
