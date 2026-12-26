@@ -16,7 +16,7 @@ sources: [{"id":"RP12","resource":"/report/research/rp12-ui-ux.md","title":"UI a
 
 ## First visit
 
-At `/`, visitors can sign in, register or explore a four-step example without an account. The example follows one learner testing the range 1–5. Each step connects an actual workspace action to an outcome. Users can jump to any step. The example never loads or writes learner data.
+At `/`, visitors can sign in, register or scroll through a four-step example without an account. The example follows one learner testing the range 1–5. All steps appear in reading order, with anchor links for direct access. The example never loads or writes learner data.
 
 1. **Mục tiêu** sets the skill and practice duration.
 2. **Tiêu chí** identifies which inputs the learner should check.
@@ -27,10 +27,11 @@ A stored session takes the root shortcut to the protected goals page, where the 
 
 ## Workspace
 
-The [M08.17 export](../../report/images/eterate/mobile-plan-draft.png) shows a persistent bottom bar with a highlighted icon, top marker, label and **Thêm**. Below 768 CSS pixels, use four destinations to match the available routes. **Mục tiêu** is the starting point while **Hôm nay** and **Nhận định** have no standalone routes. Reserve space for the bar and the device safe area.
+The [M08.17 export](../../report/images/eterate/mobile-plan-draft.png) shows a persistent bottom bar with a highlighted icon, top marker, label and **Thêm**. Below 768 CSS pixels, use five destinations and reserve space for the bar and the device safe area.
 
 | Control | Destination |
 | --- | --- |
+| Hôm nay | Next practice step for the selected goal |
 | Mục tiêu | Goal list and details |
 | Kế hoạch | Plan for the selected goal |
 | Minh chứng | Evidence for the selected goal |
@@ -39,6 +40,14 @@ The [M08.17 export](../../report/images/eterate/mobile-plan-draft.png) shows a p
 The desktop sidebar exposes the same destinations directly. Carry the visible goal ID between workspace pages. Selecting a row updates the URL so reload and browser history preserve the choice. Changing the list page or filter clears the explicit selection.
 
 On return to **Mục tiêu**, resolve an explicit `goalId` even when the first page omits that goal. Show its details above the list on small screens and explain why no row is highlighted. Only list summaries supply the evidence count, so omit the count for a goal outside the page. A missing or inaccessible goal must never select another goal automatically. See the [pagination and return tests](../../frontend/e2e/goals.spec.ts).
+
+## Today and goal selection
+
+`/today?goalId=…` follows the selected goal. Direct entry at `/today` uses the first active goal returned by UC01. Without an active goal, offer goal creation or resumption. An explicitly selected paused or closed goal leads to its status without reading its plan. Keep the goals page as the default after sign-in.
+
+Read the current UC05 plan across pages. Prefer work in progress, then planned steps, paused steps and finally blockers. Choose the lowest position within a state. Completed and skipped steps stay out of the suggestion. Display the existing estimate and output criteria. This is a local suggestion with no due date, inferred progress, scheduling or automatic writes.
+
+The **Đổi mục tiêu** sheet on Today, Plan and Evidence loads one page at a time. Switching opens the same route with the new goal ID, clearing unrelated filters and cursors. See the [browser tests](../../frontend/e2e/today.spec.ts).
 
 ## Account
 
@@ -52,6 +61,6 @@ Review [account stories](../../frontend/src/features/account/account-panel.stori
 
 The [first-session test](../../frontend/e2e/first-session.spec.ts) follows the worked example in the production build with the local mock API. It starts with empty browser storage and an empty workspace, signs in with a synthetic account, creates a goal, attaches a published criterion, saves evidence, adds a manual step, reloads and signs out. Set `REVIEW_UI=1` when running this test to save review screenshots in Playwright's test output. This checks UI behavior. Email delivery and live account data require separate verification.
 
-Chrome previews with synthetic data cover the [mobile walkthrough](previews/guide.png), [desktop walkthrough](previews/guidewide.png), [bottom bar](previews/nav.png) and [open menu](previews/more.png).
+Run the first-session test with `REVIEW_UI=1` to refresh the scrolling walkthrough on [mobile](previews/guide.png) and [desktop](previews/guidewide.png), and Today on [mobile](previews/today.png) and [desktop](previews/todaywide.png). These previews use synthetic data.
 
 Open the [walkthrough stories](../../frontend/src/features/guide/guide.stories.tsx) and [mobile navigation stories](../../frontend/src/app/layouts/navigation.stories.tsx) in Storybook. Use a phone viewport for the bottom bar. Check [browser scenarios](../../frontend/e2e/navigation.spec.ts) for keyboard dismissal, return focus, active destinations and access from an empty workspace.

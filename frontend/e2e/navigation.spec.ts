@@ -20,15 +20,18 @@ test.describe('walkthrough', () => {
       const guide = page.getByRole('region', { name: 'Hướng dẫn sử dụng' })
       if (width === 390)
         expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+      await page.getByRole('link', { name: 'Xem ví dụ' }).click()
+      let previous = 0
       for (const step of ['Mục tiêu', 'Tiêu chí', 'Minh chứng', 'Kế hoạch']) {
-        await expect(guide.getByRole('button', { name: step })).toHaveAttribute(
-          'aria-current',
-          'step',
-        )
+        const article = guide.getByRole('article').filter({ hasText: step }).first()
+        await article.scrollIntoViewIfNeeded()
+        await expect(article).toBeInViewport()
+        const top = await article.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
+        expect(top).toBeGreaterThan(previous)
+        previous = top
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
           width,
         )
-        if (step !== 'Kế hoạch') await guide.getByRole('button', { name: 'Tiếp theo' }).click()
       }
       await expect(guide.getByText('Thêm ca kiểm thử với số 6')).toBeVisible()
       expect(api).toEqual([])

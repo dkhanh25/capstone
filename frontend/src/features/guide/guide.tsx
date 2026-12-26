@@ -1,5 +1,5 @@
 import {
-  ArrowLeft,
+  ArrowDown,
   ArrowRight,
   BookOpen,
   Check,
@@ -7,7 +7,6 @@ import {
   ListChecks,
   Target,
 } from 'lucide-react'
-import { useState } from 'react'
 import { Brand } from '@/app/layouts/navigation'
 import { Button } from '@/components/ui'
 
@@ -50,134 +49,121 @@ const steps = [
   },
 ] as const
 
+function Example({ index }: { index: number }) {
+  return (
+    <div
+      aria-hidden
+      className="my-7 flex items-center justify-between gap-1 font-mono text-lg sm:my-10 sm:text-2xl"
+    >
+      {[0, 1, 2, 3, 4, 5, 6].map((n) => {
+        const edge = n === 0 || n === 6
+        const checked = index >= 2 && [0, 1, 5].includes(n)
+        const focus = index === 3 && n === 6
+        const marker = focus
+          ? 'bg-ring text-white'
+          : checked
+            ? 'bg-primary text-white'
+            : edge
+              ? 'border-2 border-dashed border-ring text-ring'
+              : 'bg-white'
+        return (
+          <span
+            key={n}
+            className={`relative grid aspect-square w-[12%] place-items-center rounded-full ${marker}`}
+          >
+            {n}
+            {checked && <Check size={16} className="absolute -top-5 text-foreground" />}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
 export function Guide({ signedIn = false }: { signedIn?: boolean }) {
-  const [index, setIndex] = useState(0)
-  const step = steps[index] ?? steps[0]
-  const last = index === steps.length - 1
   const start = signedIn ? '/goals' : '/login?mode=register'
   const action = signedIn ? 'Vào mục tiêu' : 'Tạo tài khoản'
+  const cta = (
+    <Button asChild className="h-12 rounded-full px-6 text-base">
+      <a href={start}>
+        {action}
+        <ArrowRight aria-hidden />
+      </a>
+    </Button>
+  )
   return (
-    <div className="mx-auto max-w-6xl px-5 sm:px-9">
-      <header className="h-auto px-0 py-1">
+    <div className="mx-auto max-w-6xl px-5 sm:px-10">
+      <header className="h-auto border-b px-0 py-1">
         <Brand />
         <a
           className="flex min-h-11 items-center gap-2 font-semibold hover:underline"
-          href={signedIn ? '/goals' : '/login'}
+          href={signedIn ? '/today' : '/login'}
         >
           {signedIn ? 'Vào ứng dụng' : 'Đăng nhập'}
           <ArrowRight size={16} aria-hidden />
         </a>
       </header>
-      <main className="grid max-w-none items-center gap-8 px-0 py-8 sm:py-14 lg:min-h-[78dvh] lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-        <div className="grid justify-items-start gap-5">
-          <h1 className="max-w-[16ch] text-balance text-[clamp(2.1rem,5vw,3.8rem)] leading-[1.12]">
+      <main className="max-w-none p-0">
+        <div className="grid min-h-[72svh] content-center justify-items-center gap-7 py-16 text-center">
+          <h1 className="max-w-[19ch] text-balance text-[clamp(2.25rem,7vw,5.25rem)] leading-[1.12]">
             Từ bài đã làm đến <span className="text-ring">bước luyện tập tiếp theo.</span>
           </h1>
-          <p className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Eterate giúp bạn đặt mục tiêu học tập, đối chiếu bài làm với tiêu chí và lên kế hoạch
-            cho phần còn thiếu.
+          <p className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-xl">
+            Đặt mục tiêu, đối chiếu bài làm với tiêu chí và chọn việc cần luyện trong buổi tới.
           </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Button asChild className="h-11 px-5">
-              <a href={start}>
-                {action}
-                <ArrowRight aria-hidden />
-              </a>
-            </Button>
+          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
+            {cta}
             <a
               href="#example"
-              className="grid min-h-11 items-center font-semibold underline underline-offset-4 lg:hidden"
+              className="flex min-h-11 items-center gap-2 font-semibold hover:underline"
             >
-              Xem ví dụ
+              Xem ví dụ <ArrowDown aria-hidden size={18} />
             </a>
           </div>
         </div>
-        <section
-          id="example"
-          aria-label="Hướng dẫn sử dụng"
-          className="min-w-0 scroll-mt-4 overflow-hidden rounded-2xl border bg-card shadow-sm"
-        >
-          <div className="flex items-center justify-between border-b bg-secondary px-4 py-4 sm:px-7">
-            <strong>Ví dụ · Kiểm thử phần mềm</strong>
-            <span className="font-mono text-xs text-muted-foreground">0{index + 1} / 04</span>
-          </div>
-          <div className="grid gap-5 p-4 sm:gap-6 sm:p-7">
-            <div className="grid grid-cols-4 gap-1">
-              {steps.map(({ name, icon: Icon }, i) => (
-                <button
-                  type="button"
-                  key={name}
-                  aria-current={index === i ? 'step' : undefined}
-                  className="grid min-h-16 content-center justify-items-center gap-2 rounded-lg text-xs font-medium text-muted-foreground hover:bg-muted aria-[current=step]:bg-[#fff0e7] aria-[current=step]:font-semibold aria-[current=step]:text-ring"
-                  onClick={() => setIndex(i)}
-                >
-                  <Icon size={20} aria-hidden />
-                  {name}
-                </button>
-              ))}
-            </div>
-            <div aria-live="polite" aria-atomic="true" className="grid gap-4">
-              <div className="grid gap-2">
-                <h2 className="text-xl sm:text-2xl">{step.title}</h2>
-                <p className="leading-relaxed text-muted-foreground">{step.instruction}</p>
-              </div>
-              <div className="grid gap-2 rounded-xl border bg-background p-4">
-                <strong className="text-base">{step.example}</strong>
-                <p className="leading-relaxed">{step.detail}</p>
-                <ol aria-label="Các giá trị thử" className="mt-2 grid grid-cols-4 gap-2">
-                  {[0, 1, 5, 6].map((n) => {
-                    const done = index >= 2 && n !== 6
-                    return (
-                      <li
-                        key={n}
-                        className={`flex flex-col items-center rounded-md border py-2 font-mono text-base ${done ? 'border-[#b8d2bf] bg-[#e6f1e9] text-[#235635]' : index >= 2 ? 'border-dashed border-ring bg-[#fff0e7] text-ring' : 'bg-card'}`}
-                      >
-                        {n}
-                        <span className="flex items-center gap-0.5 font-sans text-[11px]">
-                          {done ? (
-                            <>
-                              <Check aria-hidden size={12} />
-                              Đã thử
-                            </>
-                          ) : index >= 2 ? (
-                            'Cần thử'
-                          ) : n === 0 || n === 6 ? (
-                            'Từ chối'
-                          ) : (
-                            'Nhận'
-                          )}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ol>
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <Button
-                type="button"
-                variant="ghost"
-                className="h-11 px-2"
-                disabled={!index}
-                onClick={() => setIndex(index - 1)}
+        <section id="example" aria-label="Hướng dẫn sử dụng">
+          <nav aria-label="Các bước" className="grid grid-cols-4 gap-1 border-y py-3">
+            {steps.map(({ name, icon: Icon }, i) => (
+              <a
+                key={name}
+                href={`#step-${i + 1}`}
+                className="m-0 flex min-h-12 flex-col items-center justify-center gap-2 rounded-lg px-0 text-center text-[11px] font-semibold hover:bg-muted sm:flex-row sm:text-base"
               >
-                <ArrowLeft aria-hidden />
-                Quay lại
-              </Button>
-              {last ? (
-                <Button asChild className="h-11">
-                  <a href={start}>
-                    {action}
-                    <ArrowRight aria-hidden />
-                  </a>
-                </Button>
-              ) : (
-                <Button className="h-11" type="button" onClick={() => setIndex(index + 1)}>
-                  Tiếp theo
-                  <ArrowRight aria-hidden />
-                </Button>
-              )}
-            </div>
+                <Icon size={18} aria-hidden />
+                {name}
+              </a>
+            ))}
+          </nav>
+          {steps.map((step, i) => (
+            <article
+              key={step.name}
+              id={`step-${i + 1}`}
+              className="grid min-h-[74svh] content-center items-center gap-8 border-b py-14 md:grid-cols-2 md:gap-12 lg:gap-20"
+            >
+              <div className="grid gap-5">
+                <p className="flex items-center gap-3 font-semibold text-ring">
+                  <span className="font-mono">0{i + 1} / 04</span> · {step.name}
+                </p>
+                <h2 className="max-w-[17ch] text-balance text-3xl leading-tight sm:text-5xl">
+                  {step.title}
+                </h2>
+                <p className="max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  {step.instruction}
+                </p>
+              </div>
+              <div className="min-w-0 rounded-3xl bg-muted p-5 sm:p-9">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Ví dụ · Kiểm thử giá trị biên
+                </p>
+                <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{step.example}</h3>
+                <Example index={i} />
+                <p className="text-base leading-relaxed">{step.detail}</p>
+              </div>
+            </article>
+          ))}
+          <div className="grid justify-items-center gap-6 py-20 text-center">
+            <h2 className="text-3xl sm:text-4xl">Bạn muốn luyện kỹ năng nào?</h2>
+            {cta}
           </div>
         </section>
       </main>
