@@ -27,7 +27,7 @@ import {
 } from './model'
 
 type Props = {
-  initial: Exclude<Screen, 'register'>
+  initial: Screen
   next?: string
   expired?: boolean
   message?: string
@@ -317,6 +317,14 @@ export function AccessPage({ initial, next, expired, message }: Props) {
           )}
         </div>
       </section>
+      {screen === 'login' && (
+        <a
+          href="/guide"
+          className="mt-4 self-center py-3 font-medium text-muted-foreground underline underline-offset-4"
+        >
+          Eterate dùng để làm gì?
+        </a>
+      )}
     </main>
   )
 }

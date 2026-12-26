@@ -3,13 +3,14 @@ import { z } from 'zod'
 import { AccessPage } from '@/features/access'
 export const Route = createFileRoute('/login')({
   validateSearch: z.object({
+    mode: z.literal('register').optional().catch(undefined),
     next: z.string().optional().catch(undefined),
     expired: z.literal('yes').optional().catch(undefined),
   }),
   component: Login,
 })
 function Login() {
-  const { next, expired } = Route.useSearch()
+  const { next, expired, mode } = Route.useSearch()
   const entry = useRouterState({ select: (s) => s.location.state })
   const state = z
     .object({
@@ -19,7 +20,7 @@ function Login() {
     .parse(entry)
   return (
     <AccessPage
-      initial={state.accessScreen ?? 'login'}
+      initial={mode ?? state.accessScreen ?? 'login'}
       message={state.accessMessage}
       next={next}
       expired={!!expired}

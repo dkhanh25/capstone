@@ -1,0 +1,101 @@
+import {
+  BookOpen,
+  CircleHelp,
+  Ellipsis,
+  FolderOpen,
+  History,
+  ListChecks,
+  Target,
+  X,
+} from 'lucide-react'
+import { env } from '@/app/config'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+
+const primary = [
+  ['Mục tiêu', Target, '/goals'],
+  ['Kế hoạch', ListChecks, '/plan'],
+  ['Minh chứng', FolderOpen, '/evidence'],
+] as const
+const secondary = [
+  ['Bộ tiêu chí', BookOpen, '/criteria'],
+  ['Lịch sử', History, '/history'],
+  ['Hướng dẫn', CircleHelp, '/guide'],
+] as const
+type Item = (typeof primary)[number] | (typeof secondary)[number]
+type Props = { pathname: string; goalId?: string }
+
+export function Brand() {
+  return (
+    <strong className="brand">
+      <i aria-hidden />
+      {env.VITE_APP_NAME}
+    </strong>
+  )
+}
+
+function itemLink([name, Icon, path]: Item, { pathname, goalId }: Props, mobile = false) {
+  if (path === '/history' && env.VITE_ENABLE_REVIEWS !== 'true') return null
+  const scoped = goalId && path !== '/guide'
+  return (
+    <a
+      key={path}
+      className={mobile ? 'mobile-tab' : 'min-h-11 rounded-lg hover:bg-background'}
+      href={scoped ? `${path}?goalId=${encodeURIComponent(goalId)}` : path}
+      aria-current={pathname === path ? 'page' : undefined}
+    >
+      <Icon aria-hidden />
+      {name}
+    </a>
+  )
+}
+export function Sidebar(props: Props) {
+  return (
+    <aside className="hidden md:block">
+      <Brand />
+      <nav aria-label="Không gian">
+        <small>Không gian</small>
+        {primary.map((item) => itemLink(item, props))}
+        <small>Tài nguyên</small>
+        {secondary.map((item) => itemLink(item, props))}
+      </nav>
+    </aside>
+  )
+}
+export function MobileNav(props: Props) {
+  const moreActive = secondary.some(([, , path]) => props.pathname === path)
+  return (
+    <nav aria-label="Điều hướng chính" className="mobile-bar md:hidden">
+      {primary.map((item) => itemLink(item, props, true))}
+      <Sheet>
+        <SheetTrigger className="mobile-tab" data-active={moreActive}>
+          <Ellipsis aria-hidden />
+          Thêm
+        </SheetTrigger>
+        <SheetContent
+          side="bottom"
+          showCloseButton={false}
+          className="max-h-[85dvh] overflow-y-auto rounded-t-2xl px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
+        >
+          <div className="flex items-center justify-between">
+            <SheetTitle className="text-xl">Thêm</SheetTitle>
+            <SheetClose
+              aria-label="Đóng menu"
+              className="grid size-11 place-items-center rounded-full hover:bg-muted"
+            >
+              <X size={20} />
+            </SheetClose>
+          </div>
+          <SheetDescription className="sr-only">Các trang khác trong Eterate</SheetDescription>
+          <nav aria-label="Trang khác">{secondary.map((item) => itemLink(item, props))}</nav>
+        </SheetContent>
+      </Sheet>
+    </nav>
+  )
+}
