@@ -53,6 +53,7 @@ eterate:
     limit-window: 15m
     registrations-per-window: 3
     resends-per-window: 3
+    recoveries-per-window: 4
     logins-per-window: 10
   email:
     from: ${MAIL_FROM:no-reply@eterate.test}

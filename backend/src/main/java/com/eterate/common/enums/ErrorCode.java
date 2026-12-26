@@ -34,6 +34,7 @@ public enum ErrorCode {
     INVALID_PROVENANCE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid source details"),
     INVALID_SCOPE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid scope"),
     INVALID_VERIFICATION_CHALLENGE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid verification challenge"),
+    INVALID_RECOVERY_CHALLENGE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid recovery challenge"),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Rate limited"),
     ADMISSION_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many pending runs"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Internal error"),

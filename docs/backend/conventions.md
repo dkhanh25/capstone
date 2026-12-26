@@ -166,8 +166,9 @@ Five traps, each covered by a passing test (Boot 4.2.1, Java 21, PostgreSQL 17):
 The SPA can read this credential. Follow [UC00](../../contracts/uc00-accounts/README.md). Store token hashes and check revocation and both expiry limits per request. Keep Spring HttpSession off. Reassess CSRF before accepting ambient credentials. `BearerTokenFilter` checks the token through `SessionService` on every request, which is why the security package may call services.
 
 - Each valid request writes the new idle expiry once. Measure that load in BE-44 before trading accuracy for fewer writes.
-- Passwords use PBKDF2-SHA256 with 600,000 iterations and are normalized to NFC first, so Vietnamese typed on different keyboards matches. BCrypt was not chosen because it ignores or refuses input past 72 bytes. Hash outside a transaction: it takes about 0.2 seconds and would hold one of the few database connections. `AccountServiceImpl` and `SessionServiceImpl` therefore open short transactions with `TransactionTemplate`.
+- Passwords use PBKDF2-SHA256 with 600,000 iterations and are normalized to NFC first, so Vietnamese typed on different keyboards matches. BCrypt was not chosen because it ignores or refuses input past 72 bytes. Hash outside a transaction: it takes about 0.2 seconds and would hold one of the few database connections. `AccountServiceImpl`, `RecoveryServiceImpl` and `SessionServiceImpl` therefore open short transactions with `TransactionTemplate`.
 - A registration waits in `account_registration` until its link and password are confirmed. Several may exist for one email, so a stranger cannot reserve someone else's address.
+- A password reset and a sign-in both lock the account row, and the sign-in checks that the password hash has not changed since it was verified. Otherwise a sign-in with the old password could open a session just after the reset ended them all.
 - `RateLimitService` counts by hashed subject. nginx has no request limit yet, so a flood of different emails can still use CPU.
 - Authorities are the contract roles `learner` and `operator`.
 

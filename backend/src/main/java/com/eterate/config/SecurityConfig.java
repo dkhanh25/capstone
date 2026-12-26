@@ -22,7 +22,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class SecurityConfig {
 
     private static final String[] PUBLIC_POSTS = { ApiPaths.V1 + "/accounts", ApiPaths.V1 + "/sessions",
-            ApiPaths.V1 + "/email-verifications", ApiPaths.V1 + "/email-verifications/*/confirm" };
+            ApiPaths.V1 + "/email-verifications", ApiPaths.V1 + "/email-verifications/*/confirm",
+            ApiPaths.V1 + "/recoveries", ApiPaths.V1 + "/recoveries/*/confirm" };
 
     @Bean
     public SecurityFilterChain apiSecurity(HttpSecurity http, BearerTokenFilter bearerToken,

@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: Eterate accounts and sessions
   version: 0.2.0-rc.1
-  description: Approved by Khánh and Nam, see D39. Recovery is not implemented yet.
+  description: Approved by Khánh and Nam, see D39.
 servers:
   - url: /api/v1
 paths:
