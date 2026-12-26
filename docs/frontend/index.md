@@ -20,6 +20,10 @@ Use pinned pnpm and Node from the manifest. Verify current stable versions, peer
 
 Use the narrowest playbook below. Run `pnpm check` and `pnpm build` for shared infrastructure changes. Verify Storybook and both browser profiles when affected. Report exact failures and which checks remain unmeasured.
 
+## Interaction design
+
+- [UC00 account access](uc00-access.md) — Direct entry, session expiry, email links and return from reminders on mobile and desktop.
+
 ## Task playbooks
 
 - [capstone-fe-feature](fe-feature.md) — Build or revise an Eterate route, feature page, client state or user flow with TanStack Router, Query and Zustand.
