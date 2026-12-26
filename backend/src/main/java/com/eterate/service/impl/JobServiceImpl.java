@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.JobQueued;
+import com.eterate.common.dto.RunCanceled;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.Job;
 import com.eterate.common.enums.JobKind;
@@ -66,7 +67,11 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public boolean cancel(UUID runId) {
-        return jobs.cancel(runId, clock.instant()) == 1;
+        if (jobs.cancel(runId, clock.instant()) == 0) {
+            return false;
+        }
+        events.publishEvent(new RunCanceled(runId));
+        return true;
     }
 
     @Override

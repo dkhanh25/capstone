@@ -4,11 +4,15 @@ import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -17,6 +21,7 @@ import com.eterate.common.dto.AssessmentDraft;
 import com.eterate.common.dto.AssessmentTask;
 import com.eterate.common.dto.CriterionDraft;
 import com.eterate.common.dto.JobClaim;
+import com.eterate.common.dto.RunCanceled;
 import com.eterate.common.enums.JobKind;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.WorkerProperties;
@@ -31,6 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
 @Component
@@ -46,6 +52,16 @@ public class InferenceWorker {
     private final TaskScheduler jobScheduler;
     private final WorkerProperties properties;
     private final Clock clock;
+    private final Map<JobClaim, List<FutureTask<CriterionDraft>>> active = new ConcurrentHashMap<>();
+
+    @TransactionalEventListener
+    public void onCanceled(RunCanceled event) {
+        active.forEach((claim, calls) -> {
+            if (claim.runId().equals(event.runId())) {
+                calls.forEach(call -> call.cancel(true));
+            }
+        });
+    }
 
     public boolean processNext() {
         Optional<JobClaim> claim = jobs.claim(JobKind.ASSESSMENT);
@@ -55,17 +71,27 @@ public class InferenceWorker {
 
     private void process(JobClaim claim) {
         Duration interval = properties.lease().dividedBy(RENEWALS_PER_LEASE);
-        ScheduledFuture<?> renewal = jobScheduler.scheduleAtFixedRate(() -> jobs.renew(claim),
+        ScheduledFuture<?> renewal = jobScheduler.scheduleAtFixedRate(() -> renew(claim),
                 jobScheduler.getClock().instant().plus(interval), interval);
         try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY,
                 claim.originCorrelationId().toString())) {
             execute(claim);
         }
+        catch (CancellationException ex) {
+            log.info("Run {} stopped at claim {}", claim.runId(), claim.generation());
+        }
         catch (RuntimeException ex) {
-            log.error("Run {} stopped at claim {}", claim.runId(), claim.generation(), ex);
+            log.error("Run {} stopped at claim {} with {}", claim.runId(), claim.generation(),
+                    ex.getClass().getSimpleName());
         }
         finally {
             renewal.cancel(false);
+        }
+    }
+
+    private void renew(JobClaim claim) {
+        if (!jobs.renew(claim)) {
+            active.getOrDefault(claim, List.of()).forEach(call -> call.cancel(true));
         }
     }
 
@@ -83,10 +109,15 @@ public class InferenceWorker {
     }
 
     private List<CriterionDraft> assessAll(JobClaim claim, List<AssessmentTask> tasks) {
+        List<FutureTask<CriterionDraft>> answers = tasks.stream()
+                .map(task -> new FutureTask<>(() -> assessor.assess(claim, task))).toList();
         ExecutorService calls = Executors.newVirtualThreadPerTaskExecutor();
+        active.put(claim, answers);
         try {
-            List<Future<CriterionDraft>> answers = tasks.stream()
-                    .map(task -> calls.submit(() -> assessor.assess(claim, task))).toList();
+            if (!jobs.renew(claim)) {
+                throw new CancellationException();
+            }
+            answers.forEach(calls::execute);
             List<CriterionDraft> criteria = new ArrayList<>();
             for (Future<CriterionDraft> answer : answers) {
                 criteria.add(await(answer, claim));
@@ -94,6 +125,7 @@ public class InferenceWorker {
             return criteria;
         }
         finally {
+            active.remove(claim);
             calls.shutdownNow();
         }
     }

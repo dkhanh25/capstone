@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import com.eterate.common.dto.AssessmentAnswer;
@@ -251,6 +252,45 @@ class InferenceWorkerTests {
         worker.processNext();
 
         expectSucceeded(run, "historical", "partial");
+    }
+
+    @Test
+    void cancelInterruptsEveryOutstandingCallAndReleasesTheWorker() throws Exception {
+        UUID second = criteria.createPublishedVersion();
+        goal = assessments.createGoal(owner, criterion, second);
+        item = assessments.createEvidence(owner, goal, TEXT);
+        UUID run = assessments.admitRun(owner, goal, List.of(item.current().revisionId()), criterion, second);
+        CountDownLatch started = new CountDownLatch(2);
+        CountDownLatch interrupted = new CountDownLatch(2);
+        CountDownLatch release = new CountDownLatch(1);
+        model.answer(prompt -> {
+            started.countDown();
+            try {
+                release.await(15, TimeUnit.SECONDS);
+            }
+            catch (InterruptedException ex) {
+                interrupted.countDown();
+                Thread.currentThread().interrupt();
+            }
+            return partial("S1", "S2");
+        });
+
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            var processing = executor.submit(worker::processNext);
+            try {
+                assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
+                inferenceRuns.cancel(owner, run);
+                assertThat(interrupted.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThat(processing.get(5, TimeUnit.SECONDS)).isTrue();
+            }
+            finally {
+                release.countDown();
+            }
+        }
+
+        assertThat(readRun(run).get("state").asString()).isEqualTo("canceled");
+        assertThat(assessmentCount(run)).isZero();
+        assertThat(model.prompts()).hasSize(2);
     }
 
     @Test

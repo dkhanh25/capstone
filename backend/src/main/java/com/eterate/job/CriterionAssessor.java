@@ -3,11 +3,13 @@ package com.eterate.job;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ThreadLocalRandom;
 
 import com.eterate.common.dto.AssessmentTask;
 import com.eterate.common.dto.CriterionDraft;
 import com.eterate.common.dto.JobClaim;
+import com.eterate.common.enums.RunReason;
 import com.eterate.config.WorkerProperties;
 import com.eterate.exception.InvalidAssessmentException;
 import com.eterate.exception.ModelException;
@@ -40,11 +42,18 @@ public class CriterionAssessor {
     private CriterionDraft assessWithRetry(JobClaim claim, AssessmentTask task) {
         int invalidAnswers = 0;
         for (int attempt = 1;; attempt++) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw new CancellationException();
+            }
+            Duration remaining = timeLeft(claim.deadlineAt());
+            if (!remaining.isPositive()) {
+                throw new ModelException(RunReason.TIMED_OUT, false);
+            }
             try {
-                return checker.toDraft(task, model.assess(task.prompt(), timeLeft(claim.deadlineAt())));
+                return checker.toDraft(task, model.assess(task.prompt(), remaining));
             }
             catch (InvalidAssessmentException ex) {
-                log.warn("Run {} attempt {} returned an invalid answer: {}", claim.runId(), attempt, ex.getMessage());
+                log.warn("Run {} attempt {} returned an invalid answer", claim.runId(), attempt);
                 invalidAnswers++;
                 if (invalidAnswers == MAX_INVALID_ANSWERS || attempt >= properties.maxAttempts()) {
                     throw ex;
