@@ -88,3 +88,18 @@ Open /history?goalId=g1 from the plan in mock mode. Record a review of a goal or
 Open /criteria?goalId=g1 from goal details. Search published versions by title, code or domain. Confirm an exact version and its role before updating the goal. In mock mode, open /criteria?goalId=g3&tab=personal&personalId=pc1 to inspect a private example. Keep the ID returned after creation. UC11 currently offers a version list by ID only. Publishing a new personal version never moves a goal automatically.
 
 VITE_ENABLE_PERSONAL_CRITERIA=true enables private reads and writes for an API implementing UC11. The default is off outside mock and test modes. The published catalog uses the existing shared read API. Operator publishing and retirement are separate from this learner view.
+
+### Flow coverage and build switches
+
+The frontend CI build enables direct assessments and priority-based planning. Use the same two build variables locally, `VITE_ENABLE_ASSESSMENTS=true` and `VITE_ENABLE_PLANNING=true`. The backend model is simulated. The direct path submits an empty mapping decision list. The separate mapping review needs its own API and switch.
+
+The following screens use the generated clients and the local mock in development. The three switches default to off outside mock and test modes. Leave each off until its server operations are deployed.
+
+| Flow | Entry in mock mode | Behavior and limits |
+| --- | --- | --- |
+| UC07 catalog | Select operator in the mock dashboard, reload, open Account → Quản trị bộ tiêu chí | Create or copy a draft, edit, review, publish and retire the returned version. Editing invalidates approval. The API does not list drafts or return a version ETag for older published entries. Finish the sequence before leaving. Uses `VITE_ENABLE_OPERATOR`. |
+| UC08a reminders | Plan → Lịch rà soát or `/schedule?goalId=g1` | One schedule per goal. Confirm email separately. Today shows eligible checkpoints. The mock simulates handover and never sends mail. Uses `VITE_ENABLE_REMINDERS`. |
+| UC09 data | Account → Dữ liệu cá nhân or `/privacy?goalId=g1` | Request an account or goal JSON export. Preview deletion before confirming. Evidence and personal criteria have their own entry points. The mock only exports the contract envelope. The status receipt for account deletion stays in memory in the active tab. Uses `VITE_ENABLE_PRIVACY`. |
+| UC05 feedback | Open the sample suggestion at `/plan?goalId=g1` | Rate, revise or withdraw. The example is restricted to mock and browser test modes. A live suggestion read with the latest feedback pointer is pending. |
+
+The [browser scenarios](e2e/extended.spec.ts) also cover accent-insensitive goal search across pages and assessment comparisons. For the remaining data dependencies see [pending operations](../contracts/PENDING.md). Browser scenarios exercise simulated accounts and data only.

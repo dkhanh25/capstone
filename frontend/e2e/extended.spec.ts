@@ -1,0 +1,185 @@
+import { expect, test } from '@playwright/test'
+
+const site = 'http://127.0.0.1:4180'
+test('optional feedback can be changed and withdrawn without changing the plan', async ({
+  page,
+  request,
+}) => {
+  const url = `${site}/api/v1/goals/g1/actions`
+  const before = await (await request.get(url)).json()
+  await page.goto(`${site}/plan?goalId=g1`)
+  await page.getByText(/Gợi ý mẫu/).click()
+  await page.getByRole('button', { name: 'Hữu ích', exact: true }).click()
+  await expect(page.getByText('Đã ghi nhận hữu ích.')).toBeVisible()
+  await page.getByRole('button', { name: 'Không hữu ích' }).click()
+  await expect(page.getByText('Đã ghi nhận không hữu ích.')).toBeVisible()
+  await page.getByRole('button', { name: 'Rút phản hồi' }).click()
+  await expect(page.getByText('Đã rút phản hồi.')).toBeVisible()
+  expect(await (await request.get(url)).json()).toEqual(before)
+})
+test('search across pages without accents and keep the right goal on reload', async ({
+  page,
+  request,
+}) => {
+  await request.post(`${mock}/config`, { headers, data: { dataset: 'large' } })
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/goals')
+  await page.getByRole('button', { name: 'Tìm mục tiêu' }).click()
+  await page.getByRole('searchbox').fill('muc tieu 62')
+  await page.getByRole('button', { name: 'Mục tiêu 62', exact: true }).click()
+  await expect(page).toHaveURL(/goalId=g62/)
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toHaveAttribute(
+    'href',
+    '/plan?goalId=g62',
+  )
+})
+test('compare direct assessments and select a gap without mapping', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 820 })
+  await page.goto(`${site}/evidence?goalId=g1`)
+  await page.getByLabel('Chọn bản này để đối chiếu').check()
+  await page.getByRole('checkbox', { name: /Chung/ }).check()
+  await page.getByRole('button', { name: 'Bắt đầu đánh giá' }).click()
+  await page.getByRole('button', { name: 'Đánh giá lại' }).click()
+  const pick = page.getByRole('combobox', { name: 'So sánh với lần đánh giá khác' })
+  await pick.selectOption({ index: 1 })
+  await expect(page.getByText(/Cùng phạm vi và phương pháp/)).toBeVisible()
+  await expect(page.getByText('Chọn ưu tiên R3')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+test('only operators can draft, review, publish and retire an exact catalog version', async ({
+  page,
+  request,
+}) => {
+  await page.goto(`${site}/catalog`)
+  await expect(page.getByRole('alert')).toContainText('không có quyền')
+  const denied = await request.post(`${site}/api/v1/catalog/criteria`, { data: {} })
+  expect(denied.status()).toBe(403)
+  await request.post(`${mock}/config`, { headers, data: { role: 'operator' } })
+  await page.reload()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  await button('Tạo phiên bản mới').first().click()
+  await page.getByLabel('Nhãn phiên bản').fill('88.5')
+  await button('Lưu bản nháp').click()
+  const approve = async () => {
+    await page.getByLabel('Vai trò người rà soát').fill('Rà soát nội bộ')
+    await page.getByLabel('Nhận xét').fill('Đã kiểm tra.')
+    await page.getByLabel('Kết luận').selectOption('approved')
+    await button('Lưu rà soát').click()
+    await expect(button('Công bố phiên bản')).toBeVisible()
+  }
+  await approve()
+  await button('Sửa bản nháp').click()
+  await page.getByLabel('Tên tiêu chí', { exact: true }).fill('Phiên bản kiểm thử')
+  await button('Lưu bản nháp').click()
+  await expect(page.getByLabel('Nhận xét')).toBeVisible()
+  await expect(button('Công bố phiên bản')).toHaveCount(0)
+  await approve()
+  await button('Công bố phiên bản').click()
+  await button('Ngừng cho chọn mới').click()
+  await button('Xác nhận ngừng').click()
+  await expect(page.getByRole('heading', { name: /Đã ngừng cho chọn mới/ })).toBeVisible()
+  await button('Về danh sách').click()
+  await button('Tạo tiêu chí chung').click()
+  await page.getByLabel('Mã tiêu chí').fill('TST-88')
+  await page.getByLabel('Nhãn phiên bản').fill('1')
+  await page.getByLabel('Tên tiêu chí', { exact: true }).fill('Bản chưa đủ')
+  await button('Lưu bản nháp').click()
+  await approve()
+  await button('Công bố phiên bản').click()
+  await expect(page.getByRole('alert')).toContainText('chưa hợp lệ')
+})
+const mock = 'http://127.0.0.1:4100/__mock'
+const headers = { 'X-Mock-Control': '1' }
+test.beforeEach(async ({ request }) => {
+  expect((await request.post(`${mock}/reset`, { headers })).ok()).toBe(true)
+})
+test('schedule validates zones, guards stale writes and requires explicit email confirmation', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 390, height: 840 })
+  await page.goto(`${site}/plan?goalId=g1`)
+  await page.getByRole('link', { name: 'Lịch rà soát' }).click()
+  const button = (name: string) => page.getByRole('button', { name, exact: true })
+  const email = page.getByLabel('Nhắc thêm qua email')
+  await expect(email).not.toBeChecked()
+  await button('Chọn giờ này ngày mai').click()
+  await page.getByLabel('Múi giờ').fill('Nowhere/Invalid')
+  await button('Lưu lịch').click()
+  await expect(page.getByRole('alert')).toContainText('múi giờ')
+  await page.getByLabel('Múi giờ').fill('Asia/Bangkok')
+  await email.check()
+  await button('Lưu lịch').click()
+  await button('Xác nhận gửi email').click()
+  await expect(page.getByText('Đã lưu lịch.')).toBeVisible()
+  await expect(page.getByText(/Sắp tới/)).toBeVisible()
+  await page.reload()
+  await expect(email).toBeChecked()
+  await request.post(`${mock}/config`, { headers, data: { failure: '412' } })
+  await button('Tạm dừng nhắc').click()
+  await button('Tải lại lịch').click()
+  await button('Tạm dừng nhắc').click()
+  await expect(page.getByText(/Đã ngừng gửi/)).toBeVisible()
+  await expect(page.getByText(/Sắp tới/)).toHaveCount(0)
+  await button('Gỡ lịch').click()
+  await expect(page.getByText('Đã gỡ lịch.')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+test('export and preview a goal, cancel, handle stale scope and delete only after confirmation', async ({
+  page,
+  request,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto(`${site}/goals?goalId=g1`)
+  await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toBeVisible()
+  await page.getByRole('button', { name: /Tài khoản/ }).click()
+  await page.getByRole('link', { name: 'Dữ liệu cá nhân' }).click()
+  await page.getByRole('radio', { name: /Mục tiêu ·/ }).check()
+  await page.getByRole('button', { name: 'Yêu cầu xuất dữ liệu' }).click()
+  const ready = page.getByRole('button', { name: 'Tải tệp JSON' })
+  await expect(ready).toBeVisible({ timeout: 12000 })
+  const downloaded = page.waitForEvent('download')
+  await ready.click()
+  expect((await downloaded).suggestedFilename()).toMatch(/\.json$/)
+  const preview = page.getByRole('button', { name: 'Xem trước khi xóa' })
+  await preview.click()
+  const confirm = page.getByRole('button', { name: 'Xác nhận xóa' })
+  await expect(confirm).toBeDisabled()
+  await page.getByRole('button', { name: 'Hủy' }).click()
+  await preview.click()
+  await page.getByRole('checkbox').check()
+  await request.post(`${mock}/config`, { headers, data: { failure: '409' } })
+  await confirm.click()
+  await page.getByRole('button', { name: 'Xem lại phạm vi' }).click()
+  await expect(confirm).toBeDisabled()
+  await page.getByRole('checkbox').check()
+  await confirm.click()
+  await expect(page.getByText('Đã xóa dữ liệu.')).toBeVisible({ timeout: 12000 })
+  expect((await request.get(`${site}/api/v1/goals/g1`)).status()).toBe(404)
+  expect((await request.get(`${site}/api/v1/goals/g2`)).status()).toBe(200)
+})
+test('deletion receipt stays out of URLs and storage and replaces revoked credentials', async ({
+  page,
+}) => {
+  await page.goto(`${site}/privacy`)
+  const reply = page.waitForResponse((r) => r.url().endsWith('/deletion-previews'))
+  await page.getByRole('button', { name: 'Xem trước khi xóa' }).click()
+  const { statusReceipt } = await (await reply).json()
+  await page.route('**/api/v1/deletion-requests/*', (route) => route.fulfill({ status: 503 }), {
+    times: 1,
+  })
+  await page.getByRole('checkbox').check()
+  const status = page.waitForRequest(
+    (req) => req.method() === 'GET' && req.url().includes('/deletion-requests/'),
+  )
+  await page.getByRole('button', { name: 'Xác nhận xóa' }).click()
+  expect((await status).headers().authorization).toBe(`Bearer ${statusReceipt}`)
+  await page.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(page.getByText('Đã xóa dữ liệu.')).toBeVisible({ timeout: 12000 })
+  expect(page.url()).not.toContain(statusReceipt)
+  expect(await page.evaluate(() => localStorage.getItem('eterate.access'))).toBeNull()
+  expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(
+    statusReceipt,
+  )
+})
