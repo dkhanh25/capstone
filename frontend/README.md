@@ -91,7 +91,7 @@ VITE_ENABLE_PERSONAL_CRITERIA=true enables private reads and writes for an API i
 
 ### Flow coverage and build switches
 
-The frontend CI build enables direct assessments and priority-based planning. Use the same two build variables locally, `VITE_ENABLE_ASSESSMENTS=true` and `VITE_ENABLE_PLANNING=true`. The backend model is simulated. The direct path submits an empty mapping decision list. The separate mapping review needs its own API and switch.
+Production builds enable direct assessments and priority-based planning by default. Set `VITE_ENABLE_ASSESSMENTS=false` and `VITE_ENABLE_PLANNING=false` to disable both at build time. The backend model is simulated. The direct path submits an empty mapping decision list. The separate mapping review needs its own API and switch.
 
 The following screens use the generated clients and the local mock in development. The three switches default to off outside mock and test modes. Leave each off until its server operations are deployed.
 
