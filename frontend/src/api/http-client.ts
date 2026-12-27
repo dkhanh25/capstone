@@ -14,6 +14,12 @@ client.interceptors.request.use((config) => {
   const url = new URL(client.getUri(config), window.location.origin)
   if (url.origin !== window.location.origin || !url.pathname.startsWith('/api/v1/'))
     throw Error('Unexpected API destination')
+  if (
+    config.method === 'get' &&
+    /^\/api\/v1\/deletion-requests\/[\w-]+$/.test(url.pathname) &&
+    config.headers.has('Authorization')
+  )
+    return config
   const isPublic =
     config.method === 'post' &&
     /^\/api\/v1\/(accounts|sessions|(?:recoveries|email-verifications)(?:\/[\w-]+\/confirm)?)$/.test(

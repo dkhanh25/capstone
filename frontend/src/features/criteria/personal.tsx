@@ -5,6 +5,7 @@ import {
   useListPersonalCriterionVersions,
 } from '@/api/generated/uc11-personal-criteria'
 import { Button, Input } from '@/components/ui'
+import { DeleteData } from '@/features/privacy'
 import { formatDate } from '@/lib/date'
 import { Attach } from './attach'
 import { PersonalEditor } from './personal-editor'
@@ -124,6 +125,12 @@ export function Personal({ goal, id, open, editing, setEditing }: Props) {
                   Cá nhân · {v.id} · Bản {v.versionNo} · {formatDate(v.createdAt)}
                 </span>
                 <h2>{v.title}</h2>
+                {!cursor && i === 0 && (
+                  <DeleteData
+                    target={{ scope: 'personal_criterion', targetId: v.id }}
+                    label={`Tiêu chí và tất cả phiên bản · ${v.title}`}
+                  />
+                )}
                 {v.conditions.map((c) => (
                   <p key={c.ref} className="whitespace-pre-wrap">
                     <strong>{c.ref}</strong> · {c.text}

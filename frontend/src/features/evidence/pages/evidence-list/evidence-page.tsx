@@ -15,6 +15,7 @@ import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { GoalSwitcher } from '@/features/goals'
 import { MappingPanel } from '@/features/mapping'
+import { DeleteData } from '@/features/privacy'
 import { formatDate } from '@/lib/date'
 import { useWorkspace } from '@/stores'
 import { kinds, params, type Search } from '../../model'
@@ -272,6 +273,10 @@ function Revisions({
           </div>
           <div>
             <h2 id={`source-${current.revisionId}`}>{current.title}</h2>
+            <DeleteData
+              target={{ scope: 'evidence', targetId: item.id }}
+              label={`Minh chứng và tất cả phiên bản · ${current.title}`}
+            />
             <p className="description">
               {kinds[item.sourceKind]} · {formatDate(current.createdAt)}
             </p>

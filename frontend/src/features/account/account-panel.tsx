@@ -11,6 +11,7 @@ import {
   useEndCurrentSession,
   useUpdateCurrentAccount,
 } from '@/api/generated/uc00-accounts'
+import { env } from '@/app/config'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import {
@@ -21,6 +22,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { useWorkspace } from '@/stores'
 
 const nameSchema = z.string().trim().min(1)
 function Avatar({ name }: { name: string }) {
@@ -34,6 +36,7 @@ function Avatar({ name }: { name: string }) {
 }
 
 export function AccountPanel({ session }: { session: Session }) {
+  const goalId = useWorkspace((s) => s.goalId)
   const [open, setOpen] = useState(false)
   const update = useUpdateCurrentAccount()
   const logout = useEndCurrentSession()
@@ -91,6 +94,19 @@ export function AccountPanel({ session }: { session: Session }) {
           </div>
         </div>
         <ProfileForm session={session} update={update} busy={busy} />
+        {env.VITE_ENABLE_PRIVACY === 'true' && (
+          <a
+            className="flex min-h-11 items-center underline"
+            href={goalId ? `/privacy?goalId=${goalId}` : '/privacy'}
+          >
+            Dữ liệu cá nhân
+          </a>
+        )}
+        {env.VITE_ENABLE_OPERATOR === 'true' && session.roles.includes('operator') && (
+          <a className="flex min-h-11 items-center underline" href="/catalog">
+            Quản trị bộ tiêu chí
+          </a>
+        )}
         <div className="grid gap-3 border-t pt-4">
           {logout.isError && (
             <p role="alert" className="text-destructive">
