@@ -4,7 +4,7 @@ import { EmptyState, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { goalParams, type Search } from '../../schemas'
-import { CreateGoalSheet, EditGoalSheet, GoalList } from './components'
+import { CreateGoalSheet, EditGoalSheet, GoalList, SearchGoals } from './components'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
   const [editing, setEditing] = useState<Goal>()
   const query = useListGoals(goalParams(search))
@@ -15,6 +15,10 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
     <>
       <PageHeader title="Mục tiêu">
         <div className="flex flex-wrap items-center gap-3">
+          <SearchGoals
+            state={search.state}
+            choose={(goalId) => change({ goalId, state: search.state })}
+          />
           {query.data &&
             query.error?.response?.status !== 401 &&
             query.error?.response?.status !== 403 && (
