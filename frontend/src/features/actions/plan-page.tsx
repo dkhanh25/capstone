@@ -12,6 +12,7 @@ import { GoalSwitcher } from '@/features/goals'
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
 import { ActionCard, states } from './action-card'
+import { SuggestionFeedback } from './suggestion-feedback'
 
 export const planSearch = z.object({
   goalId: z
@@ -64,6 +65,11 @@ function Plan({ goalId }: { goalId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto">{goal.data.title}</h2>
         <GoalSwitcher goalId={goalId} path="/plan" />
+        {env.VITE_ENABLE_REMINDERS === 'true' && (
+          <a className="underline" href={`/schedule?goalId=${goalId}`}>
+            Lịch rà soát
+          </a>
+        )}
         {env.VITE_ENABLE_REVIEWS === 'true' && (
           <a className="underline" href={`/history?goalId=${goalId}`}>
             Tổng kết và lịch sử
@@ -101,6 +107,18 @@ function Plan({ goalId }: { goalId: string }) {
         </Button>
       </div>
       {message && <p role="status">{message}</p>}
+      {['mock', 'mapping-test'].includes(import.meta.env.MODE) && goalId === 'g1' && (
+        <details className="panel">
+          <summary className="cursor-pointer font-semibold">
+            Gợi ý mẫu · Kiểm tra giá trị ngay ngoài biên
+          </summary>
+          <p className="my-3">
+            Thử thêm đầu vào 6 khi hàm chỉ nhận số từ 1 đến 5. Đây là ví dụ để thử phản hồi, không
+            làm thay đổi kế hoạch.
+          </p>
+          <SuggestionFeedback id="s1" version="sv1" />
+        </details>
+      )}
       {base !== undefined && (
         <Draft
           manualRoute
