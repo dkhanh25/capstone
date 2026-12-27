@@ -86,7 +86,12 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
         </select>
       </label>
       {item ? (
-        <Results key={item.assessmentId} item={item} goal={goal} />
+        <>
+          {query.data.length > 1 && (
+            <Comparison key={`compare-${item.assessmentId}`} current={item} options={query.data} />
+          )}
+          <Results key={item.assessmentId} item={item} goal={goal} />
+        </>
       ) : (
         <>
           <p role="alert">Kết quả chưa khả dụng.</p>
@@ -94,6 +99,85 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
         </>
       )}
     </>
+  )
+}
+
+function Comparison({ current, options }: { current: Assessment; options: Assessment[] }) {
+  const [id, choose] = useState('')
+  const other = options.find((a) => a.assessmentId === id)
+  const same = (a: string[], b: string[]) => a.length === b.length && a.every((v) => b.includes(v))
+  const differences = other
+    ? [
+        current.goalRevisionId !== other.goalRevisionId && 'phiên bản mục tiêu',
+        (current.methodVersion !== other.methodVersion ||
+          current.modelOrigin !== other.modelOrigin) &&
+          'phương pháp',
+        !same(
+          current.criteria.map((c) => c.criterionVersionId),
+          other.criteria.map((c) => c.criterionVersionId),
+        ) && 'phiên bản tiêu chí',
+        !same(current.evidenceRevisionIds, other.evidenceRevisionIds) && 'phạm vi minh chứng',
+        !same(current.mappingDecisionIds, other.mappingDecisionIds) && 'quyết định đối chiếu',
+      ].filter(Boolean)
+    : []
+  return (
+    <section className="grid min-w-0 gap-3 rounded-xl border p-4">
+      <label className="grid min-w-0 gap-2">
+        So sánh với lần đánh giá khác
+        <select className="filter w-full" value={id} onChange={(e) => choose(e.target.value)}>
+          <option value="">Chọn lần đánh giá</option>
+          {options
+            .filter((a) => a.assessmentId !== current.assessmentId)
+            .map((a) => (
+              <option key={a.assessmentId} value={a.assessmentId}>
+                {formatDate(a.createdAt)} · {a.assessmentId}
+              </option>
+            ))}
+        </select>
+      </label>
+      {other && (
+        <>
+          {differences.length ? (
+            <p role="status">
+              Khác {differences.join(', ')}. Không thể kết luận tiến bộ từ hai kết quả này.
+            </p>
+          ) : (
+            <p>Cùng phạm vi và phương pháp. Kết quả chỉ phản ánh bài làm đã chọn.</p>
+          )}
+          {current.criteria.map((c) => {
+            const match = other.criteria.find((v) => v.criterionVersionId === c.criterionVersionId)
+            return (
+              <div className="grid gap-2 border-t pt-3" key={c.criterionVersionId}>
+                <strong>Tiêu chí · {c.criterionVersionId}</strong>
+                <p>
+                  Đang xem · {support[c.support]} · {age[c.currentness]}
+                </p>
+                {match ? (
+                  <>
+                    <p>
+                      Đối chiếu · {support[match.support]} · {age[match.currentness]}
+                    </p>
+                    {c.conditions.map((row) => {
+                      const before = match.conditions.find(
+                        (r) => r.conditionRef === row.conditionRef,
+                      )
+                      return (
+                        <p key={row.conditionRef}>
+                          {row.conditionRef} · Đang xem {finding[row.finding]} · Đối chiếu{' '}
+                          {before ? finding[before.finding] : 'Không có'}
+                        </p>
+                      )
+                    })}
+                  </>
+                ) : (
+                  <p>Không có cùng phiên bản tiêu chí.</p>
+                )}
+              </div>
+            )
+          })}
+        </>
+      )}
+    </section>
   )
 }
 
