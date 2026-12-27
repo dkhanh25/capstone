@@ -5,16 +5,37 @@ import { type DB, runStatus } from '../db/create-db'
 import { access } from './access'
 import { actionWrite } from './actions'
 import { accessible, applicable, assessmentHistory, snapshot } from './assessments'
+import { catalog } from './catalog'
 import { dispute } from './dispute'
 import { evidence } from './evidence'
+import { feedback } from './feedback'
 import { goalInput, goals } from './goals'
 import { admitMapping, mapping } from './mapping'
 import { writePersonal } from './personal'
 import { planning } from './planning'
+import { privacy } from './privacy'
 import { json, problem } from './responses'
 import { reviews } from './reviews'
+import { schedule } from './schedule'
 
 const operations = [
+  ['POST', '/suggestions/:id/feedback', 'recordSuggestionFeedback'],
+  ['POST', '/catalog/criteria', 'createCriterion'],
+  ['POST', '/catalog/criteria/:id/versions', 'createCriterionVersion'],
+  ['PATCH', '/catalog/versions/:id', 'updateCriterionDraft'],
+  ['POST', '/catalog/versions/:id/reviews', 'reviewCriterionDraft'],
+  ['POST', '/catalog/versions/:id/publish', 'publishCriterionVersion'],
+  ['POST', '/catalog/versions/:id/retire', 'retireCriterionVersion'],
+  ['POST', '/exports', 'createExport'],
+  ['GET', '/exports/:id', 'getExport'],
+  ['GET', '/exports/:id/download', 'downloadExport'],
+  ['POST', '/deletion-previews', 'previewDeletion'],
+  ['POST', '/deletion-requests', 'confirmDeletion'],
+  ['GET', '/deletion-requests/:id', 'getDeletionStatus'],
+  ['GET', '/checkpoints', 'listCheckpoints'],
+  ['GET', '/goals/:id/reminder', 'getReminder'],
+  ['PUT', '/goals/:id/reminder', 'saveReminder'],
+  ['GET', '/reminders/:id/deliveries', 'listReminderDeliveries'],
   ['POST', '/accounts', 'registerAccount'],
   ['PATCH', '/accounts/current', 'updateCurrentAccount'],
   ['POST', '/email-verifications', 'requestEmailVerification'],
@@ -63,7 +84,11 @@ export function identify(req: Request) {
       method === req.method &&
       new RegExp(`^${pattern.replace(':id', '[a-zA-Z0-9_-]+')}$`).test(path),
   )
-  return { operation: route?.[2], path: route?.[1] ?? 'unknown', id: path.split('/')[2] }
+  return {
+    operation: route?.[2],
+    path: route?.[1] ?? 'unknown',
+    id: path.split('/')[path.startsWith('/catalog/') ? 3 : 2],
+  }
 }
 const scope = z.strictObject({
   taskKind: z.literal('assessment'),
@@ -80,9 +105,29 @@ async function respond(db: DB, req: Request) {
   if (delay) await new Promise((resolve) => setTimeout(resolve, delay))
   if (failure === 'offline') return Response.error()
   if (failure !== 'none') return problem(Number(failure))
+  if (
+    operation === 'getDeletionStatus' ||
+    operation === 'createExport' ||
+    operation === 'getExport' ||
+    operation === 'downloadExport' ||
+    operation === 'previewDeletion' ||
+    operation === 'confirmDeletion'
+  )
+    return privacy(db, req, id, operation)
   const publicResponse = await access(db, operation, id, req)
   if (publicResponse) return publicResponse
   if (session === 'expired') return problem(401)
+  if (
+    [
+      'createCriterion',
+      'createCriterionVersion',
+      'updateCriterionDraft',
+      'reviewCriterionDraft',
+      'publishCriterionVersion',
+      'retireCriterionVersion',
+    ].includes(operation)
+  )
+    return catalog(db, req, operation, id)
   if (operation === 'updateCurrentAccount') {
     const input = z
       .strictObject({ displayName: z.string().trim().min(1) })
@@ -93,6 +138,10 @@ async function respond(db: DB, req: Request) {
   if (operation === 'getCurrentSession' || operation === 'updateCurrentAccount')
     return json({
       ...scenarios.restore.response.body,
+      roles:
+        session === 'owner' && db.settings.role === 'operator'
+          ? ['learner', 'operator']
+          : ['learner'],
       displayName: db.displayNames[session],
       accountId: session === 'owner' ? 'owner-1' : 'owner-2',
       idleExpiresAt: new Date(Date.now() + 1800000),
@@ -131,10 +180,18 @@ async function respond(db: DB, req: Request) {
       nextCursor: end < rows.length ? String(end) : null,
     })
   }
+  if (
+    operation === 'listCheckpoints' ||
+    operation === 'getReminder' ||
+    operation === 'saveReminder' ||
+    operation === 'listReminderDeliveries'
+  )
+    return schedule(db, req, id, operation)
   if (session === 'other')
     return operation === 'listGoals' ? json({ items: [], nextCursor: null }) : problem(404)
   if (id && ['updateAction', 'transitionAction', 'recordActionResult'].includes(operation))
     return actionWrite(db, req, id, operation)
+  if (id && operation === 'recordSuggestionFeedback') return feedback(db, req, id)
   if (id && ['createGoalReview', 'listGoalHistory', 'getGoalResume'].includes(operation))
     return reviews(db, req, id, operation)
   if (id && operation === 'listGoalAssessments') return assessmentHistory(db, id, req)

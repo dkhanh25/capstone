@@ -10,7 +10,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet'
 
-type Props = { goalId: string; path: '/today' | '/plan' | '/evidence' }
+type Props = { goalId: string; path: '/today' | '/plan' | '/evidence' | '/schedule' | '/privacy' }
 const states = { active: 'Đang thực hiện', paused: 'Tạm dừng', closed: 'Đã đóng' }
 export function GoalSwitcher(props: Props) {
   return (

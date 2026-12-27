@@ -12,6 +12,7 @@ import type { EvidenceRevision, SourceKind } from '../../src/api/generated/uc02-
 import type { PublishedCriterion } from '../../src/api/generated/uc07-catalog'
 import type { PersonalCriterionVersion } from '../../src/api/generated/uc11-personal-criteria'
 export const configSchema = z.object({
+  role: z.enum(['learner', 'operator']).default('learner'),
   dataset: z.enum(['normal', 'empty', 'large']),
   session: z.enum(['owner', 'other', 'expired']),
   delay: z.number().int().min(0).max(12000),
@@ -40,6 +41,7 @@ export const configSchema = z.object({
 })
 export type Config = z.infer<typeof configSchema>
 export const defaults: Config = {
+  role: 'learner',
   dataset: 'normal',
   session: 'owner',
   delay: 0,
@@ -114,6 +116,19 @@ export function createDb(config: Partial<Config> = {}) {
   ) as PersonalCriterionVersion[]
   return {
     settings,
+    feedback: new Map<string, import('../../src/api/generated/uc05-progress').Feedback>(),
+    versions: new Map<
+      string,
+      { value: import('../../src/api/generated/uc07-catalog').CatalogVersion; ETag: string }
+    >(),
+    exports: new Map<string, import('../../src/api/generated/uc09-exports').ExportStatus>(),
+    previews: new Map<
+      string,
+      { value: import('../../src/api/generated/uc09-deletions').DeletionPreview; stamp: string }
+    >(),
+    deletions: new Map<string, { receipt: string | null; at: number }>(),
+    reminders: new Map<string, import('../../src/api/generated/uc08a-reminders').Reminder>(),
+    deliveries: new Map<string, import('../../src/api/generated/uc08a-reminders').Delivery[]>(),
     access: { verified: false, reset: false },
     displayNames: { owner: 'Minh Anh', other: 'An' },
     published,
