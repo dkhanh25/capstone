@@ -2,11 +2,13 @@ import { ArrowRight, Clock3 } from 'lucide-react'
 import { useEffect } from 'react'
 import { useGetGoal, useListGoals } from '@/api/generated/uc01-goals'
 import type { Action } from '@/api/generated/uc05-actions'
+import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { GoalSwitcher } from '@/features/goals'
 import { usePlan } from '@/features/planning'
+import { Checkpoints } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
 
 export function nextAction<T extends Pick<Action, 'state' | 'position'>>(items: T[]) {
@@ -24,6 +26,11 @@ export function TodayPage({ goalId }: { goalId?: string }) {
   return (
     <>
       <PageHeader title="Hôm nay" />
+      {env.VITE_ENABLE_REMINDERS === 'true' && (
+        <div className="mb-4 max-w-3xl">
+          <Checkpoints />
+        </div>
+      )}
       {!goalId && active.isError ? (
         <ErrorState retry={() => void active.refetch()} />
       ) : id ? (

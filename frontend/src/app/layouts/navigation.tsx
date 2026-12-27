@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  CalendarDays,
   CircleHelp,
   Ellipsis,
   FolderOpen,
@@ -26,6 +27,7 @@ const primary = [
   ['Minh chứng', FolderOpen, '/evidence'],
 ] as const
 const secondary = [
+  ['Lịch rà soát', CalendarDays, '/schedule'],
   ['Bộ tiêu chí', BookOpen, '/criteria'],
   ['Lịch sử', History, '/history'],
   ['Hướng dẫn', CircleHelp, '/guide'],
@@ -44,6 +46,7 @@ export function Brand() {
 
 function itemLink([name, Icon, path]: Item, { pathname, goalId }: Props, mobile = false) {
   if (path === '/history' && env.VITE_ENABLE_REVIEWS !== 'true') return null
+  if (path === '/schedule' && env.VITE_ENABLE_REMINDERS !== 'true') return null
   const scoped = goalId && path !== '/guide'
   return (
     <a
