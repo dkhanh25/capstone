@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile
 pnpm dev:mock
 ```
 
-Open [Goals](http://127.0.0.1:5173/goals) and [Mock controls](http://127.0.0.1:4000/__mock). Installation generates the client and route tree. Husky registers the frontend-only pre-commit hook unless another hook path is configured. The lockfile pins application packages. TanStack's optional package skill prompts can be skipped. See [project playbooks](../docs/frontend/index.md).
+Open [Goals](http://127.0.0.1:5173/goals) and [Mock controls](http://127.0.0.1:4000/__mock). Installation generates the client and route tree. Husky registers staged checks before commit and full frontend lint before push unless another hook path is configured. See [local checks, Spring browser test and API coverage](integration-notes.md). The lockfile pins application packages. TanStack's optional package skill prompts can be skipped. See [project playbooks](../docs/frontend/index.md).
 
 ## Development
 
@@ -67,13 +67,13 @@ Mapping defaults to enabled in mock and test modes. Set `VITE_ENABLE_MAPPING=tru
 
 Use the same evidence workspace to select inputs and run an assessment directly or after reviewing a mapping. A successful result is matched by assessment ID across history pages. Mock UC02 supplies only the first segment of er8, so the mock omits the longer UC03 example's second citation. Other inputs without matching fixture evidence show insufficient evidence. Pending runs are tracked in the mounted workspace. Completed results can be reopened from history.
 
-Mock and test modes enable this flow. Set `VITE_ENABLE_ASSESSMENTS=true` only against a complete implementation of assessment admission, polling, cancellation, history and disputes. Enable mapping separately.
+Direct assessment defaults to enabled in production, mock and test builds. Use `VITE_ENABLE_ASSESSMENTS=false` if the server lacks admission, polling, cancellation, history or dispute handling. Mapping has a separate flag.
 
 ### Gaps and plan handoff (UC04)
 
 In mock mode, request an assessment of g1 with er8 and cv1. Select an unresolved condition, edit its reason and save the priority. Discarding the next draft keeps this selection. Saving appends a step. You can also add a manual step without an assessment. The mock starts g1 with the UC05 plan fixture. Open drafts live only in the current view.
 
-Outside mock and test mode, enable `VITE_ENABLE_PLANNING=true` alongside `VITE_ENABLE_ASSESSMENTS=true` only when the API supports gap reads, priority selection, plan revision writes and action listing.
+Planning defaults to enabled in production, mock and test builds. Use `VITE_ENABLE_PLANNING=false` if the API lacks gap reads, priority selection, plan revision writes or action listing.
 
 ### Action workspace (UC05)
 
@@ -102,4 +102,4 @@ The following screens use the generated clients and the local mock in developmen
 | UC09 data       | Account → Dữ liệu cá nhân or `/privacy?goalId=g1`                                  | Request an account or goal JSON export. Preview deletion before confirming. Evidence and personal criteria have their own entry points. The mock only exports the contract envelope. The status receipt for account deletion stays in memory in the active tab. Uses `VITE_ENABLE_PRIVACY`. |
 | UC05 feedback   | Open the sample suggestion at `/plan?goalId=g1`                                    | Rate, revise or withdraw. The example is restricted to mock and browser test modes. A live suggestion read with the latest feedback pointer is pending.                                                                                                                                     |
 
-The [browser scenarios](e2e/extended.spec.ts) also cover accent-insensitive goal search across pages and assessment comparisons. For the remaining data dependencies see [pending operations](../contracts/PENDING.md). Browser scenarios exercise simulated accounts and data only.
+The [browser scenarios](e2e/extended.spec.ts) also cover accent-insensitive goal search across pages and assessment comparisons. For the remaining data dependencies see [pending operations](../contracts/PENDING.md). The default Playwright suite exercises simulated accounts and data. The [local Spring browser test](integration-notes.md) uses a disposable account and PostgreSQL.
