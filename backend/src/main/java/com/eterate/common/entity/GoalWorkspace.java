@@ -1,5 +1,7 @@
 package com.eterate.common.entity;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -7,11 +9,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.ListIndexBase;
 
 @Getter
 @Entity
@@ -33,6 +39,13 @@ public class GoalWorkspace {
     @JoinColumn(name = "current_priority_id")
     private PrioritySelection currentPriority;
 
+    @ManyToMany
+    @ListIndexBase(1)
+    @OrderColumn(name = "position")
+    @JoinTable(name = "goal_next_priority", joinColumns = @JoinColumn(name = "goal_id"),
+            inverseJoinColumns = @JoinColumn(name = "priority_id"))
+    private List<PrioritySelection> nextPriorities;
+
     public UUID getCurrentPlanId() {
         return currentPlan == null ? null : currentPlan.getId();
     }
@@ -50,6 +63,24 @@ public class GoalWorkspace {
     }
 
     public void focusOn(PrioritySelection priority) {
-        this.currentPriority = priority;
+        List<PrioritySelection> order = new ArrayList<>(List.of(priority));
+        getPriorities().stream()
+                .filter(other -> other.isCurrent() && !other.getGap().equals(priority.getGap()))
+                .forEach(order::add);
+        rank(order);
+    }
+
+    public void rank(List<PrioritySelection> order) {
+        this.currentPriority = order.getFirst();
+        this.nextPriorities = new ArrayList<>(order.subList(1, order.size()));
+    }
+
+    public List<PrioritySelection> getPriorities() {
+        if (currentPriority == null) {
+            return List.of();
+        }
+        List<PrioritySelection> order = new ArrayList<>(List.of(currentPriority));
+        order.addAll(nextPriorities);
+        return order;
     }
 }

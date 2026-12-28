@@ -11,6 +11,17 @@ The [OpenAPI 3.1 contract](openapi.yaml) specifies the UC04 routes and the appen
 
 These collection POSTs compare the expected current pointer in the body. The conflict is `409`. RP10's `If-Match` / `412` convention still applies to updates that target an existing resource version directly. Both writes use an operation-scoped `Idempotency-Key` and recheck access before replay. Use a fresh key after changing the selection, plan expectation or content. Reusing an accepted key with a different body yields `idempotency_conflict`. A replay is a receipt for the original write. The GET surfaces provide current state.
 
+## Order of priorities
+
+`GET` and `PUT /goals/{id}/priorities` cover D33.01–05, added on 2026-12-28. The assistant chose this shape from those screens and [DEC-14](../../docs/decisions/d39.md); Nam and Khánh still have to review it.
+
+- The first item is the current priority. Its `id` is the value for `expectedPriorityId`, and for `priorityId` when saving a step.
+- `PUT` sends the whole order with a reason for each gap. Gaps left out are no longer ranked. Every save creates new selections, so any earlier `expectedPriorityId` gives `409 priority_changed`.
+- To show D33.01, list the ranked priorities first and add the other current gaps with their `suggestedReason`.
+- Entries keep their place when their assessment stops being current, with `currentness` to show it. They cannot be saved again.
+- `POST` still selects one gap. It moves to the front and the others that are still current follow.
+- The order never changes the plan.
+
 ## UI outcomes
 
 [D35](../../docs/decisions/d35.md) confirms append on save. D08.19 and D33.08 should show “Đã thêm bước” with the new step.

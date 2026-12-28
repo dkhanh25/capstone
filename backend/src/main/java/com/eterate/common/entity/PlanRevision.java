@@ -1,6 +1,7 @@
 package com.eterate.common.entity;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,12 +41,12 @@ public class PlanRevision extends ImmutableEntity {
     private List<PlanAction> actions;
 
     public PlanRevision(Action firstAction) {
-        this(firstAction, 1, List.of(new PlanAction(firstAction)));
+        this(firstAction.getOwnerId(), firstAction.getGoalId(), 1, List.of(new PlanAction(firstAction)));
     }
 
-    private PlanRevision(Action action, int revisionNo, List<PlanAction> actions) {
-        this.ownerId = action.getOwnerId();
-        this.goalId = action.getGoalId();
+    private PlanRevision(UUID ownerId, UUID goalId, int revisionNo, List<PlanAction> actions) {
+        this.ownerId = ownerId;
+        this.goalId = goalId;
         this.revisionNo = revisionNo;
         this.actions = actions;
     }
@@ -53,6 +54,33 @@ public class PlanRevision extends ImmutableEntity {
     public PlanRevision append(Action action) {
         List<PlanAction> extended = new ArrayList<>(actions);
         extended.add(new PlanAction(action));
-        return new PlanRevision(action, revisionNo + 1, extended);
+        return next(extended);
+    }
+
+    public PlanRevision revise(Action action) {
+        List<PlanAction> revised = new ArrayList<>(actions);
+        revised.replaceAll(entry -> entry.getActionId().equals(action.getId()) ? new PlanAction(action) : entry);
+        return next(revised);
+    }
+
+    public PlanRevision split(Action first, Action second) {
+        List<PlanAction> extended = new ArrayList<>(actions);
+        int position = getActionIds().indexOf(first.getId());
+        extended.set(position, new PlanAction(first));
+        extended.add(position + 1, new PlanAction(second));
+        return next(extended);
+    }
+
+    public PlanRevision reorder(List<UUID> actionIds) {
+        return next(actions.stream()
+                .sorted(Comparator.comparingInt(entry -> actionIds.indexOf(entry.getActionId()))).toList());
+    }
+
+    public List<UUID> getActionIds() {
+        return actions.stream().map(PlanAction::getActionId).toList();
+    }
+
+    private PlanRevision next(List<PlanAction> nextActions) {
+        return new PlanRevision(ownerId, goalId, revisionNo + 1, nextActions);
     }
 }

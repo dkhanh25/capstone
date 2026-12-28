@@ -1,19 +1,25 @@
 package com.eterate.service.impl;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.eterate.common.dto.IdempotentRequest;
+import com.eterate.common.dto.request.PriorityDraft;
+import com.eterate.common.dto.request.SavePriorityOrderRequest;
 import com.eterate.common.dto.request.SelectPriorityRequest;
 import com.eterate.common.dto.response.AssessmentGapsResponse;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.GapResponse;
+import com.eterate.common.dto.response.PriorityOrderResponse;
 import com.eterate.common.dto.response.PrioritySelectedResponse;
 import com.eterate.common.entity.Assessment;
 import com.eterate.common.entity.ConditionResult;
@@ -76,9 +82,7 @@ public class PriorityServiceImpl implements PriorityService {
     @Transactional
     public PrioritySelectedResponse select(UUID ownerId, UUID goalId, String idempotencyKey,
             SelectPriorityRequest request) {
-        if (!goals.existsByIdAndOwnerId(goalId, ownerId)) {
-            throw new NotFoundException();
-        }
+        requireGoal(ownerId, goalId);
         ConditionResult gap = conditionResults.findGap(request.gapId(), ownerId).orElseThrow(NotFoundException::new);
         SelectPriorityRequest content = new SelectPriorityRequest(request.gapId(), request.expectedPriorityId(),
                 Texts.strip(request.reason()));
@@ -86,6 +90,33 @@ public class PriorityServiceImpl implements PriorityService {
                 List.of(goalId, content));
         return idempotency.execute(submission, PrioritySelectedResponse.class,
                 () -> save(ownerId, goalId, gap, content));
+    }
+
+    @Override
+    public PriorityOrderResponse getOrder(UUID ownerId, UUID goalId) {
+        requireGoal(ownerId, goalId);
+        return workspaces.findByGoalIdAndOwnerId(goalId, ownerId).map(this::toOrder)
+                .orElseGet(() -> new PriorityOrderResponse(goalId, List.of(), null));
+    }
+
+    @Override
+    @Transactional
+    public PriorityOrderResponse saveOrder(UUID ownerId, UUID goalId, SavePriorityOrderRequest request) {
+        requireGoal(ownerId, goalId);
+        List<ConditionResult> gaps = findGaps(ownerId, goalId, request.items());
+        GoalWorkspace workspace = lockWorkspace(ownerId, goalId, request.expectedPriorityId());
+        List<PrioritySelection> order = new ArrayList<>();
+        for (int i = 0; i < gaps.size(); i++) {
+            order.add(new PrioritySelection(ownerId, gaps.get(i), Texts.strip(request.items().get(i).reason())));
+        }
+        workspace.rank(priorities.saveAll(order));
+        return toOrder(workspace);
+    }
+
+    private void requireGoal(UUID ownerId, UUID goalId) {
+        if (!goals.existsByIdAndOwnerId(goalId, ownerId)) {
+            throw new NotFoundException();
+        }
     }
 
     private Stream<GapResponse> gapsOf(CriterionResult result, CriterionVersion version) {
@@ -99,19 +130,62 @@ public class PriorityServiceImpl implements PriorityService {
 
     private PrioritySelectedResponse save(UUID ownerId, UUID goalId, ConditionResult gap,
             SelectPriorityRequest content) {
-        if (!gap.getCriterionResult().getGoalId().equals(goalId)) {
-            throw new InvalidInputException(ErrorCode.INVALID_PRIORITY,
-                    new FieldProblem("#/gapId", "must be a gap of this goal"));
-        }
-        if (gap.getCriterionResult().getCurrentness() != Currentness.CURRENT) {
-            throw new ConflictException(ErrorCode.ASSESSMENT_CHANGED);
-        }
-        GoalWorkspace workspace = workspaces.lockOrCreate(goalId, ownerId);
-        if (!Objects.equals(workspace.getCurrentPriorityId(), content.expectedPriorityId())) {
-            throw new ConflictException(ErrorCode.PRIORITY_CHANGED);
-        }
+        requireInGoal(gap, goalId, "#/gapId");
+        requireCurrent(gap);
+        GoalWorkspace workspace = lockWorkspace(ownerId, goalId, content.expectedPriorityId());
         PrioritySelection priority = priorities.save(new PrioritySelection(ownerId, gap, content.reason()));
         workspace.focusOn(priority);
         return new PrioritySelectedResponse(goalId, mapper.toPriority(priority), workspace.getCurrentPlanId());
+    }
+
+    private List<ConditionResult> findGaps(UUID ownerId, UUID goalId, List<PriorityDraft> items) {
+        Map<UUID, ConditionResult> found = conditionResults.findGaps(items.stream().map(PriorityDraft::gapId)
+                .toList(), ownerId).stream().collect(Collectors.toMap(ConditionResult::getId, Function.identity()));
+        if (!items.stream().allMatch(item -> found.containsKey(item.gapId()))) {
+            throw new NotFoundException();
+        }
+        Set<UUID> ranked = new HashSet<>();
+        List<ConditionResult> gaps = new ArrayList<>();
+        for (PriorityDraft item : items) {
+            String pointer = "#/items/" + gaps.size() + "/gapId";
+            ConditionResult gap = found.get(item.gapId());
+            requireInGoal(gap, goalId, pointer);
+            if (!ranked.add(item.gapId())) {
+                throw invalidPriority(pointer, "must not repeat a gap");
+            }
+            gaps.add(gap);
+        }
+        gaps.forEach(this::requireCurrent);
+        return gaps;
+    }
+
+    private void requireInGoal(ConditionResult gap, UUID goalId, String pointer) {
+        if (!gap.getCriterionResult().getGoalId().equals(goalId)) {
+            throw invalidPriority(pointer, "must be a gap of this goal");
+        }
+    }
+
+    private InvalidInputException invalidPriority(String pointer, String detail) {
+        return new InvalidInputException(ErrorCode.INVALID_PRIORITY, new FieldProblem(pointer, detail));
+    }
+
+    private void requireCurrent(ConditionResult gap) {
+        if (gap.getCriterionResult().getCurrentness() != Currentness.CURRENT) {
+            throw new ConflictException(ErrorCode.ASSESSMENT_CHANGED);
+        }
+    }
+
+    private GoalWorkspace lockWorkspace(UUID ownerId, UUID goalId, UUID expectedPriorityId) {
+        GoalWorkspace workspace = workspaces.lockOrCreate(goalId, ownerId);
+        if (!Objects.equals(workspace.getCurrentPriorityId(), expectedPriorityId)) {
+            throw new ConflictException(ErrorCode.PRIORITY_CHANGED);
+        }
+        return workspace;
+    }
+
+    private PriorityOrderResponse toOrder(GoalWorkspace workspace) {
+        return new PriorityOrderResponse(workspace.getGoalId(),
+                workspace.getPriorities().stream().map(mapper::toRankedPriority).toList(),
+                workspace.getCurrentPlanId());
     }
 }

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate plan steps
-  version: 0.2.0-rc.2
+  version: 0.3.0
   x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC05 reading, editing and progressing saved steps. UC04 plan revisions and
@@ -41,6 +41,57 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /goals/{id}/actions/order:
+    put:
+      operationId: reorderActions
+      summary: Change the order of the steps
+      description: |
+        Send every action of the current plan exactly once, in the new order. Compare
+        expectedPlanRevisionId with the current plan, then append a plan revision with
+        the new positions. Content, state, results and the etag of each step stay
+        unchanged. Sending the current order writes nothing and returns the current plan.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReorderActions' }
+            example: {expectedPlanRevisionId: plan-r4, actionIds: [a3, a1]}
+      responses:
+        '200':
+          description: Order of the current plan.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PlanOrder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            plan_changed: expectedPlanRevisionId is not the current plan, or no plan exists.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            invalid_plan_step: invalid body, or actionIds is not every action of the current
+            plan exactly once. An ID from elsewhere is reported the same way.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
   /actions/{id}:
@@ -142,6 +193,62 @@ paths:
           description: |
             result_required: complete without a result or saved resultId.
             invalid_input: any other invalid body.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /actions/{id}/split:
+    post:
+      operationId: splitAction
+      summary: Split one open step into two
+      description: |
+        The step keeps its identity, state, position and results, and takes the content
+        of first as a new action revision. A new planned action with the content of
+        second is inserted right after it, with the same source priority. Later steps
+        move down by one. Both changes and the plan revision commit together. A repeated
+        submit with the old tag is 412 and never splits twice.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      - { $ref: '#/components/parameters/IfMatch' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SplitAction' }
+            example:
+              first: {task: Dự đoán kết quả với 0 và 6., expectedOutput: Hai dự đoán., completionCondition: Mỗi dự đoán có lý do., estimatedMinutes: 5}
+              second: {task: Chạy hai ca và giải thích phạm vi., expectedOutput: Đoạn giải thích., completionCondition: Nêu được trường hợp chưa kiểm tra., estimatedMinutes: 10}
+      responses:
+        '200':
+          description: Both steps and the new plan revision. ETag belongs to first.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ActionSplit' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            invalid_transition: the step is already completed or skipped.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '412': { $ref: '#/components/responses/StaleRevision' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            invalid_plan_step: either part is missing or invalid.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
             Cache-Control: { $ref: '#/components/headers/NoStore' }
@@ -453,6 +560,43 @@ components:
         goalId: { $ref: '#/components/schemas/Id' }
         planRevisionId: { $ref: '#/components/schemas/Id' }
         action: { $ref: '#/components/schemas/Action' }
+    ReorderActions:
+      type: object
+      additionalProperties: false
+      required: [expectedPlanRevisionId, actionIds]
+      properties:
+        expectedPlanRevisionId: { $ref: '#/components/schemas/Id' }
+        actionIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { $ref: '#/components/schemas/Id' }
+    PlanOrder:
+      type: object
+      additionalProperties: false
+      required: [goalId, planRevisionId, actionIds]
+      properties:
+        goalId: { $ref: '#/components/schemas/Id' }
+        planRevisionId: { $ref: '#/components/schemas/Id' }
+        actionIds:
+          type: array
+          items: { $ref: '#/components/schemas/Id' }
+    SplitAction:
+      type: object
+      additionalProperties: false
+      required: [first, second]
+      properties:
+        first: { $ref: '#/components/schemas/StepDraft' }
+        second: { $ref: '#/components/schemas/StepDraft' }
+    ActionSplit:
+      type: object
+      additionalProperties: false
+      required: [goalId, planRevisionId, first, second]
+      properties:
+        goalId: { $ref: '#/components/schemas/Id' }
+        planRevisionId: { $ref: '#/components/schemas/Id' }
+        first: { $ref: '#/components/schemas/Action' }
+        second: { $ref: '#/components/schemas/Action' }
     Problem:
       type: object
       required: [type, title, status, code, correlationId]
@@ -462,7 +606,7 @@ components:
         status: {type: integer, minimum: 400, maximum: 599}
         code:
           type: string
-          enum: [invalid_request, authentication_required, resource_not_found, invalid_transition, stale_revision, invalid_plan_step, result_required, invalid_input, unsupported_media_type, internal_error, service_unavailable]
+          enum: [invalid_request, authentication_required, resource_not_found, invalid_transition, plan_changed, stale_revision, invalid_plan_step, result_required, invalid_input, unsupported_media_type, internal_error, service_unavailable]
         correlationId: {type: string, format: uuid}
         detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
         errors:

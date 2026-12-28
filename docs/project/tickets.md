@@ -18,11 +18,11 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31 và BE-32 ngày 28/12, tức 35/57 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32 và M3 ngày 28/12, tức 42/61 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
-Cập nhật 28/12, 12 giờ 30. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. Để người dùng đi hết luồng chính chỉ còn thiếu:
+Cập nhật 28/12. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. Để người dùng đi hết luồng chính chỉ còn thiếu:
 
 | Thiếu | Ai làm |
 | --- | --- |
@@ -31,14 +31,13 @@ Cập nhật 28/12, 12 giờ 30. Nhóm bảo vệ và demo ngày **05/01/2027**.
 
 Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
-**Trước buổi bảo vệ**, thứ tự đề xuất:
+M3 đã có code ngày 28/12. Nam chốt cùng ngày: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
 
-1. BE-17 và BE-18: sửa bước, đổi trạng thái, ghi kết quả. Màn hình cần cả hai mới bật được `VITE_ENABLE_ACTION_WRITES`. Chờ Nam đồng ý bắt đầu.
-2. Thử cả luồng trên web thật và sửa lỗi, xong trước 03/01.
-3. Đổi email gửi thư sang tài khoản Google riêng của Eterate.
-4. Từ 04/01 ngừng deploy và tập demo. Chấm sẵn một mục tiêu mẫu từ hôm trước để phòng AI nghẽn.
-
-**Sau buổi bảo vệ:** BE-19, BE-20, rồi M6 (BE-25 đến BE-28), M4 và M5 (BE-21 đến BE-24), BE-29, BE-30, BE-33 đến BE-39, cuối cùng là BE-41, BE-43, BE-44.
+1. Khi có tiêu chí đầu tiên: thử cả luồng trên web thật và sửa lỗi. Việc này xen lên trước.
+2. M4 (BE-21, BE-22), rồi M5 (BE-23, BE-24).
+3. M6 (BE-25 đến BE-28), M7 còn lại (BE-29, BE-30, BE-33).
+4. M8, M9, rồi BE-41, BE-43, BE-44.
+5. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
 
 ## Feature và ticket tương ứng
 
@@ -85,11 +84,12 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-15 | Có API sửa tên hiển thị | BE-15 | Đã chốt: có ([D39](../decisions/d39.md)) |
 | DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
 | DEC-17 | Model AI cho buổi bảo vệ | BE-40 | Nam chốt 28/12: DeepSeek V4.1 Flash, dự phòng Helium. Cần báo Khánh |
+| DEC-19 | Cách tách bước, đổi thứ tự và xếp ưu tiên trong bốn API mới của M3 | Có thể đổi BE-19, BE-20 | Trợ lý chọn theo D33, D34 và DEC-14. Chờ Nam và Khánh xem |
 | DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
 
-Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 57 API](../../contracts/README.md).
+Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 61 API](../../contracts/README.md).
 
 ### M0. Nền tảng
 
@@ -134,10 +134,10 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-17 | Sửa bước | Có | BE-11 | M | Chưa làm |
-| BE-18 | Đổi trạng thái bước và ghi kết quả | Có | BE-11 | M | Chưa làm |
-| BE-19 | Đổi thứ tự và tách bước | Thiếu | BE-17 | M | Chưa làm |
-| BE-20 | Sắp xếp thứ tự ưu tiên | Thiếu | BE-10 | M | Chưa làm |
+| BE-17 | Sửa bước | Có | BE-11 | M | Xong |
+| BE-18 | Đổi trạng thái bước và ghi kết quả | Có | BE-11 | M | Xong |
+| BE-19 | Đổi thứ tự và tách bước | Có | BE-17 | M | Xong |
+| BE-20 | Sắp xếp thứ tự ưu tiên | Có | BE-10 | M | Xong |
 
 ### M4. Mapping
 
@@ -334,10 +334,14 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Hoàn thành nhận kết quả mới hoặc `resultId` đã lưu của đúng phiên bản bước, trong cùng giao dịch, không đổi nhận định. Tạm dừng nhớ trạng thái trước đó. Mở lại giữ kết quả cũ.
 - AC: FR08-AC04, FR09-AC04, FR16-AC03
 
-**BE-19. Đổi thứ tự và tách bước.** API mới, chưa có trong RP10. Xem màn D34.02–06.
+**BE-19. Đổi thứ tự và tách bước.** Contract [uc05-actions](../../contracts/uc05-actions/README.md), theo màn D34.02–06.
+- API: `PUT /goals/{id}/actions/order`, `POST /actions/{id}/split`
+- Tách bước 03 thì bước 03 giữ trạng thái và kết quả, nhận nội dung phần đầu. Phần sau là bước mới, nằm ngay bên dưới.
 - AC: FR08-AC02 (phần sắp lại, chia nhỏ)
 
-**BE-20. Sắp xếp ưu tiên.** API mới, chưa có trong RP10. Contract UC04 hiện chỉ giữ một ưu tiên. Xem màn D33.01–05.
+**BE-20. Sắp xếp ưu tiên.** Contract [uc04](../../contracts/uc04/README.md), theo màn D33.01–05.
+- API: `GET` và `PUT /goals/{id}/priorities`
+- Chọn một ưu tiên bằng `POST` như trước thì nó lên đầu, các ưu tiên khác còn hiện hành lùi xuống.
 - Chỉ nhận `gapId`. Mục đầu danh sách là ưu tiên hiện tại. Điều kiện đã đủ căn cứ thì người dùng thêm bước thủ công.
 - AC: FR07-AC03 (phần sắp xếp)
 

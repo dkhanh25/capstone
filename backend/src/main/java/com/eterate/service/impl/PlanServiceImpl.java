@@ -1,6 +1,7 @@
 package com.eterate.service.impl;
 
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -10,12 +11,14 @@ import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.PlanStepRow;
 import com.eterate.common.dto.StepPosition;
 import com.eterate.common.dto.request.AppendStepRequest;
+import com.eterate.common.dto.request.ReorderActionsRequest;
 import com.eterate.common.dto.request.SavePlanStepRequest;
 import com.eterate.common.dto.request.StepDraft;
 import com.eterate.common.dto.response.ActionListResponse;
 import com.eterate.common.dto.response.ActionResponse;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.PageResponse;
+import com.eterate.common.dto.response.PlanOrderResponse;
 import com.eterate.common.dto.response.StepAppendedResponse;
 import com.eterate.common.entity.Action;
 import com.eterate.common.entity.ActionRevision;
@@ -23,7 +26,6 @@ import com.eterate.common.entity.GoalWorkspace;
 import com.eterate.common.entity.PlanRevision;
 import com.eterate.common.entity.PrioritySelection;
 import com.eterate.common.enums.ActionState;
-import com.eterate.common.enums.Currentness;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.exception.ConflictException;
 import com.eterate.exception.InvalidInputException;
@@ -40,7 +42,6 @@ import com.eterate.service.IdempotencyService;
 import com.eterate.service.PlanService;
 import com.eterate.util.CursorCodec;
 import com.eterate.util.EntityTag;
-import com.eterate.util.Texts;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
@@ -83,7 +84,7 @@ public class PlanServiceImpl implements PlanService {
             AppendStepRequest request) {
         requireGoal(ownerId, goalId);
         AppendStepRequest content = new AppendStepRequest(request.expectedPlanRevisionId(),
-                normalize(request.step()));
+                request.step().stripped());
         IdempotentRequest submission = new IdempotentRequest(ownerId, "appendManualAction", idempotencyKey,
                 List.of(goalId, content));
         return idempotency.execute(submission, StepAppendedResponse.class,
@@ -98,22 +99,37 @@ public class PlanServiceImpl implements PlanService {
         PrioritySelection priority = request.priorityId() == null ? null
                 : priorities.findByIdAndOwnerId(request.priorityId(), ownerId).orElseThrow(NotFoundException::new);
         SavePlanStepRequest content = new SavePlanStepRequest(request.priorityId(), request.expectedPlanRevisionId(),
-                normalize(request.step()));
+                request.step().stripped());
         IdempotentRequest submission = new IdempotentRequest(ownerId, "savePlanStepDraft", idempotencyKey,
                 List.of(goalId, content));
         return idempotency.execute(submission, StepAppendedResponse.class,
                 () -> appendStep(ownerId, goalId, content.expectedPlanRevisionId(), content.step(), priority));
     }
 
+    @Override
+    @Transactional
+    public PlanOrderResponse reorder(UUID ownerId, UUID goalId, ReorderActionsRequest request) {
+        requireGoal(ownerId, goalId);
+        GoalWorkspace workspace = workspaces.lockOrCreate(goalId, ownerId);
+        if (!request.expectedPlanRevisionId().equals(workspace.getCurrentPlanId())) {
+            throw new ConflictException(ErrorCode.PLAN_CHANGED);
+        }
+        List<UUID> order = request.actionIds();
+        List<UUID> current = workspace.getCurrentPlan().getActionIds();
+        if (order.size() != current.size() || !new HashSet<>(order).equals(new HashSet<>(current))) {
+            throw new InvalidInputException(ErrorCode.INVALID_PLAN_STEP,
+                    new FieldProblem("#/actionIds", "must list every step of the plan once"));
+        }
+        if (!order.equals(current)) {
+            workspace.moveTo(plans.save(workspace.getCurrentPlan().reorder(order)));
+        }
+        return new PlanOrderResponse(goalId, workspace.getCurrentPlanId(), order);
+    }
+
     private void requireGoal(UUID ownerId, UUID goalId) {
         if (!goals.existsByIdAndOwnerId(goalId, ownerId)) {
             throw new NotFoundException();
         }
-    }
-
-    private StepDraft normalize(StepDraft step) {
-        return new StepDraft(Texts.strip(step.task()), Texts.strip(step.expectedOutput()),
-                Texts.strip(step.completionCondition()), step.estimatedMinutes());
     }
 
     private StepAppendedResponse appendStep(UUID ownerId, UUID goalId, UUID expectedPlanId, StepDraft step,
@@ -138,7 +154,7 @@ public class PlanServiceImpl implements PlanService {
     }
 
     private void requireCurrent(PrioritySelection priority, GoalWorkspace workspace) {
-        if (priority.getGap().getCriterionResult().getCurrentness() != Currentness.CURRENT) {
+        if (!priority.isCurrent()) {
             throw new ConflictException(ErrorCode.ASSESSMENT_CHANGED);
         }
         if (!priority.getId().equals(workspace.getCurrentPriorityId())) {

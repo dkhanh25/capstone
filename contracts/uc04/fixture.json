@@ -305,5 +305,232 @@
         }
       }
     }
+  },
+  "scenarios": {
+    "readOrder": {
+      "operationId": "getPriorityOrder",
+      "after": "selectPriority",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/priorities",
+        "headers": {}
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-b8e4-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "items": [
+            {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên.",
+              "currentness": "current"
+            }
+          ],
+          "basePlanRevisionId": "plan-r4"
+        }
+      }
+    },
+    "saveOrder": {
+      "operationId": "savePriorityOrder",
+      "given": "Both R2 and R3 of as1 are current gaps.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/priorities",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPriorityId": "pr1",
+          "items": [
+            {
+              "gapId": "gap-r2-a1",
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn."
+            },
+            {
+              "gapId": "gap-r3-a1",
+              "reason": "Giữ làm ưu tiên tiếp theo."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-b8e4-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "items": [
+            {
+              "id": "pr2",
+              "basis": {
+                "gapId": "gap-r2-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R2",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn.",
+              "currentness": "current"
+            },
+            {
+              "id": "pr3",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "Giữ làm ưu tiên tiếp theo.",
+              "currentness": "current"
+            }
+          ],
+          "basePlanRevisionId": "plan-r4"
+        }
+      },
+      "expectedEffects": "pr2 is current and pr3 follows. The plan stays plan-r4."
+    },
+    "saveOrderTwice": {
+      "operationId": "savePriorityOrder",
+      "after": "saveOrder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/priorities",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPriorityId": "pr1",
+          "items": [
+            {
+              "gapId": "gap-r2-a1",
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn."
+            },
+            {
+              "gapId": "gap-r3-a1",
+              "reason": "Giữ làm ưu tiên tiếp theo."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-b8e4-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/priority-changed",
+          "title": "Priority changed",
+          "status": 409,
+          "code": "priority_changed",
+          "correlationId": "f8aeb000-bc8e-4b69-b8e4-000000000003"
+        }
+      },
+      "expectedEffects": "No write. Reload the order."
+    },
+    "saveOrderStaleGap": {
+      "operationId": "savePriorityOrder",
+      "given": "as1 stopped being current.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/priorities",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPriorityId": "pr1",
+          "items": [
+            {
+              "gapId": "gap-r2-a1",
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn."
+            },
+            {
+              "gapId": "gap-r3-a1",
+              "reason": "Giữ làm ưu tiên tiếp theo."
+            }
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-b8e4-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/assessment-changed",
+          "title": "Assessment changed",
+          "status": 409,
+          "code": "assessment_changed",
+          "correlationId": "f8aeb000-bc8e-4b69-b8e4-000000000004"
+        }
+      },
+      "expectedEffects": "No write."
+    },
+    "saveOrderRepeatedGap": {
+      "operationId": "savePriorityOrder",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/priorities",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPriorityId": "pr1",
+          "items": [
+            {
+              "gapId": "gap-r2-a1",
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn."
+            },
+            {
+              "gapId": "gap-r2-a1",
+              "reason": "Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn."
+            }
+          ]
+        },
+        "invalidBy": "rule"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "f8aeb000-bc8e-4b69-b8e4-000000000005",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-priority",
+          "title": "Invalid priority",
+          "status": 422,
+          "code": "invalid_priority",
+          "correlationId": "f8aeb000-bc8e-4b69-b8e4-000000000005",
+          "errors": [
+            {
+              "pointer": "#/items/1/gapId",
+              "detail": "must not repeat a gap"
+            }
+          ]
+        }
+      },
+      "expectedEffects": "No write."
+    }
   }
 }

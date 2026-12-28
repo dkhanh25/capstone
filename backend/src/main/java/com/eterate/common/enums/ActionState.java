@@ -19,4 +19,12 @@ public enum ActionState {
     @JsonValue
     @EnumeratedValue
     private final String value;
+
+    public boolean isFinished() {
+        return this == COMPLETED || this == SKIPPED;
+    }
+
+    public boolean isActive() {
+        return this == PLANNED || this == IN_PROGRESS || this == BLOCKED;
+    }
 }

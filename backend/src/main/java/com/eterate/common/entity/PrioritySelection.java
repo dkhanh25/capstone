@@ -2,6 +2,7 @@ package com.eterate.common.entity;
 
 import java.util.UUID;
 
+import com.eterate.common.enums.Currentness;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -38,5 +39,9 @@ public class PrioritySelection extends ImmutableEntity {
         this.goalId = gap.getCriterionResult().getGoalId();
         this.gap = gap;
         this.reason = reason;
+    }
+
+    public boolean isCurrent() {
+        return gap.getCriterionResult().getCurrentness() == Currentness.CURRENT;
     }
 }

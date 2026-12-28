@@ -4,6 +4,7 @@ import com.eterate.common.dto.response.GapBasisResponse;
 import com.eterate.common.dto.response.GapCitationResponse;
 import com.eterate.common.dto.response.GapResponse;
 import com.eterate.common.dto.response.PriorityResponse;
+import com.eterate.common.dto.response.RankedPriorityResponse;
 import com.eterate.common.entity.Citation;
 import com.eterate.common.entity.ConditionResult;
 import com.eterate.common.entity.CriterionCondition;
@@ -35,4 +36,8 @@ public interface GapMapper {
 
     @Mapping(target = "basis", source = "gap")
     PriorityResponse toPriority(PrioritySelection priority);
+
+    @Mapping(target = "basis", source = "gap")
+    @Mapping(target = "currentness", source = "gap.criterionResult.currentness")
+    RankedPriorityResponse toRankedPriority(PrioritySelection priority);
 }

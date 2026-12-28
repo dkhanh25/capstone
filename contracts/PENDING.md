@@ -1,6 +1,8 @@
 # Điểm cần review và nhu cầu ngoài danh mục API
 
-Cả [57 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 25/12 trong [D39](../docs/decisions/d39.md). Danh sách việc còn phải chốt nằm ở [file theo dõi](../docs/project/dec-review.md).
+Cả [61 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 25/12 trong [D39](../docs/decisions/d39.md). Danh sách việc còn phải chốt nằm ở [file theo dõi](../docs/project/dec-review.md).
+
+**Mới ngày 28/12:** thêm bốn API cho D33.01–05 và D34.02–06, xem [uc04](uc04/README.md) và [uc05-actions](uc05-actions/README.md). Màn hình và API giả chưa có.
 
 **Khánh cần biết:** D39 đổi 6 chỗ trong contract viết ngày 24/12, nên cần sinh lại client.
 
@@ -13,8 +15,6 @@ Cả [57 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 
 | D30.05–06 | Lưu trữ tiêu chí cá nhân | FR12-AC05 yêu cầu |
 | D20.01, D26.02 | Đọc bản nháp và lịch sử công bố của catalog | Thiếu thì operator tải lại trang sẽ mất bản nháp đang mở |
 | D04.02, D24 | Lưu và đọc bản nháp kết quả | FR16-AC02 yêu cầu. Nơi lưu chưa chốt |
-| D33.01–05 | Sắp xếp thứ tự ưu tiên | FR07-AC03 yêu cầu. Chỉ xếp khoảng trống (DEC-14). Contract viết trong BE-20 |
-| D34.02–06 | Tách bước, đổi thứ tự bước | FR08-AC02 yêu cầu |
 | D35.04–05 | So sánh hai lần nhận định | Có thể làm ở UI với danh sách nhận định BE-07 |
 | D01.05 | Tìm kiếm trong mục tiêu | Docs không có; có thể lọc ở UI |
 

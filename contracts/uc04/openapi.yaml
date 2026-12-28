@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate assessment gaps and plan handoff
-  version: 2.0.0-rc.2
+  version: 2.1.0
   x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC04 and the UC05 save operation reached from UC04. Every request
@@ -47,8 +47,10 @@ paths:
         criterion version and condition. Check that this criterion result is current, then
         compare expectedPriorityId against the current priority (null means
         no current priority). Commit a new immutable selection and update the
-        goal's current priority in one transaction. Preserve prior selections
-        and leave the plan untouched. Return the selection and a snapshot of
+        goal's current priority in one transaction. The other ranked priorities
+        follow it in their order, except those on the same gap or on a gap that
+        is no longer current. Preserve prior selections and leave the plan
+        untouched. Return the selection and a snapshot of
         the current plan revision for the client-side draft.
 
         For the retention period, replay an accepted write with the same key,
@@ -93,6 +95,83 @@ paths:
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
         '422':
           description: invalid_priority for an invalid reason/body or an accessible gap outside this goal.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    get:
+      operationId: getPriorityOrder
+      summary: Read the ranked priorities of a goal
+      description: |
+        Return the priorities in the owner's order. The first one is the current priority.
+        Each carries the currentness of its gap, so an entry can stay visible after its
+        assessment is no longer current. Return an empty list when nothing was chosen.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      responses:
+        '200':
+          description: Current order.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PriorityOrder' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+    put:
+      operationId: savePriorityOrder
+      summary: Save the whole order of priorities
+      description: |
+        The list replaces the previous order, and its first gap becomes the current
+        priority. Every gap must belong to this goal and be current. Compare
+        expectedPriorityId with the current priority, then store a new immutable
+        selection for each entry. The plan stays untouched and saved steps keep the
+        priority they came from. After a lost response, a repeat is 409 priority_changed.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SavePriorityOrder' }
+            example:
+              expectedPriorityId: pr1
+              items:
+                - { gapId: gap-r2-a1, reason: Tôi muốn chỉ ra lỗi chấp nhận 6 trước khi nói về giới hạn. }
+                - { gapId: gap-r3-a1, reason: Giữ làm ưu tiên tiếp theo. }
+      responses:
+        '200':
+          description: Saved order.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PriorityOrder' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: |
+            assessment_changed: a gap is no longer current.
+            priority_changed: expectedPriorityId differs from the current priority.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415': { $ref: '#/components/responses/UnsupportedMedia' }
+        '422':
+          description: |
+            invalid_priority: invalid body, a repeated gap, or a readable gap of another goal.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
             Cache-Control: { $ref: '#/components/headers/NoStore' }
@@ -352,6 +431,43 @@ components:
         goalId: { $ref: '#/components/schemas/Id' }
         priority: { $ref: '#/components/schemas/PrioritySelection' }
         basePlanRevisionId: { $ref: '#/components/schemas/NullableId' }
+    RankedPriority:
+      type: object
+      additionalProperties: false
+      required: [id, basis, reason, currentness]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        basis: { $ref: '#/components/schemas/GapBasis' }
+        reason: { $ref: '#/components/schemas/Text' }
+        currentness: { type: string, enum: [current, stale, historical] }
+    PriorityOrder:
+      type: object
+      additionalProperties: false
+      required: [goalId, items, basePlanRevisionId]
+      properties:
+        goalId: { $ref: '#/components/schemas/Id' }
+        items:
+          type: array
+          description: The first item is the current priority. Send its id as expectedPriorityId.
+          items: { $ref: '#/components/schemas/RankedPriority' }
+        basePlanRevisionId: { $ref: '#/components/schemas/NullableId' }
+    SavePriorityOrder:
+      type: object
+      additionalProperties: false
+      required: [expectedPriorityId, items]
+      properties:
+        expectedPriorityId: { $ref: '#/components/schemas/NullableId' }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [gapId, reason]
+            properties:
+              gapId: { $ref: '#/components/schemas/Id' }
+              reason: { $ref: '#/components/schemas/Text' }
     StepDraft:
       type: object
       additionalProperties: false

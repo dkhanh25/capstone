@@ -49,15 +49,15 @@ Cập nhật 2026-12-28. "Backend" là phần API của AC, đã có test tự �
 | FR04 | AC01–AC04, AC06 | AC05 (BE-38) | Có |
 | FR05 | AC02, AC05 | AC01 (BE-21), AC03–AC04 (BE-22) | Đang tắt |
 | FR06 | AC01–AC06, AI thật đã bật trên web | — | Có |
-| FR07 | AC01, AC02, AC04, AC05, phần chọn của AC03 | Phần sắp xếp của AC03 (BE-20) | Có |
-| FR08 | AC06, phần tạo thủ công của AC02 | AC01, AC03, AC05 (BE-23), AC04 (BE-18), phần còn lại của AC02 (BE-17, BE-19) | Có phần thêm bước. Phần sửa bước và đổi trạng thái đang tắt |
-| FR09 | AC02 | AC01 (BE-26), AC03, AC06 (BE-27), AC04 (BE-18), AC05 (BE-25) | Đang tắt |
+| FR07 | AC01–AC05 | — | Có. Chưa có màn sắp xếp ưu tiên |
+| FR08 | AC02, AC04, AC06 | AC01, AC03, AC05 (BE-23) | Có phần thêm bước. Phần sửa bước và đổi trạng thái đang tắt. Chưa có màn đổi thứ tự và tách bước |
+| FR09 | AC02, AC04 | AC01 (BE-26), AC03, AC06 (BE-27), AC05 (BE-25) | Đang tắt |
 | FR10 | — | AC01–AC04 (BE-24) | Chỉ có với dữ liệu mẫu |
 | FR11 | AC01–AC04 | — | Có |
 | FR12 | — | AC01–AC04 (BE-29), AC05 (BE-30) | Đang tắt |
 | FR13 | — | AC01, AC02 (BE-34), AC06 (BE-35), AC03–AC05 (BE-36) | Đang tắt |
 | FR15 | AC01–AC06 | Đọc lại bản nháp (BE-33) | Đang tắt |
-| FR16 | AC06 | AC01, AC04, AC05 (BE-28), AC02 (BE-25), AC03 (BE-18) | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
+| FR16 | AC03, AC06 | AC01, AC04, AC05 (BE-28), AC02 (BE-25) | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
 
 ## UC theo đặc tả RP07 (approved under D27)
 

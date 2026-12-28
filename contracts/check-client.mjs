@@ -103,7 +103,7 @@ try {
 } finally {
   globalThis.fetch = previous
 }
-assert.equal(operations.size, 57, 'Update the reviewed route inventory when the scope changes')
+assert.equal(operations.size, 61, 'Update the reviewed route inventory when the scope changes')
 assert.deepEqual([...operations.keys()].filter(id => !covered.has(id)), [])
 // Compile only. This file is never imported or executed.
 writeFileSync('generated/fixture-types.ts', imports.join('\n') + '\nfunction compileOnly() {\n' + typeTests.join('\n') + '\n}\n')

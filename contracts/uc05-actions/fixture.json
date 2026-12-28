@@ -963,6 +963,390 @@
       },
       "expectedEffects": "Link existing ar3 without creating a second result.",
       "given": "ar3 already belongs to this owner, action and current revision."
+    },
+    "reorder": {
+      "operationId": "reorderActions",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/actions/order",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "actionIds": [
+            "a3",
+            "a1"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000001",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "actionIds": [
+            "a3",
+            "a1"
+          ]
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 5,
+        "actionCount": 2,
+        "resultCount": 1
+      }
+    },
+    "reorderSameOrder": {
+      "operationId": "reorderActions",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/actions/order",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "actionIds": [
+            "a1",
+            "a3"
+          ]
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000002",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r4",
+          "actionIds": [
+            "a1",
+            "a3"
+          ]
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 4
+      }
+    },
+    "reorderChangedPlan": {
+      "operationId": "reorderActions",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/actions/order",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r3",
+          "actionIds": [
+            "a3",
+            "a1"
+          ]
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000003",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/plan-changed",
+          "title": "Plan changed",
+          "status": 409,
+          "code": "plan_changed",
+          "correlationId": "a1050000-0000-4000-8001-000000000003"
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 4
+      }
+    },
+    "reorderMissingStep": {
+      "operationId": "reorderActions",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/actions/order",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "expectedPlanRevisionId": "plan-r4",
+          "actionIds": [
+            "a3"
+          ]
+        },
+        "invalidBy": "rule"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000004",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-plan-step",
+          "title": "Invalid plan step",
+          "status": 422,
+          "code": "invalid_plan_step",
+          "correlationId": "a1050000-0000-4000-8001-000000000004",
+          "errors": [
+            {
+              "pointer": "#/actionIds",
+              "detail": "must list every step of the plan once"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 4
+      }
+    },
+    "split": {
+      "operationId": "splitAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/split",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "first": {
+            "task": "Dự đoán kết quả với 0 và 6.",
+            "expectedOutput": "Hai dự đoán.",
+            "completionCondition": "Mỗi dự đoán có lý do.",
+            "estimatedMinutes": 5
+          },
+          "second": {
+            "task": "Chạy hai ca và giải thích phạm vi.",
+            "expectedOutput": "Đoạn giải thích.",
+            "completionCondition": "Nêu được trường hợp chưa kiểm tra.",
+            "estimatedMinutes": 10
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000005",
+          "Cache-Control": "no-store",
+          "ETag": "\"a3-3\""
+        },
+        "body": {
+          "goalId": "g1",
+          "planRevisionId": "plan-r5",
+          "first": {
+            "id": "a3",
+            "etag": "\"a3-3\"",
+            "revisionId": "a3r2",
+            "revisionNo": 2,
+            "position": 3,
+            "state": "in_progress",
+            "stateReason": null,
+            "step": {
+              "task": "Dự đoán kết quả với 0 và 6.",
+              "expectedOutput": "Hai dự đoán.",
+              "completionCondition": "Mỗi dự đoán có lý do.",
+              "estimatedMinutes": 5
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          },
+          "second": {
+            "id": "a4",
+            "etag": "\"a4-1\"",
+            "revisionId": "a4r1",
+            "revisionNo": 1,
+            "position": 4,
+            "state": "planned",
+            "stateReason": null,
+            "step": {
+              "task": "Chạy hai ca và giải thích phạm vi.",
+              "expectedOutput": "Đoạn giải thích.",
+              "completionCondition": "Nêu được trường hợp chưa kiểm tra.",
+              "estimatedMinutes": 10
+            },
+            "sourcePriority": {
+              "id": "pr1",
+              "basis": {
+                "gapId": "gap-r3-a1",
+                "assessmentId": "as1",
+                "criterionVersionId": "cv1",
+                "conditionRef": "R3",
+                "evidenceRevisionIds": [
+                  "er8"
+                ]
+              },
+              "reason": "R3 còn thiếu giải thích về ca kiểm thử biên trên."
+            },
+            "latestResult": null,
+            "updatedAt": "2026-12-20T10:10:00Z"
+          }
+        }
+      },
+      "expectedEffects": {
+        "planRevisionCount": 5,
+        "actionCount": 3,
+        "resultCount": 1,
+        "assessmentCurrentness": "current"
+      }
+    },
+    "splitTwice": {
+      "operationId": "splitAction",
+      "after": "split",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/split",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "first": {
+            "task": "Dự đoán kết quả với 0 và 6.",
+            "expectedOutput": "Hai dự đoán.",
+            "completionCondition": "Mỗi dự đoán có lý do.",
+            "estimatedMinutes": 5
+          },
+          "second": {
+            "task": "Chạy hai ca và giải thích phạm vi.",
+            "expectedOutput": "Đoạn giải thích.",
+            "completionCondition": "Nêu được trường hợp chưa kiểm tra.",
+            "estimatedMinutes": 10
+          }
+        }
+      },
+      "response": {
+        "status": 412,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000006",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/stale-revision",
+          "title": "Resource has changed",
+          "status": 412,
+          "code": "stale_revision",
+          "correlationId": "a1050000-0000-4000-8001-000000000006"
+        }
+      },
+      "expectedEffects": {
+        "actionCount": 3
+      }
+    },
+    "splitCompleted": {
+      "operationId": "splitAction",
+      "setupOverride": {
+        "actions": {
+          "a3": {
+            "state": "completed"
+          }
+        }
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/split",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "first": {
+            "task": "Dự đoán kết quả với 0 và 6.",
+            "expectedOutput": "Hai dự đoán.",
+            "completionCondition": "Mỗi dự đoán có lý do.",
+            "estimatedMinutes": 5
+          },
+          "second": {
+            "task": "Chạy hai ca và giải thích phạm vi.",
+            "expectedOutput": "Đoạn giải thích.",
+            "completionCondition": "Nêu được trường hợp chưa kiểm tra.",
+            "estimatedMinutes": 10
+          }
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000007",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1050000-0000-4000-8001-000000000007"
+        }
+      },
+      "expectedEffects": {
+        "actionCount": 2
+      }
+    },
+    "splitWithoutSecond": {
+      "operationId": "splitAction",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/actions/a3/split",
+        "headers": {
+          "Content-Type": "application/json",
+          "If-Match": "\"a3-2\""
+        },
+        "body": {
+          "first": {
+            "task": "Dự đoán kết quả với 0 và 6.",
+            "expectedOutput": "Hai dự đoán.",
+            "completionCondition": "Mỗi dự đoán có lý do.",
+            "estimatedMinutes": 5
+          }
+        },
+        "invalidBy": "schema"
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "a1050000-0000-4000-8001-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-plan-step",
+          "title": "Invalid plan step",
+          "status": 422,
+          "code": "invalid_plan_step",
+          "correlationId": "a1050000-0000-4000-8001-000000000008",
+          "errors": [
+            {
+              "pointer": "#/second",
+              "detail": "must not be null"
+            }
+          ]
+        }
+      },
+      "expectedEffects": {
+        "actionCount": 2
+      }
     }
   }
 }

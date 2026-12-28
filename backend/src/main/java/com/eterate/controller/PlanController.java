@@ -6,8 +6,10 @@ import com.eterate.common.constants.ApiHeaders;
 import com.eterate.common.constants.ApiPaths;
 import com.eterate.common.constants.Paging;
 import com.eterate.common.dto.request.AppendStepRequest;
+import com.eterate.common.dto.request.ReorderActionsRequest;
 import com.eterate.common.dto.request.SavePlanStepRequest;
 import com.eterate.common.dto.response.ActionListResponse;
+import com.eterate.common.dto.response.PlanOrderResponse;
 import com.eterate.common.dto.response.StepAppendedResponse;
 import com.eterate.common.enums.ActionState;
 import com.eterate.common.enums.ErrorCode;
@@ -24,6 +26,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -53,6 +56,13 @@ public class PlanController {
             @RequestHeader(ApiHeaders.IDEMPOTENCY_KEY) @Pattern(regexp = ApiHeaders.IDEMPOTENCY_KEY_PATTERN) String key,
             @Valid @RequestBody AppendStepRequest request) {
         return plans.appendManualStep(user.id(), id, key, request);
+    }
+
+    @PutMapping("/actions/order")
+    @InvalidBody(ErrorCode.INVALID_PLAN_STEP)
+    public PlanOrderResponse reorder(@AuthenticationPrincipal CurrentUser user, @PathVariable UUID id,
+            @Valid @RequestBody ReorderActionsRequest request) {
+        return plans.reorder(user.id(), id, request);
     }
 
     @PostMapping("/plan-revisions")
