@@ -8,5 +8,5 @@ Shared backend guidance for anyone writing Spring Boot code here. Claude reaches
 - [Write an API contract](contract-first.md) — OpenAPI 3.1 and fixture before code, for operations that have none.
 - [Implement an API slice](api-slice.md) — Endpoint workflow, idempotency, If-Match and definition of done.
 - [Persistence and migrations](persistence.md) — Flyway, entities, revisions, owner-scoped keys and currentness.
-- [Durable jobs and inference admission](jobs.md) — Admission, claim, lease, finalization, cancellation and deadlines.
+- [Durable jobs and inference admission](jobs.md) · [Provider trial for Nam](provider-trial.md) — Admission, claim, lease, finalization, cancellation and deadlines.
 - [Backend testing](testing.md) — Test layers, contract validation, race cases and commands.
