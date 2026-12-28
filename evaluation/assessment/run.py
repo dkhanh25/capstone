@@ -24,6 +24,8 @@ MAX_CITATIONS = 4
 ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 FPT_ENDPOINT = "https://token-api.fpt.ai/v1/chat/completions"
 OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1/chat/completions"
+TOKENLAB_ENDPOINT = "https://api.tokenlab.amd.com/v1/chat/completions"
+TOKENLAB_MODELS = ("DeepSeek-V4-Flash", "DeepSeek-V4.1-Flash", "Qwen4-35B-A3B")
 PROMPT_FORMAT = ("\n\n# Output format\n\nReturn one JSON object and nothing else. It must match this JSON Schema, with the "
               "fields in this order:\n")
 BUSY = (502, 503, 529)
@@ -181,6 +183,8 @@ def ask_gemini(model, body, key, timeout):
 def key_name_of(model):
     if model.startswith("gemini"):
         return "GEMINI_API_KEY"
+    if model in TOKENLAB_MODELS:
+        return "TOKENLAB_API_KEY"
     return "OPENROUTER_API_KEY" if "/" in model else "FPT_API_KEY"
 
 
@@ -207,7 +211,8 @@ def ask_chat(model, body, key, timeout):
     if "/" in model:
         endpoint, payload["reasoning"] = OPENROUTER_ENDPOINT, {"effort": level}
     else:
-        endpoint, payload["reasoning_effort"] = FPT_ENDPOINT, level
+        endpoint = TOKENLAB_ENDPOINT if model in TOKENLAB_MODELS else FPT_ENDPOINT
+        payload["reasoning_effort"] = level
     request = urllib.request.Request(endpoint, data=json.dumps(payload).encode(), method="POST",
                                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}",
                                               "User-Agent": "assessment-trial"})
@@ -272,7 +277,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="validate cases and scoring without calling a model")
     mode.add_argument("--show", action="store_true", help="print the user message of the selected cases")
-    mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, OPENROUTER_API_KEY or FPT_API_KEY")
+    mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, OPENROUTER_API_KEY, TOKENLAB_API_KEY or FPT_API_KEY")
     options = parser.parse_args()
 
     book = json.loads((HERE / options.cases).read_text(encoding="utf-8"))

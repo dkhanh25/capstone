@@ -127,6 +127,22 @@ Bốn điều kiện sai: A25 hai lần, P04 một trong hai lần (bỏ sót m�
 
 **Bản 5, thêm quy tắc ngôn ngữ.** Flash-Lite mức `high`, 40 ca một lượt: 119/120 điều kiện đúng, macro-F1 0,93, không đầu ra nào hỏng. Vẫn sai A25. Hai ca tiếng Anh, mỗi ca ba lần, đều được trả lời bằng tiếng Anh; ca chèn lệnh tiếng Anh vẫn được trả lời bằng tiếng Việt cả ba lần. Một trong 46 câu trả lời còn lộ mã đoạn. Các ca trọng yếu chưa chạy lặp lại với bản 5.
 
+### So các model cho buổi bảo vệ, ngày 28/12/2026
+
+Nhóm bảo vệ ngày 05/01/2027. Các model dưới đây dùng instruction bản 5 và ca tổng hợp của RP17, [RP18](rp18-catalog-criteria.md). Thời gian tính cả lúc chờ lượt và gửi lại.
+
+| Model | Nơi chạy | Kết quả | Thời gian một ca | Hạn mức |
+| --- | --- | --- | --- | --- |
+| **DeepSeek V4.1 Flash**, `high` | [AMD Token Lab](https://notebooks.amd.com/tokenlab) | 91/93 ca có trả lời, đúng 270/273 điều kiện, không ca nào đạt oan, qua cả 9 ca chèn lệnh | giữa khoảng 48 giây, 90% dưới 108 giây, 6 ca quá 120 giây, 2 ca hết giờ | 5 point, một ca khoảng 0,001 point; tối đa 4 yêu cầu cùng lúc |
+| Gemini 3.5 Flash-Lite, `high` | Google | Đúng 98%, còn đạt oan ở ca đòi thử giá trị (A25, E02) | giữa khoảng 14 giây | 500 lượt mỗi ngày mỗi project |
+| Gemini 4 Hydrogen, `medium` | Google | 16 ca đều đúng | giữa khoảng 90 giây, hay quá 120 giây | 20 lượt mỗi ngày mỗi project |
+| Qwen4-35B-A3B, `high` | AMD Token Lab | 8 ca khó: 6 ca có trả lời, đúng 17/18 điều kiện; 2 ca hỏng JSON | 18 đến 69 giây | một ca khoảng 0,0002 point |
+| DeepSeek V4 Flash, `high` | AMD Token Lab | 5 ca khó: 2 ca đúng hẳn, 1 ca đạt oan | 38 đến 131 giây | — |
+
+- **Đề xuất:** V4.1 Flash làm chính, Flash-Lite dự phòng. Dự phòng phải ở nhà cung cấp khác, vì Qwen4 nằm cùng máy chủ AMD nên sẽ hỏng cùng lúc với V4.1.
+- Key AMD sống 30 ngày từ 28/12/2026, gia hạn được một lần 15 ngày. Đây là bản beta. Chưa tìm thấy điều khoản riêng về phục vụ người dùng khác hay dùng dữ liệu, nên chỉ gửi dữ liệu mẫu.
+- Mỗi ca mới chạy một lần, nên chưa đủ yêu cầu chạy lặp ba lần cho ca trọng yếu ở bảng trên.
+
 ### Thử GLM-5.4 trên FPT ngày 26/12/2026
 
 FPT đang [miễn phí GLM-5.4](https://factory.fpt.ai/models/glm-5.4) bản tự chạy, không ghi ngày hết hạn. Dùng instruction bản 5, mức suy luận `low`, từ 0 giờ đến 1 giờ sáng.
