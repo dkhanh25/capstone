@@ -6,19 +6,26 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 
 import com.eterate.common.dto.AssessmentAnswer;
-import com.eterate.common.dto.AssessmentPrompt;
 import com.eterate.common.dto.ConditionAnswer;
+import com.eterate.common.dto.ConditionPassages;
+import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.MappingAnswer;
+import com.eterate.common.dto.PassageAnswer;
 import com.eterate.common.enums.Finding;
-import com.eterate.integration.AssessmentModel;
+import com.eterate.common.enums.PassageLink;
+import com.eterate.common.enums.TaskKind;
+import com.eterate.integration.LanguageModel;
+import com.eterate.integration.ModelProtocol;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 @Primary
 @Component
-public class ScriptedModel implements AssessmentModel {
+public class ScriptedModel implements LanguageModel {
 
-    private final List<AssessmentPrompt> prompts = new CopyOnWriteArrayList<>();
-    private volatile Function<AssessmentPrompt, AssessmentAnswer> script = prompt -> partial("S1", "S2");
+    private final List<CriterionPrompt> prompts = new CopyOnWriteArrayList<>();
+    private volatile Function<CriterionPrompt, AssessmentAnswer> script = prompt -> partial("S1", "S2");
+    private volatile Function<CriterionPrompt, MappingAnswer> mapping = prompt -> noMatch("Chưa có đoạn nào.");
 
     @Override
     public String origin() {
@@ -26,23 +33,41 @@ public class ScriptedModel implements AssessmentModel {
     }
 
     @Override
-    public AssessmentAnswer assess(AssessmentPrompt prompt, Duration timeout) {
+    @SuppressWarnings("unchecked")
+    public <A> A ask(ModelProtocol<A> protocol, CriterionPrompt prompt, Duration timeout) {
         prompts.add(prompt);
-        return script.apply(prompt);
+        return (A) (protocol.taskKind() == TaskKind.MAPPING ? mapping : script).apply(prompt);
     }
 
-    public void answer(Function<AssessmentPrompt, AssessmentAnswer> script) {
+    public void answer(Function<CriterionPrompt, AssessmentAnswer> script) {
         this.prompts.clear();
         this.script = script;
     }
 
-    public List<AssessmentPrompt> prompts() {
+    public void map(Function<CriterionPrompt, MappingAnswer> mapping) {
+        this.prompts.clear();
+        this.mapping = mapping;
+    }
+
+    public List<CriterionPrompt> prompts() {
         return prompts;
     }
 
     public static AssessmentAnswer partial(String firstRef, String secondRef) {
         return answerOf(new ConditionAnswer("R1", Finding.SUPPORTED, List.of(firstRef), "Có đầu vào."),
                 new ConditionAnswer("R2", Finding.SUPPORTED, List.of(secondRef), "Có assertion."), missing("R3"));
+    }
+
+    public static MappingAnswer noMatch(String reason) {
+        return new MappingAnswer(List.of(passages("R1"), passages("R2"), passages("R3")), reason);
+    }
+
+    public static ConditionPassages passages(String ref, PassageAnswer... passages) {
+        return new ConditionPassages(ref, List.of(passages));
+    }
+
+    public static PassageAnswer direct(String first, String last) {
+        return new PassageAnswer(first, last, PassageLink.DIRECT, "Nêu đầu vào của ca thử.");
     }
 
     public static AssessmentAnswer insufficient() {

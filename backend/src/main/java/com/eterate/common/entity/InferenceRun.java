@@ -59,8 +59,12 @@ public class InferenceRun extends BaseEntity {
     @CollectionTable(name = "run_criterion", joinColumns = @JoinColumn(name = "run_id"))
     private Set<RunCriterion> criteria;
 
+    @ElementCollection
+    @CollectionTable(name = "run_mapping", joinColumns = @JoinColumn(name = "run_id"))
+    private Set<RunMapping> mappings;
+
     public InferenceRun(Goal goal, TaskKind taskKind, String methodVersion, Instant deadlineAt,
-            Set<RunEvidence> evidence, Set<RunCriterion> criteria) {
+            Set<RunEvidence> evidence, Set<RunCriterion> criteria, Set<RunMapping> mappings) {
         this.ownerId = goal.getOwnerId();
         this.goalId = goal.getId();
         this.goalRevisionId = goal.getCurrentRevision().getId();
@@ -70,6 +74,7 @@ public class InferenceRun extends BaseEntity {
         this.deadlineAt = deadlineAt;
         this.evidence = evidence;
         this.criteria = criteria;
+        this.mappings = mappings;
     }
 
     public void succeed() {

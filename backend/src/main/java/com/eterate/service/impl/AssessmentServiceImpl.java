@@ -1,8 +1,10 @@
 package com.eterate.service.impl;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -13,6 +15,7 @@ import com.eterate.common.dto.AssessmentPosition;
 import com.eterate.common.dto.CitationDraft;
 import com.eterate.common.dto.ConditionDraft;
 import com.eterate.common.dto.CriterionDraft;
+import com.eterate.common.dto.PinnedMapping;
 import com.eterate.common.dto.response.AssessmentResponse;
 import com.eterate.common.dto.response.PageResponse;
 import com.eterate.common.entity.Assessment;
@@ -29,8 +32,9 @@ import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
 import com.eterate.common.enums.Currentness;
+import com.eterate.common.enums.MappingStatus;
 import com.eterate.exception.BadRequestException;
-import com.eterate.exception.InvalidAssessmentException;
+import com.eterate.exception.InvalidAnswerException;
 import com.eterate.exception.NotFoundException;
 import com.eterate.mapper.AssessmentMapper;
 import com.eterate.repository.AssessmentRepository;
@@ -41,6 +45,7 @@ import com.eterate.repository.EvidenceRevisionRepository;
 import com.eterate.repository.GoalRepository;
 import com.eterate.repository.GoalRevisionRepository;
 import com.eterate.service.AssessmentService;
+import com.eterate.service.PinnedMappingService;
 import com.eterate.util.CursorCodec;
 import com.eterate.util.NormalizedText;
 import jakarta.validation.Validator;
@@ -62,6 +67,7 @@ public class AssessmentServiceImpl implements AssessmentService {
     private final EvidenceRepository evidenceItems;
     private final EvidenceRevisionRepository evidenceRevisions;
     private final CriterionVersionRepository criterionVersions;
+    private final PinnedMappingService pinnedMappings;
     private final AssessmentMapper mapper;
     private final CursorCodec cursors;
     private final Validator validator;
@@ -99,7 +105,12 @@ public class AssessmentServiceImpl implements AssessmentService {
         GoalRevision pinned = goalRevisions.findById(run.getGoalRevisionId()).orElseThrow();
         GoalRevision current = goal.getCurrentRevision();
         boolean inputsCurrent = current.hasSameSkillContext(pinned) && usesCurrentEvidence(run);
-        return inputsCurrent ? current.getTargetVersionIds() : Set.of();
+        if (!inputsCurrent) {
+            return Set.of();
+        }
+        Set<UUID> targets = new HashSet<>(current.getTargetVersionIds());
+        targets.removeAll(pinnedMappings.findCriteriaWithChanges(run));
+        return targets;
     }
 
     private boolean usesCurrentEvidence(InferenceRun run) {
@@ -122,6 +133,7 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .collect(Collectors.toMap(CriterionVersion::getId, Function.identity()));
         Map<UUID, NormalizedText> texts = evidenceRevisions.findAllById(pinnedRevisionIds(run)).stream()
                 .collect(Collectors.toMap(EvidenceRevision::getId, revision -> new NormalizedText(revision.getText())));
+        List<PinnedMapping> pinned = pinnedMappings.findPinned(run);
         return draft.criteria().stream().map(criterion -> {
             UUID versionId = criterion.criterionVersionId();
             Set<String> conditionRefs = versions.get(versionId).getConditions().stream()
@@ -131,24 +143,40 @@ public class AssessmentServiceImpl implements AssessmentService {
             return new CriterionResult(selected.get(versionId),
                     currentTargets.contains(versionId) ? Currentness.CURRENT : Currentness.HISTORICAL,
                     criterion.explanation(), criterion.limitation(), criterion.unresolvedQuestion(),
-                    criterion.conditions().stream().map(condition -> buildCondition(run, condition, texts)).toList());
+                    criterion.conditions().stream()
+                            .map(condition -> buildCondition(run, versionId, condition, texts, pinned)).toList());
         }).toList();
     }
 
-    private ConditionResult buildCondition(InferenceRun run, ConditionDraft condition,
-            Map<UUID, NormalizedText> texts) {
+    private ConditionResult buildCondition(InferenceRun run, UUID versionId, ConditionDraft condition,
+            Map<UUID, NormalizedText> texts, List<PinnedMapping> pinned) {
         require(condition.citations().size() >= condition.finding().getMinCitations(), "finding lacks citations");
         List<Citation> citations = condition.citations().stream()
-                .map(citation -> buildCitation(run, citation, texts)).toList();
+                .map(citation -> buildCitation(run, citation, texts, findLink(versionId, condition.ref(), citation,
+                        pinned))).toList();
         return new ConditionResult(condition.ref(), condition.finding(), condition.reason(), citations);
     }
 
-    private Citation buildCitation(InferenceRun run, CitationDraft citation, Map<UUID, NormalizedText> texts) {
+    private Optional<PinnedMapping> findLink(UUID versionId, String conditionRef, CitationDraft citation,
+            List<PinnedMapping> pinned) {
+        return pinned.stream().filter(link -> !link.rejected() && link.covers(versionId, conditionRef,
+                citation.evidenceRevisionId(), citation.start(), citation.end()))
+                .max(Comparator.comparing(PinnedMapping::isReviewed));
+    }
+
+    private Citation buildCitation(InferenceRun run, CitationDraft citation, Map<UUID, NormalizedText> texts,
+            Optional<PinnedMapping> link) {
         NormalizedText text = texts.get(citation.evidenceRevisionId());
         require(text != null, "citation outside the run");
         String excerpt = text.excerpt(citation.start(), citation.end())
-                .orElseThrow(() -> new InvalidAssessmentException("citation outside the text"));
-        return new Citation(run.getId(), citation.evidenceRevisionId(), citation.start(), citation.end(), excerpt);
+                .orElseThrow(() -> new InvalidAnswerException("citation outside the text"));
+        return new Citation(run.getId(), citation.evidenceRevisionId(), citation.start(), citation.end(), excerpt,
+                link.map(this::statusOf).orElse(MappingStatus.DIRECT),
+                link.map(PinnedMapping::decisionId).orElse(null));
+    }
+
+    private MappingStatus statusOf(PinnedMapping link) {
+        return link.isReviewed() ? MappingStatus.REVIEWED : MappingStatus.PROVISIONAL;
     }
 
     private <T> void requireExactly(Set<T> expected, List<T> actual, String message) {
@@ -157,7 +185,7 @@ public class AssessmentServiceImpl implements AssessmentService {
 
     private void require(boolean valid, String message) {
         if (!valid) {
-            throw new InvalidAssessmentException(message);
+            throw new InvalidAnswerException(message);
         }
     }
 

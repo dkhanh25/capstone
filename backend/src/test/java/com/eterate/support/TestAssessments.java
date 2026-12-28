@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.eterate.common.dto.AssessmentDraft;
+import com.eterate.common.dto.Change;
 import com.eterate.common.dto.CitationDraft;
 import com.eterate.common.dto.ConditionDraft;
 import com.eterate.common.dto.CriterionDraft;
@@ -60,9 +61,18 @@ public class TestAssessments {
     }
 
     public UUID admitRun(UUID owner, GoalSnapshot goal, List<UUID> evidenceRevisionIds, UUID... criteria) {
+        return admit(owner, goal, TaskKind.ASSESSMENT, Change.to(List.of()), evidenceRevisionIds, criteria);
+    }
+
+    public UUID admitMapping(UUID owner, GoalSnapshot goal, List<UUID> evidenceRevisionIds, UUID... criteria) {
+        return admit(owner, goal, TaskKind.MAPPING, Change.absent(), evidenceRevisionIds, criteria);
+    }
+
+    private UUID admit(UUID owner, GoalSnapshot goal, TaskKind task, Change<List<UUID>> decisions,
+            List<UUID> evidenceRevisionIds, UUID... criteria) {
         try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY, UUID.randomUUID().toString())) {
-            return runs.create(owner, goal.goal().id(), key(), new CreateRunRequest(TaskKind.ASSESSMENT,
-                    goal.goal().revisionId(), evidenceRevisionIds, List.of(criteria), List.of())).id();
+            return runs.create(owner, goal.goal().id(), key(), new CreateRunRequest(task,
+                    goal.goal().revisionId(), evidenceRevisionIds, List.of(criteria), decisions)).id();
         }
     }
 

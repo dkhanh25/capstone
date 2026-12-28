@@ -74,7 +74,7 @@ class InferenceDispatcherTests {
         List<UUID> admitted = List.of(admit(), admit());
 
         admitted.forEach(run -> awaitState(run, RunState.SUCCEEDED));
-        assertThat(jobs.findNextDue(JobKind.ASSESSMENT)).isEmpty();
+        assertThat(jobs.findNextDue(JobKind.INFERENCE)).isEmpty();
     }
 
     @Test

@@ -64,6 +64,10 @@ public class GoalRevision extends ImmutableEntity {
         return Objects.equals(skillContext, other.getSkillContext());
     }
 
+    public Set<UUID> getCriterionVersionIds() {
+        return criteria.stream().map(GoalCriterion::getCriterionVersionId).collect(Collectors.toSet());
+    }
+
     public Set<UUID> getTargetVersionIds() {
         return criteria.stream().filter(pin -> pin.getRole() == CriterionRole.TARGET)
                 .map(GoalCriterion::getCriterionVersionId).collect(Collectors.toSet());

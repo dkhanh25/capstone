@@ -110,7 +110,7 @@ class RunCancelTests {
     @Test
     void lateAnswerOfACanceledRunIsNotStored() throws Exception {
         UUID run = admit();
-        JobClaim claim = jobs.claim(JobKind.ASSESSMENT).orElseThrow();
+        JobClaim claim = jobs.claim(JobKind.INFERENCE).orElseThrow();
 
         cancel(run);
         execution.succeed(claim, draft(TestAssessments.partial(criterion, revision)));
@@ -157,7 +157,7 @@ class RunCancelTests {
     void cancelRacingWithTheResultHasOneWinner() throws Exception {
         for (int round = 0; round < 8; round++) {
             UUID run = admit();
-            JobClaim claim = jobs.claim(JobKind.ASSESSMENT).orElseThrow();
+            JobClaim claim = jobs.claim(JobKind.INFERENCE).orElseThrow();
             AtomicInteger turn = new AtomicInteger();
             List<String> answers = Concurrently.run(2, () -> {
                 if (turn.getAndIncrement() == 0) {

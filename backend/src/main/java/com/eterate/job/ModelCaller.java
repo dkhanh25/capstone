@@ -6,16 +6,15 @@ import java.time.Instant;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ThreadLocalRandom;
 
-import com.eterate.common.dto.AssessedCriterion;
-import com.eterate.common.dto.AssessmentTask;
-import com.eterate.common.dto.CriterionDraft;
+import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.JobClaim;
+import com.eterate.common.dto.ModelResult;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.WorkerProperties;
-import com.eterate.exception.InvalidAssessmentException;
+import com.eterate.exception.InvalidAnswerException;
 import com.eterate.exception.ModelException;
 import com.eterate.filter.CorrelationIdFilter;
-import com.eterate.integration.AssessmentModel;
+import com.eterate.integration.LanguageModel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -28,18 +27,17 @@ public class ModelCaller {
 
     private static final int MAX_INVALID_ANSWERS = 2;
 
-    private final AnswerChecker checker;
     private final WorkerProperties properties;
     private final Clock clock;
 
-    public AssessedCriterion call(AssessmentModel model, JobClaim claim, AssessmentTask task) {
+    public <D> ModelResult<D> call(LanguageModel model, JobClaim claim, CriterionTask task, CriterionStep<D> step) {
         try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY,
                 claim.originCorrelationId().toString())) {
-            return new AssessedCriterion(callWithRetry(model, claim, task), model.origin());
+            return new ModelResult<>(callWithRetry(model, claim, task, step), model.origin());
         }
     }
 
-    private CriterionDraft callWithRetry(AssessmentModel model, JobClaim claim, AssessmentTask task) {
+    private <D> D callWithRetry(LanguageModel model, JobClaim claim, CriterionTask task, CriterionStep<D> step) {
         int invalidAnswers = 0;
         for (int attempt = 1;; attempt++) {
             if (Thread.currentThread().isInterrupted()) {
@@ -50,9 +48,9 @@ public class ModelCaller {
                 throw new ModelException(RunReason.TIMED_OUT, false);
             }
             try {
-                return checker.toDraft(task, model.assess(task.prompt(), remaining));
+                return step.run(model, task, remaining);
             }
-            catch (InvalidAssessmentException ex) {
+            catch (InvalidAnswerException ex) {
                 log.warn("Run {} attempt {} returned an invalid answer", claim.runId(), attempt);
                 invalidAnswers++;
                 if (invalidAnswers == MAX_INVALID_ANSWERS || attempt >= properties.maxAttempts()) {

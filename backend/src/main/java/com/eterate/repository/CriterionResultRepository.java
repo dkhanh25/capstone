@@ -28,6 +28,15 @@ public interface CriterionResultRepository extends JpaRepository<CriterionResult
     @Modifying
     @Query("""
             update CriterionResult result set result.currentness = STALE
+            where result.currentness = CURRENT and result.criterionVersionId in :criterionVersionIds
+              and result.assessment.id in (
+                select assessment.id from Assessment assessment join assessment.run run join run.mappings pin
+                where pin.proposalId = :proposalId)""")
+    int markStaleByMapping(UUID proposalId, Collection<UUID> criterionVersionIds);
+
+    @Modifying
+    @Query("""
+            update CriterionResult result set result.currentness = STALE
             where result.goalId = :goalId and result.currentness = CURRENT""")
     int markStaleByGoal(UUID goalId);
 

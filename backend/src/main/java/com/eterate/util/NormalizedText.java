@@ -19,13 +19,20 @@ public final class NormalizedText {
         List<TextSegment> segments = new ArrayList<>();
         int start = 0;
         for (String line : text.split("\n", -1)) {
-            int end = start + line.codePointCount(0, line.length());
-            if (!line.isBlank()) {
-                segments.add(new TextSegment(start, end, line));
+            for (String sentence : Sentences.split(line)) {
+                String content = sentence.stripTrailing();
+                if (!content.isEmpty()) {
+                    segments.add(new TextSegment(start, start + length(content), content));
+                }
+                start += length(sentence);
             }
-            start = end + 1;
+            start++;
         }
         return segments;
+    }
+
+    private int length(String part) {
+        return part.codePointCount(0, part.length());
     }
 
     public Optional<String> excerpt(int start, int end) {

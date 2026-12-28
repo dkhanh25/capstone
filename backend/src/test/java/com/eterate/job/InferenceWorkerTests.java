@@ -16,8 +16,8 @@ import java.util.concurrent.TimeUnit;
 
 import com.eterate.common.dto.AssessmentAnswer;
 import com.eterate.common.dto.AssessmentDraft;
-import com.eterate.common.dto.AssessmentPrompt;
 import com.eterate.common.dto.Change;
+import com.eterate.common.dto.CriterionPrompt;
 import com.eterate.common.dto.GoalSnapshot;
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.request.CreateEvidenceRequest;
@@ -53,7 +53,8 @@ class InferenceWorkerTests {
 
     private static final JsonNode SEGMENTS = ContractFixtures.read("assessment")
             .at("/setup/worker/providerInput/segments");
-    private static final String TEXT = SEGMENTS.at("/0/text").asString() + "\n\n" + SEGMENTS.at("/1/text").asString();
+    private static final String TEXT = "%s %s\n\n%s".formatted(SEGMENTS.at("/0/text").asString(),
+            SEGMENTS.at("/1/text").asString(), SEGMENTS.at("/2/text").asString());
 
     @Autowired
     InferenceWorker worker;
@@ -106,7 +107,7 @@ class InferenceWorkerTests {
     void setUp() {
         clock.reset();
         jdbc.sql("update job set state = 'dead', lease_until = null where state in ('ready', 'claimed')").update();
-        model.answer(prompt -> partial("S1", "S2"));
+        model.answer(prompt -> partial("S2", "S3"));
         owner = accounts.create();
         criterion = criteria.createPublishedVersion();
         goal = assessments.createGoal(owner, criterion);
@@ -122,8 +123,8 @@ class InferenceWorkerTests {
         expectSucceeded(run, "current", "partial");
         JsonNode saved = assessmentOf(run);
         assertThat(saved.get("modelOrigin").asString()).isEqualTo("fixture-adapter");
-        assertThat(saved.at("/criteria/0/conditions/0/citations/0/excerpt")).isEqualTo(SEGMENTS.at("/0/text"));
-        assertThat(saved.at("/criteria/0/conditions/1/citations/0/excerpt")).isEqualTo(SEGMENTS.at("/1/text"));
+        assertThat(saved.at("/criteria/0/conditions/0/citations/0/excerpt")).isEqualTo(SEGMENTS.at("/1/text"));
+        assertThat(saved.at("/criteria/0/conditions/1/citations/0/excerpt")).isEqualTo(SEGMENTS.at("/2/text"));
         assertThat(jobOf(run)).isEqualTo("done|1|1");
         assertThat(worker.processNext()).isFalse();
     }
@@ -198,7 +199,7 @@ class InferenceWorkerTests {
         UUID run = admit();
         JobClaim first = claim();
         clock.advance(Duration.ofSeconds(29));
-        assertThat(jobs.claim(JobKind.ASSESSMENT)).isEmpty();
+        assertThat(jobs.claim(JobKind.INFERENCE)).isEmpty();
         clock.advance(Duration.ofSeconds(2));
         JobClaim second = claim();
         assertThat(second.runId()).isEqualTo(run);
@@ -221,12 +222,12 @@ class InferenceWorkerTests {
         for (int i = 0; i < 5; i++) {
             clock.advance(Duration.ofSeconds(20));
             assertThat(jobs.renew(first)).isTrue();
-            assertThat(jobs.claim(JobKind.ASSESSMENT)).isEmpty();
+            assertThat(jobs.claim(JobKind.INFERENCE)).isEmpty();
         }
-        assertThat(jobs.findNextDue(JobKind.ASSESSMENT)).contains(first.deadlineAt());
+        assertThat(jobs.findNextDue(JobKind.INFERENCE)).contains(first.deadlineAt());
         clock.advance(Duration.ofSeconds(20));
         assertThat(jobs.renew(first)).isFalse();
-        assertThat(jobs.claim(JobKind.ASSESSMENT)).isEmpty();
+        assertThat(jobs.claim(JobKind.INFERENCE)).isEmpty();
     }
 
     @Test
@@ -272,7 +273,7 @@ class InferenceWorkerTests {
                 interrupted.countDown();
                 Thread.currentThread().interrupt();
             }
-            return partial("S1", "S2");
+            return partial("S2", "S3");
         });
 
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -298,7 +299,7 @@ class InferenceWorkerTests {
         UUID run = admit();
         model.answer(prompt -> {
             inferenceRuns.cancel(owner, run);
-            return partial("S1", "S2");
+            return partial("S2", "S3");
         });
 
         worker.processNext();
@@ -318,7 +319,7 @@ class InferenceWorkerTests {
         assertThat(worker.processNext()).isFalse();
 
         clock.advance(Duration.ofSeconds(31));
-        model.answer(prompt -> partial("S1", "S2"));
+        model.answer(prompt -> partial("S2", "S3"));
         worker.processNext();
 
         expectSucceeded(run, "current", "partial");
@@ -344,7 +345,7 @@ class InferenceWorkerTests {
         CountDownLatch bothStarted = new CountDownLatch(2);
         model.answer(prompt -> {
             bothStarted.countDown();
-            return awaited(bothStarted) ? partial("S1", "S2") : insufficient();
+            return awaited(bothStarted) ? partial("S2", "S3") : insufficient();
         });
         UUID run = assessments.admitRun(owner, goal, List.of(item.current().revisionId()), criterion, second);
 
@@ -361,7 +362,7 @@ class InferenceWorkerTests {
         List<Integer> active = new ArrayList<>();
         model.answer(prompt -> {
             active.add(pool.getHikariPoolMXBean().getActiveConnections());
-            return partial("S1", "S2");
+            return partial("S2", "S3");
         });
         admit();
 
@@ -380,10 +381,10 @@ class InferenceWorkerTests {
 
         worker.processNext();
 
-        AssessmentPrompt prompt = model.prompts().getFirst();
+        CriterionPrompt prompt = model.prompts().getFirst();
         assertThat(prompt.evidence()).hasSize(2);
         assertThat(prompt.evidence()).flatExtracting("segments").extracting("ref")
-                .containsExactly("S1", "S2", "S3", "S4");
+                .containsExactly("S1", "S2", "S3", "S4", "S5");
         assertThat(prompt.evidence().getLast().contribution()).isEqualTo("Phần của nhóm");
         assertThat(prompt.criterion().goalContext()).isNotBlank();
         assertThat(prompt.criterion().conditions()).extracting("ref").containsExactly("R1", "R2", "R3");
@@ -397,7 +398,7 @@ class InferenceWorkerTests {
     }
 
     private JobClaim claim() {
-        return jobs.claim(JobKind.ASSESSMENT).orElseThrow();
+        return jobs.claim(JobKind.INFERENCE).orElseThrow();
     }
 
     private AssessmentDraft partialDraft() {
@@ -406,7 +407,7 @@ class InferenceWorkerTests {
 
     private AssessmentAnswer after(Duration delay) {
         clock.advance(delay);
-        return partial("S1", "S2");
+        return partial("S2", "S3");
     }
 
     private boolean awaited(CountDownLatch latch) {

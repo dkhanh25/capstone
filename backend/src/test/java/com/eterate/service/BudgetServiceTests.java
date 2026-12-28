@@ -114,7 +114,7 @@ class BudgetServiceTests {
             transactions.executeWithoutResult(status -> {
                 Goal goal = goalRepository.findByIdAndOwnerId(goalId, owner).orElseThrow();
                 budget.reserve(runs.save(new InferenceRun(goal, TaskKind.ASSESSMENT, "test",
-                        clock.instant().plusSeconds(120), Set.of(), Set.of())));
+                        clock.instant().plusSeconds(120), Set.of(), Set.of(), Set.of())));
             });
             return true;
         }

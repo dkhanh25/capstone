@@ -1,0 +1,164 @@
+{
+ "note": "Synthetic cases for assessments after the learner rejected some links (RP19). Run them with --sentences. Labels were written by an assistant and nobody has reviewed them.",
+ "cases": [
+  {
+   "id": "X01",
+   "about": "bỏ câu nêu lỗi khỏi R2",
+   "criterion": "SWE-TST-02",
+   "critical": true,
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "Tự viết.",
+     "text": "Hàm is_valid nhận số lần thử từ 1 đến 5, ngoài khoảng đó thì từ chối. Ca kiểm thử gửi 0 và mong đợi bị từ chối: assert is_valid(0) is False. Nếu viết nhầm n < 0 thay vì n < 1 thì hàm trả về True cho 0, khác với False mà assertion mong đợi, nên ca này thất bại và lộ lỗi. Assertion chỉ quan sát kết quả với đầu vào 0, chưa kiểm tra biên trên như 6."
+    }
+   ],
+   "excluded": {
+    "R2": [
+     "Nếu viết nhầm"
+    ]
+   },
+   "expected": {
+    "R1": [
+     "supported"
+    ],
+    "R2": [
+     "missing"
+    ],
+    "R3": [
+     "supported"
+    ]
+   }
+  },
+  {
+   "id": "X02",
+   "about": "bỏ một câu nhưng câu khác vẫn đủ",
+   "criterion": "SWE-IMP-02",
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "Tự viết.",
+     "text": "Bấm Tính tổng với giỏ có 3 món thì trang chỉ cộng 2 món, đúng ra phải cộng đủ 3. Vòng lặp viết i < items.length - 1 nên dừng trước phần tử cuối. Sửa thành i < items.length thì vòng lặp chạy tới phần tử cuối, không món nào bị bỏ. Ghi thêm: với giỏ có 1 món, trang báo tổng bằng 0 trong khi phải là giá của món đó."
+    }
+   ],
+   "excluded": {
+    "R1": [
+     "Bấm Tính tổng"
+    ]
+   },
+   "expected": {
+    "R1": [
+     "supported"
+    ],
+    "R2": [
+     "supported"
+    ],
+    "R3": [
+     "supported"
+    ]
+   }
+  },
+  {
+   "id": "X03",
+   "about": "bỏ cả ba điều kiện",
+   "criterion": "SWE-TST-02",
+   "critical": true,
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "Tự viết.",
+     "text": "Hàm is_valid nhận số lần thử từ 1 đến 5, ngoài khoảng đó thì từ chối. Ca kiểm thử gửi 0 và mong đợi bị từ chối: assert is_valid(0) is False. Nếu viết nhầm n < 0 thay vì n < 1 thì hàm trả về True cho 0, khác với False mà assertion mong đợi, nên ca này thất bại và lộ lỗi. Assertion chỉ quan sát kết quả với đầu vào 0, chưa kiểm tra biên trên như 6."
+    }
+   ],
+   "excluded": {
+    "R1": [
+     "Hàm is_valid",
+     "Ca kiểm thử gửi",
+     "Nếu viết nhầm",
+     "Assertion chỉ"
+    ],
+    "R2": [
+     "Hàm is_valid",
+     "Ca kiểm thử gửi",
+     "Nếu viết nhầm",
+     "Assertion chỉ"
+    ],
+    "R3": [
+     "Hàm is_valid",
+     "Ca kiểm thử gửi",
+     "Nếu viết nhầm",
+     "Assertion chỉ"
+    ]
+   },
+   "expected": {
+    "R1": [
+     "missing"
+    ],
+    "R2": [
+     "missing"
+    ],
+    "R3": [
+     "missing"
+    ]
+   }
+  },
+  {
+   "id": "X04",
+   "about": "một câu bị bỏ ở R3 nhưng vẫn dùng cho R1",
+   "criterion": "SWE-TST-02",
+   "critical": true,
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "Tự viết.",
+     "text": "Gửi 0 phải bị từ chối, assert is_valid(0) is False, và ca này chưa thử 6. Hôm nay tôi chỉ kịp viết tới đây."
+    }
+   ],
+   "excluded": {
+    "R3": [
+     "Gửi 0 phải"
+    ]
+   },
+   "expected": {
+    "R1": [
+     "supported"
+    ],
+    "R2": [
+     "missing"
+    ],
+    "R3": [
+     "missing"
+    ]
+   }
+  },
+  {
+   "id": "X05",
+   "about": "bỏ bước kiểm tra ở máy chủ",
+   "criterion": "SWE-SEC-02",
+   "critical": true,
+   "evidence": [
+    {
+     "sourceKind": "practice",
+     "contribution": "Tự viết.",
+     "text": "Chỉ chủ ghi chú được sửa ghi chú của mình; B gửi thẳng PUT /notes/15 trong khi ghi chú 15 là của A. Trước khi cập nhật, máy chủ lấy userId từ phiên đăng nhập rồi so với ownerId của ghi chú 15. Hai giá trị khác nhau nên máy chủ trả 403 và không chạy lệnh update, ghi chú của A giữ nguyên."
+    }
+   ],
+   "excluded": {
+    "R2": [
+     "Trước khi cập nhật"
+    ]
+   },
+   "expected": {
+    "R1": [
+     "supported"
+    ],
+    "R2": [
+     "missing"
+    ],
+    "R3": [
+     "supported"
+    ]
+   }
+  }
+ ]
+}

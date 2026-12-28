@@ -11,13 +11,14 @@ import java.util.Arrays;
 import java.util.List;
 
 import com.eterate.common.dto.AssessmentAnswer;
-import com.eterate.common.dto.AssessmentTask;
 import com.eterate.common.dto.CitationDraft;
 import com.eterate.common.dto.ConditionAnswer;
 import com.eterate.common.dto.CriterionDraft;
+import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.enums.Finding;
-import com.eterate.exception.InvalidAssessmentException;
-import com.eterate.integration.FakeAssessmentModel;
+import com.eterate.exception.InvalidAnswerException;
+import com.eterate.integration.AssessmentProtocol;
+import com.eterate.integration.FakeModel;
 import com.eterate.support.TestTasks;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ class AnswerCheckerTests {
 
     private final AnswerChecker checker = new AnswerChecker(
             Validation.buildDefaultValidatorFactory().getValidator());
-    private final AssessmentTask task = TestTasks.task();
+    private final CriterionTask task = TestTasks.task();
 
     @Test
     void segmentRefsBecomeCitationsInTheEvidence() {
@@ -87,9 +88,10 @@ class AnswerCheckerTests {
 
     @Test
     void simulatedAnswerIsValidAndLabelled() {
-        FakeAssessmentModel fake = new FakeAssessmentModel();
+        FakeModel fake = new FakeModel();
 
-        CriterionDraft draft = checker.toDraft(task, fake.assess(task.prompt(), Duration.ofSeconds(1)));
+        CriterionDraft draft = checker.toDraft(task, fake.ask(new AssessmentProtocol(), task.prompt(),
+                Duration.ofSeconds(1)));
 
         assertThat(draft.conditions()).extracting("finding")
                 .containsExactly(Finding.SUPPORTED, Finding.MISSING, Finding.MISSING);
@@ -103,7 +105,7 @@ class AnswerCheckerTests {
     }
 
     private void expectInvalid(AssessmentAnswer answer) {
-        assertThatExceptionOfType(InvalidAssessmentException.class).as(String.valueOf(answer))
+        assertThatExceptionOfType(InvalidAnswerException.class).as(String.valueOf(answer))
                 .isThrownBy(() -> checker.toDraft(task, answer));
     }
 }

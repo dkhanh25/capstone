@@ -58,7 +58,8 @@ eterate:
   email:
     from: ${MAIL_FROM:no-reply@eterate.test}
   inference:
-    method-version: assessment-v1
+    assessment-method: assessment-v2
+    mapping-method: mapping-v1
     deadline: 120s
     max-pending-runs: 2
     max-evidence: 5

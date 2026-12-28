@@ -14,16 +14,21 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.eterate.common.dto.AssessmentDraft;
-import com.eterate.common.dto.AssessmentPrompt;
-import com.eterate.common.dto.AssessmentTask;
 import com.eterate.common.dto.CitableSegment;
 import com.eterate.common.dto.ConditionBrief;
 import com.eterate.common.dto.CriterionBrief;
+import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.EvidenceBrief;
+import com.eterate.common.dto.ExclusionBrief;
 import com.eterate.common.dto.GoalBrief;
 import com.eterate.common.dto.JobClaim;
+import com.eterate.common.dto.MappingDraft;
+import com.eterate.common.dto.PinnedMapping;
+import com.eterate.common.dto.RunInput;
 import com.eterate.common.dto.SegmentBrief;
 import com.eterate.common.dto.TextSegment;
+import com.eterate.common.entity.CriterionCondition;
 import com.eterate.common.entity.CriterionVersion;
 import com.eterate.common.entity.Evidence;
 import com.eterate.common.entity.EvidenceRevision;
@@ -40,6 +45,8 @@ import com.eterate.repository.GoalRevisionRepository;
 import com.eterate.repository.InferenceRunRepository;
 import com.eterate.service.AssessmentService;
 import com.eterate.service.JobService;
+import com.eterate.service.MappingService;
+import com.eterate.service.PinnedMappingService;
 import com.eterate.service.RunExecutionService;
 import com.eterate.util.NormalizedText;
 import lombok.RequiredArgsConstructor;
@@ -59,22 +66,26 @@ public class RunExecutionServiceImpl implements RunExecutionService {
     private final EvidenceRevisionRepository evidenceRevisions;
     private final CriterionVersionRepository criterionVersions;
     private final AssessmentService assessments;
+    private final MappingService mappings;
+    private final PinnedMappingService pinnedMappings;
     private final JobService jobs;
     private final Clock clock;
 
     @Override
-    public List<AssessmentTask> prepare(UUID runId) {
+    public RunInput prepare(UUID runId) {
         InferenceRun run = runs.findById(runId).orElseThrow();
         GoalRevision goal = goalRevisions.findById(run.getGoalRevisionId()).orElseThrow();
         Map<String, CitableSegment> segments = new HashMap<>();
         List<EvidenceBrief> evidence = describeEvidence(run, segments);
         GoalBrief goalBrief = new GoalBrief(goal.getTitle(), goal.getSkillContext());
+        List<PinnedMapping> pinned = pinnedMappings.findPinned(run);
         List<UUID> versionIds = run.getCriteria().stream().map(RunCriterion::getCriterionVersionId).toList();
-        return criterionVersions.findVisibleByIds(versionIds).stream()
+        List<CriterionTask> tasks = criterionVersions.findVisibleByIds(versionIds).stream()
                 .sorted(Comparator.comparing((CriterionVersion version) -> version.getCriterion().getCode()))
-                .map(version -> new AssessmentTask(version.getId(),
-                        new AssessmentPrompt(describe(version), goalBrief, evidence), segments))
+                .map(version -> new CriterionTask(version.getId(), new CriterionPrompt(describe(version), goalBrief,
+                        evidence, describeExclusions(version, pinned, segments)), segments))
                 .toList();
+        return new RunInput(run.getTaskKind(), tasks);
     }
 
     @Override
@@ -82,6 +93,15 @@ public class RunExecutionServiceImpl implements RunExecutionService {
     public void succeed(JobClaim claim, AssessmentDraft draft) {
         finish(claim, run -> {
             assessments.record(run, draft);
+            run.succeed();
+        });
+    }
+
+    @Override
+    @Transactional
+    public void succeed(JobClaim claim, MappingDraft draft) {
+        finish(claim, run -> {
+            mappings.record(run, draft);
             run.succeed();
         });
     }
@@ -130,6 +150,25 @@ public class RunExecutionServiceImpl implements RunExecutionService {
             briefs.add(new SegmentBrief(ref, segment.text()));
         }
         return new EvidenceBrief(sourceKind, revision.getContribution(), briefs);
+    }
+
+    private List<ExclusionBrief> describeExclusions(CriterionVersion version, List<PinnedMapping> pinned,
+            Map<String, CitableSegment> segments) {
+        return version.getConditions().stream()
+                .map(CriterionCondition::getRef)
+                .map(ref -> new ExclusionBrief(ref, segments.entrySet().stream()
+                        .filter(entry -> isExcluded(version.getId(), ref, entry.getValue(), pinned))
+                        .sorted(Comparator.comparing(entry -> entry.getValue().start()))
+                        .map(Map.Entry::getKey).toList()))
+                .filter(exclusion -> !exclusion.segments().isEmpty()).toList();
+    }
+
+    private boolean isExcluded(UUID versionId, String conditionRef, CitableSegment segment,
+            List<PinnedMapping> pinned) {
+        List<PinnedMapping> links = pinned.stream().filter(link -> link.covers(versionId, conditionRef,
+                segment.evidenceRevisionId(), segment.start(), segment.end())).toList();
+        return links.stream().anyMatch(PinnedMapping::rejected)
+                && links.stream().noneMatch(PinnedMapping::isReviewed);
     }
 
     private CriterionBrief describe(CriterionVersion version) {

@@ -113,10 +113,14 @@
         "segments": [
           {
             "ref": "S1",
-            "text": "Chấp nhận từ 1 đến 5. Bài test gửi 0 và yêu cầu từ chối."
+            "text": "Chấp nhận từ 1 đến 5."
           },
           {
             "ref": "S2",
+            "text": "Bài test gửi 0 và yêu cầu từ chối."
+          },
+          {
+            "ref": "S3",
             "text": "Nếu điều kiện biên dưới nhầm thành nhỏ hơn 0, chương trình chấp nhận 0 và assertion sẽ thất bại."
           }
         ]
@@ -127,7 +131,8 @@
         },
         "evidenceRevisions": {
           "S1": "er8",
-          "S2": "er8"
+          "S2": "er8",
+          "S3": "er8"
         }
       }
     }
@@ -144,14 +149,15 @@
                 "ref": "R1",
                 "finding": "supported",
                 "segmentRefs": [
-                  "S1"
+                  "S1",
+                  "S2"
                 ]
               },
               {
                 "ref": "R2",
                 "finding": "supported",
                 "segmentRefs": [
-                  "S2"
+                  "S3"
                 ]
               },
               {

@@ -34,4 +34,5 @@
 - [Đối chiếu báo cáo với PDF mẫu](report-completeness-comparison.md) — Mức độ hoàn chỉnh theo chương và thứ tự walkthrough.
 - [RP17 — System instruction cho nhận định kỹ năng](rp17-assessment-instruction.md) — Căn cứ, quy tắc chấm và kết quả thử. Nam duyệt ngày 25/12/2026.
 - [RP18 — Năm tiêu chí chung đầu tiên](rp18-catalog-criteria.md) — Quy tắc viết, nguồn, bản nháp và phiếu rà soát. Chưa ai rà soát.
+- [RP19 — Đối chiếu minh chứng với từng điều kiện](rp19-mapping-instruction.md) — Định nghĩa liên kết, bản nháp instruction và năm điểm Nam chốt ngày 28/12/2026.
 - [RP16 — Rà hồ sơ trước khi nộp](rp16-final-review.md) — Câu hỏi giảng viên có thể đặt và bằng chứng còn cần bổ sung.

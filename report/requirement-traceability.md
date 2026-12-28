@@ -47,7 +47,7 @@ Cập nhật 2026-12-28. "Backend" là phần API của AC, đã có test tự �
 | FR02 | AC01–AC07 | — | Có |
 | FR03 | AC01–AC04 | AC05 (BE-29) | Có phần chọn tiêu chí. Production chưa có tiêu chí công bố |
 | FR04 | AC01–AC04, AC06 | AC05 (BE-38) | Có |
-| FR05 | AC02, AC05 | AC01 (BE-21), AC03–AC04 (BE-22) | Đang tắt |
+| FR05 | AC01–AC05 | — | Có màn đối chiếu, đang tắt chờ Khánh bật `VITE_ENABLE_MAPPING` |
 | FR06 | AC01–AC06, AI thật đã bật trên web | — | Có |
 | FR07 | AC01–AC05 | — | Có. Chưa có màn sắp xếp ưu tiên |
 | FR08 | AC02, AC04, AC06 | AC01, AC03, AC05 (BE-23) | Có phần thêm bước. Phần sửa bước và đổi trạng thái đang tắt. Chưa có màn đổi thứ tự và tách bước |

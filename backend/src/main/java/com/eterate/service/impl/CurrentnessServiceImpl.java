@@ -1,8 +1,10 @@
 package com.eterate.service.impl;
 
+import java.util.Set;
 import java.util.UUID;
 
 import com.eterate.common.entity.GoalRevision;
+import com.eterate.common.entity.MappingProposal;
 import com.eterate.repository.CriterionResultRepository;
 import com.eterate.service.CurrentnessService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,11 @@ public class CurrentnessServiceImpl implements CurrentnessService {
     @Override
     public void evidenceChanged(UUID evidenceId) {
         results.markStaleByEvidence(evidenceId);
+    }
+
+    @Override
+    public void mappingChanged(MappingProposal proposal, Set<UUID> criterionVersionIds) {
+        results.markStaleByMapping(proposal.getId(), criterionVersionIds);
     }
 
     @Override

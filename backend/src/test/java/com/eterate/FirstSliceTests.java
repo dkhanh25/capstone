@@ -18,7 +18,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.eterate.common.constants.ApiHeaders;
-import com.eterate.integration.FakeAssessmentModel;
+import com.eterate.integration.AssessmentProtocol;
+import com.eterate.integration.FakeModel;
 import com.eterate.job.InferenceDispatcher;
 import com.eterate.support.ApiClient;
 import com.eterate.support.LiveWorkerTest;
@@ -53,7 +54,7 @@ class FirstSliceTests {
     ScriptedModel model;
 
     @Autowired
-    FakeAssessmentModel simulated;
+    FakeModel simulated;
 
     @Autowired
     InferenceDispatcher dispatcher;
@@ -89,7 +90,7 @@ class FirstSliceTests {
 
     @Test
     void learnerGoesFromAGoalToASavedStep() throws Exception {
-        model.answer(prompt -> simulated.assess(prompt, PATIENCE));
+        model.answer(prompt -> simulated.ask(new AssessmentProtocol(), prompt, PATIENCE));
         assertThat(api.listAll(owner, "/api/v1/catalog/criteria", "uc07-catalog", "PublishedCriterionList"))
                 .extracting(entry -> entry.get("criterionVersionId").asString()).contains(criterion);
 

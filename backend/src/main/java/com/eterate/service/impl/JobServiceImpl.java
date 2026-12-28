@@ -3,6 +3,7 @@ package com.eterate.service.impl;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import com.eterate.common.dto.JobClaim;
@@ -36,15 +37,16 @@ public class JobServiceImpl implements JobService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void enqueue(InferenceRun run) {
         UUID correlationId = UUID.fromString(MDC.get(CorrelationIdFilter.MDC_KEY));
-        jobs.save(new Job(JobKind.ASSESSMENT, run.getId(), run.getCreatedAt(), run.getDeadlineAt(), correlationId));
-        events.publishEvent(new JobQueued(JobKind.ASSESSMENT));
+        JobKind kind = JobKind.of(run.getTaskKind());
+        jobs.save(new Job(kind, run.getId(), run.getCreatedAt(), run.getDeadlineAt(), correlationId));
+        events.publishEvent(new JobQueued(kind));
     }
 
     @Override
     @Transactional
-    public Optional<JobClaim> claim(JobKind kind) {
+    public Optional<JobClaim> claim(Set<JobKind> kinds) {
         Instant now = clock.instant();
-        return jobs.findClaimable(kind, now, Limit.of(1)).stream().findFirst().map(job -> {
+        return jobs.findClaimable(kinds, now, Limit.of(1)).stream().findFirst().map(job -> {
             job.claimUntil(leaseFrom(now, job.getDeadlineAt()));
             return new JobClaim(job.getId(), job.getRunId(), job.getClaimGeneration(), job.getDeadlineAt(),
                     job.getOriginCorrelationId());
@@ -82,8 +84,8 @@ public class JobServiceImpl implements JobService {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Instant> findNextDue(JobKind kind) {
-        return jobs.findNextDue(kind);
+    public Optional<Instant> findNextDue(Set<JobKind> kinds) {
+        return jobs.findNextDue(kinds);
     }
 
     private Instant leaseFrom(Instant now, Instant deadline) {

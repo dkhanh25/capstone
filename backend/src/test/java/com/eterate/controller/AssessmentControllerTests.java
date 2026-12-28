@@ -27,7 +27,7 @@ import com.eterate.common.dto.response.EvidenceResponse;
 import com.eterate.common.enums.CriterionRole;
 import com.eterate.common.enums.Finding;
 import com.eterate.common.enums.GoalEvent;
-import com.eterate.exception.InvalidAssessmentException;
+import com.eterate.exception.InvalidAnswerException;
 import com.eterate.service.EvidenceService;
 import com.eterate.service.GoalService;
 import com.eterate.support.ApiClient;
@@ -117,7 +117,7 @@ class AssessmentControllerTests {
         assertThat(saved.get("runId").asString()).isEqualTo(run.toString());
         assertThat(saved.get("goalRevisionId").asString()).isEqualTo(goal.goal().revisionId().toString());
         assertThat(saved.get("createdAt")).isEqualTo(example.get("createdAt"));
-        assertThat(saved.get("methodVersion").asString()).isEqualTo("assessment-v1");
+        assertThat(saved.get("methodVersion").asString()).isEqualTo("assessment-v2");
         assertThat(saved.get("modelOrigin")).isEqualTo(example.get("modelOrigin"));
         assertThat(saved.at("/evidenceRevisionIds/0").asString()).isEqualTo(revision.toString());
         JsonNode result = saved.at("/criteria/0");
@@ -326,7 +326,7 @@ class AssessmentControllerTests {
                 new AssessmentDraft("", List.of(partial(first, revision))));
 
         for (AssessmentDraft draft : invalid) {
-            assertThatExceptionOfType(InvalidAssessmentException.class).as(draft.toString())
+            assertThatExceptionOfType(InvalidAnswerException.class).as(draft.toString())
                     .isThrownBy(() -> assessments.record(owner, run, draft));
         }
         assertThat(listed("")).isEmpty();

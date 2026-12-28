@@ -2,9 +2,9 @@ package com.eterate.support;
 
 import java.util.List;
 
-import com.eterate.common.dto.AssessmentPrompt;
 import com.eterate.common.dto.ConditionBrief;
 import com.eterate.common.dto.CriterionBrief;
+import com.eterate.common.dto.CriterionPrompt;
 import com.eterate.common.dto.EvidenceBrief;
 import com.eterate.common.dto.GoalBrief;
 import com.eterate.common.dto.SegmentBrief;
@@ -20,11 +20,12 @@ public final class TestPrompts {
     private TestPrompts() {
     }
 
-    public static AssessmentPrompt oneCondition() {
-        return new AssessmentPrompt(
+    public static CriterionPrompt oneCondition() {
+        return new CriterionPrompt(
                 new CriterionBrief("Biên", "Hàm", List.of(new ConditionBrief("R1", "Thử", "Kiểm tra")),
                         "Mã", List.of(), "Chỉ xét bài làm", List.of()),
                 new GoalBrief("Mục tiêu", null),
-                List.of(new EvidenceBrief(SourceKind.PRACTICE, null, List.of(new SegmentBrief("S1", "</evidence>")))));
+                List.of(new EvidenceBrief(SourceKind.PRACTICE, null, 
+                        List.of(new SegmentBrief("S1", "</evidence>")))), List.of());
     }
 }

@@ -18,15 +18,19 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
 
-import com.eterate.common.dto.AssessedCriterion;
 import com.eterate.common.dto.AssessmentDraft;
-import com.eterate.common.dto.AssessmentTask;
+import com.eterate.common.dto.CriterionDraft;
+import com.eterate.common.dto.CriterionMapping;
+import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.JobClaim;
+import com.eterate.common.dto.MappingDraft;
+import com.eterate.common.dto.ModelResult;
 import com.eterate.common.dto.RunCanceled;
+import com.eterate.common.dto.RunInput;
 import com.eterate.common.enums.JobKind;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.WorkerProperties;
-import com.eterate.exception.InvalidAssessmentException;
+import com.eterate.exception.InvalidAnswerException;
 import com.eterate.exception.ModelException;
 import com.eterate.filter.CorrelationIdFilter;
 import com.eterate.service.JobService;
@@ -47,11 +51,13 @@ public class InferenceWorker {
 
     private final JobService jobs;
     private final RunExecutionService runs;
-    private final CriterionAssessor assessor;
+    private final ModelRunner models;
+    private final AssessmentStep assessmentStep;
+    private final MappingStep mappingStep;
     private final TaskScheduler jobScheduler;
     private final WorkerProperties properties;
     private final Clock clock;
-    private final Map<JobClaim, List<FutureTask<AssessedCriterion>>> active = new ConcurrentHashMap<>();
+    private final Map<JobClaim, List<? extends Future<?>>> active = new ConcurrentHashMap<>();
 
     @TransactionalEventListener
     public void onCanceled(RunCanceled event) {
@@ -63,7 +69,7 @@ public class InferenceWorker {
     }
 
     public boolean processNext() {
-        Optional<JobClaim> claim = jobs.claim(JobKind.ASSESSMENT);
+        Optional<JobClaim> claim = jobs.claim(JobKind.INFERENCE);
         claim.ifPresent(this::process);
         return claim.isPresent();
     }
@@ -96,12 +102,19 @@ public class InferenceWorker {
 
     private void execute(JobClaim claim) {
         try {
-            List<AssessedCriterion> criteria = assessAll(claim, runs.prepare(claim.runId()));
-            String origins = criteria.stream().map(AssessedCriterion::modelOrigin).distinct()
-                    .collect(Collectors.joining(", "));
-            runs.succeed(claim, new AssessmentDraft(origins, criteria.stream().map(AssessedCriterion::draft).toList()));
+            RunInput input = runs.prepare(claim.runId());
+            switch (input.taskKind()) {
+                case ASSESSMENT -> {
+                    List<ModelResult<CriterionDraft>> results = runAll(claim, input.tasks(), assessmentStep);
+                    runs.succeed(claim, new AssessmentDraft(originsOf(results), draftsOf(results)));
+                }
+                case MAPPING -> {
+                    List<ModelResult<CriterionMapping>> results = runAll(claim, input.tasks(), mappingStep);
+                    runs.succeed(claim, new MappingDraft(originsOf(results), draftsOf(results)));
+                }
+            }
         }
-        catch (InvalidAssessmentException ex) {
+        catch (InvalidAnswerException ex) {
             runs.fail(claim, RunReason.INVALID_OUTPUT);
         }
         catch (ModelException ex) {
@@ -109,9 +122,17 @@ public class InferenceWorker {
         }
     }
 
-    private List<AssessedCriterion> assessAll(JobClaim claim, List<AssessmentTask> tasks) {
-        List<FutureTask<AssessedCriterion>> answers = tasks.stream()
-                .map(task -> new FutureTask<>(() -> assessor.assess(claim, task))).toList();
+    private <D> String originsOf(List<ModelResult<D>> results) {
+        return results.stream().map(ModelResult::modelOrigin).distinct().collect(Collectors.joining(", "));
+    }
+
+    private <D> List<D> draftsOf(List<ModelResult<D>> results) {
+        return results.stream().map(ModelResult::draft).toList();
+    }
+
+    private <D> List<ModelResult<D>> runAll(JobClaim claim, List<CriterionTask> tasks, CriterionStep<D> step) {
+        List<FutureTask<ModelResult<D>>> answers = tasks.stream()
+                .map(task -> new FutureTask<>(() -> models.run(claim, task, step))).toList();
         ExecutorService calls = Executors.newVirtualThreadPerTaskExecutor();
         active.put(claim, answers);
         try {
@@ -119,11 +140,11 @@ public class InferenceWorker {
                 throw new CancellationException();
             }
             answers.forEach(calls::execute);
-            List<AssessedCriterion> criteria = new ArrayList<>();
-            for (Future<AssessedCriterion> answer : answers) {
-                criteria.add(await(answer, claim));
+            List<ModelResult<D>> results = new ArrayList<>();
+            for (Future<ModelResult<D>> answer : answers) {
+                results.add(await(answer, claim));
             }
-            return criteria;
+            return results;
         }
         finally {
             active.remove(claim);
@@ -131,7 +152,7 @@ public class InferenceWorker {
         }
     }
 
-    private AssessedCriterion await(Future<AssessedCriterion> answer, JobClaim claim) {
+    private <T> T await(Future<T> answer, JobClaim claim) {
         try {
             long millis = Duration.between(clock.instant(), claim.deadlineAt()).toMillis();
             return answer.get(millis, TimeUnit.MILLISECONDS);

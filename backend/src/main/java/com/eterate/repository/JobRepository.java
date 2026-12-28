@@ -1,6 +1,7 @@
 package com.eterate.repository;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,11 +29,11 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
     @QueryHints(@QueryHint(name = LOCK_TIMEOUT, value = SKIP_LOCKED))
     @Query("""
             select job from Job job
-            where job.kind = :kind and job.deadlineAt > :now
+            where job.kind in :kinds and job.deadlineAt > :now
               and ((job.state = READY and job.availableAt <= :now)
                 or (job.state = CLAIMED and job.leaseUntil <= :now))
             order by job.availableAt, job.id""")
-    List<Job> findClaimable(JobKind kind, Instant now, Limit limit);
+    List<Job> findClaimable(Collection<JobKind> kinds, Instant now, Limit limit);
 
     @Modifying
     @Query("update Job job set job.leaseUntil = :leaseUntil " + HELD_CLAIM)
@@ -56,6 +57,6 @@ public interface JobRepository extends JpaRepository<Job, UUID> {
 
     @Query("""
             select min(case when job.state = CLAIMED then job.leaseUntil else job.availableAt end)
-            from Job job where job.kind = :kind and job.state in (READY, CLAIMED)""")
-    Optional<Instant> findNextDue(JobKind kind);
+            from Job job where job.kind in :kinds and job.state in (READY, CLAIMED)""")
+    Optional<Instant> findNextDue(Collection<JobKind> kinds);
 }

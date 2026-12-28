@@ -13,5 +13,6 @@ public interface InferenceRunMapper {
     @Mapping(target = "acceptedScope", source = "scope")
     RunAcceptedResponse toAcceptedResponse(InferenceRun run, CreateRunRequest scope);
 
+    @Mapping(target = "mappingDecisionIds", source = "mappingDecisionIds.value")
     RunScopeResponse toScopeResponse(CreateRunRequest scope);
 }

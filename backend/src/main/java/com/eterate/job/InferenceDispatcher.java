@@ -51,7 +51,7 @@ public class InferenceDispatcher {
         while (found) {
             found = worker.processNext();
         }
-        jobs.findNextDue(JobKind.ASSESSMENT).ifPresent(this::recoverAt);
+        jobs.findNextDue(JobKind.INFERENCE).ifPresent(this::recoverAt);
     }
 
     private synchronized void recoverAt(Instant due) {

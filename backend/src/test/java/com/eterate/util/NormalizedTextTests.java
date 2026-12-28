@@ -23,6 +23,19 @@ class NormalizedTextTests {
     }
 
     @Test
+    void eachSentenceOfALineIsItsOwnSegment() {
+        NormalizedText text = new NormalizedText("  Gửi 0 \uD83D\uDE00.  Từ chối 0. \nHết.");
+
+        List<TextSegment> segments = text.segments();
+
+        assertThat(segments).containsExactly(new TextSegment(0, 10, "  Gửi 0 \uD83D\uDE00."),
+                new TextSegment(12, 22, "Từ chối 0."), new TextSegment(24, 28, "Hết."));
+        for (TextSegment segment : segments) {
+            assertThat(text.excerpt(segment.start(), segment.end())).contains(segment.text());
+        }
+    }
+
+    @Test
     void blankTextHasNoSegments() {
         assertThat(new NormalizedText(" \n\t").segments()).isEmpty();
     }

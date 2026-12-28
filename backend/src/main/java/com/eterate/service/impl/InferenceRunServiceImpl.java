@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.eterate.common.dto.Change;
 import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.request.CreateRunRequest;
 import com.eterate.common.dto.response.FieldProblem;
@@ -19,8 +20,10 @@ import com.eterate.common.entity.Goal;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
+import com.eterate.common.entity.RunMapping;
 import com.eterate.common.enums.CriterionRole;
 import com.eterate.common.enums.ErrorCode;
+import com.eterate.common.enums.TaskKind;
 import com.eterate.config.InferenceProperties;
 import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
@@ -38,6 +41,7 @@ import com.eterate.service.BudgetService;
 import com.eterate.service.IdempotencyService;
 import com.eterate.service.InferenceRunService;
 import com.eterate.service.JobService;
+import com.eterate.service.PinnedMappingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,6 +58,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private final EvidenceRepository evidenceItems;
     private final EvidenceRevisionRepository evidenceRevisions;
     private final CriterionVersionRepository criterionVersions;
+    private final PinnedMappingService mappings;
     private final IdempotencyService idempotency;
     private final BudgetService budget;
     private final JobService jobs;
@@ -65,6 +70,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     @Override
     @Transactional
     public RunAcceptedResponse create(UUID ownerId, UUID goalId, String idempotencyKey, CreateRunRequest request) {
+        requireDecisionsOnlyForAssessment(request);
         Goal goal = goals.findByIdAndOwnerId(goalId, ownerId).orElseThrow(NotFoundException::new);
         requireReadable(ownerId, request);
         CreateRunRequest scope = normalize(request);
@@ -99,7 +105,16 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private RunStatusResponse toStatus(InferenceRun run) {
         Instant now = clock.instant();
         return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(),
-                assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList());
+                assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList(),
+                run.getTaskKind() == TaskKind.ASSESSMENT ? null : run.getTaskKind());
+    }
+
+    private void requireDecisionsOnlyForAssessment(CreateRunRequest request) {
+        boolean assesses = request.taskKind() == TaskKind.ASSESSMENT;
+        if (assesses != request.mappingDecisionIds().present()) {
+            throw new InvalidInputException(ErrorCode.INVALID_INPUT, new FieldProblem("#/mappingDecisionIds",
+                    assesses ? "must not be null" : "is not used by mapping"));
+        }
     }
 
     private void requireReadable(UUID ownerId, CreateRunRequest request) {
@@ -108,7 +123,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         boolean readable = goalRevisions.existsByIdAndOwnerId(request.goalRevisionId(), ownerId)
                 && evidenceRevisions.countByOwnerIdAndIdIn(ownerId, evidenceIds) == evidenceIds.size()
                 && criterionVersions.findVisibleByIds(criterionIds).size() == criterionIds.size()
-                && request.mappingDecisionIds().isEmpty();
+                && mappings.areReadable(ownerId, decisionIds(request));
         if (!readable) {
             throw new NotFoundException();
         }
@@ -116,7 +131,12 @@ public class InferenceRunServiceImpl implements InferenceRunService {
 
     private CreateRunRequest normalize(CreateRunRequest request) {
         return new CreateRunRequest(request.taskKind(), request.goalRevisionId(), sorted(request.evidenceRevisionIds()),
-                sorted(request.criterionVersionIds()), sorted(request.mappingDecisionIds()));
+                sorted(request.criterionVersionIds()),
+                request.mappingDecisionIds().present() ? Change.to(sorted(decisionIds(request))) : Change.absent());
+    }
+
+    private List<UUID> decisionIds(CreateRunRequest request) {
+        return request.mappingDecisionIds().present() ? request.mappingDecisionIds().value() : List.of();
     }
 
     private List<UUID> sorted(List<UUID> ids) {
@@ -127,10 +147,11 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         requireCurrentGoal(goal, scope);
         Set<RunEvidence> evidence = pinEvidence(goal, scope);
         Set<RunCriterion> criteria = pinCriteria(goal, scope);
+        Set<RunMapping> pinned = mappings.pin(goal, scope);
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         requireCapacity(goal.getOwnerId(), now);
-        InferenceRun run = runs.save(new InferenceRun(goal, scope.taskKind(), properties.methodVersion(),
-                now.plus(properties.deadline()), evidence, criteria));
+        InferenceRun run = runs.save(new InferenceRun(goal, scope.taskKind(), properties.methodOf(scope.taskKind()),
+                now.plus(properties.deadline()), evidence, criteria, pinned));
         budget.reserve(run);
         jobs.enqueue(run);
         return mapper.toAcceptedResponse(run, scope);
@@ -159,10 +180,11 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         List<UUID> ids = scope.criterionVersionIds();
         requireAtMost(properties.maxCriteria(), ids.size(), "#/criterionVersionIds", "items");
         Set<RunCriterion> pins = goal.getCurrentRevision().getCriteria().stream()
-                .filter(pin -> pin.getRole() == CriterionRole.TARGET && ids.contains(pin.getCriterionVersionId()))
+                .filter(pin -> ids.contains(pin.getCriterionVersionId()))
+                .filter(pin -> scope.taskKind() == TaskKind.MAPPING || pin.getRole() == CriterionRole.TARGET)
                 .map(RunCriterion::new).collect(Collectors.toSet());
         if (pins.size() != ids.size()) {
-            throw invalidScope("#/criterionVersionIds", "must be target criteria of this goal");
+            throw invalidScope("#/criterionVersionIds", "must be criteria of this goal that this task can use");
         }
         return pins;
     }

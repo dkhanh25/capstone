@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32 và M3 ngày 28/12, tức 42/61 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32 M3 và M4 ngày 28/12, tức 44/61 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
@@ -31,10 +31,10 @@ Cập nhật 28/12. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32
 
 Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
-M3 đã có code ngày 28/12. Nam chốt cùng ngày: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
+M3 và M4 đã có code ngày 28/12. Nam chốt cùng ngày: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
 
 1. Khi có tiêu chí đầu tiên: thử cả luồng trên web thật và sửa lỗi. Việc này xen lên trước.
-2. M4 (BE-21, BE-22), rồi M5 (BE-23, BE-24).
+2. M5 (BE-23, BE-24).
 3. M6 (BE-25 đến BE-28), M7 còn lại (BE-29, BE-30, BE-33).
 4. M8, M9, rồi BE-41, BE-43, BE-44.
 5. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
@@ -85,6 +85,7 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
 | DEC-17 | Model AI cho buổi bảo vệ | BE-40 | Nam chốt 28/12: DeepSeek V4.1 Flash, dự phòng Helium. Cần báo Khánh |
 | DEC-19 | Cách tách bước, đổi thứ tự và xếp ưu tiên trong bốn API mới của M3 | Có thể đổi BE-19, BE-20 | Trợ lý chọn theo D33, D34 và DEC-14. Chờ Nam và Khánh xem |
+| DEC-20 | Cách đối chiếu minh chứng, gồm chia theo câu và dữ liệu gửi cho bước nhận định | BE-21, BE-22 | Nam chốt 28/12 ([RP19](../../report/research/rp19-mapping-instruction.md)). Cần báo Khánh |
 | DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
@@ -143,8 +144,8 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-21 | Lượt chạy mapping và đọc đề xuất | Có | BE-06 | L | Chưa làm |
-| BE-22 | Xác nhận, sửa, từ chối đề xuất | Có | BE-21, BE-07 | M | Chưa làm |
+| BE-21 | Lượt chạy mapping và đọc đề xuất | Có | BE-06 | L | Xong |
+| BE-22 | Xác nhận, sửa, từ chối đề xuất | Có | BE-21, BE-07 | M | Xong |
 
 ### M5. Gợi ý bước và phản hồi
 
@@ -348,6 +349,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 ### M4
 
 **BE-21. Lượt chạy mapping và đọc đề xuất.**
+- Nam đã duyệt năm quyết định ở [RP19](../../report/research/rp19-mapping-instruction.md#9-nam-đã-chốt-28122026) ngày 28/12. Kết quả thử ở mục 8. Helium chưa được thử với việc đối chiếu.
 - API: `GET /inference-runs/{id}/mapping-proposals`
 - Mở rộng `POST /goals/{id}/inference-runs` với `taskKind: mapping`. Mỗi [đề xuất](../../contracts/uc03-mapping/README.md) gắn một đoạn trích với một điều kiện. Thêm phần xử lý trong worker.
 - Đoạn trích phải khớp đúng phiên bản minh chứng.

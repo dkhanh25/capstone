@@ -1,7 +1,9 @@
 package com.eterate.service.impl;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Function;
 
 import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.request.CreateDisputeRequest;
@@ -12,6 +14,7 @@ import com.eterate.common.entity.AssessmentDispute;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
+import com.eterate.common.entity.RunMapping;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.common.enums.ReviewTarget;
 import com.eterate.exception.InvalidInputException;
@@ -48,7 +51,7 @@ public class DisputeServiceImpl implements DisputeService {
     }
 
     private DisputeRecordedResponse save(Assessment assessment, CreateDisputeRequest content) {
-        if (content.reviewTarget() == ReviewTarget.MAPPING) {
+        if (content.reviewTarget() == ReviewTarget.MAPPING && assessment.getRun().getMappings().isEmpty()) {
             throw new InvalidInputException(ErrorCode.MAPPING_REVIEW_UNAVAILABLE);
         }
         AssessmentDispute dispute = disputes.save(
@@ -62,6 +65,11 @@ public class DisputeServiceImpl implements DisputeService {
         return new ReviewDestinationResponse(target, assessment.getGoalId(), run.getGoalRevisionId(),
                 run.getCriteria().stream().map(RunCriterion::getCriterionVersionId).sorted().toList(),
                 run.getEvidence().stream().map(RunEvidence::getEvidenceRevisionId).sorted().toList(),
-                List.of(), List.of());
+                target == ReviewTarget.MAPPING ? idsOf(run, RunMapping::getProposalId) : List.of(),
+                target == ReviewTarget.MAPPING ? idsOf(run, RunMapping::getDecisionId) : List.of());
+    }
+
+    private List<UUID> idsOf(InferenceRun run, Function<RunMapping, UUID> id) {
+        return run.getMappings().stream().map(id).filter(Objects::nonNull).sorted().toList();
     }
 }

@@ -48,9 +48,11 @@ returning id, claim_generation, deadline_at, origin_correlation_id
 
 - `InferenceWorker` prepares the input in a short read, then makes one call per criterion. The calls of a run go out together on virtual threads; two runs may be processed at once.
 - The claim lasts 30 seconds and is renewed every 10 while the call runs, never past the deadline. A crashed process therefore frees its job within 30 seconds.
-- `AssessmentModel` is the provider seam. An adapter honors the given timeout and throws `ModelException` with a run reason and whether a retry makes sense. `FakeAssessmentModel` is the default and its text says it is simulated.
-- `CriterionAssessor` retries a retryable failure up to 5 attempts, waiting about 2, 4, 8 and 16 seconds with jitter, and stops when the wait would cross the deadline. An invalid answer is asked again once.
+- A run is an assessment or a mapping. `AssessmentStep` and `MappingStep` each pair a protocol (instruction, message, schema, reading) with a checker; everything else is shared.
+- `LanguageModel` is the provider seam. An adapter honors the given timeout and throws `ModelException` with a run reason and whether a retry makes sense. `FakeModel` is the default and its text says it is simulated.
+- `ModelCaller` retries a retryable failure up to 5 attempts, waiting about 2, 4, 8 and 16 seconds with jitter, and stops when the wait would cross the deadline. An invalid answer is asked again once.
 - `AnswerChecker` turns segment refs into citations. It rejects unknown refs, more than four citations, links in the text and `supported` that cites only reported opinions.
+- `MappingChecker` turns `first` and `last` into one passage. It drops `topic_only` and rejects unknown refs, ranges across two items, more than four passages per condition, repeated passages and links in the text.
 - An unexpected exception leaves the claim to expire, so another claim can try again.
 
 ### Cancellation and provider boundary
@@ -59,11 +61,11 @@ Each claim registers its criterion calls before rechecking its lease. After a su
 
 ### Live models
 
-`INFERENCE_LIVE=true` replaces the fake model. `ModelConfig` builds a primary `ChatAssessmentModel` (DeepSeek V4.1 Flash on AMD Token Lab) and, when `GEMINI_API_KEY` is set, a backup `GeminiAssessmentModel` (Helium). The application refuses to start live without `TOKENLAB_API_KEY`.
+`INFERENCE_LIVE=true` replaces the fake model. `ModelConfig` builds a primary `ChatModel` (DeepSeek V4.1 Flash on AMD Token Lab) and, when `GEMINI_API_KEY` is set, a backup `GeminiModel` (Helium). The application refuses to start live without `TOKENLAB_API_KEY`.
 
-- `CriterionAssessor` asks the backup when the primary fails or has not answered after `backup-after` (60 seconds). The first valid answer wins and the other call is interrupted. The assessment records every model that contributed.
-- `AssessmentProtocol` holds what both models share: the approved instruction, the message, the answer schema and reading the answer. Keep `check` before `finding` in the schema, because models answer in that order. A test keeps the instruction equal to `evaluation/assessment/instruction.txt`.
-- `HttpAssessmentModel` limits requests in flight per model (`max-concurrent`). Token Lab refuses a fifth simultaneous request. Waiting counts toward the deadline.
+- `ModelRunner` asks the backup when the primary fails or has not answered after `backup-after` (60 seconds). The first valid answer wins and the other call is interrupted. The assessment records every model that contributed.
+- `ModelProtocol` holds what both models share: the approved instruction, the message, the answer schema and reading the answer. Keep `check` before `finding` and `link` in the schemas, because models answer in that order. Tests keep the instructions equal to `evaluation/assessment/instruction.txt` and `evaluation/mapping/instruction.txt`.
+- `HttpModel` limits requests in flight per model (`max-concurrent`). Token Lab refuses a fifth simultaneous request. Waiting counts toward the deadline.
 - `ModelTransport` ends a call that has started answering but does not finish in time. Response bodies and keys never reach a log.
 - Both providers are free tiers with no stated retention limit for submitted text, so use synthetic evidence only. The budget stays at zero because nothing is billed. Record cost per call before switching to a paid provider.
 
@@ -75,7 +77,7 @@ where id = :id and state = 'claimed' and claim_generation = :generation
   and lease_until > :now and deadline_at > :now
 ```
 
-`RunExecutionService` does this. Lock in the order job, run, goal, evidence everywhere. Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then call `AssessmentService.record`. It locks the goal and evidence and compares pinned inputs with current ones: matching inputs give a `current` result per criterion, changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. The provider may be called more than once; the result is committed at most once.
+`RunExecutionService` does this. Lock in the order job, run, goal, evidence everywhere. Zero rows means this attempt lost the right to write: discard the output. With one row, lock the run, confirm it is still `pending`, recheck owner and deletion markers, then call `AssessmentService.record`. It locks the goal and evidence and compares pinned inputs with current ones: matching inputs give a `current` result per criterion, changed but still readable inputs give `historical`. Save result, run state, pointer and accounting together. A mapping run stores its proposals through `MappingService.record` and works out whether they are current when they are read. The provider may be called more than once; the result is committed at most once.
 
 ## Rules
 
@@ -85,7 +87,8 @@ where id = :id and state = 'claimed' and claim_generation = :generation
 - **Reasons**: `timed_out`, `invalid_output`, `provider_refusal`, `provider_error`, `budget_exhausted`, `canceled_by_owner`.
 - **Lanes**: two inference slots; export, purge and email each have their own limit. A slow model must not delay a purge.
 - **Validation happens outside the model**: allow-listed references, exact excerpts, backend aggregation. Order: unresolved applicable conflict → `conflicting`; all required conditions supported → `supported`; some → `partial`; none → `insufficient`. A condition finding of `unmet` needs a citation and counts as not supported ([D39](../decisions/d39.md)).
-- **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Normalizing turns every line break into `\n` and applies Unicode NFC; each non-blank line is one segment. Settled by Nam on 2026-12-25. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
+- **Locators** are zero-based, half-open Unicode code point offsets on normalized text. Normalizing turns every line break into `\n` and applies Unicode NFC; each non-blank line is split into sentences, and each sentence is one segment (`Sentences`). Nam settled the offsets on 2026-12-25 and the sentences on 2026-12-28 ([RP19](../../report/research/rp19-mapping-instruction.md)). `method_version` rose to `assessment-v2` with that change. Java `String` indexes UTF-16 units: use `offsetByCodePoints` and `codePointCount`.
+- **Mapping decisions.** Admission pins the chosen decisions, plus every unreviewed or rejected proposal for the same evidence and criteria (`run_mapping`). The model reads all evidence and is told only which links the owner removed; it never learns what was confirmed. `AnswerChecker` rejects an answer that cites a removed link. A later rejection, correction or changed decision makes the dependent results `stale`; confirming a link that was used provisionally does not.
 - **Evidence is data.** Instructions inside it change nothing, and its links are never fetched.
 - **Email**: recheck consent, schedule version and target just before handoff. An unclear outcome is `unknown`, reconciled before any resend. After sleep, skip expired reminders instead of sending a backlog.
 

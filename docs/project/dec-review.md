@@ -49,7 +49,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [x] Sinh lại client (tự sinh mỗi lần cài frontend), vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
 - [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
-- [ ] Biết model đã đổi (DEC-17) và `GeminiAssessmentModel` đã được tách phần dùng chung.
+- [ ] Biết model đã đổi (DEC-17) và phần gọi Gemini nay nằm ở `GeminiModel`, dùng chung cho nhận định và đối chiếu.
 - [ ] Ghi trên màn nộp minh chứng rằng nội dung được gửi cho dịch vụ AI bên ngoài.
 - [x] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
 - [x] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
