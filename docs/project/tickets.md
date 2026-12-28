@@ -18,26 +18,27 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31 và BE-32 ngày 28/12, tức 35/57 API. Kết quả phân tích vẫn là giả lập cho tới BE-40. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31 và BE-32 ngày 28/12, tức 35/57 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
-Cập nhật 28/12. Khánh đã làm màn đăng ký, xác minh, đăng nhập và đặt lại mật khẩu, và bật mặc định phần phân tích và kế hoạch cho bản web thật. Người dùng thật còn thiếu hai thứ để đi hết luồng chính:
+Cập nhật 28/12, 12 giờ 30. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. Để người dùng đi hết luồng chính chỉ còn thiếu:
 
 | Thiếu | Ai làm |
 | --- | --- |
-| Production chưa có tiêu chí nào được công bố | API đã xong (BE-31, BE-32). Người rà soát chạy [lệnh công bố](../../catalog/README.md#review-and-publish). Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) đã chạy thử với AI, chờ người rà soát (DEC-13) |
-| AI thật | Code xong (BE-40). Còn nhập key trên VM |
+| Chưa có tiêu chí nào được công bố | Khánh rà soát [RP18](../../report/research/rp18-catalog-criteria.md) rồi chạy [lệnh công bố](../../catalog/README.md#review-and-publish). Tài khoản `dkhanh25` đã có quyền |
+| Chưa ai đi hết luồng trên web thật | Thử bằng dữ liệu mẫu ngay khi có tiêu chí đầu tiên |
 
-Các màn quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
+Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
-Thứ tự đề xuất cho backend. Nam đã đồng ý bắt đầu từ bước 1 bằng phần nghiên cứu tiêu chí:
+**Trước buổi bảo vệ**, thứ tự đề xuất:
 
-1. BE-31, BE-32, BE-33: có đường công bố tiêu chí thật.
-2. BE-40: nối AI thật.
-3. BE-17 đến BE-20 (M3), rồi BE-25 đến BE-28 (M6): hoàn thành vòng làm bước, rà soát, quay lại.
-4. BE-21 đến BE-24 (M4, M5): mapping và gợi ý kế hoạch, dùng lại phần nối AI của BE-40.
-5. BE-29, BE-30, BE-34 đến BE-39, sau đó đo và diễn tập (BE-41, BE-43, BE-44).
+1. BE-17 và BE-18: sửa bước, đổi trạng thái, ghi kết quả. Màn hình cần cả hai mới bật được `VITE_ENABLE_ACTION_WRITES`. Chờ Nam đồng ý bắt đầu.
+2. Thử cả luồng trên web thật và sửa lỗi, xong trước 03/01.
+3. Đổi email gửi thư sang tài khoản Google riêng của Eterate.
+4. Từ 04/01 ngừng deploy và tập demo. Chấm sẵn một mục tiêu mẫu từ hôm trước để phòng AI nghẽn.
+
+**Sau buổi bảo vệ:** BE-19, BE-20, rồi M6 (BE-25 đến BE-28), M4 và M5 (BE-21 đến BE-24), BE-29, BE-30, BE-33 đến BE-39, cuối cùng là BE-41, BE-43, BE-44.
 
 ## Feature và ticket tương ứng
 
@@ -79,7 +80,7 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-10 | Rà soát, lịch sử, `nextChoice`, bản nháp | **Chặn** BE-25 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)), trừ nơi lưu bản nháp |
 | DEC-11 | Khoảng thời gian và điều kiện ẩn checkpoint | BE-35 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
 | DEC-12 | Phạm vi xóa, biên nhận, nơi giữ dấu xóa | BE-38, BE-43 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
-| DEC-13 | Ai rà soát năm tiêu chí ở RP18 để công bố | Công bố thật. BE-03 vẫn làm được với dữ liệu dev | Chưa chốt |
+| DEC-13 | Ai rà soát năm tiêu chí ở RP18 để công bố | Công bố thật | Nam chốt 28/12: Khánh rà soát. Đang chờ Khánh |
 | DEC-14 | Chỉ xếp các khoảng trống, mục đầu là ưu tiên hiện tại | BE-20 | Đã chốt ([D39](../decisions/d39.md)) |
 | DEC-15 | Có API sửa tên hiển thị | BE-15 | Đã chốt: có ([D39](../decisions/d39.md)) |
 | DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
@@ -193,7 +194,7 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Đang làm |
+| BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Xong |
 | BE-41 | Đánh giá model trên bộ ca đã đóng băng (cùng Khánh) | — | BE-22, BE-23, BE-40 | L | Chưa làm |
 | BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Xong |
 | BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42 | M | Chưa làm |
@@ -258,7 +259,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - Chạy đúng các tình huống worker trong [fixture](../../contracts/assessment/fixture.json).
 - Mỗi tiêu chí một lần gọi, các tiêu chí của một lượt chạy cùng lúc. AI bận thì chờ rồi thử lại, trả lời hỏng thì hỏi lại một lần.
 - Nam đã duyệt system instruction và năm quyết định ở [RP17](../../report/research/rp17-assessment-instruction.md#7-nam-đã-quyết-25122026) ngày 25/12.
-- **Kết quả hiện vẫn là giả lập** và tự ghi rõ như vậy, cho tới khi BE-40 nối AI thật.
+- Bản giả lập vẫn dùng ở máy dev và tự ghi rõ là giả lập.
 - AC: FR05-AC02, FR05-AC05, FR06-AC03
 
 **BE-08. Hủy lượt phân tích.** Contract [uc03-cancel](../../contracts/uc03-cancel/README.md).
@@ -450,10 +451,10 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 ### M10
 
 **BE-40. Nối AI thật.** Khánh lead phần inference.
-- Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
+- Mặc định trong code vẫn là AI giả lập, web thật bật bằng `INFERENCE_LIVE=true`. Không có giới hạn chi phí thì không cho chạy bản trả phí.
 - Giới hạn mỗi lượt đã có từ KH-01: 5 minh chứng, 20.000 ký tự, 6 tiêu chí ([NFR06-AC03](../requirements/quality/nfr06.md)).
 - **Nam chốt ngày 28/12 cho buổi bảo vệ 05/01/2027:** DeepSeek V4.1 Flash trên AMD Token Lab làm chính, Gemini Helium dự phòng. Nam cho chọn giữa Hydrogen và Helium; Helium trả lời nhanh hơn trong hạn 120 giây ([số liệu](../../report/research/rp17-assessment-instruction.md#so-các-model-cho-buổi-bảo-vệ-ngày-28122026)). Cần báo Khánh.
-- **Code xong ngày 28/12.** Đã thử thật trên máy: V4.1 trả kết quả sau 41 giây; khi key AMD hỏng, Helium trả sau 51 giây. Cách chạy ở [jobs](../backend/jobs.md#live-models). Còn lại: nhập key trên VM bằng [lệnh `ai`](../../deploy/README.md#turn-on-the-live-models), và ghi chi phí từng lần gọi trước khi dùng bản trả phí.
+- **Code xong ngày 28/12.** Đã thử thật trên máy: V4.1 trả kết quả sau 41 giây; khi key AMD hỏng, Helium trả sau 51 giây. Cách chạy ở [jobs](../backend/jobs.md#live-models). Nam đã nhập key trên VM bằng [lệnh `ai`](../../deploy/README.md#turn-on-the-live-models) ngày 28/12. Chưa có lượt phân tích thật nào trên web vì chưa có tiêu chí. Việc để lại: ghi chi phí từng lần gọi trước khi dùng bản trả phí.
 - Phần dựng yêu cầu và đọc trả lời Khánh viết trong `GeminiAssessmentModel` được tách ra dùng chung. Đã sửa thứ tự trường trong schema, vì `Map.of` làm thứ tự ngẫu nhiên.
 - Ghi chi phí từng lần gọi, kể cả lần thử lại. KH-01 chỉ ghi log vì AI giả lập không tốn tiền.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.

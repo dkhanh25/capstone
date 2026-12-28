@@ -21,7 +21,6 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | Mã | Câu hỏi | Khuyến nghị | Cần trước |
 | --- | --- | --- | --- |
 | DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
-| DEC-13 | Ai rà soát năm tiêu chí ở [RP18](../../report/research/rp18-catalog-criteria.md) | Nam đọc và sửa nội dung, Khánh rà soát độc lập, ghi đúng tên và ngày | Công bố thật |
 
 ## Đã chốt
 
@@ -41,6 +40,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | DEC-16 | Mọi contract có `422` đều khai báo `errors` |
 | DEC-14 | Chỉ xếp khoảng trống, mục đầu là ưu tiên hiện tại |
 | DEC-15 | Có API sửa tên: `PATCH /accounts/current`. Khánh dùng hay không tùy UI |
+| DEC-13 | Khánh rà soát và công bố năm tiêu chí ở [RP18](../../report/research/rp18-catalog-criteria.md). Nam chốt 28/12 |
 | DEC-17 | DeepSeek V4.1 Flash trên AMD Token Lab cho buổi bảo vệ, dự phòng Gemini Helium. Nam chốt 28/12 |
 | DEC-18 | App chạy trên máy Oracle A1, PostgreSQL ở Neon Free ([D40](../decisions/d40.md)) |
 
@@ -54,5 +54,6 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [x] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
 - [x] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
 - [x] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
-- [ ] Bật `VITE_ENABLE_OPERATOR` khi BE-31 và BE-32 đã lên web thật.
+- [ ] Đọc RP18 và chạy `python catalog/publish.py`. Nên duyệt SWE-TST-01 trước.
+- [ ] Bật `VITE_ENABLE_OPERATOR` nếu muốn dùng màn quản trị. BE-31 và BE-32 đã lên web thật.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

@@ -161,7 +161,7 @@ Người rà soát đọc từng tệp trong `catalog/` và trả lời. Chỉ c
 
 | Câu hỏi | Khuyến nghị |
 | --- | --- |
-| Ai rà soát ([DEC-13](../../docs/project/dec-review.md)) | Nam đọc và sửa nội dung trước, Khánh rà soát độc lập rồi mới công bố |
+| Ai rà soát ([DEC-13](../../docs/project/dec-review.md)) | **Nam chốt 28/12: Khánh.** Nam nên đọc trước để góp ý nội dung |
 | TST-01 có bắt buộc một ca ở giữa khoảng không? RP05 ghi "normal, boundary, invalid" | Không. Mỗi kết quả có một ca là đủ, và như vậy khớp với trang hướng dẫn |
 | Nhãn phiên bản khi công bố | Đổi thành 1.0, vì bản đã công bố không sửa được |
 

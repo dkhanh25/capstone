@@ -12,7 +12,7 @@ One file per criterion. Each file is a ready request body for `POST /catalog/cri
 python catalog/publish.py
 ```
 
-The account needs the operator role, which an administrator grants in the database:
+Khánh is the reviewer and already has the role on the live site. Any other account needs the operator role, which an administrator grants in the database:
 
 ```sql
 update account set operator = true where email = 'reviewer@example.test';
