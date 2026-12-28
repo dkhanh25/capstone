@@ -11,6 +11,8 @@ The [OpenAPI 3.1 contract](openapi.yaml) specifies the UC04 routes and the appen
 
 These collection POSTs compare the expected current pointer in the body. The conflict is `409`. RP10's `If-Match` / `412` convention still applies to updates that target an existing resource version directly. Both writes use an operation-scoped `Idempotency-Key` and recheck access before replay. Use a fresh key after changing the selection, plan expectation or content. Reusing an accepted key with a different body yields `idempotency_conflict`. A replay is a receipt for the original write. The GET surfaces provide current state.
 
+A step that started from an [AI suggestion](../uc05-progress/README.md#suggested-steps) sends its `suggestionVersionId`, whether or not the owner edited it. The field is optional and only records where the step came from.
+
 ## Order of priorities
 
 `GET` and `PUT /goals/{id}/priorities` cover D33.01–05, added on 2026-12-28. The assistant chose this shape from those screens and [DEC-14](../../docs/decisions/d39.md); Nam and Khánh still have to review it.

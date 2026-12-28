@@ -121,7 +121,7 @@ class PriorityOrderTests {
     void orderLeavesThePlanAndTheSourceOfSavedStepsAlone() throws Exception {
         UUID selected = select(gaps.get(0), null);
         StepAppendedResponse step = plans.saveStep(owner, goalId(), "step",
-                new SavePlanStepRequest(selected, null, STEP));
+                new SavePlanStepRequest(selected, null, STEP, null));
 
         JsonNode saved = expectOrder(save(selected.toString(), gaps.get(1), gaps.get(0)));
 
@@ -129,7 +129,7 @@ class PriorityOrderTests {
         assertThat(plans.listSteps(owner, goalId(), null, null, 20).items().getFirst().sourcePriority())
                 .isEqualTo(step.sourcePriority());
         assertThat(plans.saveStep(owner, goalId(), "next", new SavePlanStepRequest(
-                UUID.fromString(currentId(saved)), step.planRevisionId(), STEP)).sourcePriority().basis().gapId())
+                UUID.fromString(currentId(saved)), step.planRevisionId(), STEP, null)).sourcePriority().basis().gapId())
                 .isEqualTo(gaps.get(1));
     }
 

@@ -48,6 +48,7 @@ export function MappingPanel({
       const sameSet = (a: string[], b: string[]) =>
         a.length === b.length && [...a].sort().every((id, i) => id === b[i])
       if (
+        !('evidenceRevisionIds' in accepted) ||
         'mappingDecisionIds' in accepted ||
         accepted.goalRevisionId !== data.goalRevisionId ||
         !sameSet(accepted.evidenceRevisionIds, data.evidenceRevisionIds) ||

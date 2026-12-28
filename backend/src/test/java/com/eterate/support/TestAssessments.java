@@ -12,8 +12,8 @@ import com.eterate.common.dto.CriterionDraft;
 import com.eterate.common.dto.GoalSnapshot;
 import com.eterate.common.dto.request.CreateEvidenceRequest;
 import com.eterate.common.dto.request.CreateGoalRequest;
-import com.eterate.common.dto.request.CreateRunRequest;
 import com.eterate.common.dto.request.CriterionSelection;
+import com.eterate.common.dto.request.ReviewRunRequest;
 import com.eterate.common.dto.response.EvidenceResponse;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.enums.CriterionRole;
@@ -71,7 +71,7 @@ public class TestAssessments {
     private UUID admit(UUID owner, GoalSnapshot goal, TaskKind task, Change<List<UUID>> decisions,
             List<UUID> evidenceRevisionIds, UUID... criteria) {
         try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY, UUID.randomUUID().toString())) {
-            return runs.create(owner, goal.goal().id(), key(), new CreateRunRequest(task,
+            return runs.create(owner, goal.goal().id(), key(), new ReviewRunRequest(task,
                     goal.goal().revisionId(), evidenceRevisionIds, List.of(criteria), decisions)).id();
         }
     }

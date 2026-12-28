@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate plan steps
-  version: 0.3.0
+  version: 0.4.0
   x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC05 reading, editing and progressing saved steps. UC04 plan revisions and
@@ -421,6 +421,9 @@ components:
         expectedOutput: { $ref: '#/components/schemas/Text' }
         completionCondition: { $ref: '#/components/schemas/Text' }
         estimatedMinutes: {type: integer, minimum: 1}
+        suggestionVersionId:
+          $ref: '#/components/schemas/Id'
+          description: Suggestion this change started from. It must be a suggestion for this step, otherwise 422 invalid_plan_step. It is not a change by itself.
     ActionResultInput:
       oneOf:
         - type: object

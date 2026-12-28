@@ -10,9 +10,13 @@ import com.eterate.common.dto.ConditionAnswer;
 import com.eterate.common.dto.ConditionPassages;
 import com.eterate.common.dto.CriterionPrompt;
 import com.eterate.common.dto.MappingAnswer;
+import com.eterate.common.dto.ModelPrompt;
 import com.eterate.common.dto.PassageAnswer;
+import com.eterate.common.dto.PlanPrompt;
+import com.eterate.common.dto.StepAnswer;
 import com.eterate.common.enums.Finding;
 import com.eterate.common.enums.PassageLink;
+import com.eterate.common.enums.SuggestionKind;
 import com.eterate.common.enums.TaskKind;
 import com.eterate.integration.LanguageModel;
 import com.eterate.integration.ModelProtocol;
@@ -26,6 +30,8 @@ public class ScriptedModel implements LanguageModel {
     private final List<CriterionPrompt> prompts = new CopyOnWriteArrayList<>();
     private volatile Function<CriterionPrompt, AssessmentAnswer> script = prompt -> partial("S1", "S2");
     private volatile Function<CriterionPrompt, MappingAnswer> mapping = prompt -> noMatch("Chưa có đoạn nào.");
+    private final List<PlanPrompt> planPrompts = new CopyOnWriteArrayList<>();
+    private volatile Function<PlanPrompt, StepAnswer> planning = prompt -> suggestion("Đọc lại ca gửi 0.");
 
     @Override
     public String origin() {
@@ -34,9 +40,17 @@ public class ScriptedModel implements LanguageModel {
 
     @Override
     @SuppressWarnings("unchecked")
-    public <A> A ask(ModelProtocol<A> protocol, CriterionPrompt prompt, Duration timeout) {
-        prompts.add(prompt);
-        return (A) (protocol.taskKind() == TaskKind.MAPPING ? mapping : script).apply(prompt);
+    public <P extends ModelPrompt, A> A ask(ModelProtocol<P, A> protocol, P prompt, Duration timeout) {
+        return (A) switch (prompt) {
+            case CriterionPrompt criterion -> {
+                prompts.add(criterion);
+                yield (protocol.taskKind() == TaskKind.MAPPING ? mapping : script).apply(criterion);
+            }
+            case PlanPrompt plan -> {
+                planPrompts.add(plan);
+                yield planning.apply(plan);
+            }
+        };
     }
 
     public void answer(Function<CriterionPrompt, AssessmentAnswer> script) {
@@ -47,6 +61,15 @@ public class ScriptedModel implements LanguageModel {
     public void map(Function<CriterionPrompt, MappingAnswer> mapping) {
         this.prompts.clear();
         this.mapping = mapping;
+    }
+
+    public void suggest(Function<PlanPrompt, StepAnswer> planning) {
+        this.planPrompts.clear();
+        this.planning = planning;
+    }
+
+    public List<PlanPrompt> planPrompts() {
+        return planPrompts;
     }
 
     public List<CriterionPrompt> prompts() {
@@ -68,6 +91,11 @@ public class ScriptedModel implements LanguageModel {
 
     public static PassageAnswer direct(String first, String last) {
         return new PassageAnswer(first, last, PassageLink.DIRECT, "Nêu đầu vào của ca thử.");
+    }
+
+    public static StepAnswer suggestion(String task, String... sourceRefs) {
+        return new StepAnswer(SuggestionKind.CLARIFY, task, "Hai câu bổ sung.", "Mỗi đầu vào có một câu.", 10,
+                "Phần giải thích chưa nói tới giới hạn.", List.of(sourceRefs));
     }
 
     public static AssessmentAnswer insufficient() {

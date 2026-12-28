@@ -1,6 +1,6 @@
 # API contracts
 
-All **61 planned operations** have OpenAPI 3.1.0 contracts and fixtures in 18 folders. The HTTP base path remains `/api/v1`. Each file’s `info.version` identifies its own contract revision. Directions are approved. Schemas can still change while they are implemented. [Open issues and UI needs outside the inventory](PENDING.md) · [Authoring guide](../docs/backend/contract-first.md).
+All **62 operations** have OpenAPI 3.1.0 contracts and fixtures in 18 folders. The HTTP base path remains `/api/v1`. Each file’s `info.version` identifies its own contract revision. Directions are approved. Schemas can still change while they are implemented. [Open issues and UI needs outside the inventory](PENDING.md) · [Authoring guide](../docs/backend/contract-first.md).
 
 ## Verify the generated Fetch client
 
@@ -39,15 +39,15 @@ Pass a bearer explicitly in the final RequestInit for protected routes. Use the 
 | --- | --- | --- | --- |
 | [uc00-accounts](uc00-accounts/README.md) | Registration, verification, sessions, recovery, display name (9) | — | D36 |
 | [uc03-mapping](uc03-mapping/README.md) | Read proposals and record decisions (2) | — | D37 |
-| [assessment](assessment/README.md) | Create and read assessment or mapping runs (2) | — | 2.0.0-rc.2 |
+| [assessment](assessment/README.md) | Create and read assessment, mapping or plan runs (2) | — | 2.1.0 |
 | [uc03-assessments](uc03-assessments/README.md) | Read assessment history (1) | — | D39 |
 | [uc03-dispute](uc03-dispute/README.md) | Dispute an assessment (1) | — | 2.0.0-rc.2 |
-| [uc04](uc04/README.md) | Gaps, priority and its order, save a plan step (5) | — | 2.1.0 |
+| [uc04](uc04/README.md) | Gaps, priority and its order, save a plan step (5) | — | 2.2.0 |
 | [uc01-goals](uc01-goals/README.md) | Goals (5) | 85–90% | D39 |
 | [uc02-evidence](uc02-evidence/README.md) | Evidence and reported opinions (4) | 80–90% | D39 |
 | [uc03-cancel](uc03-cancel/README.md) | Cancel a run (1) | 90% | D39 |
-| [uc05-actions](uc05-actions/README.md) | Read, edit, split, reorder and progress steps (5) | 75–80% | 0.3.0 |
-| [uc05-progress](uc05-progress/README.md) | Manual action, result, versioned feedback (3) | — | D38 |
+| [uc05-actions](uc05-actions/README.md) | Read, edit, split, reorder and progress steps (5) | 75–80% | 0.4.0 |
+| [uc05-progress](uc05-progress/README.md) | Manual action, result, suggested steps, versioned feedback (4) | — | 0.2.0 |
 | [uc06-reviews](uc06-reviews/README.md) | Review, history, resume (3) | — | D38 |
 | [uc07-catalog](uc07-catalog/README.md) | Published list (1), operator steps (6) | 80–90% | D39 |
 | [uc08a-reminders](uc08a-reminders/README.md) | Reminder and deliveries (3) | 85% | D39 |

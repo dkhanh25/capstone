@@ -10,7 +10,8 @@ import lombok.RequiredArgsConstructor;
 public enum TaskKind {
 
     ASSESSMENT("assessment"),
-    MAPPING("mapping");
+    MAPPING("mapping"),
+    PLAN("plan");
 
     @JsonValue
     @EnumeratedValue

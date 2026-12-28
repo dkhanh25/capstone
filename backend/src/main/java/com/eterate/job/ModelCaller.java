@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ThreadLocalRandom;
 
-import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.ModelResult;
 import com.eterate.common.enums.RunReason;
@@ -30,14 +29,14 @@ public class ModelCaller {
     private final WorkerProperties properties;
     private final Clock clock;
 
-    public <D> ModelResult<D> call(LanguageModel model, JobClaim claim, CriterionTask task, CriterionStep<D> step) {
+    public <T, D> ModelResult<D> call(LanguageModel model, JobClaim claim, T task, ModelStep<T, D> step) {
         try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY,
                 claim.originCorrelationId().toString())) {
             return new ModelResult<>(callWithRetry(model, claim, task, step), model.origin());
         }
     }
 
-    private <D> D callWithRetry(LanguageModel model, JobClaim claim, CriterionTask task, CriterionStep<D> step) {
+    private <T, D> D callWithRetry(LanguageModel model, JobClaim claim, T task, ModelStep<T, D> step) {
         int invalidAnswers = 0;
         for (int attempt = 1;; attempt++) {
             if (Thread.currentThread().isInterrupted()) {

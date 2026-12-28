@@ -21,7 +21,6 @@ import java.util.stream.Collectors;
 import com.eterate.common.dto.AssessmentDraft;
 import com.eterate.common.dto.CriterionDraft;
 import com.eterate.common.dto.CriterionMapping;
-import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.MappingDraft;
 import com.eterate.common.dto.ModelResult;
@@ -54,6 +53,7 @@ public class InferenceWorker {
     private final ModelRunner models;
     private final AssessmentStep assessmentStep;
     private final MappingStep mappingStep;
+    private final PlanningStep planningStep;
     private final TaskScheduler jobScheduler;
     private final WorkerProperties properties;
     private final Clock clock;
@@ -112,6 +112,7 @@ public class InferenceWorker {
                     List<ModelResult<CriterionMapping>> results = runAll(claim, input.tasks(), mappingStep);
                     runs.succeed(claim, new MappingDraft(originsOf(results), draftsOf(results)));
                 }
+                case PLAN -> runs.succeed(claim, runAll(claim, List.of(input.plan()), planningStep).getFirst());
             }
         }
         catch (InvalidAnswerException ex) {
@@ -130,7 +131,7 @@ public class InferenceWorker {
         return results.stream().map(ModelResult::draft).toList();
     }
 
-    private <D> List<ModelResult<D>> runAll(JobClaim claim, List<CriterionTask> tasks, CriterionStep<D> step) {
+    private <T, D> List<ModelResult<D>> runAll(JobClaim claim, List<T> tasks, ModelStep<T, D> step) {
         List<FutureTask<ModelResult<D>>> answers = tasks.stream()
                 .map(task -> new FutureTask<>(() -> models.run(claim, task, step))).toList();
         ExecutorService calls = Executors.newVirtualThreadPerTaskExecutor();

@@ -9,5 +9,6 @@ import jakarta.validation.constraints.NotNull;
 public record SavePlanStepRequest(
         @JsonProperty(required = true) UUID priorityId,
         @JsonProperty(required = true) UUID expectedPlanRevisionId,
-        @NotNull @Valid StepDraft step) {
+        @NotNull @Valid StepDraft step,
+        UUID suggestionVersionId) {
 }

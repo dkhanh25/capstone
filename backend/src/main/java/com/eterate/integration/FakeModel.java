@@ -7,10 +7,13 @@ import java.util.Optional;
 
 import com.eterate.common.dto.ConditionBrief;
 import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.ModelPrompt;
+import com.eterate.common.dto.PlanPrompt;
 import com.eterate.common.dto.SegmentBrief;
 import com.eterate.common.enums.Finding;
 import com.eterate.common.enums.PassageLink;
 import com.eterate.common.enums.SourceKind;
+import com.eterate.common.enums.SuggestionKind;
 import com.eterate.common.enums.TaskKind;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -28,15 +31,31 @@ public class FakeModel implements LanguageModel {
     }
 
     @Override
-    public <A> A ask(ModelProtocol<A> protocol, CriterionPrompt prompt, Duration timeout) {
+    public <P extends ModelPrompt, A> A ask(ModelProtocol<P, A> protocol, P prompt, Duration timeout) {
+        ObjectNode answer = switch (prompt) {
+            case CriterionPrompt criterion -> review(criterion, protocol.taskKind());
+            case PlanPrompt plan -> suggest();
+        };
+        return protocol.read(json.writeValueAsString(answer));
+    }
+
+    private ObjectNode review(CriterionPrompt prompt, TaskKind taskKind) {
         Optional<String> ownSegment = prompt.evidence().stream()
                 .filter(item -> item.sourceKind() != SourceKind.REPORTED_OPINION)
                 .flatMap(item -> item.segments().stream()).map(SegmentBrief::ref).findFirst();
         List<String> refs = prompt.criterion().conditions().stream().map(ConditionBrief::ref).toList();
-        ObjectNode answer = protocol.taskKind() == TaskKind.MAPPING
-                ? map(refs, ownSegment)
-                : assess(refs, ownSegment);
-        return protocol.read(json.writeValueAsString(answer));
+        return taskKind == TaskKind.MAPPING ? map(refs, ownSegment) : assess(refs, ownSegment);
+    }
+
+    private ObjectNode suggest() {
+        ObjectNode answer = json.createObjectNode().put("check", LABEL).put("kind", SuggestionKind.CLARIFY.getValue())
+                .put("task", LABEL + "Đọc lại phần bạn đã viết và ghi thêm một câu.")
+                .put("expectedOutput", LABEL + "Một câu bổ sung.")
+                .put("completionCondition", LABEL + "Câu bổ sung đã có trong minh chứng.")
+                .put("estimatedMinutes", 1)
+                .put("reason", LABEL + "Nội dung chỉ dùng để kiểm tra luồng xử lý.");
+        answer.putArray("sourceRefs");
+        return answer;
     }
 
     private ObjectNode assess(List<String> refs, Optional<String> segment) {

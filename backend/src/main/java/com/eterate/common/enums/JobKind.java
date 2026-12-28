@@ -12,9 +12,10 @@ import lombok.RequiredArgsConstructor;
 public enum JobKind {
 
     ASSESSMENT("assessment"),
-    MAPPING("mapping");
+    MAPPING("mapping"),
+    PLAN("plan");
 
-    public static final Set<JobKind> INFERENCE = Set.of(ASSESSMENT, MAPPING);
+    public static final Set<JobKind> INFERENCE = Set.of(ASSESSMENT, MAPPING, PLAN);
 
     @JsonValue
     @EnumeratedValue
@@ -24,6 +25,7 @@ public enum JobKind {
         return switch (task) {
             case ASSESSMENT -> ASSESSMENT;
             case MAPPING -> MAPPING;
+            case PLAN -> PLAN;
         };
     }
 }

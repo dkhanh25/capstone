@@ -61,7 +61,7 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
 
-Routes are under `/api/v1`. All 61 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
+Routes are under `/api/v1`. All 62 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
 
 | Module | Use cases, FR | Operations |
 | --- | --- | --- |
@@ -69,8 +69,8 @@ Routes are under `/api/v1`. All 61 operations have [contracts](../../contracts/R
 | `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | `GET /catalog/criteria`; operator `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`; owner `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions` |
 | `goal` | UC01 · FR02 | `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
 | `evidence` | UC02, UC10 · FR04, FR11 | `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
-| `inference` | UC03, UC04 read · FR05–FR07 | `POST /goals/{id}/inference-runs` (assessment and mapping), `GET /inference-runs/{id}`, `POST /inference-runs/{id}/cancel`, `GET /inference-runs/{id}/mapping-proposals`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, `GET /assessments/{id}/gaps`, `POST /assessments/{id}/disputes` |
-| `planning` | UC04–UC06 · FR07–FR10, FR16 | `GET`, `POST` and `PUT /goals/{id}/priorities`, `POST /goals/{id}/plan-revisions` (append one step), `GET` and `POST /goals/{id}/actions`, `PUT /goals/{id}/actions/order`, `PATCH /actions/{id}`, `POST /actions/{id}/split`, `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume` |
+| `inference` | UC03, UC04 read · FR05–FR07 | `POST /goals/{id}/inference-runs` (assessment, mapping and plan), `GET /inference-runs/{id}`, `POST /inference-runs/{id}/cancel`, `GET /inference-runs/{id}/mapping-proposals`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, `GET /assessments/{id}/gaps`, `POST /assessments/{id}/disputes` |
+| `planning` | UC04–UC06 · FR07–FR10, FR16 | `GET`, `POST` and `PUT /goals/{id}/priorities`, `POST /goals/{id}/plan-revisions` (append one step), `GET` and `POST /goals/{id}/actions`, `PUT /goals/{id}/actions/order`, `PATCH /actions/{id}`, `POST /actions/{id}/split`, `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `GET /goals/{id}/suggestions`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume` |
 | `lifecycle` | UC08a, UC09 · FR01, FR13 | `GET` and `PUT /goals/{id}/reminder`, `GET /checkpoints`, `GET /reminders/{id}/deliveries`, `POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`, `POST /deletion-previews`, `POST /deletion-requests`, `GET /deletion-requests/{id}` |
 
 FR14 (automatic import) is excluded: a reference link is stored as text and never fetched.

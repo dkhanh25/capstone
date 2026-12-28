@@ -1,18 +1,19 @@
 package com.eterate.common.dto.request;
 
-import java.util.List;
 import java.util.UUID;
 
-import com.eterate.common.dto.Change;
 import com.eterate.common.enums.TaskKind;
-import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
-import org.hibernate.validator.constraints.UniqueElements;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-public record CreateRunRequest(
-        @NotNull TaskKind taskKind,
-        @NotNull UUID goalRevisionId,
-        @NotEmpty @UniqueElements List<@NotNull UUID> evidenceRevisionIds,
-        @NotEmpty @UniqueElements List<@NotNull UUID> criterionVersionIds,
-        Change<@NotNull @UniqueElements List<@NotNull UUID>> mappingDecisionIds) {
+@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "taskKind",
+        visible = true, defaultImpl = ReviewRunRequest.class)
+@JsonSubTypes({
+        @JsonSubTypes.Type(value = ReviewRunRequest.class, names = { "assessment", "mapping" }),
+        @JsonSubTypes.Type(value = PlanRunRequest.class, name = "plan") })
+public sealed interface CreateRunRequest permits ReviewRunRequest, PlanRunRequest {
+
+    TaskKind taskKind();
+
+    UUID goalRevisionId();
 }

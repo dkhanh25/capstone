@@ -8,7 +8,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
-import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.ModelPrompt;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.ModelEndpoint;
 import com.eterate.exception.InvalidAnswerException;
@@ -33,7 +33,7 @@ abstract class HttpModel implements LanguageModel {
         this.slots = new Semaphore(endpoint.maxConcurrent(), true);
     }
 
-    protected abstract String request(ModelProtocol<?> protocol, CriterionPrompt prompt);
+    protected abstract <P extends ModelPrompt> String request(ModelProtocol<P, ?> protocol, P prompt);
 
     protected abstract String answerText(String body);
 
@@ -43,7 +43,7 @@ abstract class HttpModel implements LanguageModel {
     }
 
     @Override
-    public <A> A ask(ModelProtocol<A> protocol, CriterionPrompt prompt, Duration timeout) {
+    public <P extends ModelPrompt, A> A ask(ModelProtocol<P, A> protocol, P prompt, Duration timeout) {
         long started = System.nanoTime();
         try {
             if (!timeout.isPositive() || !slots.tryAcquire(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
@@ -64,7 +64,7 @@ abstract class HttpModel implements LanguageModel {
         }
     }
 
-    private <A> A send(ModelProtocol<A> protocol, CriterionPrompt prompt, Duration timeout)
+    private <P extends ModelPrompt, A> A send(ModelProtocol<P, A> protocol, P prompt, Duration timeout)
             throws InterruptedException {
         if (!timeout.isPositive()) {
             throw new ModelException(RunReason.TIMED_OUT, false);

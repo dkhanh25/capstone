@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class AssessmentStep implements CriterionStep<CriterionDraft> {
+public class AssessmentStep implements ModelStep<CriterionTask, CriterionDraft> {
 
     private final AssessmentProtocol protocol;
     private final AnswerChecker checker;

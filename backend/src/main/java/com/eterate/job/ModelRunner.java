@@ -10,7 +10,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-import com.eterate.common.dto.CriterionTask;
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.ModelResult;
 import com.eterate.integration.LanguageModel;
@@ -25,13 +24,13 @@ public class ModelRunner {
     private final LanguageModels models;
     private final ModelCaller caller;
 
-    public <D> ModelResult<D> run(JobClaim claim, CriterionTask task, CriterionStep<D> step) {
+    public <T, D> ModelResult<D> run(JobClaim claim, T task, ModelStep<T, D> step) {
         return models.backup().isEmpty()
                 ? caller.call(models.primary(), claim, task, step)
                 : runWithBackup(claim, task, step, models.backup().get());
     }
 
-    private <D> ModelResult<D> runWithBackup(JobClaim claim, CriterionTask task, CriterionStep<D> step,
+    private <T, D> ModelResult<D> runWithBackup(JobClaim claim, T task, ModelStep<T, D> step,
             LanguageModel backup) {
         ExecutorService calls = Executors.newVirtualThreadPerTaskExecutor();
         CompletionService<ModelResult<D>> answers = new ExecutorCompletionService<>(calls);

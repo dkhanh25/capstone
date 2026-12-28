@@ -14,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 public record InferenceProperties(
         @NotBlank String assessmentMethod,
         @NotBlank String mappingMethod,
+        @NotBlank String planMethod,
         @NotNull Duration deadline,
         @Min(1) int maxPendingRuns,
         @Min(1) int maxEvidence,
@@ -24,6 +25,7 @@ public record InferenceProperties(
         return switch (task) {
             case ASSESSMENT -> assessmentMethod;
             case MAPPING -> mappingMethod;
+            case PLAN -> planMethod;
         };
     }
 }

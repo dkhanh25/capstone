@@ -24,9 +24,11 @@ import com.eterate.common.dto.ExclusionBrief;
 import com.eterate.common.dto.GoalBrief;
 import com.eterate.common.dto.JobClaim;
 import com.eterate.common.dto.MappingDraft;
+import com.eterate.common.dto.ModelResult;
 import com.eterate.common.dto.PinnedMapping;
 import com.eterate.common.dto.RunInput;
 import com.eterate.common.dto.SegmentBrief;
+import com.eterate.common.dto.SuggestedStep;
 import com.eterate.common.dto.TextSegment;
 import com.eterate.common.entity.CriterionCondition;
 import com.eterate.common.entity.CriterionVersion;
@@ -38,6 +40,7 @@ import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
 import com.eterate.common.enums.RunReason;
 import com.eterate.common.enums.SourceKind;
+import com.eterate.common.enums.TaskKind;
 import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.EvidenceRevisionRepository;
@@ -48,6 +51,8 @@ import com.eterate.service.JobService;
 import com.eterate.service.MappingService;
 import com.eterate.service.PinnedMappingService;
 import com.eterate.service.RunExecutionService;
+import com.eterate.service.RunFocusService;
+import com.eterate.service.SuggestionService;
 import com.eterate.util.NormalizedText;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -68,12 +73,17 @@ public class RunExecutionServiceImpl implements RunExecutionService {
     private final AssessmentService assessments;
     private final MappingService mappings;
     private final PinnedMappingService pinnedMappings;
+    private final RunFocusService focuses;
+    private final SuggestionService suggestions;
     private final JobService jobs;
     private final Clock clock;
 
     @Override
     public RunInput prepare(UUID runId) {
         InferenceRun run = runs.findById(runId).orElseThrow();
+        if (run.getTaskKind() == TaskKind.PLAN) {
+            return RunInput.of(focuses.describe(run));
+        }
         GoalRevision goal = goalRevisions.findById(run.getGoalRevisionId()).orElseThrow();
         Map<String, CitableSegment> segments = new HashMap<>();
         List<EvidenceBrief> evidence = describeEvidence(run, segments);
@@ -85,7 +95,7 @@ public class RunExecutionServiceImpl implements RunExecutionService {
                 .map(version -> new CriterionTask(version.getId(), new CriterionPrompt(describe(version), goalBrief,
                         evidence, describeExclusions(version, pinned, segments)), segments))
                 .toList();
-        return new RunInput(run.getTaskKind(), tasks);
+        return RunInput.of(run.getTaskKind(), tasks);
     }
 
     @Override
@@ -102,6 +112,15 @@ public class RunExecutionServiceImpl implements RunExecutionService {
     public void succeed(JobClaim claim, MappingDraft draft) {
         finish(claim, run -> {
             mappings.record(run, draft);
+            run.succeed();
+        });
+    }
+
+    @Override
+    @Transactional
+    public void succeed(JobClaim claim, ModelResult<SuggestedStep> suggestion) {
+        finish(claim, run -> {
+            suggestions.record(run, suggestion);
             run.succeed();
         });
     }

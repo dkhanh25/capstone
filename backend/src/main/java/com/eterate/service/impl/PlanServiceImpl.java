@@ -40,6 +40,7 @@ import com.eterate.repository.PlanRevisionRepository;
 import com.eterate.repository.PrioritySelectionRepository;
 import com.eterate.service.IdempotencyService;
 import com.eterate.service.PlanService;
+import com.eterate.service.SuggestionService;
 import com.eterate.util.CursorCodec;
 import com.eterate.util.EntityTag;
 import lombok.RequiredArgsConstructor;
@@ -58,6 +59,7 @@ public class PlanServiceImpl implements PlanService {
     private final ActionRepository actions;
     private final ActionRevisionRepository actionRevisions;
     private final PrioritySelectionRepository priorities;
+    private final SuggestionService suggestions;
     private final IdempotencyService idempotency;
     private final PlanMapper mapper;
     private final GapMapper gapMapper;
@@ -88,7 +90,8 @@ public class PlanServiceImpl implements PlanService {
         IdempotentRequest submission = new IdempotentRequest(ownerId, "appendManualAction", idempotencyKey,
                 List.of(goalId, content));
         return idempotency.execute(submission, StepAppendedResponse.class,
-                () -> appendStep(ownerId, goalId, content.expectedPlanRevisionId(), content.step(), null));
+                () -> appendStep(ownerId, goalId, content.expectedPlanRevisionId(), content.step(), null,
+                        null));
     }
 
     @Override
@@ -98,12 +101,16 @@ public class PlanServiceImpl implements PlanService {
         requireGoal(ownerId, goalId);
         PrioritySelection priority = request.priorityId() == null ? null
                 : priorities.findByIdAndOwnerId(request.priorityId(), ownerId).orElseThrow(NotFoundException::new);
+        if (request.suggestionVersionId() != null) {
+            suggestions.requireNewStep(ownerId, request.suggestionVersionId(), goalId, priority);
+        }
         SavePlanStepRequest content = new SavePlanStepRequest(request.priorityId(), request.expectedPlanRevisionId(),
-                request.step().stripped());
+                request.step().stripped(), request.suggestionVersionId());
         IdempotentRequest submission = new IdempotentRequest(ownerId, "savePlanStepDraft", idempotencyKey,
                 List.of(goalId, content));
         return idempotency.execute(submission, StepAppendedResponse.class,
-                () -> appendStep(ownerId, goalId, content.expectedPlanRevisionId(), content.step(), priority));
+                () -> appendStep(ownerId, goalId, content.expectedPlanRevisionId(), content.step(), priority,
+                        content.suggestionVersionId()));
     }
 
     @Override
@@ -133,7 +140,7 @@ public class PlanServiceImpl implements PlanService {
     }
 
     private StepAppendedResponse appendStep(UUID ownerId, UUID goalId, UUID expectedPlanId, StepDraft step,
-            PrioritySelection priority) {
+            PrioritySelection priority, UUID suggestionVersionId) {
         if (priority != null && !priority.getGoalId().equals(goalId)) {
             throw new InvalidInputException(ErrorCode.INVALID_PLAN_STEP,
                     new FieldProblem("#/priorityId", "must be a priority of this goal"));
@@ -146,7 +153,7 @@ public class PlanServiceImpl implements PlanService {
         if (!Objects.equals(previousPlanId, expectedPlanId)) {
             throw new ConflictException(ErrorCode.PLAN_CHANGED);
         }
-        Action action = saveAction(ownerId, goalId, step, priority);
+        Action action = saveAction(ownerId, goalId, step, priority, suggestionVersionId);
         PlanRevision plan = plans.save(workspace.planWith(action));
         workspace.moveTo(plan);
         return new StepAppendedResponse(goalId, previousPlanId, plan.getId(), action.getId(), action.getState(),
@@ -162,10 +169,11 @@ public class PlanServiceImpl implements PlanService {
         }
     }
 
-    private Action saveAction(UUID ownerId, UUID goalId, StepDraft step, PrioritySelection priority) {
+    private Action saveAction(UUID ownerId, UUID goalId, StepDraft step, PrioritySelection priority,
+            UUID suggestionVersionId) {
         Action action = actions.save(new Action(ownerId, goalId, priority));
         action.moveTo(actionRevisions.save(new ActionRevision(action, 1, step.task(), step.expectedOutput(),
-                step.completionCondition(), step.estimatedMinutes().value())));
+                step.completionCondition(), step.estimatedMinutes().value(), suggestionVersionId)));
         return action;
     }
 

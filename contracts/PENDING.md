@@ -1,8 +1,8 @@
 # Điểm cần review và nhu cầu ngoài danh mục API
 
-Cả [61 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 25/12 trong [D39](../docs/decisions/d39.md). Danh sách việc còn phải chốt nằm ở [file theo dõi](../docs/project/dec-review.md).
+Cả [62 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 25/12 trong [D39](../docs/decisions/d39.md). Danh sách việc còn phải chốt nằm ở [file theo dõi](../docs/project/dec-review.md).
 
-**Mới ngày 28/12:** thêm bốn API cho D33.01–05 và D34.02–06, xem [uc04](uc04/README.md) và [uc05-actions](uc05-actions/README.md). Màn hình và API giả chưa có.
+**Mới ngày 28/12:** thêm bốn API cho D33.01–05 và D34.02–06, xem [uc04](uc04/README.md) và [uc05-actions](uc05-actions/README.md). Màn hình và API giả chưa có. Cùng ngày có thêm lượt chạy gợi ý bước và API đọc gợi ý cho D18.07, D35.07, xem [uc05-progress](uc05-progress/README.md#suggested-steps). Thẻ "Gợi ý mẫu" ở trang kế hoạch và chữ ở D33.06 đang cho sẵn đáp án, cần đổi theo [RP20](../report/research/rp20-next-step-instruction.md#2-rủi-ro-lớn-nhất-gợi-ý-viết-sẵn-đáp-án).
 
 **Khánh cần biết:** D39 đổi 6 chỗ trong contract viết ngày 24/12, nên cần sinh lại client.
 
@@ -10,7 +10,6 @@ Cả [61 API](README.md) đã có contract, và Nam đã duyệt hướng ngày 
 
 | Màn hình | Cần endpoint | Ghi chú |
 | --- | --- | --- |
-| D18.07, D35.07 | Đọc gợi ý bước | Cần trước API phản hồi |
 | D14.05 | Danh sách tiêu chí cá nhân | Hiện chỉ đọc được phiên bản khi đã biết ID |
 | D30.05–06 | Lưu trữ tiêu chí cá nhân | FR12-AC05 yêu cầu |
 | D20.01, D26.02 | Đọc bản nháp và lịch sử công bố của catalog | Thiếu thì operator tải lại trang sẽ mất bản nháp đang mở |

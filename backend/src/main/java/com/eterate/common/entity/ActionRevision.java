@@ -38,8 +38,11 @@ public class ActionRevision extends ImmutableEntity {
     @Column(updatable = false)
     private Integer estimatedMinutes;
 
+    @Column(updatable = false)
+    private UUID suggestionVersionId;
+
     public ActionRevision(Action action, int revisionNo, String task, String expectedOutput,
-            String completionCondition, Integer estimatedMinutes) {
+            String completionCondition, Integer estimatedMinutes, UUID suggestionVersionId) {
         this.ownerId = action.getOwnerId();
         this.actionId = action.getId();
         this.revisionNo = revisionNo;
@@ -47,5 +50,6 @@ public class ActionRevision extends ImmutableEntity {
         this.expectedOutput = expectedOutput;
         this.completionCondition = completionCondition;
         this.estimatedMinutes = estimatedMinutes;
+        this.suggestionVersionId = suggestionVersionId;
     }
 }

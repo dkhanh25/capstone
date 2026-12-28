@@ -3,11 +3,8 @@ package com.eterate.integration;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 
-import com.eterate.common.dto.ConditionBrief;
-import com.eterate.common.dto.CriterionPrompt;
-import com.eterate.common.dto.EvidenceBrief;
+import com.eterate.common.dto.ModelPrompt;
 import com.eterate.common.enums.TaskKind;
 import com.eterate.exception.InvalidAnswerException;
 import org.springframework.core.io.ClassPathResource;
@@ -15,14 +12,9 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
-public abstract class ModelProtocol<A> {
-
-    private static final String EXCLUSIONS = """
-             The learner removed the links in exclusions. Do not cite a listed segment for that condition, and judge \
-            the condition from the other segments. A removed link does not say whether the condition is met.""";
+public abstract class ModelProtocol<P extends ModelPrompt, A> {
 
     protected final JsonMapper json = JsonMapper.builder()
             .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
@@ -40,43 +32,36 @@ public abstract class ModelProtocol<A> {
 
     public abstract TaskKind taskKind();
 
+    public abstract String message(P prompt);
+
+    public abstract ObjectNode answerSchema(P prompt);
+
     protected abstract A toAnswer(JsonNode answer);
 
     public String instruction() {
         return instruction;
     }
 
-    public String message(CriterionPrompt prompt) {
-        ArrayNode evidence = json.createArrayNode();
-        for (EvidenceBrief item : prompt.evidence()) {
-            ObjectNode numbered = evidence.addObject().put("item", evidence.size());
-            numbered.setAll((ObjectNode) json.valueToTree(item));
-        }
-        boolean excludes = !prompt.exclusions().isEmpty();
-        return data("criterion", prompt.criterion()) + data("goal", prompt.goal()) + data("evidence", evidence)
-                + (excludes ? data("exclusions", prompt.exclusions()) : "")
-                + "<task>\n" + task + (excludes ? EXCLUSIONS : "") + "\n</task>";
-    }
-
-    public ObjectNode answerSchema(CriterionPrompt prompt) {
-        List<ConditionBrief> conditions = prompt.criterion().conditions();
-        ObjectNode answer = (ObjectNode) json.readTree(schema);
-        ObjectNode list = (ObjectNode) answer.at("/properties/conditions");
-        list.put("minItems", conditions.size()).put("maxItems", conditions.size());
-        ArrayNode refs = ((ObjectNode) list.at("/items/properties/ref")).putArray("enum");
-        conditions.forEach(condition -> refs.add(condition.ref()));
-        return answer;
-    }
-
     public A read(String text) {
         try {
-            JsonNode answer = json.readTree(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1));
-            require(answer.path("conditions").isArray());
-            return toAnswer(answer);
+            return toAnswer(json.readTree(text.substring(text.indexOf('{'), text.lastIndexOf('}') + 1)));
         }
         catch (JacksonException | IndexOutOfBoundsException ex) {
             throw invalid();
         }
+    }
+
+    protected ObjectNode schema() {
+        return (ObjectNode) json.readTree(schema);
+    }
+
+    protected String data(String tag, Object value) {
+        String text = json.writeValueAsString(value).replace("</", "<\\/");
+        return "<" + tag + ">\n" + text + "\n</" + tag + ">\n\n";
+    }
+
+    protected String task(String addition) {
+        return "<task>\n" + task + addition + "\n</task>";
     }
 
     protected void requireText(JsonNode node, String... fields) {
@@ -93,11 +78,6 @@ public abstract class ModelProtocol<A> {
         if (!valid) {
             throw invalid();
         }
-    }
-
-    private String data(String tag, Object value) {
-        String text = json.writeValueAsString(value).replace("</", "<\\/");
-        return "<" + tag + ">\n" + text + "\n</" + tag + ">\n\n";
     }
 
     private InvalidAnswerException invalid() {

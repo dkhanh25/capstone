@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 @Component
-public class AssessmentProtocol extends ModelProtocol<AssessmentAnswer> {
+public class AssessmentProtocol extends CriterionProtocol<AssessmentAnswer> {
 
     private static final String TASK = """
             Based on the parts above, judge every condition of the criterion. For each one return its ref, the cited \
@@ -41,7 +41,7 @@ public class AssessmentProtocol extends ModelProtocol<AssessmentAnswer> {
     }
 
     @Override
-    protected AssessmentAnswer toAnswer(JsonNode answer) {
+    protected AssessmentAnswer readConditions(JsonNode answer) {
         requireText(answer, "explanation", "limitation");
         requireTextOrNull(answer, "unresolvedQuestion");
         for (JsonNode condition : answer.get("conditions")) {

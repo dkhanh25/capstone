@@ -21,6 +21,10 @@
 
 Keep createAssessmentRun and getAssessmentRun as stable operation IDs. For `taskKind: mapping`, omit mappingDecisionIds. The accepted scope omits it too. Mapping polling and cancellation carry `taskKind: mapping` and empty resultRefs. Once successful, fetch the [proposal list](../uc03-mapping/README.md) by run ID. Assessment success still returns exactly one assessment reference. See the [cross-contract fixture](../uc03-mapping/fixture.json).
 
+## Plan branch for BE-23
+
+Added on 2026-12-28, following [RP20](../../report/research/rp20-next-step-instruction.md). `taskKind: plan` asks for one suggested step. Its `focus` is the current priority, for a new step, or a step that is not finished, for a changed version of it. `availableMinutes` is the longest step the owner can take now; null uses the session length of the goal, or 30. The accepted scope returns the resulting `minutes`. Polling and cancellation carry `taskKind: plan` and empty resultRefs. After success read the [suggestions of the goal](../uc05-progress/README.md) and take the item with this run ID. The run never writes to the plan.
+
 ## Using the same fixture
 
 Start each scenario from `setup` with a fresh store and use the fixed clock. In a fixture scenario, resolve `baseProviderOutcome` and `lateOutputScenario` through the named scenario's provider output. Apply any scenario overrides to a copy of the shared setup.

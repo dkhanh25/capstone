@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.ModelPrompt;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.ModelEndpoint;
 import com.eterate.exception.InvalidAnswerException;
@@ -21,7 +21,7 @@ public final class GeminiModel extends HttpModel {
     }
 
     @Override
-    protected String request(ModelProtocol<?> protocol, CriterionPrompt prompt) {
+    protected <P extends ModelPrompt> String request(ModelProtocol<P, ?> protocol, P prompt) {
         return json.writeValueAsString(Map.of(
                 "systemInstruction", Map.of("parts", parts(protocol.instruction())),
                 "contents", List.of(Map.of("role", "user", "parts", parts(protocol.message(prompt)))),

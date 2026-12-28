@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
 
 @Component
-public class MappingProtocol extends ModelProtocol<MappingAnswer> {
+public class MappingProtocol extends CriterionProtocol<MappingAnswer> {
 
     private static final String TASK = """
             Based on the parts above, find the passages for every condition of the criterion. For each condition \
@@ -46,7 +46,7 @@ public class MappingProtocol extends ModelProtocol<MappingAnswer> {
     }
 
     @Override
-    protected MappingAnswer toAnswer(JsonNode answer) {
+    protected MappingAnswer readConditions(JsonNode answer) {
         requireTextOrNull(answer, "noMatchReason");
         for (JsonNode condition : answer.get("conditions")) {
             requireText(condition, "ref");

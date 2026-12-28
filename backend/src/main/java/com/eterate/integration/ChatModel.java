@@ -3,7 +3,7 @@ package com.eterate.integration;
 import java.util.List;
 import java.util.Map;
 
-import com.eterate.common.dto.CriterionPrompt;
+import com.eterate.common.dto.ModelPrompt;
 import com.eterate.common.enums.RunReason;
 import com.eterate.config.ModelEndpoint;
 import com.eterate.exception.InvalidAnswerException;
@@ -28,7 +28,7 @@ public final class ChatModel extends HttpModel {
     }
 
     @Override
-    protected String request(ModelProtocol<?> protocol, CriterionPrompt prompt) {
+    protected <P extends ModelPrompt> String request(ModelProtocol<P, ?> protocol, P prompt) {
         String system = protocol.instruction() + OUTPUT_FORMAT + protocol.answerSchema(prompt);
         return json.writeValueAsString(Map.of(
                 "model", endpoint.name(),

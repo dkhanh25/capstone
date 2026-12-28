@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import com.eterate.common.dto.Change;
 import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.request.CreateRunRequest;
+import com.eterate.common.dto.request.PlanRunRequest;
+import com.eterate.common.dto.request.ReviewRunRequest;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.RunAcceptedResponse;
 import com.eterate.common.dto.response.RunStatusResponse;
@@ -20,6 +22,7 @@ import com.eterate.common.entity.Goal;
 import com.eterate.common.entity.InferenceRun;
 import com.eterate.common.entity.RunCriterion;
 import com.eterate.common.entity.RunEvidence;
+import com.eterate.common.entity.RunFocus;
 import com.eterate.common.entity.RunMapping;
 import com.eterate.common.enums.CriterionRole;
 import com.eterate.common.enums.ErrorCode;
@@ -42,6 +45,7 @@ import com.eterate.service.IdempotencyService;
 import com.eterate.service.InferenceRunService;
 import com.eterate.service.JobService;
 import com.eterate.service.PinnedMappingService;
+import com.eterate.service.RunFocusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +63,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private final EvidenceRevisionRepository evidenceRevisions;
     private final CriterionVersionRepository criterionVersions;
     private final PinnedMappingService mappings;
+    private final RunFocusService focuses;
     private final IdempotencyService idempotency;
     private final BudgetService budget;
     private final JobService jobs;
@@ -70,13 +75,10 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     @Override
     @Transactional
     public RunAcceptedResponse create(UUID ownerId, UUID goalId, String idempotencyKey, CreateRunRequest request) {
-        requireDecisionsOnlyForAssessment(request);
-        Goal goal = goals.findByIdAndOwnerId(goalId, ownerId).orElseThrow(NotFoundException::new);
-        requireReadable(ownerId, request);
-        CreateRunRequest scope = normalize(request);
-        IdempotentRequest submission = new IdempotentRequest(ownerId, "createAssessmentRun", idempotencyKey,
-                List.of(goalId, scope));
-        return idempotency.execute(submission, RunAcceptedResponse.class, () -> admit(goal, scope));
+        return switch (request) {
+            case ReviewRunRequest review -> createReview(ownerId, goalId, idempotencyKey, review);
+            case PlanRunRequest plan -> createPlan(ownerId, goalId, idempotencyKey, plan);
+        };
     }
 
     @Override
@@ -98,6 +100,34 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         return toStatus(run);
     }
 
+    private RunAcceptedResponse createReview(UUID ownerId, UUID goalId, String idempotencyKey,
+            ReviewRunRequest request) {
+        requireDecisionsOnlyForAssessment(request);
+        Goal goal = findGoal(ownerId, goalId);
+        requireReadable(ownerId, request);
+        ReviewRunRequest scope = normalize(request);
+        return idempotency.execute(submission(ownerId, goalId, idempotencyKey, scope), RunAcceptedResponse.class,
+                () -> admit(goal, scope));
+    }
+
+    private RunAcceptedResponse createPlan(UUID ownerId, UUID goalId, String idempotencyKey, PlanRunRequest request) {
+        Goal goal = findGoal(ownerId, goalId);
+        if (!goalRevisions.existsByIdAndOwnerId(request.goalRevisionId(), ownerId)
+                || !focuses.isReadable(ownerId, request.focus())) {
+            throw new NotFoundException();
+        }
+        return idempotency.execute(submission(ownerId, goalId, idempotencyKey, request), RunAcceptedResponse.class,
+                () -> admit(goal, request));
+    }
+
+    private Goal findGoal(UUID ownerId, UUID goalId) {
+        return goals.findByIdAndOwnerId(goalId, ownerId).orElseThrow(NotFoundException::new);
+    }
+
+    private IdempotentRequest submission(UUID ownerId, UUID goalId, String idempotencyKey, CreateRunRequest scope) {
+        return new IdempotentRequest(ownerId, "createAssessmentRun", idempotencyKey, List.of(goalId, scope));
+    }
+
     private InferenceRun findRun(UUID ownerId, UUID runId) {
         return runs.findByIdAndOwnerId(runId, ownerId).orElseThrow(NotFoundException::new);
     }
@@ -109,7 +139,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
                 run.getTaskKind() == TaskKind.ASSESSMENT ? null : run.getTaskKind());
     }
 
-    private void requireDecisionsOnlyForAssessment(CreateRunRequest request) {
+    private void requireDecisionsOnlyForAssessment(ReviewRunRequest request) {
         boolean assesses = request.taskKind() == TaskKind.ASSESSMENT;
         if (assesses != request.mappingDecisionIds().present()) {
             throw new InvalidInputException(ErrorCode.INVALID_INPUT, new FieldProblem("#/mappingDecisionIds",
@@ -117,7 +147,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         }
     }
 
-    private void requireReadable(UUID ownerId, CreateRunRequest request) {
+    private void requireReadable(UUID ownerId, ReviewRunRequest request) {
         List<UUID> evidenceIds = request.evidenceRevisionIds();
         List<UUID> criterionIds = request.criterionVersionIds();
         boolean readable = goalRevisions.existsByIdAndOwnerId(request.goalRevisionId(), ownerId)
@@ -129,13 +159,13 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         }
     }
 
-    private CreateRunRequest normalize(CreateRunRequest request) {
-        return new CreateRunRequest(request.taskKind(), request.goalRevisionId(), sorted(request.evidenceRevisionIds()),
+    private ReviewRunRequest normalize(ReviewRunRequest request) {
+        return new ReviewRunRequest(request.taskKind(), request.goalRevisionId(), sorted(request.evidenceRevisionIds()),
                 sorted(request.criterionVersionIds()),
                 request.mappingDecisionIds().present() ? Change.to(sorted(decisionIds(request))) : Change.absent());
     }
 
-    private List<UUID> decisionIds(CreateRunRequest request) {
+    private List<UUID> decisionIds(ReviewRunRequest request) {
         return request.mappingDecisionIds().present() ? request.mappingDecisionIds().value() : List.of();
     }
 
@@ -143,18 +173,31 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         return ids.stream().sorted().toList();
     }
 
-    private RunAcceptedResponse admit(Goal goal, CreateRunRequest scope) {
+    private RunAcceptedResponse admit(Goal goal, ReviewRunRequest scope) {
         requireCurrentGoal(goal, scope);
         Set<RunEvidence> evidence = pinEvidence(goal, scope);
         Set<RunCriterion> criteria = pinCriteria(goal, scope);
         Set<RunMapping> pinned = mappings.pin(goal, scope);
+        InferenceRun run = start(goal, scope.taskKind(), evidence, criteria, pinned);
+        return mapper.toAcceptedResponse(run, mapper.toScopeResponse(scope));
+    }
+
+    private RunAcceptedResponse admit(Goal goal, PlanRunRequest scope) {
+        requireCurrentGoal(goal, scope);
+        InferenceRun run = start(goal, TaskKind.PLAN, Set.of(), Set.of(), Set.of());
+        RunFocus focus = focuses.pin(run, scope);
+        return mapper.toAcceptedResponse(run, mapper.toScopeResponse(scope, focus.getMinutes()));
+    }
+
+    private InferenceRun start(Goal goal, TaskKind taskKind, Set<RunEvidence> evidence, Set<RunCriterion> criteria,
+            Set<RunMapping> pinned) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         requireCapacity(goal.getOwnerId(), now);
-        InferenceRun run = runs.save(new InferenceRun(goal, scope.taskKind(), properties.methodOf(scope.taskKind()),
+        InferenceRun run = runs.save(new InferenceRun(goal, taskKind, properties.methodOf(taskKind),
                 now.plus(properties.deadline()), evidence, criteria, pinned));
         budget.reserve(run);
         jobs.enqueue(run);
-        return mapper.toAcceptedResponse(run, scope);
+        return run;
     }
 
     private void requireCurrentGoal(Goal goal, CreateRunRequest scope) {
@@ -163,7 +206,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         }
     }
 
-    private Set<RunEvidence> pinEvidence(Goal goal, CreateRunRequest scope) {
+    private Set<RunEvidence> pinEvidence(Goal goal, ReviewRunRequest scope) {
         List<UUID> ids = scope.evidenceRevisionIds();
         requireAtMost(properties.maxEvidence(), ids.size(), "#/evidenceRevisionIds", "items");
         List<Evidence> items = evidenceItems.findByCurrentRevisions(goal.getOwnerId(), goal.getId(), ids);
@@ -176,7 +219,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         return items.stream().map(RunEvidence::new).collect(Collectors.toSet());
     }
 
-    private Set<RunCriterion> pinCriteria(Goal goal, CreateRunRequest scope) {
+    private Set<RunCriterion> pinCriteria(Goal goal, ReviewRunRequest scope) {
         List<UUID> ids = scope.criterionVersionIds();
         requireAtMost(properties.maxCriteria(), ids.size(), "#/criterionVersionIds", "items");
         Set<RunCriterion> pins = goal.getCurrentRevision().getCriteria().stream()

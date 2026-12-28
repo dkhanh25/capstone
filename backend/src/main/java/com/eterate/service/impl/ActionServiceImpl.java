@@ -39,6 +39,7 @@ import com.eterate.repository.GoalWorkspaceRepository;
 import com.eterate.repository.PlanRevisionRepository;
 import com.eterate.service.ActionService;
 import com.eterate.service.IdempotencyService;
+import com.eterate.service.SuggestionService;
 import com.eterate.util.EntityTag;
 import com.eterate.util.Texts;
 import lombok.RequiredArgsConstructor;
@@ -57,6 +58,7 @@ public class ActionServiceImpl implements ActionService {
     private final EvidenceRevisionRepository evidenceRevisions;
     private final GoalWorkspaceRepository workspaces;
     private final PlanRevisionRepository plans;
+    private final SuggestionService suggestions;
     private final IdempotencyService idempotency;
     private final PlanMapper mapper;
 
@@ -67,11 +69,15 @@ public class ActionServiceImpl implements ActionService {
         }
         Action action = findForUpdate(ownerId, actionId);
         EntityTag.requireMatch(ifMatch, tagOf(action));
+        if (request.suggestionVersionId().present()) {
+            suggestions.requireChangeOf(action, request.suggestionVersionId().value());
+        }
         ActionRevision current = action.getCurrentRevision();
         rewrite(action, new StepDraft(request.task().orElse(current.getTask()),
                 request.expectedOutput().orElse(current.getExpectedOutput()),
                 request.completionCondition().orElse(current.getCompletionCondition()),
-                Change.to(request.estimatedMinutes().orElse(current.getEstimatedMinutes()))));
+                Change.to(request.estimatedMinutes().orElse(current.getEstimatedMinutes()))),
+                request.suggestionVersionId().value());
         UUID planId = movePlan(action, plan -> plan.revise(action));
         return changed(action, planId);
     }
@@ -83,9 +89,9 @@ public class ActionServiceImpl implements ActionService {
         if (first.getState().isFinished()) {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION);
         }
-        rewrite(first, request.first());
+        rewrite(first, request.first(), null);
         Action second = actions.save(new Action(ownerId, first.getGoalId(), first.getSourcePriority()));
-        rewrite(second, request.second());
+        rewrite(second, request.second(), null);
         UUID planId = movePlan(first, plan -> plan.split(first, second));
         actions.flush();
         return new ActionSplitResponse(first.getGoalId(), planId, readStep(first, planId), readStep(second, planId));
@@ -183,11 +189,11 @@ public class ActionServiceImpl implements ActionService {
         return actions.findForUpdate(actionId, ownerId).orElseThrow(NotFoundException::new);
     }
 
-    private void rewrite(Action action, StepDraft content) {
+    private void rewrite(Action action, StepDraft content, UUID suggestionVersionId) {
         StepDraft step = content.stripped();
         int revisionNo = action.getCurrentRevision() == null ? 1 : action.getCurrentRevision().getRevisionNo() + 1;
         action.moveTo(revisions.save(new ActionRevision(action, revisionNo, step.task(), step.expectedOutput(),
-                step.completionCondition(), step.estimatedMinutes().value())));
+                step.completionCondition(), step.estimatedMinutes().value(), suggestionVersionId)));
     }
 
     private UUID movePlan(Action action, UnaryOperator<PlanRevision> change) {

@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.eterate.common.dto.PinnedMapping;
-import com.eterate.common.dto.request.CreateRunRequest;
+import com.eterate.common.dto.request.ReviewRunRequest;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.entity.Association;
 import com.eterate.common.entity.Goal;
@@ -44,7 +44,7 @@ public class PinnedMappingServiceImpl implements PinnedMappingService {
     }
 
     @Override
-    public Set<RunMapping> pin(Goal goal, CreateRunRequest scope) {
+    public Set<RunMapping> pin(Goal goal, ReviewRunRequest scope) {
         if (!scope.mappingDecisionIds().present()) {
             return Set.of();
         }
@@ -89,7 +89,7 @@ public class PinnedMappingServiceImpl implements PinnedMappingService {
                 rejected ? proposal.getOriginal() : decision.getAssociation());
     }
 
-    private boolean isInScope(MappingProposal proposal, CreateRunRequest scope) {
+    private boolean isInScope(MappingProposal proposal, ReviewRunRequest scope) {
         MappingDecision decision = proposal.getLatestDecision();
         Association association = decision.getChoice() == MappingChoice.REJECT
                 ? proposal.getOriginal()

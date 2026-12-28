@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class MappingStep implements CriterionStep<CriterionMapping> {
+public class MappingStep implements ModelStep<CriterionTask, CriterionMapping> {
 
     private final MappingProtocol protocol;
     private final MappingChecker checker;

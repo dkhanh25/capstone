@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: Eterate manual actions, results and feedback
-  version: 0.1.1
+  title: Eterate manual actions, results, suggestions and feedback
+  version: 0.2.0
   description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
     allowed.
 servers:
@@ -122,6 +122,52 @@ paths:
           $ref: '#/components/responses/UnsupportedMediaType'
         '422':
           $ref: '#/components/responses/InvalidInputOrResultRequired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /goals/{id}/suggestions:
+    get:
+      operationId: listGoalSuggestions
+      description: Read the latest version of each suggested step, newest first. A gap or a step has one suggestion;
+        asking again adds a version. Reading never changes the plan.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: query
+          name: cursor
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: One page of suggestions
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuggestionPage'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
         '500':
           $ref: '#/components/responses/InternalError'
         '503':
@@ -469,6 +515,153 @@ components:
               $ref: '#/components/schemas/Text'
             evidenceRevisionId:
               $ref: '#/components/schemas/Id'
+    SuggestionPage:
+      type: object
+      additionalProperties: false
+      required:
+        - goalId
+        - items
+        - nextCursor
+      properties:
+        goalId:
+          $ref: '#/components/schemas/Id'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Suggestion'
+        nextCursor:
+          type:
+            - string
+            - 'null'
+    Suggestion:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - versionId
+        - versionNo
+        - runId
+        - currentness
+        - basis
+        - actionId
+        - kind
+        - step
+        - reason
+        - sources
+        - latestFeedback
+        - savedActionId
+        - createdAt
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+          description: Use as the path ID when sending feedback.
+        versionId:
+          $ref: '#/components/schemas/Id'
+          description: Send as suggestionVersionId with feedback and when saving the step.
+        versionNo:
+          type: integer
+          minimum: 1
+        runId:
+          $ref: '#/components/schemas/Id'
+        currentness:
+          type: string
+          enum:
+            - current
+            - stale
+          description: stale when the assessment behind the gap is no longer current, or when the step was edited or
+            finished after the request. Show it, but do not present it as a fresh suggestion.
+        basis:
+          anyOf:
+            - $ref: '#/components/schemas/GapBasis'
+            - type: 'null'
+          description: Gap this new step is for. Null when the suggestion changes an existing step.
+        actionId:
+          $ref: '#/components/schemas/NullableId'
+          description: Step this suggestion would change. Null when it is a new step.
+        kind:
+          type: string
+          enum:
+            - clarify
+            - practice
+          description: clarify adds or reconciles evidence about work that exists. practice tries something and records it.
+        step:
+          $ref: '#/components/schemas/SuggestedStep'
+        reason:
+          $ref: '#/components/schemas/Text'
+        sources:
+          type: array
+          maxItems: 2
+          description: Published sources of the criterion. Empty means none fits, so say so instead of offering a link.
+          items:
+            $ref: '#/components/schemas/SuggestionSource'
+        latestFeedback:
+          anyOf:
+            - $ref: '#/components/schemas/Feedback'
+            - type: 'null'
+          description: Latest feedback on this version. Its ID is the next expectedFeedbackId.
+        savedActionId:
+          $ref: '#/components/schemas/NullableId'
+          description: Step saved from this version, or null.
+        createdAt:
+          type: string
+          format: date-time
+    SuggestedStep:
+      type: object
+      additionalProperties: false
+      required:
+        - task
+        - expectedOutput
+        - completionCondition
+        - estimatedMinutes
+      properties:
+        task:
+          $ref: '#/components/schemas/Text'
+        expectedOutput:
+          $ref: '#/components/schemas/Text'
+        completionCondition:
+          $ref: '#/components/schemas/Text'
+        estimatedMinutes:
+          type: integer
+          minimum: 1
+          description: An estimate by the model, within the limit accepted for the run.
+    SuggestionSource:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - url
+        - locator
+      properties:
+        title:
+          $ref: '#/components/schemas/Text'
+        url:
+          type: string
+          format: uri
+        locator:
+          $ref: '#/components/schemas/Text'
+    GapBasis:
+      type: object
+      additionalProperties: false
+      required:
+        - gapId
+        - assessmentId
+        - criterionVersionId
+        - conditionRef
+        - evidenceRevisionIds
+      properties:
+        gapId:
+          $ref: '#/components/schemas/Id'
+        assessmentId:
+          $ref: '#/components/schemas/Id'
+        criterionVersionId:
+          $ref: '#/components/schemas/Id'
+        conditionRef:
+          $ref: '#/components/schemas/Id'
+        evidenceRevisionIds:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Id'
     FeedbackInput:
       oneOf:
         - type: object
