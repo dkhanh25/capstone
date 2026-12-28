@@ -84,8 +84,15 @@ test('today and goals retain the document, show the Eterate print and respect mo
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(marker)
   await page.locator('.goal-choices button').nth(1).click()
   await expect(page.getByRole('region', { name: 'Chi tiết mục tiêu' })).toBeFocused()
-  await expect(page.locator('.goal-cover')).toBeInViewport()
+  await expect
+    .poll(() =>
+      page.locator('.goal-cover').evaluate((element) => element.getBoundingClientRect().top),
+    )
+    .toBeLessThan(100)
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.locator('.return-to-goals').click()
+  await expect(page.locator('.goal-choices button').nth(1)).toBeFocused()
+  await expect(page.locator('.goal-choices button').nth(1)).toBeInViewport()
   await nav.getByRole('link', { name: 'Hôm nay' }).click()
   await expect(hero).toBeVisible()
   expect(await hero.locator('img').evaluate((img) => getComputedStyle(img).animationName)).toBe(

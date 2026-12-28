@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { Archive, Pause, Pencil, Play, RotateCcw } from 'lucide-react'
+import { Archive, ArrowDown, Pause, Pencil, Play, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import { responseHeaders } from '@/api'
 import {
@@ -25,10 +25,12 @@ const actions = {
 } as const
 
 export function GoalDetails({
+  onReady,
   id,
   summary,
   edit,
 }: {
+  onReady: () => void
   id: string
   summary?: GoalSummary
   edit: (goal: Goal) => void
@@ -48,6 +50,9 @@ export function GoalDetails({
       },
     },
   })
+  useEffect(() => {
+    if (!detail.isPending) onReady()
+  }, [detail.isPending, onReady])
   const goal = detail.data
   const tag = goal && responseHeaders(goal)?.etag
   const status = transition.error?.response?.status
@@ -66,11 +71,7 @@ export function GoalDetails({
   }
   return (
     <section
-      className={
-        summary
-          ? 'goal-detail panel grid gap-5'
-          : 'goal-detail panel grid gap-5 max-[961px]:order-first'
-      }
+      className="goal-detail panel grid gap-5"
       aria-live="polite"
       id="selected-goal"
       tabIndex={-1}
@@ -82,6 +83,26 @@ export function GoalDetails({
           {goal?.title ?? summary?.title ?? 'Chi tiết mục tiêu'}
         </h2>
       </div>
+      {summary && (
+        <button
+          type="button"
+          className="return-to-goals"
+          onClick={() => {
+            const chosen = document.querySelector<HTMLButtonElement>(
+              '#goal-choices [aria-pressed="true"]',
+            )
+            chosen?.focus({ preventScroll: true })
+            chosen?.scrollIntoView({
+              block: 'center',
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                ? 'instant'
+                : 'smooth',
+            })
+          }}
+        >
+          Chọn mục tiêu khác <ArrowDown size={16} aria-hidden />
+        </button>
+      )}
       {!summary && goal && (
         <p className="description">Mục tiêu này nằm ngoài danh sách đang hiển thị.</p>
       )}

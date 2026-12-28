@@ -868,8 +868,8 @@
   }
   @keyframes enter-work {
     from {
-      opacity: 0.5;
-      transform: translateY(7px);
+      opacity: 0.85;
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -952,6 +952,9 @@
   .goal-cover[data-state="closed"] .iteration-print {
     filter: grayscale(1);
   }
+  .return-to-goals {
+    display: none;
+  }
   .goal-detail:focus {
     outline-offset: 3px;
   }
@@ -1001,7 +1004,7 @@
   @media (prefers-reduced-motion: no-preference) {
     @keyframes unfold-loop {
       from {
-        opacity: 0.1;
+        opacity: 0.45;
         transform: translateX(10px) rotate(3deg);
       }
       to {
@@ -1166,8 +1169,29 @@
   }
   @media (max-width: 960px) {
     .goals > .goal-detail {
-      scroll-margin-block: 14px;
-      scroll-padding-bottom: 92px;
+      order: -1;
+    }
+    .goal-detail .return-to-goals {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f5f3ec;
+      border-bottom: 1px solid #e0dfd7;
+      margin: -20px -18px -4px;
+      min-height: 44px;
+      padding-inline: 20px;
+      font-size: 14px;
+      font-weight: 620;
+      color: #433e32;
+      outline-offset: -4px;
+    }
+    .goal-detail .return-to-goals:active {
+      background: #ffe8dc;
+      color: #8d2d0d;
+    }
+    .goal-choices button {
+      scroll-margin-block: 94px;
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Check, ChevronRight, Target } from 'lucide-react'
-import { useLayoutEffect, useRef } from 'react'
+import { useRef } from 'react'
 import type { Goal, GoalSummary } from '@/api/generated/uc01-goals'
 import { GoalDetails } from './goal-details'
 
@@ -7,7 +7,7 @@ const labels = { active: 'Đang thực hiện', paused: 'Tạm dừng', closed: 
 function focusDetail() {
   const detail = document.getElementById('selected-goal')
   detail?.focus({ preventScroll: true })
-  detail?.scrollIntoView({ block: 'start' })
+  detail?.scrollIntoView({ block: 'start', behavior: 'instant' })
 }
 
 export function GoalList({
@@ -22,12 +22,11 @@ export function GoalList({
   edit: (goal: Goal) => void
 }) {
   const focusTarget = useRef<string | undefined>(undefined)
-  useLayoutEffect(() => {
-    if (focusTarget.current === selected) {
-      focusTarget.current = undefined
-      focusDetail()
-    }
-  }, [selected])
+  function revealSelection() {
+    if (focusTarget.current !== selected) return
+    focusTarget.current = undefined
+    focusDetail()
+  }
   function showGoal(id: string) {
     if (window.innerWidth <= 960) {
       if (id === selected) focusDetail()
@@ -39,7 +38,11 @@ export function GoalList({
   return (
     <div className="goals">
       {items.length > 0 && (
-        <div className="panel list goal-choices">
+        <section
+          id="goal-choices"
+          aria-label="Danh sách mục tiêu"
+          className="panel list goal-choices"
+        >
           {items.map((item) => (
             <button
               type="button"
@@ -69,9 +72,15 @@ export function GoalList({
               />
             </button>
           ))}
-        </div>
+        </section>
       )}
-      <GoalDetails key={selected} id={selected} summary={summary} edit={edit} />
+      <GoalDetails
+        onReady={revealSelection}
+        key={selected}
+        id={selected}
+        summary={summary}
+        edit={edit}
+      />
     </div>
   )
 }
