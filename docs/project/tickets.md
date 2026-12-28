@@ -27,14 +27,14 @@ Cập nhật 28/12. Khánh đã làm màn đăng ký, xác minh, đăng nhập v
 | Thiếu | Ai làm |
 | --- | --- |
 | Production chưa có tiêu chí nào được công bố | API đã xong (BE-31, BE-32). Người rà soát chạy [lệnh công bố](../../catalog/README.md#review-and-publish). Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) đã chạy thử với AI, chờ người rà soát (DEC-13) |
-| AI thật | BE-40. Khánh đã viết phần chuyển đổi dữ liệu cho Gemini, chưa có phần gọi thật và giới hạn chi phí |
+| AI thật | Code xong (BE-40). Còn nhập key trên VM |
 
 Các màn quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
 Thứ tự đề xuất cho backend. Nam đã đồng ý bắt đầu từ bước 1 bằng phần nghiên cứu tiêu chí:
 
 1. BE-31, BE-32, BE-33: có đường công bố tiêu chí thật.
-2. BE-40: nối AI thật. Chạy 40 ca trên Hydrogen ngay từ lúc làm bước 1, vì gói miễn phí chỉ cho 20 lượt mỗi ngày.
+2. BE-40: nối AI thật.
 3. BE-17 đến BE-20 (M3), rồi BE-25 đến BE-28 (M6): hoàn thành vòng làm bước, rà soát, quay lại.
 4. BE-21 đến BE-24 (M4, M5): mapping và gợi ý kế hoạch, dùng lại phần nối AI của BE-40.
 5. BE-29, BE-30, BE-34 đến BE-39, sau đó đo và diễn tập (BE-41, BE-43, BE-44).
@@ -83,7 +83,7 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-14 | Chỉ xếp các khoảng trống, mục đầu là ưu tiên hiện tại | BE-20 | Đã chốt ([D39](../decisions/d39.md)) |
 | DEC-15 | Có API sửa tên hiển thị | BE-15 | Đã chốt: có ([D39](../decisions/d39.md)) |
 | DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
-| DEC-17 | Model AI cho demo | BE-40 | Nam đã chọn, chờ Khánh |
+| DEC-17 | Model AI cho buổi bảo vệ | BE-40 | Nam chốt 28/12: DeepSeek V4.1 Flash, dự phòng Helium. Cần báo Khánh |
 | DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
@@ -452,14 +452,11 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
 - Giới hạn mỗi lượt đã có từ KH-01: 5 minh chứng, 20.000 ký tự, 6 tiêu chí ([NFR06-AC03](../requirements/quality/nfr06.md)).
-- **Đề xuất đổi model cho buổi bảo vệ 05/01/2027, chờ Nam và Khánh chốt:** DeepSeek V4.1 Flash trên AMD Token Lab làm chính, Gemini 3.5 Flash-Lite dự phòng. [Bảng so sánh](../../report/research/rp17-assessment-instruction.md#so-các-model-cho-buổi-bảo-vệ-ngày-28122026). Chỉ gửi tối đa 4 yêu cầu cùng lúc, tính chung mọi lượt phân tích.
-- **Hydrogen chậm:** ngày 28/12, 6/17 câu trả lời quá 120 giây và 3 lần hết giờ ở 170 giây, kể cả thời gian chờ gửi lại ([RP18](../../report/research/rp18-catalog-criteria.md#kết-quả-ngày-28122026)). Đo lại không kể thời gian chờ, rồi chọn: tăng hạn, giảm mức suy luận hoặc chuyển sớm sang model dự phòng.
-- Khánh đã viết `GeminiAssessmentModel` (dựng yêu cầu, đọc trả lời, phân loại lỗi) và cách dừng lời gọi khi hủy lượt. Chưa đăng ký để chạy thật: còn thiếu phần gọi HTTP, giới hạn chi phí, model dự phòng và lượt thử 40 ca. Xem [jobs](../backend/jobs.md#cancellation-and-provider-boundary).
-- Thêm một lớp cài đặt `AssessmentModel`, dùng [instruction](../../evaluation/assessment/instruction.txt) và cách dựng dữ liệu của [RP17](../../report/research/rp17-assessment-instruction.md). Nam ưu tiên chất lượng hơn hạn mức. Đo thời gian của Helium ở các mức suy luận: mức `high` có ca mất 102 giây trong hạn 120 giây.
-- Khi lượt bị hủy, dừng luôn lần gọi AI đang chờ. Hiện câu trả lời về muộn bị bỏ đúng, nhưng worker vẫn chờ nó xong nên một trong hai chỗ chạy bị chiếm.
+- **Nam chốt ngày 28/12 cho buổi bảo vệ 05/01/2027:** DeepSeek V4.1 Flash trên AMD Token Lab làm chính, Gemini Helium dự phòng. Nam cho chọn giữa Hydrogen và Helium; Helium trả lời nhanh hơn trong hạn 120 giây ([số liệu](../../report/research/rp17-assessment-instruction.md#so-các-model-cho-buổi-bảo-vệ-ngày-28122026)). Cần báo Khánh.
+- **Code xong ngày 28/12.** Đã thử thật trên máy: V4.1 trả kết quả sau 41 giây; khi key AMD hỏng, Helium trả sau 51 giây. Cách chạy ở [jobs](../backend/jobs.md#live-models). Còn lại: nhập key trên VM bằng [lệnh `ai`](../../deploy/README.md#turn-on-the-live-models), và ghi chi phí từng lần gọi trước khi dùng bản trả phí.
+- Phần dựng yêu cầu và đọc trả lời Khánh viết trong `GeminiAssessmentModel` được tách ra dùng chung. Đã sửa thứ tự trường trong schema, vì `Map.of` làm thứ tự ngẫu nhiên.
 - Ghi chi phí từng lần gọi, kể cả lần thử lại. KH-01 chỉ ghi log vì AI giả lập không tốn tiền.
 - Dùng dữ liệu tổng hợp cho tới khi ghi rõ chính sách lưu dữ liệu của nhà cung cấp. NFR: NFR01, NFR06, NFR08.
-- Model cho demo (Nam tạm chốt 2026-12-26, thay lựa chọn ngày 24/12, chờ Khánh xác nhận): `gemini-4-hydrogen` làm chính, `gemini-helium` dự phòng khi model chính quá tải. Căn cứ ở [RP17](../../report/research/rp17-assessment-instruction.md). Chạy đủ 40 ca trên Hydrogen trước khi nối. BE-41 mới chốt model chính thức.
 - Quota free xem trong AI Studio ngày 2026-12-24: Helium, Hydrogen và 3.8 Flash 5 request/phút, 20 request/ngày mỗi model; 3.5 Flash Lite 15 request/phút, 500 request/ngày. [Quota tính theo project](https://ai.google.dev/gemini-api/docs/rate-limits), reset 0h giờ Pacific (15h Việt Nam vào mùa đông, 14h vào mùa hè) và có thể thay đổi.
 - Gói free chỉ gửi dữ liệu tổng hợp: [Google dùng nội dung để cải thiện sản phẩm và có thể có người đọc](https://ai.google.dev/gemini-api/terms).
 - Ngày demo: giữ quota, để sẵn AI giả lập phòng khi hết lượt hoặc mất mạng.

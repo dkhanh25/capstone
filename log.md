@@ -2,7 +2,8 @@
 
 ## 2026-12-28
 
-- Compared five models on the trial cases. DeepSeek V4.1 Flash on AMD Token Lab judged 270 of 273 conditions correctly with no false support, usually within a minute. It is proposed for the defense on 2027-01-05, with Gemini 3.5 Flash-Lite as the fallback. Nam and Khánh have not decided yet.
+- Connected live models for BE-40: DeepSeek V4.1 Flash with Gemini Helium as the backup, off by default. In a local trial a real run finished in 41 seconds, and in 51 seconds with a broken primary key. All 537 tests pass. The keys are not on the VM yet, so the live site still simulates.
+- Compared five models on the trial cases. DeepSeek V4.1 Flash on AMD Token Lab judged 270 of 273 conditions correctly with no false support, usually within a minute. Nam chose it for the defense on 2027-01-05.
 - Finished BE-31 and BE-32: operators can create, version, edit, review, publish and retire shared criteria, 35 of 57 operations in total. A review covers only the exact text it was made for, and publishing needs every field. [publish.py](catalog/publish.py) lets the real reviewer read and publish the five drafts. Production still has none.
 - Drafted the first five shared criteria in [catalog](catalog/README.md) from primary sources, with wording rules, 53 synthetic trial cases and a review sheet in [RP18](report/research/rp18-catalog-criteria.md). Trials on Flash-Lite and Hydrogen exposed two ambiguous conditions, now reworded. Hydrogen judged the 16 cases it answered correctly but often took longer than the 120-second deadline. Nobody has reviewed the drafts and none is published. DEC-13 now covers all five.
 - Updated the status tables after Khánh added the account screens, enabled assessments and planning in production builds, prepared the remaining screens behind switches and wrote the Gemini request and response conversion.

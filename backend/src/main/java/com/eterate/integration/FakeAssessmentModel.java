@@ -12,9 +12,7 @@ import com.eterate.common.dto.ConditionBrief;
 import com.eterate.common.dto.SegmentBrief;
 import com.eterate.common.enums.Finding;
 import com.eterate.common.enums.SourceKind;
-import org.springframework.stereotype.Component;
 
-@Component
 public class FakeAssessmentModel implements AssessmentModel {
 
     private static final String LABEL = "Kết quả giả lập, chưa được AI phân tích. ";

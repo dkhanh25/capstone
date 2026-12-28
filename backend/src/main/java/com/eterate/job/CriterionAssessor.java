@@ -1,92 +1,75 @@
 package com.eterate.job;
 
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
 import java.util.concurrent.CancellationException;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.CompletionService;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorCompletionService;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
+import com.eterate.common.dto.AssessedCriterion;
 import com.eterate.common.dto.AssessmentTask;
-import com.eterate.common.dto.CriterionDraft;
 import com.eterate.common.dto.JobClaim;
-import com.eterate.common.enums.RunReason;
-import com.eterate.config.WorkerProperties;
-import com.eterate.exception.InvalidAssessmentException;
-import com.eterate.exception.ModelException;
-import com.eterate.filter.CorrelationIdFilter;
 import com.eterate.integration.AssessmentModel;
+import com.eterate.integration.AssessmentModels;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 public class CriterionAssessor {
 
-    private static final int MAX_INVALID_ANSWERS = 2;
+    private final AssessmentModels models;
+    private final ModelCaller caller;
 
-    private final AssessmentModel model;
-    private final AnswerChecker checker;
-    private final WorkerProperties properties;
-    private final Clock clock;
-
-    public CriterionDraft assess(JobClaim claim, AssessmentTask task) {
-        try (MDC.MDCCloseable ignored = MDC.putCloseable(CorrelationIdFilter.MDC_KEY,
-                claim.originCorrelationId().toString())) {
-            return assessWithRetry(claim, task);
-        }
+    public AssessedCriterion assess(JobClaim claim, AssessmentTask task) {
+        return models.backup().isEmpty()
+                ? caller.call(models.primary(), claim, task)
+                : assessWithBackup(claim, task, models.backup().get());
     }
 
-    private CriterionDraft assessWithRetry(JobClaim claim, AssessmentTask task) {
-        int invalidAnswers = 0;
-        for (int attempt = 1;; attempt++) {
-            if (Thread.currentThread().isInterrupted()) {
-                throw new CancellationException();
-            }
-            Duration remaining = timeLeft(claim.deadlineAt());
-            if (!remaining.isPositive()) {
-                throw new ModelException(RunReason.TIMED_OUT, false);
-            }
-            try {
-                return checker.toDraft(task, model.assess(task.prompt(), remaining));
-            }
-            catch (InvalidAssessmentException ex) {
-                log.warn("Run {} attempt {} returned an invalid answer", claim.runId(), attempt);
-                invalidAnswers++;
-                if (invalidAnswers == MAX_INVALID_ANSWERS || attempt >= properties.maxAttempts()) {
-                    throw ex;
-                }
-            }
-            catch (ModelException ex) {
-                log.warn("Run {} attempt {} failed: {}", claim.runId(), attempt, ex.getReason().getValue());
-                Duration pause = pauseAfter(attempt);
-                if (!ex.isRetryable() || attempt >= properties.maxAttempts()
-                        || pause.compareTo(timeLeft(claim.deadlineAt())) >= 0) {
-                    throw ex;
-                }
-                sleep(pause);
-            }
-        }
-    }
-
-    private Duration timeLeft(Instant deadline) {
-        return Duration.between(clock.instant(), deadline);
-    }
-
-    private Duration pauseAfter(int attempt) {
-        long longest = properties.retryDelay().multipliedBy(1L << (attempt - 1)).toMillis();
-        return Duration.ofMillis(ThreadLocalRandom.current().nextLong(longest / 2, longest + 1));
-    }
-
-    private void sleep(Duration pause) {
+    private AssessedCriterion assessWithBackup(JobClaim claim, AssessmentTask task, AssessmentModel backup) {
+        ExecutorService calls = Executors.newVirtualThreadPerTaskExecutor();
+        CompletionService<AssessedCriterion> answers = new ExecutorCompletionService<>(calls);
         try {
-            Thread.sleep(pause);
+            answers.submit(() -> caller.call(models.primary(), claim, task));
+            Future<AssessedCriterion> early = pollFor(answers, models.backupAfter());
+            if (early != null && early.state() == Future.State.SUCCESS) {
+                return early.resultNow();
+            }
+            answers.submit(() -> caller.call(backup, claim, task));
+            Future<AssessedCriterion> next = answers.take();
+            if (early == null && next.state() != Future.State.SUCCESS) {
+                next = answers.take();
+            }
+            return resultOf(next);
         }
         catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted while waiting to retry", ex);
+            throw new CancellationException();
+        }
+        finally {
+            calls.shutdownNow();
+        }
+    }
+
+    private Future<AssessedCriterion> pollFor(CompletionService<AssessedCriterion> answers, Duration wait)
+            throws InterruptedException {
+        return answers.poll(wait.toMillis(), TimeUnit.MILLISECONDS);
+    }
+
+    private AssessedCriterion resultOf(Future<AssessedCriterion> answer) throws InterruptedException {
+        try {
+            return answer.get();
+        }
+        catch (ExecutionException ex) {
+            if (ex.getCause() instanceof RuntimeException) {
+                throw (RuntimeException) ex.getCause();
+            }
+            throw new IllegalStateException(ex.getCause());
         }
     }
 }

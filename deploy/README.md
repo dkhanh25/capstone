@@ -57,6 +57,14 @@ sudo bash deploy/setup.sh mail
 
 It asks for the address and the app password, sends a test email to that same address, and only then saves both and restarts the backend. Nothing changes if Gmail refuses. Run it again to replace the password. To stop sending, revoke the app password at Google.
 
+## Turn on the live models
+
+```bash
+sudo bash deploy/setup.sh ai
+```
+
+It asks for the AMD Token Lab key and the Gemini key without showing them, checks both with their provider, then saves them and restarts the backend. To return to simulated results, set `INFERENCE_LIVE=false` in `/etc/eterate/backend.env` and run `sudo eterate-deploy deploy "$(cat /srv/eterate/state/current)"`. The Token Lab key from 2026-12-28 stops working after 30 days unless it is extended.
+
 ## Set up GitHub
 
 A collaborator can add these under Settings → Secrets and variables → Actions.

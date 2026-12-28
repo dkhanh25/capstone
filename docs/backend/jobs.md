@@ -48,7 +48,7 @@ returning id, claim_generation, deadline_at, origin_correlation_id
 
 - `InferenceWorker` prepares the input in a short read, then makes one call per criterion. The calls of a run go out together on virtual threads; two runs may be processed at once.
 - The claim lasts 30 seconds and is renewed every 10 while the call runs, never past the deadline. A crashed process therefore frees its job within 30 seconds.
-- `AssessmentModel` is the provider seam. An adapter honors the given timeout and throws `ModelException` with a run reason and whether a retry makes sense. `FakeAssessmentModel` is the only one until BE-40; its text says it is simulated.
+- `AssessmentModel` is the provider seam. An adapter honors the given timeout and throws `ModelException` with a run reason and whether a retry makes sense. `FakeAssessmentModel` is the default and its text says it is simulated.
 - `CriterionAssessor` retries a retryable failure up to 5 attempts, waiting about 2, 4, 8 and 16 seconds with jitter, and stops when the wait would cross the deadline. An invalid answer is asked again once.
 - `AnswerChecker` turns segment refs into citations. It rejects unknown refs, more than four citations, links in the text and `supported` that cites only reported opinions.
 - An unexpected exception leaves the claim to expire, so another claim can try again.
@@ -57,7 +57,15 @@ returning id, claim_generation, deadline_at, origin_correlation_id
 
 Each claim registers its criterion calls before rechecking its lease. After a successful cancellation commits, the local worker cancels every outstanding future for that run. A rejected lease renewal cancels only that generation. The worker releases its slot even if the adapter ignores interruption. The database finalization checks remain authoritative. Provider transports must honor interruption to stop the underlying request.
 
-`GeminiAssessmentModel` implements the RP17 request and response conversion against an injected exchange. The adapter tests use synthetic data and the instruction under `evaluation/assessment`. No production exchange is registered. Keep the fake model as the only runtime bean pending the 40-case provider evaluation, retention decision and a metered transport that reserves and reconciles costs per attempt, including ambiguous outcomes. HTTP retry decisions are bounded by the worker deadline. Provider response bodies and exception messages stay out of worker logs.
+### Live models
+
+`INFERENCE_LIVE=true` replaces the fake model. `ModelConfig` builds a primary `ChatAssessmentModel` (DeepSeek V4.1 Flash on AMD Token Lab) and, when `GEMINI_API_KEY` is set, a backup `GeminiAssessmentModel` (Helium). The application refuses to start live without `TOKENLAB_API_KEY`.
+
+- `CriterionAssessor` asks the backup when the primary fails or has not answered after `backup-after` (60 seconds). The first valid answer wins and the other call is interrupted. The assessment records every model that contributed.
+- `AssessmentProtocol` holds what both models share: the approved instruction, the message, the answer schema and reading the answer. Keep `check` before `finding` in the schema, because models answer in that order. A test keeps the instruction equal to `evaluation/assessment/instruction.txt`.
+- `HttpAssessmentModel` limits requests in flight per model (`max-concurrent`). Token Lab refuses a fifth simultaneous request. Waiting counts toward the deadline.
+- `ModelTransport` ends a call that has started answering but does not finish in time. Response bodies and keys never reach a log.
+- Both providers are free tiers with no stated retention limit for submitted text, so use synthetic evidence only. The budget stays at zero because nothing is billed. Record cost per call before switching to a paid provider.
 
 ## Finalize, one transaction
 

@@ -70,6 +70,21 @@ eterate:
       max-attempts: 5
       retry-delay: 2s
       recovery-interval: 30m
+    model:
+      live: ${INFERENCE_LIVE:false}
+      backup-after: 60s
+      primary:
+        url: https://api.tokenlab.amd.com/v1/chat/completions
+        name: DeepSeek-V4.1-Flash
+        api-key: ${TOKENLAB_API_KEY:}
+        effort: high
+        max-concurrent: 4
+      backup:
+        url: https://generativelanguage.googleapis.com/v1beta
+        name: gemini-helium
+        api-key: ${GEMINI_API_KEY:}
+        effort: medium
+        max-concurrent: 4
     budget:
       per-run: 0
       per-period: 0

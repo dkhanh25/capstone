@@ -72,10 +72,32 @@ configure_mail() {
     /usr/local/sbin/eterate-deploy deploy "$(cat /srv/eterate/state/current)"
 }
 
+configure_ai() {
+    local env_file=/etc/eterate/backend.env primary backup updated
+    [[ -t 0 ]] || { echo 'Run this in an interactive terminal.' >&2; exit 1; }
+    read -rsp 'AMD Token Lab key (hidden while you type): ' primary
+    echo
+    read -rsp 'Gemini key for the backup model (hidden while you type): ' backup
+    echo
+    [[ $primary =~ ^tl-[A-Za-z0-9]+$ && $backup =~ ^[A-Za-z0-9._-]{20,}$ ]] || { echo 'These do not look like the two keys. Nothing changed.' >&2; exit 1; }
+    curl -fsS --max-time 30 -o /dev/null --config <(printf 'header = "Authorization: Bearer %s"\n' "$primary") \
+        https://api.tokenlab.amd.com/v1/models ||
+        { echo 'Token Lab did not accept the key. Nothing changed.' >&2; exit 1; }
+    curl -fsS --max-time 30 -o /dev/null --config <(printf 'header = "x-goog-api-key: %s"\n' "$backup") \
+        https://generativelanguage.googleapis.com/v1beta/models/gemini-helium ||
+        { echo 'Google did not accept the key. Nothing changed.' >&2; exit 1; }
+    updated=$(mktemp /etc/eterate/.backend.env.XXXXXX)
+    { grep -vE '^(INFERENCE_LIVE|TOKENLAB_API_KEY|GEMINI_API_KEY)=' "$env_file" || true; printf 'INFERENCE_LIVE=true\nTOKENLAB_API_KEY=%s\nGEMINI_API_KEY=%s\n' "$primary" "$backup"; } > "$updated"
+    chmod 0600 "$updated"
+    mv -f "$updated" "$env_file"
+    /usr/local/sbin/eterate-deploy deploy "$(cat /srv/eterate/state/current)"
+}
+
 case "${1:-}" in
     app) install_app ;;
     deploy-key) install_deploy_user "${2:?public key}" ;;
     site) install_site "${2:?domain}" ;;
     mail) configure_mail ;;
-    *) echo 'Usage: setup.sh app | deploy-key "<ssh-ed25519 public key>" | site <domain> | mail' >&2; exit 1 ;;
+    ai) configure_ai ;;
+    *) echo 'Usage: setup.sh app | deploy-key "<ssh-ed25519 public key>" | site <domain> | mail | ai' >&2; exit 1 ;;
 esac

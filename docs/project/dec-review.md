@@ -22,7 +22,6 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | --- | --- | --- | --- |
 | DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
 | DEC-13 | Ai rà soát năm tiêu chí ở [RP18](../../report/research/rp18-catalog-criteria.md) | Nam đọc và sửa nội dung, Khánh rà soát độc lập, ghi đúng tên và ngày | Công bố thật |
-| DEC-17 | Model cho buổi bảo vệ. Đang tạm chốt Hydrogen chính, Helium dự phòng | Đổi sang DeepSeek V4.1 Flash chính, Gemini 3.5 Flash-Lite dự phòng ([số liệu](../../report/research/rp17-assessment-instruction.md#so-các-model-cho-buổi-bảo-vệ-ngày-28122026)) | BE-40 |
 
 ## Đã chốt
 
@@ -42,6 +41,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | DEC-16 | Mọi contract có `422` đều khai báo `errors` |
 | DEC-14 | Chỉ xếp khoảng trống, mục đầu là ưu tiên hiện tại |
 | DEC-15 | Có API sửa tên: `PATCH /accounts/current`. Khánh dùng hay không tùy UI |
+| DEC-17 | DeepSeek V4.1 Flash trên AMD Token Lab cho buổi bảo vệ, dự phòng Gemini Helium. Nam chốt 28/12 |
 | DEC-18 | App chạy trên máy Oracle A1, PostgreSQL ở Neon Free ([D40](../decisions/d40.md)) |
 
 ## Việc báo cho Khánh
@@ -49,7 +49,8 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [x] Sinh lại client (tự sinh mỗi lần cài frontend), vì D39 đổi contract của UC00, UC02, UC03, UC04, UC06 và UC08a, và thêm `errors` vào 8 contract.
 - [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
-- [ ] Xác nhận DEC-17.
+- [ ] Biết model đã đổi (DEC-17) và `GeminiAssessmentModel` đã được tách phần dùng chung.
+- [ ] Ghi trên màn nộp minh chứng rằng nội dung được gửi cho dịch vụ AI bên ngoài.
 - [x] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
 - [x] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
 - [x] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.

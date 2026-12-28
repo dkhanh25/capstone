@@ -1,100 +1,111 @@
 package com.eterate.job;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.time.Duration;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Optional;
+import java.util.concurrent.CountDownLatch;
 
-import com.eterate.common.dto.AssessmentAnswer;
-import com.eterate.common.dto.JobClaim;
+import com.eterate.common.dto.AssessedCriterion;
 import com.eterate.common.enums.RunReason;
-import com.eterate.config.WorkerProperties;
 import com.eterate.exception.InvalidAssessmentException;
 import com.eterate.exception.ModelException;
-import com.eterate.support.MutableClock;
-import com.eterate.support.ScriptedModel;
-import com.eterate.support.TestTasks;
-import jakarta.validation.Validation;
+import com.eterate.integration.AssessmentModel;
+import com.eterate.integration.AssessmentModels;
 import org.junit.jupiter.api.Test;
 
 class CriterionAssessorTests {
 
-    private static final AssessmentAnswer VALID = ScriptedModel.partial("S2", "S3");
-    private static final AssessmentAnswer INVALID = ScriptedModel.partial("S99", "S3");
+    private static final Duration PATIENT = Duration.ofSeconds(20);
+    private static final Duration IMPATIENT = Duration.ofMillis(50);
 
-    private final MutableClock clock = new MutableClock();
-    private final ScriptedModel model = new ScriptedModel();
-    private final AtomicInteger calls = new AtomicInteger();
-    private final JobClaim claim = TestTasks.claimUntil(clock.instant().plusSeconds(120));
+    private final ModelCaller caller = mock(ModelCaller.class);
+    private final AssessmentModel primary = mock(AssessmentModel.class);
+    private final AssessmentModel backup = mock(AssessmentModel.class);
+    private final AssessedCriterion fromPrimary = new AssessedCriterion(null, "primary");
+    private final AssessedCriterion fromBackup = new AssessedCriterion(null, "backup");
+    private final CountDownLatch stopped = new CountDownLatch(1);
 
     @Test
-    void busyModelIsAskedAgain() {
-        model.answer(prompt -> {
-            if (calls.incrementAndGet() < 3) {
-                throw new ModelException(RunReason.PROVIDER_ERROR, true);
-            }
-            return VALID;
+    void backupIsNotAskedWhenThePrimaryAnswersInTime() {
+        when(caller.call(primary, null, null)).thenReturn(fromPrimary);
+
+        assertThat(assessor(PATIENT).assess(null, null)).isEqualTo(fromPrimary);
+        verify(caller, never()).call(backup, null, null);
+    }
+
+    @Test
+    void backupTakesOverAtOnceWhenThePrimaryFails() {
+        when(caller.call(primary, null, null)).thenThrow(new ModelException(RunReason.PROVIDER_ERROR, false));
+        when(caller.call(backup, null, null)).thenReturn(fromBackup);
+
+        assertThat(assessor(PATIENT).assess(null, null)).isEqualTo(fromBackup);
+    }
+
+    @Test
+    void slowPrimaryIsStoppedOnceTheBackupAnswers() throws Exception {
+        when(caller.call(primary, null, null)).thenAnswer(call -> waitUntilStopped());
+        when(caller.call(backup, null, null)).thenReturn(fromBackup);
+
+        assertThat(assessor(IMPATIENT).assess(null, null)).isEqualTo(fromBackup);
+        stopped.await();
+    }
+
+    @Test
+    void slowPrimaryStillWinsWhenTheBackupFails() {
+        CountDownLatch backupFailed = new CountDownLatch(1);
+        when(caller.call(primary, null, null)).thenAnswer(call -> {
+            backupFailed.await();
+            return fromPrimary;
+        });
+        when(caller.call(backup, null, null)).thenAnswer(call -> {
+            backupFailed.countDown();
+            throw new InvalidAssessmentException("broken");
         });
 
-        assertThat(assess(Duration.ofMillis(2))).isTrue();
-        assertThat(calls).hasValue(3);
+        assertThat(assessor(IMPATIENT).assess(null, null)).isEqualTo(fromPrimary);
     }
 
     @Test
-    void attemptsAreLimited() {
-        failWith(new ModelException(RunReason.PROVIDER_ERROR, true));
+    void failureOfBothModelsIsReported() {
+        when(caller.call(primary, null, null)).thenThrow(new ModelException(RunReason.PROVIDER_ERROR, false));
+        when(caller.call(backup, null, null)).thenThrow(new ModelException(RunReason.TIMED_OUT, false));
 
-        expectFailure(RunReason.PROVIDER_ERROR, Duration.ofMillis(2));
-        assertThat(calls).hasValue(4);
+        assertThat(catchThrowableOfType(ModelException.class, () -> assessor(PATIENT).assess(null, null)).getReason())
+                .isEqualTo(RunReason.TIMED_OUT);
     }
 
     @Test
-    void refusalIsFinal() {
-        failWith(new ModelException(RunReason.PROVIDER_REFUSAL, false));
+    void cancelingStopsBothCalls() throws Exception {
+        when(caller.call(any(), any(), any())).thenAnswer(call -> waitUntilStopped());
+        Thread assessment = Thread.ofVirtual().start(() -> assessor(IMPATIENT).assess(null, null));
+        verify(caller, timeout(5_000)).call(backup, null, null);
 
-        expectFailure(RunReason.PROVIDER_REFUSAL, Duration.ofMillis(2));
-        assertThat(calls).hasValue(1);
+        assessment.interrupt();
+
+        assertThat(assessment.join(Duration.ofSeconds(5))).isTrue();
+        stopped.await();
     }
 
-    @Test
-    void retryNeverWaitsPastTheDeadline() {
-        failWith(new ModelException(RunReason.PROVIDER_ERROR, true));
-
-        expectFailure(RunReason.PROVIDER_ERROR, Duration.ofSeconds(240));
-        assertThat(calls).hasValue(1);
+    private AssessedCriterion waitUntilStopped() throws InterruptedException {
+        try {
+            Thread.sleep(PATIENT);
+            return fromPrimary;
+        }
+        catch (InterruptedException ex) {
+            stopped.countDown();
+            throw ex;
+        }
     }
 
-    @Test
-    void invalidAnswerGetsOneMoreChance() {
-        model.answer(prompt -> calls.incrementAndGet() == 1 ? INVALID : VALID);
-        assertThat(assess(Duration.ofMillis(2))).isTrue();
-
-        calls.set(0);
-        model.answer(prompt -> {
-            calls.incrementAndGet();
-            return INVALID;
-        });
-        assertThatExceptionOfType(InvalidAssessmentException.class).isThrownBy(() -> assess(Duration.ofMillis(2)));
-        assertThat(calls).hasValue(2);
-    }
-
-    private void failWith(ModelException failure) {
-        model.answer(prompt -> {
-            calls.incrementAndGet();
-            throw failure;
-        });
-    }
-
-    private void expectFailure(RunReason reason, Duration retryDelay) {
-        assertThatExceptionOfType(ModelException.class).isThrownBy(() -> assess(retryDelay))
-                .extracting(ModelException::getReason).isEqualTo(reason);
-    }
-
-    private boolean assess(Duration retryDelay) {
-        WorkerProperties properties = new WorkerProperties(2, Duration.ofSeconds(30), 4, retryDelay,
-                Duration.ofMinutes(30));
-        AnswerChecker checker = new AnswerChecker(Validation.buildDefaultValidatorFactory().getValidator());
-        return new CriterionAssessor(model, checker, properties, clock).assess(claim, TestTasks.task()) != null;
+    private CriterionAssessor assessor(Duration backupAfter) {
+        return new CriterionAssessor(new AssessmentModels(primary, Optional.of(backup), backupAfter), caller);
     }
 }
