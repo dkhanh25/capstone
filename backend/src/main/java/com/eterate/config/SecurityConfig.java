@@ -1,6 +1,7 @@
 package com.eterate.config;
 
 import com.eterate.common.constants.ApiPaths;
+import com.eterate.common.enums.Role;
 import com.eterate.security.BearerTokenFilter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -21,6 +22,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 @EnableConfigurationProperties(AccountProperties.class)
 public class SecurityConfig {
 
+    private static final String CATALOG = ApiPaths.V1 + "/catalog/**";
     private static final String[] PUBLIC_POSTS = { ApiPaths.V1 + "/accounts", ApiPaths.V1 + "/sessions",
             ApiPaths.V1 + "/email-verifications", ApiPaths.V1 + "/email-verifications/*/confirm",
             ApiPaths.V1 + "/recoveries", ApiPaths.V1 + "/recoveries/*/confirm" };
@@ -32,6 +34,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(routes -> routes
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POSTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, CATALOG).authenticated()
+                        .requestMatchers(CATALOG).hasAuthority(Role.OPERATOR.getValue())
                         .anyRequest().authenticated())
                 .addFilterBefore(bearerToken, AuthorizationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

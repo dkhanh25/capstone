@@ -15,4 +15,8 @@ public class Criterion extends ImmutableEntity {
 
     @Column(nullable = false, updatable = false)
     private String code;
+
+    public Criterion(String code) {
+        this.code = code;
+    }
 }

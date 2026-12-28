@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, tức 29/57 API. Kết quả phân tích vẫn là giả lập cho tới BE-40. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31 và BE-32 ngày 28/12, tức 35/57 API. Kết quả phân tích vẫn là giả lập cho tới BE-40. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
@@ -26,7 +26,7 @@ Cập nhật 28/12. Khánh đã làm màn đăng ký, xác minh, đăng nhập v
 
 | Thiếu | Ai làm |
 | --- | --- |
-| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32. Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) đã chạy thử với AI, chờ người rà soát (DEC-13) |
+| Production chưa có tiêu chí nào được công bố | API đã xong (BE-31, BE-32). Người rà soát chạy [lệnh công bố](../../catalog/README.md#review-and-publish). Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) đã chạy thử với AI, chờ người rà soát (DEC-13) |
 | AI thật | BE-40. Khánh đã viết phần chuyển đổi dữ liệu cho Gemini, chưa có phần gọi thật và giới hạn chi phí |
 
 Các màn quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
@@ -167,8 +167,8 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 | --- | --- | --- | --- | --- | --- |
 | BE-29 | Tạo và xem phiên bản tiêu chí cá nhân | Có | BE-04 | M | Chưa làm |
 | BE-30 | Danh sách và lưu trữ tiêu chí cá nhân | Thiếu | BE-29 | S | Chưa làm |
-| BE-31 | Operator soạn bản nháp | Có | BE-03 | M | Chưa làm |
-| BE-32 | Operator rà soát, công bố, ngừng dùng | Có | BE-31 | M | Chưa làm |
+| BE-31 | Operator soạn bản nháp | Có | BE-03 | M | Xong |
+| BE-32 | Operator rà soát, công bố, ngừng dùng | Có | BE-31 | M | Xong |
 | BE-33 | Operator đọc lại bản nháp và lịch sử công bố | Thiếu | BE-31 | S | Chưa làm |
 
 ### M8. Nhắc rà soát
@@ -402,6 +402,8 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-32. Rà soát, công bố, ngừng dùng.** Contract [uc07-catalog](../../contracts/uc07-catalog/README.md).
 - API: `POST /catalog/versions/{id}/reviews`, `POST /catalog/versions/{id}/publish`, `POST /catalog/versions/{id}/retire`
 - Sửa bản nháp làm mất hiệu lực lần rà soát trước. Bản đã công bố không sửa được.
+- Quyền được kiểm ở `SecurityConfig`, trước khi đọc nội dung gửi lên.
+- Hai lần rà soát của cùng một bản nháp cần cùng một phiên làm việc trên màn quản trị, vì chưa có API đọc lại bản nháp (BE-33).
 - AC: FR15-AC02, FR15-AC03, FR15-AC05
 
 **BE-33. Đọc lại bản nháp.** API mới, chưa có trong RP10. Thiếu nó thì operator tải lại trang sẽ không mở lại được bản đang soạn.

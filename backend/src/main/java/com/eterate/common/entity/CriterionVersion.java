@@ -3,6 +3,7 @@ package com.eterate.common.entity;
 import java.time.Instant;
 import java.util.List;
 
+import com.eterate.common.dto.CriterionContent;
 import com.eterate.common.dto.CriterionExample;
 import com.eterate.common.dto.SupportAnchors;
 import com.eterate.common.enums.CriterionStatus;
@@ -86,6 +87,55 @@ public class CriterionVersion extends BaseEntity {
     private String adaptationRationale;
 
     private Instant publishedAt;
+
+    private Instant retiredAt;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "valid_review_id")
+    private CriterionReview validReview;
+
+    public CriterionVersion(Criterion criterion, int versionNo, String versionLabel, CriterionContent content) {
+        this.criterion = criterion;
+        this.versionNo = versionNo;
+        this.versionLabel = versionLabel;
+        this.status = CriterionStatus.DRAFT;
+        replaceContent(content);
+    }
+
+    public void replaceContent(CriterionContent content) {
+        this.title = content.title();
+        this.domain = content.domain();
+        this.taskDepth = content.taskDepth();
+        this.goalContext = content.goalContext();
+        this.conditions = content.conditions().stream().map(CriterionCondition::new).toList();
+        this.optionalEnrichments = content.optionalEnrichments();
+        this.acceptedEvidence = content.acceptedEvidence();
+        this.inferenceLimits = content.inferenceLimits();
+        this.supportAnchors = content.supportAnchors();
+        this.examples = content.examples();
+        this.prerequisites = content.prerequisites();
+        this.sources = content.sources().stream().map(CriterionSource::new).toList();
+        this.adaptationRationale = content.adaptationRationale();
+        this.validReview = null;
+    }
+
+    public void acceptReview(CriterionReview review) {
+        this.validReview = review;
+    }
+
+    public boolean isApprovedBy(String reviewId) {
+        return validReview != null && validReview.approves() && validReview.getId().toString().equals(reviewId);
+    }
+
+    public void publish(Instant now) {
+        this.status = CriterionStatus.PUBLISHED;
+        this.publishedAt = now;
+    }
+
+    public void retire(Instant now) {
+        this.status = CriterionStatus.RETIRED;
+        this.retiredAt = now;
+    }
 
     public boolean isSelectable() {
         return status == CriterionStatus.PUBLISHED;

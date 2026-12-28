@@ -1,5 +1,6 @@
 package com.eterate.common.entity;
 
+import com.eterate.common.dto.ConditionContent;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
@@ -21,4 +22,10 @@ public class CriterionCondition {
 
     @Column(nullable = false)
     private String text;
+
+    CriterionCondition(ConditionContent content) {
+        this.ref = content.ref();
+        this.title = content.title();
+        this.text = content.text();
+    }
 }

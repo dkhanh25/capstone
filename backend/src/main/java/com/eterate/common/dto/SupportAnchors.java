@@ -1,4 +1,11 @@
 package com.eterate.common.dto;
 
-public record SupportAnchors(String supported, String partial, String insufficient, String conflicting) {
+import com.eterate.common.validation.NonBlankText;
+import jakarta.validation.constraints.NotNull;
+
+public record SupportAnchors(
+        @NotNull @NonBlankText String supported,
+        @NotNull @NonBlankText String partial,
+        @NotNull @NonBlankText String insufficient,
+        @NotNull @NonBlankText String conflicting) {
 }

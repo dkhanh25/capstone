@@ -36,7 +36,8 @@ public class TestCriteria {
     }
 
     public void retire(UUID versionId) {
-        jdbc.sql("update criterion_version set status = 'retired' where id = :id").param("id", versionId).update();
+        jdbc.sql("update criterion_version set status = 'retired', retired_at = now() where id = :id")
+                .param("id", versionId).update();
     }
 
     @Transactional
@@ -45,13 +46,14 @@ public class TestCriteria {
         jdbc.sql("""
                 insert into criterion_version (id, criterion_id, version_no, version_label, status, title, domain,
                     task_depth, goal_context, optional_enrichments, accepted_evidence, inference_limits,
-                    support_anchors, examples, prerequisites, adaptation_rationale, published_at, created_at,
-                    updated_at, version)
+                    support_anchors, examples, prerequisites, adaptation_rationale, published_at, retired_at,
+                    created_at, updated_at, version)
                 select :id, :criterionId, :versionNo, '0.' || :versionNo, :status, content ->> 'title',
                     content ->> 'domain', content ->> 'taskDepth', content ->> 'goalContext',
                     content -> 'optionalEnrichments', content ->> 'acceptedEvidence', content ->> 'inferenceLimits',
                     content -> 'supportAnchors', content -> 'examples', content -> 'prerequisites',
-                    content ->> 'adaptationRationale', '2026-12-20T09:00:00Z', now(), now(), 0
+                    content ->> 'adaptationRationale', '2026-12-20T09:00:00Z',
+                    case when :status = 'retired' then now() end, now(), now(), 0
                 from cast(:content as jsonb) content""")
                 .param("id", id).param("criterionId", criterionId).param("versionNo", versionNo)
                 .param("status", status).param("content", CONTENT).update();
