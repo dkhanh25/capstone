@@ -65,3 +65,31 @@ for (const width of [320, 1280]) {
     await expect(page).toHaveURL(/evidence\?goalId=g1$/)
   })
 }
+
+test('today and goals retain the document, show the Eterate print and respect motion settings', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/today?goalId=g1')
+  const hero = page.locator('.iteration')
+  await expect(hero.getByRole('heading')).toBeVisible()
+  await expect
+    .poll(() => hero.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0)
+  await expect(hero).toContainText('2/2')
+  const marker = await page.evaluate(() => performance.timeOrigin)
+  const nav = page.getByRole('navigation', { name: 'Điều hướng chính' })
+  await nav.getByRole('link', { name: 'Mục tiêu' }).click()
+  await expect(page.locator('.goal-cover')).toBeVisible()
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(marker)
+  await page.locator('.goal-choices button').nth(1).click()
+  await expect(page.getByRole('region', { name: 'Chi tiết mục tiêu' })).toBeFocused()
+  await expect(page.locator('.goal-cover')).toBeInViewport()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await nav.getByRole('link', { name: 'Hôm nay' }).click()
+  await expect(hero).toBeVisible()
+  expect(await hero.locator('img').evaluate((img) => getComputedStyle(img).animationName)).toBe(
+    'none',
+  )
+  expect(await page.evaluate(() => performance.timeOrigin)).toBe(marker)
+})

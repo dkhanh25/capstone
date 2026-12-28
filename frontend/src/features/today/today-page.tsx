@@ -1,15 +1,18 @@
-import { ArrowRight, Clock3 } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
+import { ArrowRight, Clock3, Play } from 'lucide-react'
 import { useEffect } from 'react'
 import { useGetGoal, useListGoals } from '@/api/generated/uc01-goals'
 import type { Action } from '@/api/generated/uc05-actions'
 import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
+import { Iteration } from '@/components/common/iteration'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { GoalSwitcher } from '@/features/goals'
 import { usePlan } from '@/features/planning'
 import { Checkpoints } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
+import { RecentWork } from './recent-work'
 
 export function nextAction<T extends Pick<Action, 'state' | 'position'>>(items: T[]) {
   for (const state of ['in_progress', 'planned', 'paused', 'blocked']) {
@@ -25,12 +28,16 @@ export function TodayPage({ goalId }: { goalId?: string }) {
   const id = goalId ?? active.data?.items[0]?.id
   return (
     <>
-      <PageHeader title="Hôm nay" />
-      {env.VITE_ENABLE_REMINDERS === 'true' && (
-        <div className="mb-4 max-w-3xl">
-          <Checkpoints />
-        </div>
-      )}
+      <PageHeader title="Hôm nay">
+        <time className="today-date" suppressHydrationWarning>
+          {new Date().toLocaleDateString('vi-VN', {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          })}
+        </time>
+      </PageHeader>
+
       {!goalId && active.isError ? (
         <ErrorState retry={() => void active.refetch()} />
       ) : id ? (
@@ -38,13 +45,21 @@ export function TodayPage({ goalId }: { goalId?: string }) {
       ) : active.isPending ? (
         <LoadingState />
       ) : (
-        <section className="panel grid justify-items-start gap-4">
-          <h2>Chưa có mục tiêu đang thực hiện</h2>
-          <p>Tạo mục tiêu mới hoặc tiếp tục một mục tiêu đã tạm dừng để bắt đầu buổi luyện.</p>
-          <Button asChild>
-            <a href="/goals">Chọn hoặc tạo mục tiêu</a>
-          </Button>
+        <section className="iteration">
+          <Iteration />
+          <div className="iteration-copy">
+            <h2>Chưa có mục tiêu đang thực hiện</h2>
+            <p>Tạo mục tiêu mới hoặc tiếp tục một mục tiêu đã tạm dừng để bắt đầu buổi luyện.</p>
+            <Button asChild>
+              <Link to="/goals">Chọn hoặc tạo mục tiêu</Link>
+            </Button>
+          </div>
         </section>
+      )}
+      {env.VITE_ENABLE_REMINDERS === 'true' && (
+        <div className="mt-6">
+          <Checkpoints />
+        </div>
       )}
     </>
   )
@@ -60,7 +75,6 @@ function Focus({ id }: { id: string }) {
     select(readable)
     return () => select()
   }, [select, readable])
-  const target = `?goalId=${encodeURIComponent(id)}`
   if (goal.isError)
     return (
       <div className="grid gap-4">
@@ -68,96 +82,121 @@ function Focus({ id }: { id: string }) {
           retry={() => void goal.refetch()}
           expired={goal.error.response?.status === 401}
         />
-        <a className="underline" href="/goals">
+        <Link className="underline" to="/goals">
           Chọn mục tiêu khác
-        </a>
+        </Link>
       </div>
     )
   if (!goal.data) return <LoadingState />
   return (
-    <div className="grid max-w-3xl gap-5 [overflow-wrap:anywhere]">
+    <div className="grid min-w-0 gap-5 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <a href={`/goals${target}`} className="text-lg font-semibold hover:underline">
+        <Link to="/goals" search={{ goalId: id }} className="today-goal">
           {goal.data.title}
-        </a>
+        </Link>
         <GoalSwitcher goalId={id} path="/today" />
       </div>
       {!active ? (
-        <section className="panel grid justify-items-start gap-4">
-          <h2>{goal.data.state === 'paused' ? 'Mục tiêu đang tạm dừng' : 'Mục tiêu đã đóng'}</h2>
-          <Button asChild>
-            <a href={`/goals${target}`}>Xem trạng thái mục tiêu</a>
-          </Button>
+        <section className="iteration">
+          <Iteration />
+          <div className="iteration-copy">
+            <h2>{goal.data.state === 'paused' ? 'Mục tiêu đang tạm dừng' : 'Mục tiêu đã đóng'}</h2>
+            <Button asChild>
+              <Link to="/goals" search={{ goalId: id }}>
+                Xem trạng thái mục tiêu
+              </Link>
+            </Button>
+          </div>
         </section>
       ) : plan.isError ? (
         <ErrorState retry={() => void plan.refetch()} />
       ) : !plan.data ? (
         <LoadingState />
       ) : (
-        <Session items={plan.data.items} target={target} />
+        <>
+          <Session items={plan.data.items} id={id} />
+          <RecentWork goal={goal.data} />
+        </>
       )}
     </div>
   )
 }
 
-function Session({ items, target }: { items: Action[]; target: string }) {
+function Session({ items, id }: { items: Action[]; id: string }) {
   const action = nextAction(items)
   const step = action?.step
+  const ordered = [...items].sort((a, b) => a.position - b.position)
   const blocked = action?.state === 'blocked'
   return (
-    <section className="panel grid gap-6 sm:p-9">
-      {action && step ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
-            <span className="text-ring">
-              {blocked
-                ? 'Gỡ trở ngại'
-                : action.state === 'paused'
-                  ? 'Bước đang tạm dừng'
-                  : action.state === 'in_progress'
-                    ? 'Tiếp tục bước đang làm'
-                    : 'Bước tiếp theo'}{' '}
-              · {action.position}/{items.length}
-            </span>
-            {step.estimatedMinutes && (
+    <>
+      <section className="iteration">
+        <Iteration />
+        <div className="iteration-copy">
+          {action && step ? (
+            <>
+              <div className="iteration-meta">
+                <span aria-hidden className="step-marks">
+                  {items.length <= 12 &&
+                    ordered.map((item) => (
+                      <i
+                        key={item.id}
+                        data-current={item.id === action.id}
+                        data-done={item.state === 'completed'}
+                      />
+                    ))}
+                </span>
+                <span>
+                  {blocked
+                    ? 'Gỡ trở ngại'
+                    : action.state === 'paused'
+                      ? 'Bước đang tạm dừng'
+                      : action.state === 'in_progress'
+                        ? 'Tiếp tục bước đang làm'
+                        : 'Bước tiếp theo'}{' '}
+                  · {ordered.indexOf(action) + 1}/{items.length}
+                </span>
+              </div>
+              <h2 className="text-balance">{step.task}</h2>
+              {blocked && action.stateReason && <p>Trở ngại: {action.stateReason}</p>}
+              <p>
+                <span className="sr-only">Kết quả mong đợi: </span>
+                {step.expectedOutput}
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>{items.length ? 'Không còn bước đang chờ' : 'Lên kế hoạch cho buổi đầu tiên'}</h2>
+              <p>
+                Trong Kế hoạch, chọn “Thêm bước thủ công” và ghi một việc bạn có thể làm trong buổi
+                này.
+              </p>
+            </>
+          )}
+          <div className="iteration-actions">
+            <Button asChild>
+              <Link to="/plan" search={{ goalId: id }}>
+                {action ? <Play aria-hidden fill="currentColor" /> : <ArrowRight aria-hidden />}
+                {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
+              </Link>
+            </Button>
+            {step?.estimatedMinutes ? (
               <span className="inline-flex items-center gap-2">
                 <Clock3 aria-hidden size={16} />
                 {step.estimatedMinutes} phút
               </span>
-            )}
+            ) : null}
           </div>
-          <h2 className="text-balance text-2xl sm:text-3xl">{step.task}</h2>
-          {blocked && action.stateReason && <p>Trở ngại: {action.stateReason}</p>}
-          <dl className="grid gap-5 border-y py-6 sm:grid-cols-2">
-            <div>
-              <dt className="mb-1 text-muted-foreground">Kết quả mong đợi</dt>
-              <dd className="text-base">{step.expectedOutput}</dd>
-            </div>
-            <div>
-              <dt className="mb-1 text-muted-foreground">Điều kiện hoàn thành</dt>
-              <dd className="text-base">{step.completionCondition}</dd>
-            </div>
-          </dl>
-        </>
-      ) : (
-        <>
-          <h2>{items.length ? 'Không còn bước đang chờ' : 'Lên kế hoạch cho buổi đầu tiên'}</h2>
-          <p>
-            Trong Kế hoạch, chọn “Thêm bước thủ công” và ghi một việc bạn có thể làm trong buổi này.
-          </p>
-        </>
+        </div>
+        <Link className="iteration-link" to="/evidence" search={{ goalId: id }}>
+          Ghi minh chứng <ArrowRight aria-hidden size={16} />
+        </Link>
+      </section>
+      {step && (
+        <dl className="completion">
+          <dt>Điều kiện hoàn thành</dt>
+          <dd>{step.completionCondition}</dd>
+        </dl>
       )}
-      <div className="flex flex-wrap gap-3">
-        <Button asChild className="min-h-11">
-          <a href={`/plan${target}`}>
-            {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
-            <ArrowRight aria-hidden />
-          </a>
-        </Button>
-        <Button asChild variant="outline" className="min-h-11">
-          <a href={`/evidence${target}`}>Ghi minh chứng</a>
-        </Button>
-      </div>
-    </section>
+    </>
   )
 }

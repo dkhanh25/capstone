@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { Archive, Pause, Pencil, Play, RotateCcw } from 'lucide-react'
 import { useEffect } from 'react'
 import { responseHeaders } from '@/api'
@@ -11,6 +12,7 @@ import {
   useGetGoal,
   useTransitionGoal,
 } from '@/api/generated/uc01-goals'
+import { Iteration } from '@/components/common/iteration'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { formatDate } from '@/lib/date'
@@ -64,11 +66,22 @@ export function GoalDetails({
   }
   return (
     <section
-      className={summary ? 'panel grid gap-5' : 'panel grid gap-5 max-[961px]:order-first'}
+      className={
+        summary
+          ? 'goal-detail panel grid gap-5'
+          : 'goal-detail panel grid gap-5 max-[961px]:order-first'
+      }
       aria-live="polite"
+      id="selected-goal"
+      tabIndex={-1}
       aria-label="Chi tiết mục tiêu"
     >
-      <h2>{goal?.title ?? summary?.title ?? 'Chi tiết mục tiêu'}</h2>
+      <div className="goal-cover" data-state={goal?.state} key={id}>
+        <Iteration />
+        <h2 key={id} className="detail-title">
+          {goal?.title ?? summary?.title ?? 'Chi tiết mục tiêu'}
+        </h2>
+      </div>
       {!summary && goal && (
         <p className="description">Mục tiêu này nằm ngoài danh sách đang hiển thị.</p>
       )}
@@ -88,7 +101,9 @@ export function GoalDetails({
         <>
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span>Bản sửa đổi {goal.revisionNo}</span>
-            <strong className="rounded-full bg-muted px-3 py-1">{action.state}</strong>
+            <strong className="goal-state" data-state={goal.state}>
+              {action.state}
+            </strong>
             <span className="text-muted-foreground">Cập nhật {formatDate(goal.updatedAt)}</span>
           </div>
           <dl className="grid gap-3">
@@ -133,17 +148,23 @@ export function GoalDetails({
                 : 'Chưa xác nhận được thay đổi. Hãy kiểm tra trạng thái và thử lại nếu cần.'}
             </p>
           )}
-          <Button asChild variant="secondary">
-            <a href={`/criteria?goalId=${goal.id}`}>Xem bộ tiêu chí</a>
-          </Button>
-          <Button asChild variant="secondary">
-            <a href={`/plan?goalId=${goal.id}`}>Xem kế hoạch</a>
-          </Button>
-          <Button asChild variant="secondary">
-            <a href={`/evidence?goalId=${goal.id}`}>
-              Minh chứng{summary && ` (${summary.evidenceCount})`}
-            </a>
-          </Button>
+          <div className="goal-links">
+            <Button asChild variant="secondary">
+              <Link to="/criteria" search={{ goalId: goal.id }}>
+                Xem bộ tiêu chí
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link to="/plan" search={{ goalId: goal.id }}>
+                Xem kế hoạch
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
+              <Link to="/evidence" search={{ goalId: goal.id }}>
+                Minh chứng{summary && ` (${summary.evidenceCount})`}
+              </Link>
+            </Button>
+          </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={busy} onClick={() => edit(goal)}>
               <Pencil aria-hidden />

@@ -6,5 +6,10 @@ export const Route = createFileRoute('/_app/goals/')({
 })
 function GoalsRoute() {
   const navigate = Route.useNavigate()
-  return <GoalsPage search={Route.useSearch()} change={(search) => void navigate({ search })} />
+  return (
+    <GoalsPage
+      search={Route.useSearch()}
+      change={(search) => void navigate({ search, resetScroll: !search.goalId })}
+    />
+  )
 }

@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
   BookOpen,
   CalendarDays,
@@ -10,6 +11,7 @@ import {
   Target,
   X,
 } from 'lucide-react'
+import { useState } from 'react'
 import { env } from '@/app/config'
 import {
   Sheet,
@@ -44,20 +46,29 @@ export function Brand() {
   )
 }
 
-function itemLink([name, Icon, path]: Item, { pathname, goalId }: Props, mobile = false) {
+function itemLink(
+  [name, Icon, path]: Item,
+  { pathname, goalId }: Props,
+  mobile = false,
+  close?: () => void,
+) {
   if (path === '/history' && env.VITE_ENABLE_REVIEWS !== 'true') return null
   if (path === '/schedule' && env.VITE_ENABLE_REMINDERS !== 'true') return null
   const scoped = goalId && path !== '/guide'
   return (
-    <a
+    <Link
       key={path}
+      onClick={close}
       className={mobile ? 'mobile-tab' : 'min-h-11 rounded-lg hover:bg-background'}
-      href={scoped ? `${path}?goalId=${encodeURIComponent(goalId)}` : path}
+      to={path}
+      search={scoped ? { goalId } : {}}
+      activeOptions={{ exact: true, includeSearch: false }}
+      activeProps={{ 'aria-current': 'page' }}
       aria-current={pathname === path ? 'page' : undefined}
     >
       <Icon aria-hidden />
       {name}
-    </a>
+    </Link>
   )
 }
 export function Sidebar(props: Props) {
@@ -74,11 +85,12 @@ export function Sidebar(props: Props) {
   )
 }
 export function MobileNav(props: Props) {
+  const [open, setOpen] = useState(false)
   const moreActive = secondary.some(([, , path]) => props.pathname === path)
   return (
     <nav aria-label="Điều hướng chính" className="mobile-bar md:hidden">
       {primary.map((item) => itemLink(item, props, true))}
-      <Sheet>
+      <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger className="mobile-tab" data-active={moreActive}>
           <Ellipsis aria-hidden />
           Thêm
@@ -98,7 +110,9 @@ export function MobileNav(props: Props) {
             </SheetClose>
           </div>
           <SheetDescription className="sr-only">Các trang khác trong Eterate</SheetDescription>
-          <nav aria-label="Trang khác">{secondary.map((item) => itemLink(item, props))}</nav>
+          <nav aria-label="Trang khác">
+            {secondary.map((item) => itemLink(item, props, false, () => setOpen(false)))}
+          </nav>
         </SheetContent>
       </Sheet>
     </nav>

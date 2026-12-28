@@ -46,14 +46,15 @@ export function Workspace({ children }: { children: ReactNode }) {
       />
     )
   return (
-    <div className="flex min-h-screen">
+    <div className="workspace flex min-h-screen">
       {!collapsed && <Sidebar pathname={pathname} goalId={goalId} />}
       <div className="min-w-0 flex-1">
         <header>
           <button
             type="button"
-            className="hidden md:block"
+            className="sidebar-toggle hidden md:grid"
             aria-label="Bật tắt thanh bên"
+            aria-expanded={!collapsed}
             onClick={() => toggle(!collapsed)}
           >
             <PanelLeft size={18} />
@@ -63,7 +64,9 @@ export function Workspace({ children }: { children: ReactNode }) {
           </div>
           <AccountPanel session={session.data} />
         </header>
-        <main className="workspace-content">{children}</main>
+        <main key={pathname} className="workspace-content">
+          {children}
+        </main>
         <MobileNav pathname={pathname} goalId={goalId} />
       </div>
     </div>
