@@ -53,6 +53,19 @@ export function AssessmentPanel({
     status.resultRefs.length === 1
       ? status.resultRefs[0]
       : undefined
+  const targets = pins.filter((id) =>
+    goal.criteria.some((c) => c.role === 'target' && c.criterionVersionId === id),
+  )
+  const limitError =
+    mappingId && targets.length !== pins.length
+      ? 'Để đánh giá, hãy đối chiếu lại chỉ với các tiêu chí mục tiêu.'
+      : sources.length > 5
+        ? 'Chọn tối đa 5 minh chứng.'
+        : targets.length > 6
+          ? 'Chọn tối đa 6 tiêu chí mục tiêu.'
+          : sources.reduce((total, source) => total + Array.from(source.text).length, 0) > 20000
+            ? 'Tổng độ dài minh chứng vượt quá 20.000 ký tự. Hãy bỏ bớt minh chứng.'
+            : ''
   async function start() {
     setBusy(true)
     setError('')
@@ -60,7 +73,7 @@ export function AssessmentPanel({
       const basis = {
         goalRevisionId: goal.revisionId,
         evidenceRevisionIds: sources.map((s) => s.revisionId).sort(),
-        criterionVersionIds: [...pins].sort(),
+        criterionVersionIds: targets.sort(),
       }
       const selection = JSON.stringify([basis, mappingId])
       if (pending.current?.selection !== selection) {
@@ -76,7 +89,21 @@ export function AssessmentPanel({
         data,
         headers: { 'Idempotency-Key': intent.key(data) },
       })
-      if (!('mappingDecisionIds' in accepted.acceptedScope)) throw Error('Wrong task')
+      const scope = accepted.acceptedScope
+      const sameIds = (ids: string[], expected: string[]) =>
+        ids.length === expected.length && expected.every((id) => ids.includes(id))
+      if (
+        !('mappingDecisionIds' in scope) ||
+        scope.goalRevisionId !== data.goalRevisionId ||
+        !sameIds(scope.criterionVersionIds, data.criterionVersionIds) ||
+        !sameIds(scope.evidenceRevisionIds, data.evidenceRevisionIds) ||
+        !sameIds(scope.mappingDecisionIds, data.mappingDecisionIds)
+      ) {
+        setError(
+          'Máy chủ đã nhận phạm vi khác với lựa chọn. Hãy kiểm tra lịch sử trước khi gửi lại.',
+        )
+        return
+      }
       setId(accepted.id)
       intent.clear()
       pending.current = null
@@ -88,6 +115,32 @@ export function AssessmentPanel({
       ) {
         intent.clear()
         pending.current = null
+      }
+      if (isAxiosError(err) && err.response?.data?.code === 'budget_unavailable') {
+        setError('Tạm hết ngân sách đánh giá. Bạn vẫn có thể tự thêm bước vào kế hoạch.')
+        return
+      }
+      if (isAxiosError(err) && err.response?.status === 429) {
+        setError(
+          err.response.data?.code === 'admission_limited'
+            ? 'Bạn đã có quá nhiều lượt đang chờ. Hãy đợi một lượt hoàn tất rồi thử lại.'
+            : 'Có quá nhiều yêu cầu. Hãy đợi một lát rồi thử lại.',
+        )
+        return
+      }
+      if (isAxiosError(err) && err.response?.status === 404) {
+        setError('Không còn truy cập được dữ liệu đã chọn. Hãy tải lại mục tiêu và chọn lại.')
+        return
+      }
+      if (isAxiosError(err) && err.response?.data?.code === 'invalid_input') {
+        setError('Dữ liệu gửi đi chưa hợp lệ. Vui lòng kiểm tra lại lựa chọn trước khi gửi.')
+        return
+      }
+      if (isAxiosError(err) && err.response?.status === 422) {
+        setError(
+          'Phạm vi đánh giá đã thay đổi hoặc vượt giới hạn. Tải lại trang và chọn lại minh chứng, tiêu chí mục tiêu.',
+        )
+        return
       }
       setError(
         'Chưa thể xác nhận yêu cầu. Kiểm tra phiên bản và chờ đối chiếu hoàn tất nếu đang chạy, rồi thử lại.',
@@ -146,10 +199,11 @@ export function AssessmentPanel({
                   : 'Đánh giá không có kết quả hợp lệ.'}
           </p>
         ))}
+      {limitError && <p role="alert">{limitError}</p>}
       {(!id || (status && status.state !== 'pending')) && (
         <Button
           className="justify-self-start"
-          disabled={busy || !sources.length || !pins.length}
+          disabled={busy || !sources.length || !targets.length || !!limitError}
           onClick={start}
         >
           {busy ? 'Đang gửi đánh giá…' : id ? 'Đánh giá lại' : 'Bắt đầu đánh giá'}

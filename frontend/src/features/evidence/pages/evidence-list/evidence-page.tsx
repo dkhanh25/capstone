@@ -202,6 +202,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
           close={(saved) => {
             edit(undefined)
             if (saved) {
+              if (editing !== 'new') remove(editing.current.revisionId)
               select(saved.id)
               if (search.cursor || search.sourceKind || search.inUse !== undefined)
                 change({ goalId })
@@ -290,7 +291,7 @@ function Revisions({
           <div className="whitespace-pre-wrap rounded-lg bg-muted p-4 leading-relaxed">
             {current.text}
           </div>
-          {selectSource?.(current)}
+          {latest ? selectSource?.(current) : selectSource && <p>Chọn bản hiện tại để đánh giá.</p>}
           <dl className="grid gap-3">
             {[
               ['Phần bạn đóng góp', current.contribution],

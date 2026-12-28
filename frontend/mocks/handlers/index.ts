@@ -254,6 +254,16 @@ async function respond(db: DB, req: Request) {
       return problem(415, 'unsupported_media_type')
   }
   const parsed = operation === 'createAssessmentRun' ? scope.safeParse(body) : undefined
+  if (parsed?.success) {
+    for (const field of [
+      'criterionVersionIds',
+      'mappingDecisionIds',
+      'evidenceRevisionIds',
+    ] as const) {
+      const ids = parsed.data[field]
+      if (new Set(ids).size !== ids.length) return problem(422, 'invalid_input', `#/${field}`)
+    }
+  }
   const normalized = parsed?.success
     ? {
         ...parsed.data,
@@ -265,6 +275,20 @@ async function respond(db: DB, req: Request) {
   const hash = JSON.stringify([id, normalized])
   if (parsed?.success && id && !accessible(db, id, parsed.data.evidenceRevisionIds))
     return problem(404)
+  if (
+    parsed?.success &&
+    parsed.data.criterionVersionIds.some(
+      (version) =>
+        !db.goals.some((row) => row.goal.criteria.some((c) => c.criterionVersionId === version)) &&
+        !db.published.some((c) => c.criterionVersionId === version) &&
+        !db.personal.some((c) => c.versionId === version),
+    )
+  )
+    return problem(404)
+  if (parsed?.success && parsed.data.mappingDecisionIds.length) {
+    const owner = db.goals.find((row) => row.goal.id === id)
+    if (!owner || !applicable(db, owner.goal, parsed.data)) return problem(404)
+  }
   const receipt = db.receipts.get(receiptKey)
   if (receipt) return receipt.hash === hash ? receipt.response.clone() : problem(409)
   let response: Response
@@ -272,17 +296,22 @@ async function respond(db: DB, req: Request) {
   else {
     const goal = db.goals.find((row) => row.goal.id === id)
     if (!goal) return problem(404)
-    if (!parsed?.success || goal.goal.revisionId !== parsed.data.goalRevisionId) return problem(400)
+    if (!parsed?.success) return problem(422, 'invalid_input')
+    if (goal.goal.revisionId !== parsed.data.goalRevisionId)
+      return problem(422, 'invalid_scope', '#/goalRevisionId')
     const { taskKind: _, ...acceptedScope } = parsed.data
-    if (
-      [
-        acceptedScope.criterionVersionIds,
-        acceptedScope.mappingDecisionIds,
-        acceptedScope.evidenceRevisionIds,
-      ].some((ids) => new Set(ids).size !== ids.length)
+    if (acceptedScope.criterionVersionIds.length > 6 || !applicable(db, goal.goal, acceptedScope))
+      return problem(422, 'invalid_scope', '#/criterionVersionIds')
+    const current = db.evidence.filter((row) => row.goalId === id).map((row) => row.items[0])
+    const selected = current.filter(
+      (item) => item && acceptedScope.evidenceRevisionIds.includes(item.revisionId),
     )
-      return problem(400)
-    if (!applicable(db, goal.goal, acceptedScope)) return problem(400)
+    if (
+      selected.length !== acceptedScope.evidenceRevisionIds.length ||
+      selected.length > 5 ||
+      selected.reduce((total, item) => total + Array.from(item?.text ?? '').length, 0) > 20000
+    )
+      return problem(422, 'invalid_scope', '#/evidenceRevisionIds')
     const runId = `r${++db.next}`
     const deadlineAt = new Date(Date.now() + 120000).toISOString()
     db.runs.set(runId, {

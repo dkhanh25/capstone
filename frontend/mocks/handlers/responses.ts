@@ -26,7 +26,14 @@ export function problem(status: number, code = codes[status] ?? 'mock_unhandled'
       type: `/problems/${code.replaceAll('_', '-')}`,
       title: code,
       ...(field
-        ? { errors: [{ pointer: `/${field}`, detail: 'Vui lòng kiểm tra giá trị này.' }] }
+        ? {
+            errors: [
+              {
+                pointer: field.startsWith('#/') ? field : `/${field}`,
+                detail: 'Vui lòng kiểm tra giá trị này.',
+              },
+            ],
+          }
         : {}),
     },
     status,
