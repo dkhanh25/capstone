@@ -26,7 +26,7 @@ Cập nhật 28/12. Khánh đã làm màn đăng ký, xác minh, đăng nhập v
 
 | Thiếu | Ai làm |
 | --- | --- |
-| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32. Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) chờ chạy thử với AI và chờ người rà soát (DEC-13) |
+| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32. Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) đã chạy thử với AI, chờ người rà soát (DEC-13) |
 | AI thật | BE-40. Khánh đã viết phần chuyển đổi dữ liệu cho Gemini, chưa có phần gọi thật và giới hạn chi phí |
 
 Các màn quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
@@ -450,6 +450,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
 - Giới hạn mỗi lượt đã có từ KH-01: 5 minh chứng, 20.000 ký tự, 6 tiêu chí ([NFR06-AC03](../requirements/quality/nfr06.md)).
+- **Hydrogen chậm:** ngày 28/12, 6/17 câu trả lời quá 120 giây và 3 lần hết giờ ở 170 giây, kể cả thời gian chờ gửi lại ([RP18](../../report/research/rp18-catalog-criteria.md#kết-quả-ngày-28122026)). Đo lại không kể thời gian chờ, rồi chọn: tăng hạn, giảm mức suy luận hoặc chuyển sớm sang model dự phòng.
 - Khánh đã viết `GeminiAssessmentModel` (dựng yêu cầu, đọc trả lời, phân loại lỗi) và cách dừng lời gọi khi hủy lượt. Chưa đăng ký để chạy thật: còn thiếu phần gọi HTTP, giới hạn chi phí, model dự phòng và lượt thử 40 ca. Xem [jobs](../backend/jobs.md#cancellation-and-provider-boundary).
 - Thêm một lớp cài đặt `AssessmentModel`, dùng [instruction](../../evaluation/assessment/instruction.txt) và cách dựng dữ liệu của [RP17](../../report/research/rp17-assessment-instruction.md). Nam ưu tiên chất lượng hơn hạn mức. Đo thời gian của Helium ở các mức suy luận: mức `high` có ca mất 102 giây trong hạn 120 giây.
 - Khi lượt bị hủy, dừng luôn lần gọi AI đang chờ. Hiện câu trả lời về muộn bị bỏ đúng, nhưng worker vẫn chờ nó xong nên một trong hai chỗ chạy bị chiếm.

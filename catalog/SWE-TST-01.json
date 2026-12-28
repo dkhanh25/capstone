@@ -14,13 +14,13 @@
       },
       {
         "ref": "R2",
-        "title": "Ca cho từng nhóm đầu vào",
-        "text": "Với mỗi nhóm đầu vào mà quy tắc xử lý khác nhau, nêu ít nhất một ca có đầu vào cụ thể và kết quả mong đợi đúng theo quy tắc."
+        "title": "Ca cho từng kết quả",
+        "text": "Với mỗi kết quả mà quy tắc có thể cho ra, ví dụ nhận và từ chối, nêu ít nhất một ca đúng gồm đầu vào cụ thể và kết quả mong đợi."
       },
       {
         "ref": "R3",
         "title": "Cặp ca ở mỗi biên",
-        "text": "Với mỗi biên của quy tắc, nêu một ca ngay tại biên và một ca ở giá trị liền kề thuộc nhóm bên kia, kèm kết quả mong đợi của từng ca."
+        "text": "Với mỗi biên của quy tắc, nêu một ca ngay tại biên và một ca ở giá trị liền kề phía bên kia biên, kèm kết quả mong đợi của từng ca."
       }
     ],
     "optionalEnrichments": [
@@ -31,7 +31,7 @@
     "acceptedEvidence": "Bảng ca kiểm thử, đoạn mã kiểm thử hoặc ghi chú nêu rõ đầu vào và kết quả mong đợi. Không yêu cầu ngôn ngữ hay công cụ cụ thể.",
     "inferenceLimits": "Danh sách ca kiểm thử không chứng minh các ca đã chạy hoặc phần mềm không còn lỗi. Nhận định chỉ xét quy tắc và các biên được nêu.",
     "supportAnchors": {
-      "supported": "Có căn cứ cho cả ba phần: quy tắc và giá trị biên, ca cho từng nhóm đầu vào và cặp ca ở mỗi biên.",
+      "supported": "Có căn cứ cho cả ba phần: quy tắc và giá trị biên, ca cho từng kết quả và cặp ca ở mỗi biên.",
       "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
       "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
       "conflicting": "Hai phần của minh chứng về cùng quy tắc và cùng phiên bản đưa ra kết quả mong đợi trái nhau."
@@ -43,7 +43,7 @@
       },
       {
         "kind": "missing",
-        "text": "Cùng quy tắc giảm giá, chỉ có ca 800.000 được giảm và ca 200.000 không giảm. Hai nhóm đều có ca, còn thiếu cặp ca ở mức 500.000."
+        "text": "Cùng quy tắc giảm giá, chỉ có ca 800.000 được giảm và ca 200.000 không giảm. Hai kết quả đều có ca, còn thiếu cặp ca ở mức 500.000."
       },
       {
         "kind": "conflicting",
@@ -89,6 +89,6 @@
         "reuseStatus": "Nội dung do dự án biên soạn"
       }
     ],
-    "adaptationRationale": "ISTQB mô tả cách chia nhóm đầu vào và chọn giá trị ngay tại biên cùng giá trị kề bên. Dự án chuyển thành ba điều kiện đọc được từ văn bản và yêu cầu đủ mọi biên của quy tắc. Nhãn D1 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+    "adaptationRationale": "ISTQB mô tả cách chia nhóm theo đầu vào hoặc kết quả và chọn giá trị ngay tại biên cùng giá trị kề bên. Dự án chuyển thành ba điều kiện đọc được từ văn bản và yêu cầu đủ mọi biên của quy tắc. Nhãn D1 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
   }
 }

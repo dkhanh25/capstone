@@ -4,7 +4,7 @@ Synthetic cases for the draft [system instruction](instruction.txt). Background 
 
 ```bash
 python run.py --check                      # validate cases and scoring, no network
-python run.py --check --cases catalog-cases.json   # 49 cases for the five catalog drafts in ../../catalog
+python run.py --check --cases catalog-cases.json   # 53 cases for the five catalog drafts in ../../catalog
 python run.py --show --case I04            # print what the model would receive
 python run.py --send                       # 40 requests to gemini-3.5-flash-lite, at least 5 minutes at 8 a minute
 python run.py --send --model gemini-helium --level high --case A01

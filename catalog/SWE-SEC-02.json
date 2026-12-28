@@ -15,7 +15,7 @@
       {
         "ref": "R2",
         "title": "Bước kiểm tra ở máy chủ",
-        "text": "Chỉ ra bước kiểm tra ở máy chủ so quyền của người đang đăng nhập với đúng tài nguyên được yêu cầu."
+        "text": "Chỉ ra bước kiểm tra ở máy chủ so quyền của người đang đăng nhập với đúng tài nguyên được yêu cầu. Danh tính phải lấy từ phiên hoặc token đã xác thực, không lấy từ dữ liệu người gửi tự khai."
       },
       {
         "ref": "R3",

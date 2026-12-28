@@ -2,7 +2,7 @@
 
 ## 2026-12-28
 
-- Drafted the first five shared criteria in [catalog](catalog/README.md) from primary sources, with wording rules, 49 synthetic trial cases and a review sheet in [RP18](report/research/rp18-catalog-criteria.md). No model has seen the cases, nobody has reviewed the drafts and none is published. DEC-13 now covers all five.
+- Drafted the first five shared criteria in [catalog](catalog/README.md) from primary sources, with wording rules, 53 synthetic trial cases and a review sheet in [RP18](report/research/rp18-catalog-criteria.md). Trials on Flash-Lite and Hydrogen exposed two ambiguous conditions, now reworded. Hydrogen judged the 16 cases it answered correctly but often took longer than the 120-second deadline. Nobody has reviewed the drafts and none is published. DEC-13 now covers all five.
 - Updated the status tables after Khánh added the account screens, enabled assessments and planning in production builds, prepared the remaining screens behind switches and wrote the Gemini request and response conversion.
 
 ## 2026-12-26

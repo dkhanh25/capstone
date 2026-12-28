@@ -286,7 +286,7 @@ def main():
 
     rows, pairs, tally = [], [], collections.Counter()
     report = HERE / "results" / (f"{datetime.datetime.now():%Y%m%d-%H%M%S}-"
-                                  f"{re.sub(r'[^A-Za-z0-9.-]+', '_', options.model)}-{options.level}.json")
+                                  f"{re.sub(r'[^A-Za-z0-9.-]+', '_', options.model)}-{options.level}-{os.getpid()}.json")
 
     def save():
         report.parent.mkdir(exist_ok=True)
