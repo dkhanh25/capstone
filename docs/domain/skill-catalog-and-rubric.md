@@ -40,7 +40,7 @@ Every publishable criterion needs: stable ID and immutable version; domain/title
 
 Identity is criterion ID + version, not title alone. Pin criterion/source/rubric versions, goal context revision, evidence revision and cited segment, generation method/configuration identity and user mapping decision in each assessment. This is an application contract inspired by entity/activity/agent provenance [PROV], not a requirement to implement RDF. A mapping confirmation establishes relevance, not correctness or competence.
 
-For starter rows below, the sentence is a candidate task, **not a ready-to-publish complete rubric**. Except TST-02 worked below, its condition breakdown, support examples and content review must be completed before publication. This avoids passing polished labels off as reviewed content. Naming a framework in a source does not select the application's stack.
+For starter rows below, the sentence is a candidate task, **not a ready-to-publish complete rubric**. Except TST-02 worked below, its condition breakdown, support examples and content review must be completed before publication. [RP18](../../report/research/rp18-catalog-criteria.md) now drafts five of them in full, TST-02 included; none is reviewed or published. This avoids passing polished labels off as reviewed content. Naming a framework in a source does not select the application's stack.
 
 ## 4. Starter catalog, original candidate wording
 

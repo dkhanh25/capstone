@@ -1,0 +1,94 @@
+{
+  "code": "SWE-TST-01",
+  "versionLabel": "0.1",
+  "content": {
+    "title": "Thiết kế ca kiểm thử cho giá trị biên",
+    "domain": "Kiểm thử",
+    "taskDepth": "D1",
+    "goalContext": "Một hành vi phần mềm chia đầu vào theo ngưỡng hoặc khoảng có thứ tự, ví dụ số lượng, số tiền, độ dài chuỗi hoặc ngày.",
+    "conditions": [
+      {
+        "ref": "R1",
+        "title": "Quy tắc và giá trị biên",
+        "text": "Nêu quy tắc cần kiểm tra, trong đó thấy rõ kết quả thay đổi ở những giá trị nào."
+      },
+      {
+        "ref": "R2",
+        "title": "Ca cho từng nhóm đầu vào",
+        "text": "Với mỗi nhóm đầu vào mà quy tắc xử lý khác nhau, nêu ít nhất một ca có đầu vào cụ thể và kết quả mong đợi đúng theo quy tắc."
+      },
+      {
+        "ref": "R3",
+        "title": "Cặp ca ở mỗi biên",
+        "text": "Với mỗi biên của quy tắc, nêu một ca ngay tại biên và một ca ở giá trị liền kề thuộc nhóm bên kia, kèm kết quả mong đợi của từng ca."
+      }
+    ],
+    "optionalEnrichments": [
+      "Một ca ở giữa khoảng, xa các biên",
+      "Ca có đầu vào trống, thiếu hoặc sai kiểu dữ liệu",
+      "Kết quả chạy của từng ca"
+    ],
+    "acceptedEvidence": "Bảng ca kiểm thử, đoạn mã kiểm thử hoặc ghi chú nêu rõ đầu vào và kết quả mong đợi. Không yêu cầu ngôn ngữ hay công cụ cụ thể.",
+    "inferenceLimits": "Danh sách ca kiểm thử không chứng minh các ca đã chạy hoặc phần mềm không còn lỗi. Nhận định chỉ xét quy tắc và các biên được nêu.",
+    "supportAnchors": {
+      "supported": "Có căn cứ cho cả ba phần: quy tắc và giá trị biên, ca cho từng nhóm đầu vào và cặp ca ở mỗi biên.",
+      "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
+      "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
+      "conflicting": "Hai phần của minh chứng về cùng quy tắc và cùng phiên bản đưa ra kết quả mong đợi trái nhau."
+    },
+    "examples": [
+      {
+        "kind": "sufficient",
+        "text": "Đơn từ 500.000 đồng được giảm 10%, dưới mức đó không giảm, số tiền là số nguyên. Ca 500.000 mong đợi giảm 10%, ca 499.999 mong đợi không giảm. Quy tắc có một biên và cả hai phía đều có ca."
+      },
+      {
+        "kind": "missing",
+        "text": "Cùng quy tắc giảm giá, chỉ có ca 800.000 được giảm và ca 200.000 không giảm. Hai nhóm đều có ca, còn thiếu cặp ca ở mức 500.000."
+      },
+      {
+        "kind": "conflicting",
+        "text": "Bảng ca ghi đơn 500.000 đồng được giảm, ghi chú của cùng phiên bản lại ghi mức đó không được giảm."
+      }
+    ],
+    "prerequisites": [],
+    "sources": [
+      {
+        "title": "ISTQB Certified Tester Foundation Level Syllabus",
+        "url": "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+        "version": "4.0.1",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục 4.2.1 và 4.2.2",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền ISTQB"
+      },
+      {
+        "title": "SWEBOK Guide",
+        "url": "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+        "version": "4.0a",
+        "accessedOn": "2026-12-28",
+        "locator": "Chương 5, mục 3.1.1 và 3.1.2",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền IEEE"
+      },
+      {
+        "title": "pytest: How to parametrize fixtures and test functions",
+        "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Ví dụ đầu vào và kết quả mong đợi",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+      },
+      {
+        "title": "Eterate, nghiên cứu RP18",
+        "url": null,
+        "version": null,
+        "accessedOn": null,
+        "locator": "Cách chia điều kiện và nhãn D1",
+        "claim": "local_adaptation",
+        "reuseStatus": "Nội dung do dự án biên soạn"
+      }
+    ],
+    "adaptationRationale": "ISTQB mô tả cách chia nhóm đầu vào và chọn giá trị ngay tại biên cùng giá trị kề bên. Dự án chuyển thành ba điều kiện đọc được từ văn bản và yêu cầu đủ mọi biên của quy tắc. Nhãn D1 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+  }
+}

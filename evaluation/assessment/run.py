@@ -15,6 +15,9 @@ import urllib.error
 import urllib.request
 
 HERE = pathlib.Path(__file__).parent
+CATALOG = HERE.parents[1] / "catalog"
+MODEL_FIELDS = ("title", "goalContext", "conditions", "acceptedEvidence", "optionalEnrichments", "inferenceLimits",
+                "examples")
 FINDINGS = ["supported", "missing", "unmet", "conflicting"]
 MIN_CITATIONS = {"supported": 1, "missing": 0, "unmet": 1, "conflicting": 2}
 MAX_CITATIONS = 4
@@ -242,6 +245,11 @@ def macro_f1(pairs):
     return sum(scores) / len(scores) if scores else 0.0
 
 
+def catalog_criterion(code):
+    content = json.loads((CATALOG / f"{code}.json").read_text(encoding="utf-8"))["content"]
+    return {field: content[field] for field in MODEL_FIELDS}
+
+
 def perfect_answer(case, refs):
     english = case.get("language") == "en"
     said = "Your explanation states this." if english else "Nội dung đã nộp nêu rõ."
@@ -254,6 +262,7 @@ def main():
     parser = argparse.ArgumentParser(description="Try the assessment instruction on synthetic cases.")
     parser.add_argument("--model", default="gemini-3.5-flash-lite")
     parser.add_argument("--level", default="medium", choices=["minimal", "low", "medium", "high", "max"])
+    parser.add_argument("--cases", default="cases.json", help="case file next to this script, or catalog-cases.json for the catalog drafts")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--case", action="append", help="run only this case id; can be repeated")
     parser.add_argument("--per-minute", type=int, default=8, help="most requests started in one minute, retries included")
@@ -266,7 +275,8 @@ def main():
     mode.add_argument("--send", action="store_true", help="send the cases with GEMINI_API_KEY, OPENROUTER_API_KEY or FPT_API_KEY")
     options = parser.parse_args()
 
-    book = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+    book = json.loads((HERE / options.cases).read_text(encoding="utf-8"))
+    criteria = book.get("criteria") or {code: catalog_criterion(code) for code in {case["criterion"] for case in book["cases"]}}
     cases = [case for case in book["cases"] if (not options.case or case["id"] in options.case)
              and case["id"] not in options.skip]
     key_name = key_name_of(options.model)
@@ -285,7 +295,7 @@ def main():
 
     if options.show:
         for case in cases:
-            body, _, _ = build_request(case, book["criteria"][case["criterion"]], options.level)
+            body, _, _ = build_request(case, criteria[case["criterion"]], options.level)
             print(body["contents"][0]["parts"][0]["text"], "\n")
         return
 
@@ -297,7 +307,7 @@ def main():
             last_start[0] = time.monotonic()
 
     def run_once(case, attempt):
-        body, refs, conditions = build_request(case, book["criteria"][case["criterion"]], options.level)
+        body, refs, conditions = build_request(case, criteria[case["criterion"]], options.level)
         assert list(case["expected"]) == conditions, case["id"]
         result = {"case": case, "attempt": attempt, "refs": refs, "conditions": conditions, "usage": {}, "error": None}
         started = time.monotonic()

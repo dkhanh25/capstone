@@ -22,16 +22,16 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 ## Thứ tự làm tiếp
 
-Người dùng thật chưa đi hết luồng chính trên web được, vì còn thiếu bốn thứ:
+Cập nhật 28/12. Khánh đã làm màn đăng ký, xác minh, đăng nhập và đặt lại mật khẩu, và bật mặc định phần phân tích và kế hoạch cho bản web thật. Người dùng thật còn thiếu hai thứ để đi hết luồng chính:
 
 | Thiếu | Ai làm |
 | --- | --- |
-| Màn đăng ký, xác minh, đăng nhập, đặt lại mật khẩu | Khánh |
-| Bản web thật đang tắt phần phân tích và kế hoạch (`VITE_ENABLE_ASSESSMENTS`, `VITE_ENABLE_PLANNING`). API đã đủ để bật, riêng mapping phải chờ BE-22 | Khánh |
-| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32; cả nhóm chốt DEC-13 |
-| AI thật | Nam và Khánh, BE-40 |
+| Production chưa có tiêu chí nào được công bố | Nam làm BE-31, BE-32. Năm bản nháp ở [RP18](../../report/research/rp18-catalog-criteria.md) chờ chạy thử với AI và chờ người rà soát (DEC-13) |
+| AI thật | BE-40. Khánh đã viết phần chuyển đổi dữ liệu cho Gemini, chưa có phần gọi thật và giới hạn chi phí |
 
-Thứ tự đề xuất cho backend, Nam chưa duyệt:
+Các màn quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
+
+Thứ tự đề xuất cho backend. Nam đã đồng ý bắt đầu từ bước 1 bằng phần nghiên cứu tiêu chí:
 
 1. BE-31, BE-32, BE-33: có đường công bố tiêu chí thật.
 2. BE-40: nối AI thật. Chạy 40 ca trên Hydrogen ngay từ lúc làm bước 1, vì gói miễn phí chỉ cho 20 lượt mỗi ngày.
@@ -79,7 +79,7 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-10 | Rà soát, lịch sử, `nextChoice`, bản nháp | **Chặn** BE-25 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)), trừ nơi lưu bản nháp |
 | DEC-11 | Khoảng thời gian và điều kiện ẩn checkpoint | BE-35 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
 | DEC-12 | Phạm vi xóa, biên nhận, nơi giữ dấu xóa | BE-38, BE-43 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
-| DEC-13 | Ai rà soát SWE-TST-02 để công bố | Công bố thật. BE-03 vẫn làm được với dữ liệu dev | Chưa chốt |
+| DEC-13 | Ai rà soát năm tiêu chí ở RP18 để công bố | Công bố thật. BE-03 vẫn làm được với dữ liệu dev | Chưa chốt |
 | DEC-14 | Chỉ xếp các khoảng trống, mục đầu là ưu tiên hiện tại | BE-20 | Đã chốt ([D39](../decisions/d39.md)) |
 | DEC-15 | Có API sửa tên hiển thị | BE-15 | Đã chốt: có ([D39](../decisions/d39.md)) |
 | DEC-16 | Thêm `errors` vào 8 contract có `422` | BE-06 và các ticket dùng 8 contract đó | Đã chốt ([D39](../decisions/d39.md)) |
@@ -119,7 +119,7 @@ Mục tiêu → minh chứng → nhận định → khoảng trống → lưu m�
 
 ### M2. Tài khoản
 
-Backend xong ngày 26/12. Frontend chưa có màn nào của phần này.
+Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
@@ -193,7 +193,7 @@ Làm sau khi các bảng dữ liệu riêng tư đã ổn định, vì cả hai 
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Chưa làm |
+| BE-40 | Nối AI thật và giới hạn chi phí (cùng Khánh) | — | BE-13 | L | Đang làm |
 | BE-41 | Đánh giá model trên bộ ca đã đóng băng (cùng Khánh) | — | BE-22, BE-23, BE-40 | L | Chưa làm |
 | BE-42 | Triển khai lên Oracle và Neon | — | BE-13, BE-15, BE-47 | M | Xong |
 | BE-43 | Sao lưu và diễn tập phục hồi | — | BE-39, BE-42 | M | Chưa làm |
@@ -317,7 +317,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-16. Khôi phục truy cập.** Link dùng một lần trong 15 phút. Đổi mật khẩu xong thu hồi mọi token.
 - API: `POST /recoveries`, `POST /recoveries/{id}/confirm`
 - Trả lời giống nhau dù email có tồn tại hay không. Mã hết hạn hoặc dùng lại bị từ chối. Mỗi email yêu cầu được 1 lần và gửi lại 3 lần trong 15 phút, tính cả email chưa đăng ký.
-- Link trong thư mở trang `/reset-password`. Frontend chưa có trang này.
+- Link trong thư mở trang `/reset-password`. Khánh đã làm trang này.
 - Đăng nhập bằng mật khẩu cũ đúng lúc đang đổi mật khẩu cũng bị từ chối.
 - AC: FR01-AC01 (phần lấy lại quyền truy cập)
 
@@ -450,6 +450,7 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 **BE-40. Nối AI thật.** Khánh lead phần inference.
 - Mặc định vẫn là AI giả lập. Không có giới hạn chi phí thì không cho chạy bản trả phí.
 - Giới hạn mỗi lượt đã có từ KH-01: 5 minh chứng, 20.000 ký tự, 6 tiêu chí ([NFR06-AC03](../requirements/quality/nfr06.md)).
+- Khánh đã viết `GeminiAssessmentModel` (dựng yêu cầu, đọc trả lời, phân loại lỗi) và cách dừng lời gọi khi hủy lượt. Chưa đăng ký để chạy thật: còn thiếu phần gọi HTTP, giới hạn chi phí, model dự phòng và lượt thử 40 ca. Xem [jobs](../backend/jobs.md#cancellation-and-provider-boundary).
 - Thêm một lớp cài đặt `AssessmentModel`, dùng [instruction](../../evaluation/assessment/instruction.txt) và cách dựng dữ liệu của [RP17](../../report/research/rp17-assessment-instruction.md). Nam ưu tiên chất lượng hơn hạn mức. Đo thời gian của Helium ở các mức suy luận: mức `high` có ca mất 102 giây trong hạn 120 giây.
 - Khi lượt bị hủy, dừng luôn lần gọi AI đang chờ. Hiện câu trả lời về muộn bị bỏ đúng, nhưng worker vẫn chờ nó xong nên một trong hai chỗ chạy bị chiếm.
 - Ghi chi phí từng lần gọi, kể cả lần thử lại. KH-01 chỉ ghi log vì AI giả lập không tốn tiền.

@@ -1,0 +1,94 @@
+{
+  "code": "SWE-IMP-02",
+  "versionLabel": "0.1",
+  "content": {
+    "title": "Giải thích một lỗi từ biểu hiện đến nguyên nhân và cách sửa",
+    "domain": "Hiện thực và gỡ lỗi",
+    "taskDepth": "D2",
+    "goalContext": "Một lỗi phần mềm người học đã gặp hoặc phân tích, kể cả lỗi trong bài tập.",
+    "conditions": [
+      {
+        "ref": "R1",
+        "title": "Biểu hiện tái hiện được",
+        "text": "Nêu đầu vào hoặc thao tác gây ra lỗi, kết quả thực tế và kết quả đúng phải có."
+      },
+      {
+        "ref": "R2",
+        "title": "Nguyên nhân",
+        "text": "Chỉ ra chỗ sai cụ thể trong mã, dữ liệu hoặc cấu hình, và giải thích vì sao chỗ đó dẫn tới kết quả sai."
+      },
+      {
+        "ref": "R3",
+        "title": "Cách sửa vào nguyên nhân",
+        "text": "Nêu thay đổi cụ thể và giải thích vì sao thay đổi đó loại bỏ nguyên nhân, không chỉ che biểu hiện."
+      }
+    ],
+    "optionalEnrichments": [
+      "Ca kiểm thử giữ lại để lỗi không quay lại",
+      "Giả thuyết đã loại bỏ và cách loại bỏ",
+      "Kết quả chạy trước và sau khi sửa"
+    ],
+    "acceptedEvidence": "Ghi chú sửa lỗi, mô tả issue hoặc pull request, đoạn mã trước và sau khi sửa kèm lời giải thích.",
+    "inferenceLimits": "Lời giải thích không chứng minh lỗi đã hết hoặc bản sửa đã chạy. Một biểu hiện có thể còn nguyên nhân khác chưa được nêu.",
+    "supportAnchors": {
+      "supported": "Có căn cứ cho cả ba phần: biểu hiện tái hiện được, nguyên nhân và cách sửa vào nguyên nhân.",
+      "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
+      "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
+      "conflicting": "Hai phần của minh chứng về cùng phiên bản không thể cùng đúng, ví dụ lời giải thích và đoạn mã trái nhau."
+    },
+    "examples": [
+      {
+        "kind": "sufficient",
+        "text": "Giỏ có hai món 30.000 và 20.000 đồng, tổng hiện 20.000 thay vì 50.000. Vòng lặp viết tong = gia nên mỗi món ghi đè món trước, chỉ còn món cuối. Đổi thành tong += gia để cộng dồn mọi món."
+      },
+      {
+        "kind": "missing",
+        "text": "“Tổng tiền bị sai, tôi đã sửa và giờ chạy đúng.” Chưa có đầu vào, kết quả đúng phải có, chỗ sai và thay đổi cụ thể."
+      },
+      {
+        "kind": "conflicting",
+        "text": "Ghi chú nói lỗi do phiên bản này không cộng dồn, đoạn mã của cùng phiên bản lại đã có tong += gia."
+      }
+    ],
+    "prerequisites": [],
+    "sources": [
+      {
+        "title": "The Debugging Book: Introduction to Debugging",
+        "url": "https://www.debuggingbook.org/html/Intro_Debugging.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Mục From Defect to Failure, Checking Diagnoses và Use the Most Obvious Fix",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-NC-SA 4.0"
+      },
+      {
+        "title": "MIT 6.102, Reading 13: Debugging",
+        "url": "https://web.mit.edu/6.102/www/sp25/classes/13-debugging/",
+        "version": "Spring 2025",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục Reproduce the bug và Don’t fix yet",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-SA 4.0"
+      },
+      {
+        "title": "SWEBOK Guide",
+        "url": "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+        "version": "4.0a",
+        "accessedOn": "2026-12-28",
+        "locator": "Chương 5, mục 1.1",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền IEEE"
+      },
+      {
+        "title": "Eterate, nghiên cứu RP18",
+        "url": null,
+        "version": null,
+        "accessedOn": null,
+        "locator": "Cách chia điều kiện và nhãn D2",
+        "claim": "local_adaptation",
+        "reuseStatus": "Nội dung do dự án biên soạn"
+      }
+    ],
+    "adaptationRationale": "The Debugging Book tách biểu hiện, chỗ sai trong mã và chuỗi nhân quả, đồng thời chỉ nên sửa khi chẩn đoán giải thích được cả hai. MIT yêu cầu tái hiện lỗi trước và cảnh báo bản sửa chỉ che triệu chứng. Dự án chuyển thành ba điều kiện của một nhiệm vụ giải thích. Nhãn D2 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+  }
+}

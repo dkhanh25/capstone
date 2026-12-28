@@ -1,0 +1,103 @@
+{
+  "code": "SWE-TST-02",
+  "versionLabel": "0.2",
+  "content": {
+    "title": "Giải thích vì sao một ca kiểm thử phát hiện lỗi",
+    "domain": "Kiểm thử",
+    "taskDepth": "D2",
+    "goalContext": "Hành vi phần mềm do người học chọn và đoạn kiểm thử đã nộp.",
+    "conditions": [
+      {
+        "ref": "R1",
+        "title": "Hành vi mong đợi",
+        "text": "Nêu hành vi, đầu vào và kết quả mong đợi, chỉ rõ assertion đã nộp."
+      },
+      {
+        "ref": "R2",
+        "title": "Lỗi có thể phát hiện",
+        "text": "Nêu một lỗi cụ thể và assertion phân biệt được lỗi đó."
+      },
+      {
+        "ref": "R3",
+        "title": "Giới hạn của ca kiểm thử",
+        "text": "Giải thích điều assertion quan sát được và điều chưa kiểm tra."
+      }
+    ],
+    "optionalEnrichments": [
+      "Kết quả chạy trước và sau khi sửa",
+      "Ví dụ tái hiện lỗi đã rút gọn",
+      "So sánh với một cách kiểm thử khác"
+    ],
+    "acceptedEvidence": "Đoạn kiểm thử có chú thích, bảng ca kiểm thử ngắn hoặc lời giải thích kỹ thuật.",
+    "inferenceLimits": "Lời giải thích không chứng minh ca kiểm thử đã chạy.",
+    "supportAnchors": {
+      "supported": "Có căn cứ cho cả ba phần: hành vi mong đợi, lỗi có thể phát hiện và giới hạn của ca kiểm thử.",
+      "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
+      "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
+      "conflicting": "Hai phần của minh chứng về cùng hành vi và cùng phiên bản không thể cùng đúng, ví dụ mã nguồn và nhật ký chạy trái nhau."
+    },
+    "examples": [
+      {
+        "kind": "sufficient",
+        "text": "Giỏ hàng trống phải có tổng bằng 0: assert total([]) == 0. Nếu mã lấy món đầu tiên làm giá trị khởi đầu thì giỏ trống gây ngoại lệ, ca kiểm thử thất bại và lộ lỗi. Ca này chỉ xét giỏ trống, chưa kiểm tra phép cộng khi có nhiều món."
+      },
+      {
+        "kind": "missing",
+        "text": "Chỉ có đoạn assert total([]) == 0 và câu “giỏ trống có tổng bằng 0”. Chưa nêu lỗi nào sẽ bị phát hiện và phần nào chưa được kiểm tra."
+      },
+      {
+        "kind": "conflicting",
+        "text": "Ghi chú nói ca kiểm thử thất bại trên phiên bản a1b2, nhật ký của cùng phiên bản và đầu vào lại ghi ca đó đạt."
+      }
+    ],
+    "prerequisites": [],
+    "sources": [
+      {
+        "title": "Google Engineering Practices: What to look for in a code review",
+        "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Mục Tests",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY 3.0"
+      },
+      {
+        "title": "pytest: How to parametrize fixtures and test functions",
+        "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Ví dụ đầu vào và kết quả mong đợi",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+      },
+      {
+        "title": "ISTQB Certified Tester Foundation Level Syllabus",
+        "url": "https://www.istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+        "version": "4.0.1",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục 1.3, nguyên lý 1 và 2",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền ISTQB"
+      },
+      {
+        "title": "SWEBOK Guide",
+        "url": "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+        "version": "4.0a",
+        "accessedOn": "2026-12-28",
+        "locator": "Chương 5, mục 1.2.7 và 1.2.8",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền IEEE"
+      },
+      {
+        "title": "Eterate, nghiên cứu RP18",
+        "url": null,
+        "version": null,
+        "accessedOn": null,
+        "locator": "Cách chia điều kiện và nhãn D2",
+        "claim": "local_adaptation",
+        "reuseStatus": "Nội dung do dự án biên soạn"
+      }
+    ],
+    "adaptationRationale": "Google đặt câu hỏi kiểm thử có thất bại khi mã hỏng hay không. ISTQB và SWEBOK nêu rằng kiểm thử không chứng minh được phần mềm hết lỗi. Dự án ghép hai ý này thành ba điều kiện của một nhiệm vụ giải thích. Nhãn D2 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+  }
+}

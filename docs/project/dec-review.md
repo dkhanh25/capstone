@@ -21,7 +21,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | Mã | Câu hỏi | Khuyến nghị | Cần trước |
 | --- | --- | --- | --- |
 | DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
-| DEC-13 | Ai soạn, ai rà soát SWE-TST-02 | Hai người khác nhau, ghi đúng tên và ngày | Công bố thật |
+| DEC-13 | Ai rà soát năm tiêu chí ở [RP18](../../report/research/rp18-catalog-criteria.md) | Nam đọc và sửa nội dung, Khánh rà soát độc lập, ghi đúng tên và ngày | Công bố thật |
 | DEC-17 | Dùng Gemini gói free cho demo: Hydrogen chính, Helium dự phòng | Chờ Khánh xác nhận | BE-40 |
 
 ## Đã chốt
@@ -50,7 +50,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [ ] Nam nhận luôn worker và AI giả lập (KH-01), Khánh không cần làm phần này.
 - [ ] Sửa các màn trong [PENDING](../../contracts/PENDING.md).
 - [ ] Xác nhận DEC-17.
-- [ ] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
-- [ ] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
-- [ ] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
+- [x] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
+- [x] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
+- [x] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

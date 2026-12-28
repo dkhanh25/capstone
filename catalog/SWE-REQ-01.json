@@ -1,0 +1,94 @@
+{
+  "code": "SWE-REQ-01",
+  "versionLabel": "0.1",
+  "content": {
+    "title": "Viết yêu cầu có điều kiện nghiệm thu kiểm tra được",
+    "domain": "Yêu cầu và nghiệm thu",
+    "taskDepth": "D1",
+    "goalContext": "Một nhu cầu của người dùng trong phần mềm do người học chọn, đủ nhỏ để kiểm tra riêng.",
+    "conditions": [
+      {
+        "ref": "R1",
+        "title": "Người dùng và mục đích",
+        "text": "Nêu ai cần yêu cầu này và họ cần đạt được điều gì, không chỉ nêu tên tính năng."
+      },
+      {
+        "ref": "R2",
+        "title": "Tình huống áp dụng",
+        "text": "Nêu trạng thái ban đầu hoặc hành động cụ thể khiến yêu cầu áp dụng."
+      },
+      {
+        "ref": "R3",
+        "title": "Kết quả kiểm tra được",
+        "text": "Nêu ít nhất một kết quả của phần mềm mà người khác quan sát được và kết luận được là đạt hay không đạt."
+      }
+    ],
+    "optionalEnrichments": [
+      "Kết quả khi đầu vào sai hoặc người dùng không có quyền",
+      "Phần cố ý không làm trong yêu cầu này",
+      "Lý do ưu tiên yêu cầu này"
+    ],
+    "acceptedEvidence": "User story kèm điều kiện nghiệm thu, kịch bản Given/When/Then, mô tả công việc hoặc đoạn văn ngắn. Không bắt buộc theo một mẫu câu.",
+    "inferenceLimits": "Yêu cầu viết rõ không chứng minh nhu cầu là có thật, đã được người dùng xác nhận hoặc phần mềm đã làm đúng.",
+    "supportAnchors": {
+      "supported": "Có căn cứ cho cả ba phần: người dùng và mục đích, tình huống áp dụng và kết quả kiểm tra được.",
+      "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
+      "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
+      "conflicting": "Hai phần của minh chứng mô tả cùng một tình huống nhưng đòi hai kết quả khác nhau."
+    },
+    "examples": [
+      {
+        "kind": "sufficient",
+        "text": "Nhân viên kho cần biết mặt hàng nào sắp hết để đặt thêm. Khi mở danh sách hàng, mặt hàng còn dưới 10 cái nằm trên đầu và có nhãn “Sắp hết”."
+      },
+      {
+        "kind": "missing",
+        "text": "“Nhân viên kho cần tìm hàng sắp hết để đặt thêm. Trang phải nhanh và dễ dùng.” Đã có người dùng và mục đích. “Nhanh” và “dễ dùng” chưa cho biết khi nào là đạt, và chưa có tình huống cụ thể."
+      },
+      {
+        "kind": "conflicting",
+        "text": "Điều kiện nghiệm thu ghi chỉ mặt hàng còn dưới 10 cái có nhãn “Sắp hết”, ghi chú của cùng phiên bản lại ghi còn đúng 10 cái cũng có nhãn."
+      }
+    ],
+    "prerequisites": [],
+    "sources": [
+      {
+        "title": "GOV.UK Service Manual: Writing user stories",
+        "url": "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories",
+        "version": "Cập nhật 2016-05-23",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục What to include, Focus on the goal và Acceptance criteria",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép OGL v3.0"
+      },
+      {
+        "title": "NASA Systems Engineering Handbook, Appendix C: How to Write a Good Requirement",
+        "url": "https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement/",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Mục C.4, Clarity và Verifiability/Testability",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn"
+      },
+      {
+        "title": "SWEBOK Guide",
+        "url": "https://ieeecs-media.computer.org/media/education/swebok/swebok-v4.pdf",
+        "version": "4.0a",
+        "accessedOn": "2026-12-28",
+        "locator": "Chương 1, mục 4.3",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Bản quyền IEEE"
+      },
+      {
+        "title": "Eterate, nghiên cứu RP18",
+        "url": null,
+        "version": null,
+        "accessedOn": null,
+        "locator": "Cách chia điều kiện và nhãn D1",
+        "claim": "local_adaptation",
+        "reuseStatus": "Nội dung do dự án biên soạn"
+      }
+    ],
+    "adaptationRationale": "GOV.UK yêu cầu nêu người dùng, việc cần làm và mục đích. NASA yêu cầu kiểm chứng được và tránh các từ như nhanh, dễ dùng. SWEBOK mô tả kịch bản gồm bối cảnh, tác động và kết quả. Dự án ghép thành ba điều kiện và không bắt buộc mẫu câu nào. Nhãn D1 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+  }
+}

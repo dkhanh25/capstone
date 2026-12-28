@@ -1,0 +1,103 @@
+{
+  "code": "SWE-SEC-02",
+  "versionLabel": "0.1",
+  "content": {
+    "title": "Giải thích cách máy chủ từ chối yêu cầu trái quyền",
+    "domain": "Phân quyền",
+    "taskDepth": "D2",
+    "goalContext": "Một API hoặc trang có dữ liệu thuộc về từng người dùng hoặc từng nhóm.",
+    "conditions": [
+      {
+        "ref": "R1",
+        "title": "Quy tắc và yêu cầu trái quyền",
+        "text": "Nêu ai được làm gì với tài nguyên nào, và một yêu cầu gửi trực tiếp vi phạm quy tắc đó."
+      },
+      {
+        "ref": "R2",
+        "title": "Bước kiểm tra ở máy chủ",
+        "text": "Chỉ ra bước kiểm tra ở máy chủ so quyền của người đang đăng nhập với đúng tài nguyên được yêu cầu."
+      },
+      {
+        "ref": "R3",
+        "title": "Kết quả của yêu cầu",
+        "text": "Cho yêu cầu trái quyền đi qua bước kiểm tra: nêu phản hồi và giải thích vì sao dữ liệu không bị lộ hoặc thay đổi."
+      }
+    ],
+    "optionalEnrichments": [
+      "Kết quả gọi thử bằng hai tài khoản khác nhau",
+      "Trường hợp bước kiểm tra này chưa bảo vệ",
+      "Cách áp dụng cùng bước kiểm tra cho các đường dẫn khác"
+    ],
+    "acceptedEvidence": "Đoạn mã, truy vấn, cấu hình phân quyền hoặc lời giải thích kỹ thuật. Hãy bỏ mật khẩu, token và dữ liệu thật của người khác trước khi nộp.",
+    "inferenceLimits": "Lời giải thích không chứng minh hệ thống đang chạy đúng như mô tả hoặc không còn đường truy cập khác.",
+    "supportAnchors": {
+      "supported": "Có căn cứ cho cả ba phần: quy tắc và yêu cầu trái quyền, bước kiểm tra ở máy chủ và kết quả của yêu cầu.",
+      "partial": "Có căn cứ cho ít nhất một phần, phần khác còn thiếu hoặc chưa đúng.",
+      "insufficient": "Chưa có căn cứ dùng được cho phần nào, ví dụ chỉ tự nhận là biết, chỉ có đường dẫn hoặc chỉ có bài của người khác.",
+      "conflicting": "Hai phần của minh chứng về cùng phiên bản không thể cùng đúng, ví dụ truy vấn và lời giải thích trái nhau."
+    },
+    "examples": [
+      {
+        "kind": "sufficient",
+        "text": "Chỉ tác giả được xóa bài viết của mình. An đang đăng nhập và gửi thẳng DELETE /posts/8, bài của Bình. Máy chủ tìm bài có id = 8 và author_id bằng mã của An lấy từ phiên đăng nhập. Không có dòng nào khớp nên trả 404 và bài không bị xóa."
+      },
+      {
+        "kind": "missing",
+        "text": "“Hệ thống đã phân quyền đầy đủ, người khác không xóa được bài của tôi.” Chưa có yêu cầu cụ thể, bước kiểm tra ở máy chủ và phản hồi khi bị từ chối."
+      },
+      {
+        "kind": "conflicting",
+        "text": "Ghi chú nói truy vấn lọc theo author_id, câu truy vấn của cùng phiên bản lại chỉ có điều kiện id = 8."
+      }
+    ],
+    "prerequisites": [],
+    "sources": [
+      {
+        "title": "OWASP API Security Top 10: API1 Broken Object Level Authorization",
+        "url": "https://api-security.owasp.org/editions/2023/en/0xa1-broken-object-level-authorization/",
+        "version": "2023",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục Is the API Vulnerable? và How To Prevent",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-SA 4.0"
+      },
+      {
+        "title": "OWASP Application Security Verification Standard, V8 Authorization",
+        "url": "https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md",
+        "version": "5.0.0",
+        "accessedOn": "2026-12-28",
+        "locator": "Mục 8.1.1, 8.2.2 và 8.3.1",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-SA 4.0"
+      },
+      {
+        "title": "OWASP Insecure Direct Object Reference Prevention Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Mục Identifier complexity, Verifying access controls và Mitigation",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-SA 4.0"
+      },
+      {
+        "title": "OWASP Authorization Cheat Sheet",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+        "version": null,
+        "accessedOn": "2026-12-28",
+        "locator": "Mục Verify that Authorization Checks are Performed in the Right Location và Exit Safely when Authorization Checks Fail",
+        "claim": "source_backed",
+        "reuseStatus": "Diễn đạt lại, có ghi nguồn. Giấy phép CC BY-SA 4.0"
+      },
+      {
+        "title": "Eterate, nghiên cứu RP18",
+        "url": null,
+        "version": null,
+        "accessedOn": null,
+        "locator": "Cách chia điều kiện và nhãn D2",
+        "claim": "local_adaptation",
+        "reuseStatus": "Nội dung do dự án biên soạn"
+      }
+    ],
+    "adaptationRationale": "OWASP yêu cầu kiểm tra quyền trên từng đối tượng, thực hiện ở máy chủ và từ chối an toàn. Dự án chuyển thành ba điều kiện của một nhiệm vụ giải thích và chấp nhận cả 403 lẫn 404. Nhãn D2 mô tả độ sâu của nhiệm vụ, không phải trình độ người học."
+  }
+}
