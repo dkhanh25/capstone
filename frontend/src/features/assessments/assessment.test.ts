@@ -64,11 +64,36 @@ it('keeps disputes append-only and rechecks access on replay', async () => {
 })
 it('rejects unrelated criteria and decision IDs and hides foreign history', async () => {
   await expect(
-    createAssessmentRun('g1', { ...data, criterionVersionIds: ['cv2'] }, key),
-  ).rejects.toMatchObject({ response: { status: 400 } })
+    createAssessmentRun('g1', { ...data, criterionVersionIds: ['unknown'] }, key),
+  ).rejects.toMatchObject({ response: { status: 404 } })
   await expect(
     createAssessmentRun('g1', { ...data, mappingDecisionIds: ['foreign'] }, key),
-  ).rejects.toMatchObject({ response: { status: 400 } })
+  ).rejects.toMatchObject({ response: { status: 404 } })
   db.settings.session = 'other'
   await expect(listGoalAssessments('g1')).rejects.toMatchObject({ response: { status: 404 } })
+})
+
+it('rejects duplicate revision IDs before checking access', async () => {
+  await expect(
+    createAssessmentRun('g1', { ...data, evidenceRevisionIds: ['er8', 'er8'] }, key),
+  ).rejects.toMatchObject({
+    response: {
+      status: 422,
+      data: { code: 'invalid_input', errors: [{ pointer: '#/evidenceRevisionIds' }] },
+    },
+  })
+  expect(db.runs.size).toBe(0)
+})
+
+it('requires the current evidence and target role before queuing an assessment', async () => {
+  const rejects = (body: CreateAssessmentRun, pointer: string) =>
+    expect(createAssessmentRun('g1', body, key)).rejects.toMatchObject({
+      response: { status: 422, data: { code: 'invalid_scope', errors: [{ pointer }] } },
+    })
+  await rejects({ ...data, evidenceRevisionIds: ['er7'] }, '#/evidenceRevisionIds')
+  const pin = db.goals[0]?.goal.criteria.find((c) => c.criterionVersionId === 'cv1')
+  if (!pin) throw Error('Missing criterion')
+  pin.role = 'exploration'
+  await rejects(data, '#/criterionVersionIds')
+  expect(db.runs.size).toBe(0)
 })

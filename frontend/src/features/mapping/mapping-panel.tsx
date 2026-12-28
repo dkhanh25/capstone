@@ -91,11 +91,11 @@ export function MappingPanel({
           <fieldset disabled={busy} className="grid min-w-0 gap-2">
             <legend className="mb-2 font-medium">Tiêu chí của mục tiêu</legend>
             {!goal.criteria.length && <p>Thêm tiêu chí tại trang mục tiêu trước khi đối chiếu.</p>}
-            {goal.criteria.map(({ criterionVersionId: id, title, versionLabel, scope }) => (
+            {goal.criteria.map(({ criterionVersionId: id, title, versionLabel, scope, role }) => (
               <label key={id} className="flex items-center gap-2">
                 <input
                   type="checkbox"
-                  disabled={!title}
+                  disabled={!title || (role !== 'target' && env.VITE_ENABLE_MAPPING !== 'true')}
                   checked={pins.includes(id)}
                   onChange={(e) =>
                     setPins(e.target.checked ? [...pins, id] : pins.filter((v) => v !== id))
@@ -103,6 +103,7 @@ export function MappingPanel({
                 />
                 {scope === 'personal' ? 'Cá nhân' : 'Chung'} · {title ?? 'Không khả dụng'} ·{' '}
                 {versionLabel}
+                {role === 'exploration' && ' · Khám phá, chỉ dùng để đối chiếu'}
               </label>
             ))}
           </fieldset>

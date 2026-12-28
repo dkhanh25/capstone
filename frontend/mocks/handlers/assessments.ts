@@ -33,7 +33,7 @@ export function applicable(db: DB, goal: Goal, scope: AcceptedScope) {
   const proposals = matching(db, goal, scope)
   return (
     scope.criterionVersionIds.every((id) =>
-      goal.criteria.some((c) => c.criterionVersionId === id),
+      goal.criteria.some((c) => c.criterionVersionId === id && c.role === 'target'),
     ) &&
     scope.mappingDecisionIds.every(
       (id) =>
