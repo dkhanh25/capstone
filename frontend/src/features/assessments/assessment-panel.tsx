@@ -158,7 +158,7 @@ export function AssessmentPanel({
     <section aria-label="Đánh giá" className="grid min-w-0 gap-3 border-t pt-4">
       <h2>Đánh giá theo tiêu chí</h2>
       <p className="text-sm text-muted-foreground">
-        Bản thử nghiệm dùng kết quả giả lập. Hãy kiểm tra lại từng nhận định trước khi chọn ưu tiên.
+        Kiểm tra từng nhận định và minh chứng được trích dẫn trước khi chọn ưu tiên.
       </p>
       <p>
         {mappingId

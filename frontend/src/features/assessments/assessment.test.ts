@@ -8,6 +8,7 @@ import { listGoalAssessments } from '@/api/generated/uc03-assessments'
 import { cancelInferenceRun } from '@/api/generated/uc03-cancel'
 import { recordAssessmentDispute } from '@/api/generated/uc03-dispute'
 import { db } from '../../../mocks/node'
+import { assessmentSource } from './model-origin'
 
 const data: CreateAssessmentRun = {
   taskKind: 'assessment',
@@ -96,4 +97,10 @@ it('requires the current evidence and target role before queuing an assessment',
   pin.role = 'exploration'
   await rejects(data, '#/criterionVersionIds')
   expect(db.runs.size).toBe(0)
+})
+
+it('keeps the recorded sources of older and mixed assessments after provider changes', () => {
+  expect(assessmentSource('fake-adapter')).toBe('Giả lập')
+  expect(assessmentSource('fixture-adapter')).toBe('Giả lập')
+  expect(assessmentSource('primary-v1, backup-v3')).toBe('primary-v1, backup-v3')
 })

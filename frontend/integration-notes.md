@@ -77,89 +77,79 @@ the browser run. The published catalog on a deployment depends on a separate pub
 
 ## What the assessment result means
 
-The fake adapter exercises admission, queueing, assessment persistence and planning. It labels
-its output as simulated. The live model determines the findings and their explanations.
-The HTTP adapter sends one request per attempt. The existing worker handles retries and
-cancellation. The answer checker validates condition coverage, allowed segment references and
-citation rules. Semantic support still requires evaluation against the synthetic cases.
-
-The loopback HTTP test feeds a synthetic Gemini response through the decoder and the
-worker's citation checker. A practice segment resolves to the saved revision and offsets.
-An opinion as sole support and an invented reference both fail validation. The transport
-tests also cover error responses, redirects, cancellation and timeouts. From `backend` run
-`./mvnw -Dtest=GeminiHttpExchangeTests,GeminiAssessmentModelTests,AnswerCheckerTests test`.
-
-Run `python evaluation/assessment/run.py --check` at the repository root to check the scoring
-logic against reference outputs. Record real model results separately with model ID, instruction
-version, case IDs, unsupported findings, critical failures, latency and cost per attempt. Keep
-the fake adapter selected until provider data handling, per-attempt accounting, budget and
-the demo model decision have been reviewed. Use synthetic evidence for provider trials.
+The recorded `modelOrigin` identifies the adapter or models that contributed to each assessment.
+The learner can inspect simulated and live results in the same history after a configuration change.
+See [Nam's provider trial](../docs/backend/provider-trial.md) for offline checks, synthetic trials,
+failure handling and rollout.
 
 ## Operation coverage
 
-The snapshot below matches 57 OpenAPI method and path pairs to Orval exports, MSW registrations
-and 29 Spring controller mappings. Each operation has a generated client and a mock registration.
-A Spring mapping indicates a handler exists. The browser checks above cover a subset of these routes.
-For example, the run endpoint handles direct assessment with empty mapping decisions. Mapping
-admission and review require additional backend work. Keep their production flags off until
-the live API accepts those requests. See [pending contracts](../contracts/PENDING.md).
+As of `98c43bf`, all 61 OpenAPI method and path pairs have an Orval export, 44 match a Spring
+controller mapping and 57 have a frontend mock registration. The four new operations require
+mock scenarios and UI integration. Keep optional flows behind feature flags until verified.
+These counts describe static coverage. The local browser flow above exercises the direct assessment
+path with a synthetic account. See [pending contracts](../contracts/PENDING.md).
 
-| Method and route under /api/v1               | Client and mock operation        | Spring handler |
-| -------------------------------------------- | -------------------------------- | -------------- |
-| `POST /accounts`                             | `registerAccount`                | Yes            |
-| `PATCH /accounts/current`                    | `updateCurrentAccount`           | Yes            |
-| `PATCH /actions/{id}`                        | `updateAction`                   | Pending        |
-| `POST /actions/{id}/results`                 | `recordActionResult`             | Pending        |
-| `POST /actions/{id}/transitions`             | `transitionAction`               | Pending        |
-| `POST /assessments/{id}/disputes`            | `recordAssessmentDispute`        | Yes            |
-| `GET /assessments/{id}/gaps`                 | `listAssessmentGaps`             | Yes            |
-| `GET /catalog/criteria`                      | `listPublishedCriteria`          | Yes            |
-| `POST /catalog/criteria`                     | `createCriterion`                | Pending        |
-| `POST /catalog/criteria/{id}/versions`       | `createCriterionVersion`         | Pending        |
-| `PATCH /catalog/versions/{id}`               | `updateCriterionDraft`           | Pending        |
-| `POST /catalog/versions/{id}/publish`        | `publishCriterionVersion`        | Pending        |
-| `POST /catalog/versions/{id}/retire`         | `retireCriterionVersion`         | Pending        |
-| `POST /catalog/versions/{id}/reviews`        | `reviewCriterionDraft`           | Pending        |
-| `GET /checkpoints`                           | `listCheckpoints`                | Pending        |
-| `POST /deletion-previews`                    | `previewDeletion`                | Pending        |
-| `POST /deletion-requests`                    | `confirmDeletion`                | Pending        |
-| `GET /deletion-requests/{id}`                | `getDeletionStatus`              | Pending        |
-| `POST /email-verifications`                  | `requestEmailVerification`       | Yes            |
-| `POST /email-verifications/{id}/confirm`     | `confirmEmailVerification`       | Yes            |
-| `PATCH /evidence/{id}`                       | `updateEvidence`                 | Yes            |
-| `GET /evidence/{id}/revisions`               | `listEvidenceRevisions`          | Yes            |
-| `POST /exports`                              | `createExport`                   | Pending        |
-| `GET /exports/{id}`                          | `getExport`                      | Pending        |
-| `GET /exports/{id}/download`                 | `downloadExport`                 | Pending        |
-| `GET /goals`                                 | `listGoals`                      | Yes            |
-| `POST /goals`                                | `createGoal`                     | Yes            |
-| `GET /goals/{id}`                            | `getGoal`                        | Yes            |
-| `PATCH /goals/{id}`                          | `updateGoal`                     | Yes            |
-| `GET /goals/{id}/actions`                    | `listGoalActions`                | Yes            |
-| `POST /goals/{id}/actions`                   | `appendManualAction`             | Yes            |
-| `GET /goals/{id}/assessments`                | `listGoalAssessments`            | Yes            |
-| `GET /goals/{id}/evidence`                   | `listEvidence`                   | Yes            |
-| `POST /goals/{id}/evidence`                  | `createEvidence`                 | Yes            |
-| `GET /goals/{id}/history`                    | `listGoalHistory`                | Pending        |
-| `POST /goals/{id}/inference-runs`            | `createAssessmentRun`            | Yes            |
-| `POST /goals/{id}/plan-revisions`            | `savePlanStepDraft`              | Yes            |
-| `POST /goals/{id}/priorities`                | `selectAssessmentPriority`       | Yes            |
-| `GET /goals/{id}/reminder`                   | `getReminder`                    | Pending        |
-| `PUT /goals/{id}/reminder`                   | `saveReminder`                   | Pending        |
-| `GET /goals/{id}/resume`                     | `getGoalResume`                  | Pending        |
-| `POST /goals/{id}/reviews`                   | `createGoalReview`               | Pending        |
-| `POST /goals/{id}/transitions`               | `transitionGoal`                 | Yes            |
-| `GET /inference-runs/{id}`                   | `getAssessmentRun`               | Yes            |
-| `POST /inference-runs/{id}/cancel`           | `cancelInferenceRun`             | Yes            |
-| `GET /inference-runs/{id}/mapping-proposals` | `listMappingProposals`           | Pending        |
-| `POST /mapping-proposals/{id}/decisions`     | `recordMappingDecision`          | Pending        |
-| `POST /personal-criteria`                    | `createPersonalCriterion`        | Pending        |
-| `GET /personal-criteria/{id}/versions`       | `listPersonalCriterionVersions`  | Pending        |
-| `POST /personal-criteria/{id}/versions`      | `createPersonalCriterionVersion` | Pending        |
-| `POST /recoveries`                           | `requestRecovery`                | Yes            |
-| `POST /recoveries/{id}/confirm`              | `confirmRecovery`                | Yes            |
-| `GET /reminders/{id}/deliveries`             | `listReminderDeliveries`         | Pending        |
-| `POST /sessions`                             | `createSession`                  | Yes            |
-| `GET /sessions/current`                      | `getCurrentSession`              | Yes            |
-| `DELETE /sessions/current`                   | `endCurrentSession`              | Yes            |
-| `POST /suggestions/{id}/feedback`            | `recordSuggestionFeedback`       | Pending        |
+| Method and path under /api/v1                | Operation                        | Spring handler | Mock    |
+| -------------------------------------------- | -------------------------------- | -------------- | ------- |
+| `POST /accounts`                             | `registerAccount`                | Yes            | Yes     |
+| `PATCH /accounts/current`                    | `updateCurrentAccount`           | Yes            | Yes     |
+| `PATCH /actions/{id}`                        | `updateAction`                   | Yes            | Yes     |
+| `POST /actions/{id}/results`                 | `recordActionResult`             | Yes            | Yes     |
+| `POST /actions/{id}/split`                   | `splitAction`                    | Yes            | Pending |
+| `POST /actions/{id}/transitions`             | `transitionAction`               | Yes            | Yes     |
+| `POST /assessments/{id}/disputes`            | `recordAssessmentDispute`        | Yes            | Yes     |
+| `GET /assessments/{id}/gaps`                 | `listAssessmentGaps`             | Yes            | Yes     |
+| `GET /catalog/criteria`                      | `listPublishedCriteria`          | Yes            | Yes     |
+| `POST /catalog/criteria`                     | `createCriterion`                | Yes            | Yes     |
+| `POST /catalog/criteria/{id}/versions`       | `createCriterionVersion`         | Yes            | Yes     |
+| `PATCH /catalog/versions/{id}`               | `updateCriterionDraft`           | Yes            | Yes     |
+| `POST /catalog/versions/{id}/publish`        | `publishCriterionVersion`        | Yes            | Yes     |
+| `POST /catalog/versions/{id}/retire`         | `retireCriterionVersion`         | Yes            | Yes     |
+| `POST /catalog/versions/{id}/reviews`        | `reviewCriterionDraft`           | Yes            | Yes     |
+| `GET /checkpoints`                           | `listCheckpoints`                | Pending        | Yes     |
+| `POST /deletion-previews`                    | `previewDeletion`                | Pending        | Yes     |
+| `POST /deletion-requests`                    | `confirmDeletion`                | Pending        | Yes     |
+| `GET /deletion-requests/{id}`                | `getDeletionStatus`              | Pending        | Yes     |
+| `POST /email-verifications`                  | `requestEmailVerification`       | Yes            | Yes     |
+| `POST /email-verifications/{id}/confirm`     | `confirmEmailVerification`       | Yes            | Yes     |
+| `PATCH /evidence/{id}`                       | `updateEvidence`                 | Yes            | Yes     |
+| `GET /evidence/{id}/revisions`               | `listEvidenceRevisions`          | Yes            | Yes     |
+| `POST /exports`                              | `createExport`                   | Pending        | Yes     |
+| `GET /exports/{id}`                          | `getExport`                      | Pending        | Yes     |
+| `GET /exports/{id}/download`                 | `downloadExport`                 | Pending        | Yes     |
+| `GET /goals`                                 | `listGoals`                      | Yes            | Yes     |
+| `POST /goals`                                | `createGoal`                     | Yes            | Yes     |
+| `GET /goals/{id}`                            | `getGoal`                        | Yes            | Yes     |
+| `PATCH /goals/{id}`                          | `updateGoal`                     | Yes            | Yes     |
+| `GET /goals/{id}/actions`                    | `listGoalActions`                | Yes            | Yes     |
+| `POST /goals/{id}/actions`                   | `appendManualAction`             | Yes            | Yes     |
+| `PUT /goals/{id}/actions/order`              | `reorderActions`                 | Yes            | Pending |
+| `GET /goals/{id}/assessments`                | `listGoalAssessments`            | Yes            | Yes     |
+| `GET /goals/{id}/evidence`                   | `listEvidence`                   | Yes            | Yes     |
+| `POST /goals/{id}/evidence`                  | `createEvidence`                 | Yes            | Yes     |
+| `GET /goals/{id}/history`                    | `listGoalHistory`                | Pending        | Yes     |
+| `POST /goals/{id}/inference-runs`            | `createAssessmentRun`            | Yes            | Yes     |
+| `POST /goals/{id}/plan-revisions`            | `savePlanStepDraft`              | Yes            | Yes     |
+| `POST /goals/{id}/priorities`                | `selectAssessmentPriority`       | Yes            | Yes     |
+| `GET /goals/{id}/priorities`                 | `getPriorityOrder`               | Yes            | Pending |
+| `PUT /goals/{id}/priorities`                 | `savePriorityOrder`              | Yes            | Pending |
+| `GET /goals/{id}/reminder`                   | `getReminder`                    | Pending        | Yes     |
+| `PUT /goals/{id}/reminder`                   | `saveReminder`                   | Pending        | Yes     |
+| `GET /goals/{id}/resume`                     | `getGoalResume`                  | Pending        | Yes     |
+| `POST /goals/{id}/reviews`                   | `createGoalReview`               | Pending        | Yes     |
+| `POST /goals/{id}/transitions`               | `transitionGoal`                 | Yes            | Yes     |
+| `GET /inference-runs/{id}`                   | `getAssessmentRun`               | Yes            | Yes     |
+| `POST /inference-runs/{id}/cancel`           | `cancelInferenceRun`             | Yes            | Yes     |
+| `GET /inference-runs/{id}/mapping-proposals` | `listMappingProposals`           | Yes            | Yes     |
+| `POST /mapping-proposals/{id}/decisions`     | `recordMappingDecision`          | Yes            | Yes     |
+| `POST /personal-criteria`                    | `createPersonalCriterion`        | Pending        | Yes     |
+| `GET /personal-criteria/{id}/versions`       | `listPersonalCriterionVersions`  | Pending        | Yes     |
+| `POST /personal-criteria/{id}/versions`      | `createPersonalCriterionVersion` | Pending        | Yes     |
+| `POST /recoveries`                           | `requestRecovery`                | Yes            | Yes     |
+| `POST /recoveries/{id}/confirm`              | `confirmRecovery`                | Yes            | Yes     |
+| `GET /reminders/{id}/deliveries`             | `listReminderDeliveries`         | Pending        | Yes     |
+| `POST /sessions`                             | `createSession`                  | Yes            | Yes     |
+| `GET /sessions/current`                      | `getCurrentSession`              | Yes            | Yes     |
+| `DELETE /sessions/current`                   | `endCurrentSession`              | Yes            | Yes     |
+| `POST /suggestions/{id}/feedback`            | `recordSuggestionFeedback`       | Pending        | Yes     |

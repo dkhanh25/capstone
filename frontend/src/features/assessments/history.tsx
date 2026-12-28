@@ -11,6 +11,7 @@ import { Button } from '@/components/ui'
 import { Planning } from '@/features/planning'
 import { formatDate } from '@/lib/date'
 import { Dispute } from './dispute'
+import { assessmentSource } from './model-origin'
 
 const support = {
   supported: 'Có minh chứng',
@@ -186,7 +187,8 @@ function Results({ item, goal }: { item: Assessment; goal: Goal }) {
     <>
       <div className="rounded-lg bg-muted p-3">
         <p>
-          Phiên bản mục tiêu {item.goalRevisionId} · {item.methodVersion} · {item.modelOrigin}
+          Phiên bản mục tiêu {item.goalRevisionId} · {item.methodVersion} ·{' '}
+          {assessmentSource(item.modelOrigin)}
         </p>
         <p>Minh chứng · {item.evidenceRevisionIds.join(', ')}</p>
         <p>Quyết định · {item.mappingDecisionIds.join(', ') || 'Không có'}</p>

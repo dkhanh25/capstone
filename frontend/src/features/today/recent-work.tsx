@@ -13,6 +13,7 @@ import { useListEvidence } from '@/api/generated/uc02-evidence'
 import { useListGoalAssessments } from '@/api/generated/uc03-assessments'
 import { env } from '@/app/config'
 import { ErrorState, LoadingState } from '@/components/feedback'
+import { assessmentSource } from '@/features/assessments'
 import { kinds } from '@/features/evidence/model'
 
 const findings = {
@@ -99,7 +100,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
                 <h3>{pin?.title ?? 'Tiêu chí đã đánh giá'}</h3>
                 <p>
                   {origins[criterion.currentness]} ·{' '}
-                  {assessment?.modelOrigin === 'fake-adapter' && 'Giả lập · '}
+                  {assessment && <>{assessmentSource(assessment.modelOrigin)} · </>}
                   {new Date(assessment?.createdAt ?? '').toLocaleDateString('vi-VN')}
                 </p>
               </div>
