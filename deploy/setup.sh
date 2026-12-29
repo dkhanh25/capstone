@@ -52,21 +52,40 @@ install_site() {
 }
 
 configure_mail() {
-    local env_file=/etc/eterate/backend.env address password updated
+    local env_file=/etc/eterate/backend.env host port from username password recipient curl_user curl_pass updated
     [[ -t 0 ]] || { echo 'Run this in an interactive terminal.' >&2; exit 1; }
-    read -rp 'Gmail address: ' address
-    [[ $address =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || { echo 'Not an email address. Nothing changed.' >&2; exit 1; }
-    read -rsp 'App password (hidden while you type): ' password
+    read -rp 'SMTP host [smtp.gmail.com]: ' host
+    host=${host:-smtp.gmail.com}
+    [[ $host =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'Invalid SMTP host. Nothing changed.' >&2; exit 1; }
+    read -rp 'SMTP port [587]: ' port
+    port=${port:-587}
+    [[ $port =~ ^[0-9]+$ ]] || { echo 'Invalid SMTP port. Nothing changed.' >&2; exit 1; }
+    read -rp 'From address (e.g. no-reply@eterate.dpdns.org): ' from
+    [[ $from =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || { echo 'Not an email address. Nothing changed.' >&2; exit 1; }
+    read -rp "SMTP username [$from]: " username
+    username=${username:-$from}
+    [[ -n $username ]] || { echo 'SMTP username is required. Nothing changed.' >&2; exit 1; }
+    read -rsp 'SMTP password (hidden while you type): ' password
     echo
-    password=${password//[[:space:]]/}
-    [[ $password =~ ^[a-z]{16}$ ]] || { echo 'An app password has 16 letters. Nothing changed.' >&2; exit 1; }
-    printf 'From: Eterate <%s>\r\nTo: <%s>\r\nSubject: Eterate mail test\r\n\r\nThe server can send email.\r\n' "$address" "$address" |
-        curl -sS --max-time 30 --ssl-reqd --url smtp://smtp.gmail.com:587 --config <(printf 'user = "%s:%s"\n' "$address" "$password") \
-            --mail-from "$address" --mail-rcpt "$address" --upload-file - ||
-        { echo 'Gmail did not accept the test email. Nothing changed.' >&2; exit 1; }
-    echo "Test email sent to $address."
+    [[ $host != smtp.gmail.com ]] || password=${password//[[:space:]]/}
+    [[ -n $password ]] || { echo 'SMTP password is required. Nothing changed.' >&2; exit 1; }
+    read -rp "Test recipient [$from]: " recipient
+    recipient=${recipient:-$from}
+    [[ $recipient =~ ^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+$ ]] || { echo 'Not an email address. Nothing changed.' >&2; exit 1; }
+    curl_user=${username//\\/\\\\}
+    curl_user=${curl_user//\"/\\\"}
+    curl_pass=${password//\\/\\\\}
+    curl_pass=${curl_pass//\"/\\\"}
+    printf 'From: Eterate <%s>\r\nTo: <%s>\r\nSubject: Eterate mail test\r\n\r\nThe server can send email.\r\n' "$from" "$recipient" |
+        curl -sS --max-time 30 --ssl-reqd --url "smtp://${host}:${port}" --config <(printf 'user = "%s:%s"\n' "$curl_user" "$curl_pass") \
+            --mail-from "$from" --mail-rcpt "$recipient" --upload-file - ||
+        { echo 'The SMTP server did not accept the test email. Nothing changed.' >&2; exit 1; }
+    echo "Test email sent to $recipient."
     updated=$(mktemp /etc/eterate/.backend.env.XXXXXX)
-    { grep -vE '^MAIL_(USERNAME|PASSWORD)=' "$env_file" || true; printf 'MAIL_USERNAME=%s\nMAIL_PASSWORD=%s\n' "$address" "$password"; } > "$updated"
+    {
+        grep -vE '^MAIL_(HOST|PORT|FROM|USERNAME|PASSWORD)=' "$env_file" || true
+        printf 'MAIL_HOST=%s\nMAIL_PORT=%s\nMAIL_FROM=%s\nMAIL_USERNAME=%s\nMAIL_PASSWORD=%s\n' "$host" "$port" "$from" "$username" "$password"
+    } > "$updated"
     chmod 0600 "$updated"
     mv -f "$updated" "$env_file"
     /usr/local/sbin/eterate-deploy deploy "$(cat /srv/eterate/state/current)"

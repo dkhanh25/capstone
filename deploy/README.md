@@ -49,13 +49,22 @@ Run `site` only after the domain points to the VM, with the Cloudflare record se
 
 ## Turn on email
 
-Use a Google account made only for Eterate, with two-step verification and an [app password](https://myaccount.google.com/apppasswords). Copy this folder to the VM and run this in an interactive terminal:
+The recommended option on a Pay-As-You-Go Oracle Cloud account is **OCI Email Delivery** (the first 3,000 emails per month are free, billed at $0.085 per 1,000 emails after that). In the same OCI region as the VM:
+
+1. Create an **Email Domain** for `eterate.dpdns.org`.
+2. Generate **DKIM** and add its `CNAME` record in Cloudflare DNS as **DNS only** (grey cloud). Also add the **SPF** `TXT` record shown by OCI and a basic **DMARC** record (`_dmarc.eterate.dpdns.org` → `TXT` `v=DMARC1; p=none;`).
+3. Create an **Approved Sender** such as `no-reply@eterate.dpdns.org`.
+4. Under **IAM → Users → (your user) → SMTP Credentials**, generate a username (`ocid1.user...`) and password.
+
+`MAIL_FROM` is stored separately from `MAIL_USERNAME` so SMTP relays with non-email usernames work cleanly (when `MAIL_FROM` is omitted, the backend still falls back to `MAIL_USERNAME`). A dedicated Gmail account with two-step verification and an [app password](https://myaccount.google.com/apppasswords) also works.
+
+Copy this folder to the VM and run this in an interactive terminal:
 
 ```bash
 sudo bash deploy/setup.sh mail
 ```
 
-It asks for the address and the app password, sends a test email to that same address, and only then saves both and restarts the backend. Nothing changes if Gmail refuses. Run it again to replace the password. To stop sending, revoke the app password at Google.
+It asks for the SMTP host, port (`587` with STARTTLS), `From` address, username, password, and a test recipient (enter a real inbox when `From` is `no-reply@...`), sends a test email, and only then saves the values and restarts the backend. Nothing changes if the SMTP server refuses. Run it again to rotate credentials. To stop sending, delete the SMTP credential in OCI (or revoke the app password at Google).
 
 ## Turn on the live models
 
