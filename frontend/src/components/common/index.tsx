@@ -11,12 +11,24 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+import { Breadcrumb } from './breadcrumb'
+export function PageHeader({
+  title,
+  children,
+  parent,
+}: {
+  title: string
+  children?: ReactNode
+  parent?: ReactNode
+}) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-      <h1>{title}</h1>
-      {children}
-    </div>
+    <>
+      {parent && <Breadcrumb parent={parent} current={title} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <h1>{title}</h1>
+        {children}
+      </div>
+    </>
   )
 }
 export function EmptyState({ children }: { children: ReactNode }) {
