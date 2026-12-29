@@ -1,14 +1,15 @@
 import { Check, Plus, X } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { GoalCriterion } from '@/api/generated/uc01-goals'
 import { type PublishedCriterion, useListPublishedCriteria } from '@/api/generated/uc07-catalog'
 import {
   type PersonalCriterionVersion,
   useListPersonalCriteria,
+  useListPersonalCriterionVersions,
 } from '@/api/generated/uc11-personal-criteria'
 import { env } from '@/app/config'
 import { Facts } from '@/components/common'
-import { Button } from '@/components/ui'
+import { Button, Input } from '@/components/ui'
 import { sameCriterion } from './criteria'
 
 type Props = { pins: GoalCriterion[]; change: (pins: GoalCriterion[]) => void }
@@ -92,11 +93,24 @@ function Description({ version }: { version: Version }) {
   )
 }
 
-function Versions({ pins, change, personal }: Props & { personal: boolean }) {
+function Versions({
+  pins,
+  change,
+  personal,
+  personalId,
+}: Props & { personal: boolean; personalId?: string }) {
   const [cursor, setCursor] = useState<string>()
   const shared = useListPublishedCriteria({ cursor }, { query: { enabled: !personal } })
-  const own = useListPersonalCriteria({ cursor, state: 'active' }, { query: { enabled: personal } })
-  const query = personal ? own : shared
+  const own = useListPersonalCriteria(
+    { cursor, state: 'active' },
+    { query: { enabled: personal && !personalId } },
+  )
+  const versions = useListPersonalCriterionVersions(
+    personalId ?? '',
+    { cursor },
+    { query: { enabled: personal && Boolean(personalId) } },
+  )
+  const query = personalId ? versions : personal ? own : shared
   if (query.isPending) return <p role="status">Đang tải tiêu chí…</p>
   if (query.isError)
     return (
@@ -115,7 +129,9 @@ function Versions({ pins, change, personal }: Props & { personal: boolean }) {
     <div className="grid gap-3">
       {!items.length && (
         <p className="text-muted-foreground">
-          {personal ? (
+          {personalId ? (
+            'Không có phiên bản cho tiêu chí này.'
+          ) : personal ? (
             <>
               Bạn chưa có tiêu chí cá nhân.{' '}
               <a className="underline" href="/criteria?tab=personal">
@@ -183,8 +199,21 @@ function Versions({ pins, change, personal }: Props & { personal: boolean }) {
   )
 }
 
-export function CriteriaPicker({ pins, change, disabled }: { disabled: boolean } & Props) {
+export function CriteriaPicker({
+  pins,
+  change,
+  disabled,
+  known = [],
+}: { disabled: boolean; known?: GoalCriterion[] } & Props) {
   const [view, setView] = useState<'shared' | 'personal'>()
+  const inputId = useId()
+  const [input, setInput] = useState('')
+  const [id, setId] = useState('')
+  const valid = /^[a-zA-Z0-9_-]+$/.test(input.trim())
+  const lookup = (value: string) => {
+    setInput(value)
+    setId(value.trim())
+  }
   return (
     <fieldset disabled={disabled} className="grid min-w-0 gap-3 [overflow-wrap:anywhere]">
       <legend className="mb-1 font-medium">Tiêu chí (không bắt buộc)</legend>
@@ -252,7 +281,65 @@ export function CriteriaPicker({ pins, change, disabled }: { disabled: boolean }
           </button>
         )}
       </div>
-      {view && <Versions key={view} pins={pins} change={change} personal={view === 'personal'} />}
+      {view === 'personal' && <label htmlFor={inputId}>ID tiêu chí cá nhân</label>}
+      {view === 'personal' && (
+        <Input
+          id={inputId}
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value)
+            setId('')
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              if (valid) lookup(input)
+            }
+          }}
+        />
+      )}
+      {view === 'personal' && (
+        <Button type="button" variant="secondary" disabled={!valid} onClick={() => lookup(input)}>
+          Tra cứu phiên bản
+        </Button>
+      )}
+      {view === 'personal' &&
+        known
+          .filter((c) => c.scope === 'personal')
+          .map((c) => (
+            <Button
+              key={c.criterionId}
+              type="button"
+              variant="outline"
+              onClick={() => lookup(c.criterionId)}
+            >
+              {c.title} — {c.criterionId}
+            </Button>
+          ))}
+      {view === 'personal' && input.trim() && !valid && (
+        <p role="alert">ID chỉ gồm chữ cái không dấu, chữ số, dấu gạch ngang và gạch dưới.</p>
+      )}
+      {view === 'personal' && id && (
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setInput('')
+            setId('')
+          }}
+        >
+          Xem danh sách cá nhân
+        </Button>
+      )}
+      {view && (
+        <Versions
+          key={view === 'personal' ? id || view : view}
+          pins={pins}
+          change={change}
+          personal={view === 'personal'}
+          personalId={view === 'personal' ? id || undefined : undefined}
+        />
+      )}
     </fieldset>
   )
 }

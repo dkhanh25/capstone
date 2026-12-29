@@ -1,10 +1,13 @@
+import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
+import { Button } from '@/components/ui'
 import { useWorkspace } from '@/stores'
 import { Catalog } from './catalog'
+import { CriterionSummary } from './criterion-summary'
 import { Personal } from './personal'
 
 const id = z
@@ -14,6 +17,8 @@ const id = z
   .catch(undefined)
 export const criteriaSearch = z.object({
   goalId: id,
+  assessmentId: z.string().min(1).optional().catch(undefined),
+  criterionVersionId: z.string().optional().catch(undefined),
   personalId: id,
   tab: z.enum(['personal', 'shared']).optional().catch(undefined),
 })
@@ -33,6 +38,26 @@ export function CriteriaPage({ search, change }: { search: Search; change: (s: S
     if (goal.data) select(goal.data.id)
   }, [goal.data, select])
   const target = goal.isSuccess ? goal.data : undefined
+  if (search.criterionVersionId && search.assessmentId && search.goalId && !active)
+    return (
+      <>
+        <PageHeader title="Bộ tiêu chí" />
+        <CriterionSummary
+          goalId={search.goalId}
+          assessmentId={search.assessmentId}
+          version={search.criterionVersionId}
+          create={
+            personal
+              ? () => {
+                  change({ ...search, tab: 'personal', assessmentId: undefined })
+                  setEditing(true)
+                }
+              : undefined
+          }
+          browse={() => change({ ...search, assessmentId: undefined })}
+        />
+      </>
+    )
   return (
     <>
       <PageHeader title="Bộ tiêu chí" />
@@ -49,9 +74,18 @@ export function CriteriaPage({ search, change }: { search: Search; change: (s: S
               <p>Chọn một mục tiêu nếu bạn muốn gắn tiêu chí vào đó.</p>
             )}
           </div>
-          <a href="/goals" className="underline">
-            {target ? 'Đổi mục tiêu' : 'Chọn mục tiêu'}
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/goals" className="underline">
+              {target ? 'Đổi mục tiêu' : 'Chọn mục tiêu'}
+            </Link>
+            {target?.criteria.some((c) => c.role === 'target' && c.title) && (
+              <Button asChild>
+                <Link to="/evidence" search={{ goalId: target.id }}>
+                  Chọn minh chứng
+                </Link>
+              </Button>
+            )}
+          </div>
         </div>
         {personal && (
           <div className="segments">
@@ -81,7 +115,11 @@ export function CriteriaPage({ search, change }: { search: Search; change: (s: S
             open={(personalId) => change({ ...search, personalId })}
           />
         ) : (
-          <Catalog goal={target} />
+          <Catalog
+            key={search.criterionVersionId}
+            initialVersion={search.criterionVersionId}
+            goal={target}
+          />
         )}
       </div>
     </>

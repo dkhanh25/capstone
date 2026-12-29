@@ -28,6 +28,7 @@ test('search across pages without accents and keep the right goal on reload', as
   await page.getByRole('button', { name: 'Mục tiêu 62', exact: true }).click()
   await expect(page).toHaveURL(/goalId=g62/)
   await page.reload()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toHaveAttribute(
     'href',
     '/plan?goalId=g62',
@@ -132,6 +133,7 @@ test('export and preview a goal, cancel, handle stale scope and delete only afte
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
   await page.goto(`${site}/goals?goalId=g1`)
+  await page.locator('.goal-more summary').click()
   await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toBeVisible()
   await page.getByRole('button', { name: /Tài khoản/ }).click()
   await page.getByRole('link', { name: 'Dữ liệu cá nhân' }).click()

@@ -1,5 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { Check, FileText, Minus, NotebookPen, SquareCode, TriangleAlert } from 'lucide-react'
+import {
+  ArrowUpRight,
+  Check,
+  FileText,
+  Minus,
+  NotebookPen,
+  SquareCode,
+  TriangleAlert,
+} from 'lucide-react'
 import type { Goal } from '@/api/generated/uc01-goals'
 import { useListEvidence } from '@/api/generated/uc02-evidence'
 import { useListGoalAssessments } from '@/api/generated/uc03-assessments'
@@ -24,6 +32,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
   const history = useListGoalAssessments(goal.id, { limit: 1 }, { query: { enabled } })
   const assessment = history.data?.items[0]
   const criterion = assessment?.criteria[0]
+  const needsTarget = !criterion && !goal.criteria.some((c) => c.role === 'target' && c.title)
   const pin = goal.criteria.find((c) => c.criterionVersionId === criterion?.criterionVersionId)
   const nameOf = useConditionNames(goal)
   const visible = criterion?.conditions.slice(0, 3) ?? []
@@ -41,9 +50,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
         ) : evidence.isError ? (
           <ErrorState retry={() => void evidence.refetch()} />
         ) : !evidence.data.items.length ? (
-          <p className="ledger-note">
-            Sau khi bạn ghi minh chứng, ba bản cập nhật gần nhất sẽ xuất hiện ở đây.
-          </p>
+          <p className="ledger-note">Chưa có minh chứng trong mục này.</p>
         ) : (
           <ul>
             {evidence.data.items.map((item) => {
@@ -72,9 +79,13 @@ export function RecentWork({ goal }: { goal: Goal }) {
       {enabled && (
         <section className="work-column">
           <div className="work-heading">
-            <h2>Đánh giá gần nhất</h2>
-            <Link to="/evidence" search={search}>
-              Xem chi tiết đánh giá
+            <h2>Nhận định</h2>
+            <Link
+              to={needsTarget ? '/criteria' : criterion ? '/assessments' : '/evidence'}
+              search={search}
+            >
+              {needsTarget ? 'Chọn tiêu chí' : criterion ? 'Xem căn cứ' : 'Chọn minh chứng'}
+              <ArrowUpRight aria-hidden size={15} />
             </Link>
           </div>
           {history.isPending ? (
@@ -83,7 +94,10 @@ export function RecentWork({ goal }: { goal: Goal }) {
             <ErrorState retry={() => void history.refetch()} />
           ) : !criterion ? (
             <p className="ledger-note">
-              Vào trang Minh chứng, chọn minh chứng và tiêu chí rồi bấm “Bắt đầu đánh giá”.
+              <strong className="block text-ring">Chưa đủ căn cứ</strong>
+              {needsTarget
+                ? 'Gắn tiêu chí với vai trò Mục tiêu để AI biết cần kiểm tra gì trong bài của bạn.'
+                : 'Chọn bài làm và tiêu chí bạn muốn đánh giá trong trang Minh chứng.'}
             </p>
           ) : (
             <>

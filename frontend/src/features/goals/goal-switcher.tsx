@@ -7,14 +7,30 @@ import { Sheet, SheetTrigger } from '@/components/ui/sheet'
 
 type Props = {
   goalId: string
-  path: '/today' | '/plan' | '/evidence' | '/schedule' | '/privacy' | '/history'
+  label?: string
+  path:
+    | '/goals'
+    | '/assessments'
+    | '/today'
+    | '/plan'
+    | '/evidence'
+    | '/schedule'
+    | '/privacy'
+    | '/history'
 }
 const states = { active: 'Đang thực hiện', paused: 'Tạm dừng', closed: 'Đã đóng' }
 export function GoalSwitcher(props: Props) {
   return (
     <Sheet>
-      <SheetTrigger className="min-h-11 shrink-0 font-medium underline underline-offset-4">
-        {props.goalId ? 'Đổi mục tiêu' : 'Chọn một mục tiêu'}
+      <SheetTrigger
+        aria-label={props.label ? `Đổi mục tiêu · ${props.label}` : undefined}
+        className={
+          props.label
+            ? 'min-h-11 max-w-full shrink-0 truncate font-medium underline underline-offset-4'
+            : 'min-h-11 shrink-0 font-medium underline underline-offset-4'
+        }
+      >
+        {props.label ?? (props.goalId ? 'Đổi mục tiêu' : 'Chọn một mục tiêu')}
       </SheetTrigger>
       <ModalContent
         phone="bottom"

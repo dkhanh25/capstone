@@ -23,7 +23,7 @@ test.describe('walkthrough', () => {
       await page.getByRole('link', { name: 'Xem ví dụ' }).click()
       let previous = 0
       for (const step of ['Mục tiêu', 'Tiêu chí', 'Minh chứng', 'Kế hoạch']) {
-        const article = guide.getByRole('article').filter({ hasText: step }).first()
+        const article = guide.getByRole('article').filter({ hasText: `· ${step}` })
         await article.scrollIntoViewIfNeeded()
         await expect(article).toBeInViewport()
         const top = await article.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)
@@ -65,7 +65,8 @@ test('mobile menu follows the selected goal and supports keyboard dismissal', as
   await expect(dialog).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(more).toBeFocused()
-  await bar.getByRole('link', { name: 'Mục tiêu' }).click()
+  await more.click()
+  await dialog.getByRole('link', { name: 'Mục tiêu' }).click()
   await expect(page.getByRole('heading', { name: 'Thiết kế REST API' })).toBeVisible()
   await more.click()
   await dialog.getByRole('link', { name: 'Bộ tiêu chí' }).click()

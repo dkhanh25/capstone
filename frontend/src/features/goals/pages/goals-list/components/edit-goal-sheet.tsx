@@ -63,7 +63,7 @@ export function EditGoalSheet({
     if (result.isSuccess && result.data && responseHeaders(result.data)?.etag)
       setLatest(result.data)
   }
-  const { form, pending, inputs, formProps } = useGoalForm({
+  const { form, pending, inputs, formProps, advanced, show } = useGoalForm({
     initial,
     problem,
     clearError: () => {
@@ -132,22 +132,29 @@ export function EditGoalSheet({
           <form {...formProps} className="flex min-h-0 flex-1 flex-col">
             <ModalBody>
               {inputs}
-              <CriteriaPicker
-                pins={pins}
-                disabled={pending}
-                change={(next) => {
-                  setPins(next)
-                  if (!conflict) update.reset()
-                }}
-              />
+              {!advanced && (
+                <p className="rounded-lg border bg-muted p-4 text-[13px] leading-relaxed text-muted-foreground">
+                  Đổi tên hiển thị sẽ giữ lại lịch sử của mục tiêu.
+                </p>
+              )}
+              {advanced && (
+                <CriteriaPicker
+                  pins={pins}
+                  disabled={pending}
+                  change={(next) => {
+                    setPins(next)
+                    if (!conflict) update.reset()
+                  }}
+                />
+              )}
               {conflict ? (
-                <div className="grid gap-3 rounded-lg border bg-muted p-4 [overflow-wrap:anywhere]">
+                <div className="grid gap-3 rounded-lg border bg-muted p-4 text-sm [overflow-wrap:anywhere]">
                   <p role="alert" className="font-semibold">
                     Mục tiêu đã thay đổi. Bản nháp của bạn vẫn ở trên.
                   </p>
                   {latest ? (
                     <>
-                      <strong>Bản mới nhất</strong>
+                      <strong>Bản mới nhất · {latest.revisionNo}</strong>
                       <dl className="grid gap-2">
                         {fields.map(([key, label]) => (
                           <div key={key}>
@@ -161,9 +168,10 @@ export function EditGoalSheet({
                             {latest.criteria.length
                               ? latest.criteria.map((pin) => (
                                   <p key={pin.criterionVersionId}>
-                                    {pin.title ?? 'Nội dung không còn khả dụng'}, phiên bản{' '}
-                                    {pin.versionLabel} (
-                                    {pin.role === 'target' ? 'tiêu chí chính' : 'khám phá'})
+                                    {pin.title ?? 'Nội dung không còn khả dụng'} ·{' '}
+                                    {pin.scope === 'personal' ? 'Cá nhân' : 'Bộ chung'} ·{' '}
+                                    {pin.versionLabel} ·{' '}
+                                    {pin.role === 'target' ? 'Mục tiêu chính' : 'Khám phá'}
                                   </p>
                                 ))
                               : 'Chưa có tiêu chí'}
@@ -195,10 +203,10 @@ export function EditGoalSheet({
                 </div>
               ) : (
                 <>
-                  {(modified.length > 0 || criteriaChanged) && (
+                  {advanced && (modified.length > 0 || criteriaChanged) && (
                     <div className="grid gap-2 rounded-lg bg-muted p-4 text-sm" aria-live="polite">
                       <strong>
-                        Bạn đã đổi:{' '}
+                        Thay đổi ·{' '}
                         {[
                           ...modified.map(([, label]) => label),
                           ...(criteriaChanged ? ['Tiêu chí'] : []),
@@ -231,12 +239,25 @@ export function EditGoalSheet({
               <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
                 Hủy
               </Button>
-              <Button
-                type="submit"
-                disabled={pending || conflict || (!modified.length && !criteriaChanged)}
-              >
-                {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
-              </Button>
+              {advanced ? (
+                <Button
+                  type="submit"
+                  disabled={pending || conflict || (!modified.length && !criteriaChanged)}
+                >
+                  {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
+                </Button>
+              ) : (
+                <Button
+                  key="choose-criteria"
+                  type="button"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    show(true)
+                  }}
+                >
+                  Chọn tiêu chí
+                </Button>
+              )}
             </ModalFooter>
           </form>
         )}

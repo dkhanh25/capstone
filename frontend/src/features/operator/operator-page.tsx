@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import { X } from 'lucide-react'
+import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { responseHeaders } from '@/api'
 import { useGetCurrentSession } from '@/api/generated/uc00-accounts'
@@ -23,15 +25,17 @@ import { Button, Input } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
 import { Editor } from './editor'
 
-export function OperatorPage() {
+export function OperatorPage({ review = false }: { review?: boolean }) {
   const session = useGetCurrentSession()
   if (session.isPending) return <LoadingState />
   if (!session.data?.roles.includes('operator'))
     return <p role="alert">Bạn không có quyền quản trị bộ tiêu chí.</p>
-  return <Workspace />
+  return <Workspace review={review} />
 }
 const phases = { draft: 'Bản nháp', published: 'Đã công bố', retired: 'Đã ngừng cho chọn mới' }
-function Workspace() {
+function Workspace({ review }: { review: boolean }) {
+  const [reviewing, openReview] = useState(false)
+  const [recorded, record] = useState(false)
   const client = useQueryClient()
   const intent = useIntent()
   const [cursor, page] = useState<string>()
@@ -46,7 +50,7 @@ function Workspace() {
   const tag = version && responseHeaders(version)?.etag
   const match = { 'If-Match': typeof tag === 'string' ? tag : '' }
   const approved = version?.validReview?.outcome === 'approved' ? version.validReview : undefined
-  async function write(fn: () => Promise<CatalogVersion>) {
+  async function write(fn: () => Promise<CatalogVersion>, isReview = false) {
     if (busy || blocked) return
     wait(true)
     show('')
@@ -54,6 +58,10 @@ function Workspace() {
       const result = await fn()
       intent.clear()
       set(result)
+      if (isReview && review) {
+        openReview(false)
+        record(true)
+      }
       edit(false)
       ask(false)
       if (result.status !== 'draft')
@@ -103,8 +111,121 @@ function Workspace() {
     show('')
     block(false)
   }
+  const form = version && (
+    <form
+      className="grid gap-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const f = new FormData(e.currentTarget)
+        const data = {
+          outcome: f.get('outcome') as ReviewOutcome,
+          reviewerRole: String(f.get('role')).trim(),
+          note: String(f.get('note')).trim(),
+        }
+        void write(
+          () =>
+            reviewCriterionDraft(version.criterionVersionId, data, {
+              ...match,
+              'Idempotency-Key': intent.key([version.criterionVersionId, tag, data]),
+            }),
+          true,
+        )
+      }}
+    >
+      <label htmlFor="review-role">
+        Vai trò người rà soát
+        <Input id="review-role" name="role" required />
+      </label>
+      <label htmlFor="review-note">
+        Nhận xét
+        <textarea
+          className="mt-2 block min-h-24 w-full rounded-lg border bg-card p-3"
+          id="review-note"
+          name="note"
+          required
+        />
+      </label>
+      <select className="filter" name="outcome" aria-label="Kết luận">
+        <option value="changes_requested">Yêu cầu sửa</option>
+        <option value="approved">Duyệt nội dung</option>
+      </select>
+      {review ? (
+        <>
+          <p className="rounded-lg bg-muted p-4">Thao tác rà soát chưa công bố bản nháp.</p>
+          <div className="flex justify-end gap-2">
+            <Dialog.Close asChild>
+              <Button variant="outline" type="button">
+                Hủy
+              </Button>
+            </Dialog.Close>
+            <Button type="submit">Rà soát {version.versionLabel}</Button>
+          </div>
+        </>
+      ) : (
+        <Button type="submit">Lưu rà soát</Button>
+      )}
+    </form>
+  )
+  const reviewForm = !review ? (
+    form
+  ) : (
+    <Dialog.Root
+      open={reviewing}
+      onOpenChange={(v) => {
+        if (!busy) openReview(v)
+      }}
+    >
+      <Dialog.Trigger asChild>
+        <Button>Rà soát bản nháp</Button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-28px)] max-w-lg max-h-[90dvh] overflow-auto -translate-1/2 gap-4 rounded-[14px] bg-card p-5 md:p-6"
+        >
+          <div className="flex items-center justify-between border-b pb-4">
+            <Dialog.Title>Rà soát bản nháp</Dialog.Title>
+            <Dialog.Close disabled={busy} aria-label="Đóng">
+              <X size={18} />
+            </Dialog.Close>
+          </div>
+          <p className="rounded bg-[#fceadf] p-2 text-ring">
+            {version?.code} · Bản nháp {version?.versionLabel}
+          </p>
+          <strong>{version?.content.title}</strong>
+          <fieldset disabled={busy || blocked || !tag}>{form}</fieldset>
+          {error && <p role="alert">{error}</p>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
   return (
     <>
+      {recorded && (
+        <Dialog.Root open onOpenChange={record}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+            <Dialog.Content
+              aria-describedby={undefined}
+              className="fixed top-1/2 left-1/2 z-50 grid w-[calc(100%-28px)] max-w-lg -translate-1/2 gap-5 rounded-[14px] bg-card p-5 md:p-6"
+            >
+              <div className="flex items-center justify-between border-b pb-4">
+                <Dialog.Title>Đã ghi rà soát</Dialog.Title>
+                <Dialog.Close aria-label="Đóng">
+                  <X size={18} />
+                </Dialog.Close>
+              </div>
+              <p className="rounded-lg bg-[#e7efe4] p-4 text-[#35543b]">
+                Đã lưu nhận xét cho bản nháp {version?.versionLabel}. Bản nháp chưa được công bố.
+              </p>
+              <Dialog.Close asChild>
+                <Button className="justify-self-start">Về bộ tiêu chí</Button>
+              </Dialog.Close>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
       <PageHeader title="Quản trị bộ tiêu chí" />
       <div className="grid max-w-3xl gap-4 [overflow-wrap:anywhere]">
         <p>
@@ -204,42 +325,7 @@ function Workspace() {
                             Công bố phiên bản
                           </Button>
                         ) : (
-                          <form
-                            className="grid gap-3"
-                            onSubmit={(e) => {
-                              e.preventDefault()
-                              const f = new FormData(e.currentTarget)
-                              const data = {
-                                outcome: f.get('outcome') as ReviewOutcome,
-                                reviewerRole: String(f.get('role')).trim(),
-                                note: String(f.get('note')).trim(),
-                              }
-                              void write(() =>
-                                reviewCriterionDraft(version.criterionVersionId, data, {
-                                  ...match,
-                                  'Idempotency-Key': intent.key([
-                                    version.criterionVersionId,
-                                    tag,
-                                    data,
-                                  ]),
-                                }),
-                              )
-                            }}
-                          >
-                            <label htmlFor="review-role">
-                              Vai trò người rà soát
-                              <Input id="review-role" name="role" required />
-                            </label>
-                            <label htmlFor="review-note">
-                              Nhận xét
-                              <Input id="review-note" name="note" required />
-                            </label>
-                            <select className="filter" name="outcome" aria-label="Kết luận">
-                              <option value="changes_requested">Yêu cầu sửa</option>
-                              <option value="approved">Duyệt nội dung</option>
-                            </select>
-                            <Button type="submit">Lưu rà soát</Button>
-                          </form>
+                          reviewForm
                         )}
                       </>
                     )}

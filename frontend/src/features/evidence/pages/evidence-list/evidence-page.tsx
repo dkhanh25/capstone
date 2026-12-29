@@ -151,7 +151,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
             selectSource={
               enabled
                 ? (r) => (
-                    <label className="flex min-h-11 items-center gap-3 rounded-lg border bg-card px-4 font-medium has-checked:border-ring has-checked:bg-[#fff0e5]">
+                    <label className="assessment-choice">
                       <input
                         type="checkbox"
                         checked={sources.some((s) => s.revisionId === r.revisionId)}
@@ -161,7 +161,11 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
                             : remove(r.revisionId)
                         }
                       />
-                      Dùng bản này để đánh giá
+                      <span>
+                        {env.VITE_ENABLE_MAPPING === 'true'
+                          ? 'Chọn bản này để đối chiếu'
+                          : 'Chọn bản này để đánh giá'}
+                      </span>
                     </label>
                   )
                 : undefined

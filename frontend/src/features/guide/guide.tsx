@@ -8,7 +8,7 @@ const steps = [
     icon: Target,
     title: 'Chọn một kỹ năng để luyện',
     instruction:
-      'Trong Mục tiêu, chọn “Tạo mục tiêu”. Ghi rõ việc bạn muốn làm được và thời gian có thể dành cho mỗi lần luyện.',
+      'Trong Mục tiêu, chọn “Thêm mục tiêu”. Nhập tên, bấm “Chọn tiêu chí”, rồi điền thời gian mỗi lần luyện và lưu.',
     example: 'Viết ca kiểm thử cho giá trị biên',
     detail: 'Mỗi lần 15 phút. Hàm cần kiểm tra chỉ chấp nhận số nguyên từ 1 đến 5.',
   },
@@ -17,7 +17,7 @@ const steps = [
     icon: BookOpen,
     title: 'Xác định thế nào là đạt',
     instruction:
-      'Chọn “Xem bộ tiêu chí” trong mục tiêu. Tìm tiêu chí phù hợp, bấm “Gắn vào mục tiêu” rồi “Gắn tiêu chí”.',
+      'Mở dấu ba chấm trong mục tiêu rồi chọn “Xem bộ tiêu chí”. Tìm tiêu chí phù hợp, bấm “Gắn vào mục tiêu” rồi “Xác nhận”.',
     example: 'Kiểm tra cả hai đầu của khoảng',
     detail: 'Hàm phải nhận 1 và 5, đồng thời từ chối 0 và 6. Đây là bốn trường hợp cần kiểm tra.',
   },
@@ -35,7 +35,7 @@ const steps = [
     icon: ListChecks,
     title: 'Chọn bước luyện tập tiếp theo',
     instruction:
-      'Trong Kế hoạch, chọn “Thêm bước”. Ghi việc cần làm, kết quả mong đợi và điều kiện hoàn thành rồi bấm “Thêm vào kế hoạch”.',
+      'Trong Kế hoạch, chọn “Thêm bước”. Ghi việc cần làm, kết quả mong đợi và điều kiện hoàn thành rồi bấm “Lưu bước”.',
     example: 'Thêm ca kiểm thử với số 6',
     detail: 'Trong 15 phút, viết và chạy ca kiểm thử để xác nhận hàm từ chối số 6.',
   },

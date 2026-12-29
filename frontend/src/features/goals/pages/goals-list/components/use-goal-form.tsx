@@ -1,5 +1,5 @@
 import { useForm, useStore } from '@tanstack/react-form'
-import { type FormEvent, useEffect, useRef } from 'react'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { fieldErrors } from '@/api'
 import type { Goal, Problem } from '@/api/generated/uc01-goals'
@@ -50,6 +50,7 @@ export function useGoalForm({
   clearError: () => void
   save: (values: GoalValues) => Promise<void>
 }) {
+  const [advanced, show] = useState(false)
   const errors = problem?.status === 422 ? fieldErrors(problem) : {}
   const form = useForm({
     defaultValues: toDraft(initial),
@@ -69,28 +70,34 @@ export function useGoalForm({
     ref: element,
     onSubmit: (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
+      if (!advanced && form.state.values.title.trim()) {
+        show(true)
+        return
+      }
       if (!form.state.isSubmitting) void form.handleSubmit()
     },
   }
   const inputs = (
     <fieldset disabled={pending} className="grid min-w-0 gap-5">
-      {fields.map(([name, label]) => (
-        <form.Field key={name} name={name}>
-          {(field) => (
-            <FormTextField
-              label={label}
-              value={field.state.value}
-              onBlur={field.handleBlur}
-              onChange={(value) => {
-                clearError()
-                field.handleChange(value)
-              }}
-              error={field.state.meta.errors[0]?.message ?? errors[name]}
-            />
-          )}
-        </form.Field>
-      ))}
+      {fields
+        .filter(([key]) => advanced || key === 'title')
+        .map(([name, label]) => (
+          <form.Field key={name} name={name}>
+            {(field) => (
+              <FormTextField
+                label={label}
+                value={field.state.value}
+                onBlur={field.handleBlur}
+                onChange={(value) => {
+                  clearError()
+                  field.handleChange(value)
+                }}
+                error={field.state.meta.errors[0]?.message ?? errors[name]}
+              />
+            )}
+          </form.Field>
+        ))}
     </fieldset>
   )
-  return { form, pending, formProps, inputs }
+  return { form, pending, formProps, inputs, advanced, show }
 }

@@ -1,0 +1,66 @@
+.today-heading .today-date {
+  margin-right: auto;
+}
+.start-plan .iteration-meta {
+  font: 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+@media (max-width: 767px) {
+  .today-heading > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+  }
+  .today-heading .today-date {
+    grid-row: 2;
+    padding: 0;
+    border: 0;
+  }
+  .today-heading a {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    padding-inline: 9px;
+  }
+  .iteration.start-plan {
+    display: block;
+    min-height: 288px;
+  }
+  .start-plan .iteration-copy {
+    position: relative;
+    z-index: 1;
+    gap: 20px;
+    padding: 28px 18px 18px;
+  }
+  .start-plan .iteration-print {
+    position: absolute;
+    inset: 0 0 0 54%;
+    margin: 0;
+  }
+  .start-plan .iteration-print img {
+    object-position: center 70%;
+  }
+  .iteration.start-plan h2 {
+    font-size: 26px;
+    max-width: 190px;
+  }
+  .iteration.start-plan p {
+    font-size: 13px;
+    max-width: 160px;
+  }
+  .start-plan .iteration-actions {
+    margin-top: 22px;
+    gap: 9px;
+    font-size: 12px;
+  }
+  .start-plan .iteration-link {
+    z-index: 2;
+    top: 12px;
+    bottom: auto;
+    right: 12px;
+    font-size: 12px;
+  }
+  .work-ledger .work-column:last-child {
+    order: -1;
+  }
+}

@@ -1,15 +1,26 @@
+import './today.css'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, Clock3, Play } from 'lucide-react'
-import { useEffect } from 'react'
+import { ArrowRight, Clock3, Play, Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { useGetGoal, useListGoals } from '@/api/generated/uc01-goals'
-import type { Action } from '@/api/generated/uc05-actions'
+import { type Action, getListGoalActionsQueryKey } from '@/api/generated/uc05-actions'
 import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
 import { Iteration } from '@/components/common/iteration'
 import { ErrorState, LoadingState } from '@/components/feedback'
-import { Button } from '@/components/ui'
-import { GoalSwitcher } from '@/features/goals'
-import { usePlan } from '@/features/planning'
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui'
+import { ActionCard } from '@/features/actions'
+
+import { Draft, usePlan } from '@/features/planning'
 import { Checkpoints } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
 import { RecentWork } from './recent-work'
@@ -28,15 +39,25 @@ export function TodayPage({ goalId }: { goalId?: string }) {
   const id = goalId ?? active.data?.items[0]?.id
   return (
     <>
-      <PageHeader title="Hôm nay">
-        <time className="today-date" suppressHydrationWarning>
-          {new Date().toLocaleDateString('vi-VN', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-          })}
-        </time>
-      </PageHeader>
+      <div className="today-heading">
+        <PageHeader title="Hôm nay">
+          <time className="today-date" suppressHydrationWarning>
+            {new Date().toLocaleDateString('vi-VN', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+            })}
+          </time>
+          {id && (
+            <Button variant="outline" asChild className="ml-auto max-md:text-xs">
+              <Link to="/evidence" search={{ goalId: id }}>
+                <Plus />
+                Thêm minh chứng
+              </Link>
+            </Button>
+          )}
+        </PageHeader>
+      </div>
 
       {!goalId && active.isError ? (
         <ErrorState retry={() => void active.refetch()} />
@@ -90,12 +111,6 @@ function Focus({ id }: { id: string }) {
   if (!goal.data) return <LoadingState />
   return (
     <div className="grid min-w-0 gap-5 [overflow-wrap:anywhere]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link to="/goals" search={{ goalId: id }} className="today-goal">
-          {goal.data.title}
-        </Link>
-        <GoalSwitcher goalId={id} path="/today" />
-      </div>
       {!active ? (
         <section className="iteration">
           <Iteration />
@@ -114,7 +129,12 @@ function Focus({ id }: { id: string }) {
         <LoadingState />
       ) : (
         <>
-          <Session items={plan.data.items} id={id} />
+          <Session
+            items={plan.data.items}
+            id={id}
+            revision={plan.data.planRevisionId}
+            minutes={goal.data.minutesPerSession}
+          />
           <RecentWork goal={goal.data} />
         </>
       )}
@@ -122,14 +142,30 @@ function Focus({ id }: { id: string }) {
   )
 }
 
-function Session({ items, id }: { items: Action[]; id: string }) {
+function Session({
+  items,
+  id,
+  revision,
+  minutes,
+}: {
+  items: Action[]
+  id: string
+  revision: string | null
+  minutes: number | null
+}) {
+  const [base, setBase] = useState<string | null>()
+  const empty = !items.length && env.VITE_ENABLE_ACTION_WRITES === 'true'
   const action = nextAction(items)
+  const [openId, setOpenId] = useState<string>()
+  const selected = items.find((item) => item.id === openId)
+  const client = useQueryClient()
+  const refresh = () => client.invalidateQueries({ queryKey: getListGoalActionsQueryKey(id) })
   const step = action?.step
   const ordered = [...items].sort((a, b) => a.position - b.position)
   const blocked = action?.state === 'blocked'
   return (
     <>
-      <section className="iteration">
+      <section className={empty ? 'iteration start-plan' : 'iteration'}>
         <Iteration />
         <div className="iteration-copy">
           {action && step ? (
@@ -165,17 +201,79 @@ function Session({ items, id }: { items: Action[]; id: string }) {
             </>
           ) : (
             <>
-              <h2>{items.length ? 'Không còn bước đang chờ' : 'Lên kế hoạch cho buổi đầu tiên'}</h2>
-              <p>Trong Kế hoạch, chọn “Thêm bước” và ghi một việc bạn có thể làm trong buổi này.</p>
+              {empty && <span className="iteration-meta">Kế hoạch</span>}
+              <h2>{items.length ? 'Không còn bước đang chờ' : 'Bạn muốn bắt đầu từ đâu?'}</h2>
+              <p>Chọn một việc nhỏ vừa với thời gian bạn có.</p>
             </>
           )}
           <div className="iteration-actions">
-            <Button asChild>
-              <Link to="/plan" search={{ goalId: id }}>
-                {action ? <Play aria-hidden fill="currentColor" /> : <ArrowRight aria-hidden />}
-                {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
+            {empty ? (
+              <>
+                <Button onClick={() => setBase(revision)}>
+                  <Plus />
+                  Thêm bước
+                </Button>
+                {minutes && (
+                  <span className="inline-flex items-center gap-2">
+                    <Clock3 size={16} />
+                    {minutes} phút
+                  </span>
+                )}
+              </>
+            ) : env.VITE_ENABLE_ACTION_WRITES === 'true' && (action || selected) ? (
+              <Sheet
+                open={!!selected}
+                onOpenChange={(next) => setOpenId(next ? action?.id : undefined)}
+              >
+                <SheetTrigger asChild>
+                  <Button>
+                    <Play aria-hidden fill="currentColor" />
+                    {action?.state === 'in_progress'
+                      ? 'Ghi lại buổi luyện'
+                      : blocked
+                        ? 'Xem trở ngại'
+                        : action?.state === 'paused'
+                          ? 'Tiếp tục luyện'
+                          : 'Mở bước luyện'}
+                  </Button>
+                </SheetTrigger>
+                {selected && (
+                  <SheetContent className="w-full overflow-y-auto px-4 pb-6 [overflow-wrap:anywhere] sm:max-w-lg">
+                    <SheetHeader className="px-0">
+                      <SheetTitle>Buổi luyện hôm nay</SheetTitle>
+                      <SheetDescription>
+                        {selected.state === 'completed'
+                          ? 'Bạn đã hoàn thành bước này. Kết quả được lưu trong kế hoạch.'
+                          : 'Bạn có thể ghi lại điều đã thử và quay lại làm tiếp.'}
+                      </SheetDescription>
+                    </SheetHeader>
+                    <ActionCard key={selected.id} action={selected} goalId={id} refresh={refresh} />
+                    {action && selected.id !== action.id && (
+                      <Button onClick={() => setOpenId(action.id)}>Mở bước tiếp theo</Button>
+                    )}
+                    <Button variant="outline" onClick={() => setOpenId(undefined)}>
+                      Về Hôm nay
+                    </Button>
+                  </SheetContent>
+                )}
+              </Sheet>
+            ) : (
+              <Button asChild>
+                <Link to="/plan" search={{ goalId: id }}>
+                  <ArrowRight aria-hidden />
+                  {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
+                </Link>
+              </Button>
+            )}
+            {action && env.VITE_ENABLE_ACTION_WRITES === 'true' && (
+              <Link
+                className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
+                to="/plan"
+                search={{ goalId: id }}
+              >
+                Mở kế hoạch
               </Link>
-            </Button>
+            )}
             {step?.estimatedMinutes ? (
               <span className="inline-flex items-center gap-2">
                 <Clock3 aria-hidden size={16} />
@@ -184,10 +282,29 @@ function Session({ items, id }: { items: Action[]; id: string }) {
             ) : null}
           </div>
         </div>
-        <Link className="iteration-link" to="/evidence" search={{ goalId: id }}>
-          Ghi minh chứng
-        </Link>
+        {empty ? (
+          <Link className="iteration-link" to="/plan" search={{ goalId: id }}>
+            Lên kế hoạch <ArrowRight size={16} />
+          </Link>
+        ) : (
+          <Link className="iteration-link" to="/evidence" search={{ goalId: id }}>
+            Ghi minh chứng <ArrowRight aria-hidden size={16} />
+          </Link>
+        )}
       </section>
+      {base !== undefined && (
+        <Draft
+          manualRoute
+          goalId={id}
+          initial={{ base }}
+          latest={revision}
+          refresh={refresh}
+          close={(task) => {
+            setBase(undefined)
+            if (task) window.location.assign(`/plan?goalId=${encodeURIComponent(id)}`)
+          }}
+        />
+      )}
       {step && (
         <dl className="completion">
           <dt>Điều kiện hoàn thành</dt>

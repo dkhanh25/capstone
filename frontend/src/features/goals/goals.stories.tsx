@@ -28,15 +28,18 @@ export const Create: Story = {
   parameters: { mock: { dataset: 'empty' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
-    await userEvent.click(await canvas.findByRole('button', { name: 'Tạo mục tiêu' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Thêm mục tiêu' }))
     const dialog = await within(canvasElement.ownerDocument.body).findByRole('dialog')
     await expect(within(dialog).getByRole('textbox', { name: /Tên mục tiêu/ })).toHaveFocus()
   },
 }
 export const EditConflict: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Chỉnh sửa' }))
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: 'Chỉnh mục tiêu' }),
+    )
     const dialog = within(await within(canvasElement.ownerDocument.body).findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Chọn tiêu chí' }))
     await userEvent.type(dialog.getByLabelText(/Tên mục tiêu/), ' cho API')
     const { body, headers } = scenarios.updateAvailability.request
     await updateGoal('g1', body, headers)
@@ -47,8 +50,11 @@ export const EditConflict: Story = {
 
 export const Catalog: Story = {
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Chỉnh sửa' }))
+    await userEvent.click(
+      await within(canvasElement).findByRole('button', { name: 'Chỉnh mục tiêu' }),
+    )
     const dialog = within(await within(canvasElement.ownerDocument.body).findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Chọn tiêu chí' }))
     await userEvent.click(dialog.getByRole('button', { name: 'Bộ tiêu chí chung' }))
     await expect(
       await dialog.findByRole('button', { name: /^Đổi phiên bản .* phiên bản 0.2$/ }),

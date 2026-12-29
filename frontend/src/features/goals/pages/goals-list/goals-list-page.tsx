@@ -6,6 +6,7 @@ import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { goalParams, type Search } from '../../schemas'
 import { CreateGoalSheet, EditGoalSheet, GoalList, SearchGoals } from './components'
+import './goals.css'
 export function GoalsPage({ search, change }: { search: Search; change: (value: Search) => void }) {
   const [editing, setEditing] = useState<Goal>()
   const query = useListGoals(goalParams(search))
@@ -34,7 +35,7 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
             {query.data &&
               query.error?.response?.status !== 401 &&
               query.error?.response?.status !== 403 && (
-                <CreateGoalSheet onCreated={(goalId) => change({ goalId })} />
+                <CreateGoalSheet items={items} onCreated={(goalId) => change({ goalId })} />
               )}
           </div>
         </PageHeader>
@@ -63,7 +64,7 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
               <div className="iteration-copy">
                 <h2>Chưa có mục tiêu nào.</h2>
                 <p>
-                  Chọn “Tạo mục tiêu” ở trên và ghi kỹ năng bạn muốn luyện, ví dụ “Viết ca kiểm thử
+                  Chọn “Thêm mục tiêu” ở trên và ghi kỹ năng bạn muốn luyện, ví dụ “Viết ca kiểm thử
                   cho giá trị biên”.
                 </p>
                 <a className="w-fit underline underline-offset-4" href="/guide">

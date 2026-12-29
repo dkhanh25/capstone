@@ -5,7 +5,7 @@ import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
 
-export function Dispute({ item }: { item: Assessment }) {
+export function Dispute({ item, goalId }: { item: Assessment; goalId?: string }) {
   const mutation = useRecordAssessmentDispute()
   const intent = useIntent()
   const form = useForm({
@@ -35,7 +35,16 @@ export function Dispute({ item }: { item: Assessment }) {
         {!available && (
           <p>Phiên bản gốc chưa mở trên trang này. Hãy kiểm tra lại lịch sử minh chứng.</p>
         )}
-        <a className="underline" href={available ? `#${link}` : '#evidence-workspace'}>
+        <a
+          className="underline"
+          href={
+            available
+              ? `#${link}`
+              : goalId
+                ? `/evidence?goalId=${encodeURIComponent(goalId)}`
+                : '#evidence-workspace'
+          }
+        >
           {available ? 'Xem lại nguồn' : 'Về minh chứng'}
         </a>
       </div>

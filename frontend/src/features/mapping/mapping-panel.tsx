@@ -6,6 +6,7 @@ import { useCancelInferenceRun } from '@/api/generated/uc03-cancel'
 import { env } from '@/app/config'
 import { Button } from '@/components/ui'
 import { AssessmentPanel, useAssessmentRun } from '@/features/assessments'
+import { Catalog } from '@/features/criteria'
 import { Review } from './review'
 import { conditionsFor, type Scope, useIntent } from './scope'
 
@@ -21,8 +22,11 @@ export function MappingPanel({
   const [pins, setPins] = useState<string[]>(() =>
     goal.criteria.filter((c) => c.role === 'target' && c.title).map((c) => c.criterionVersionId),
   )
-  const [scope, setScope] = useState<Scope>()
+
+  const [choosing, setChoosing] = useState(false)
   const mapping = env.VITE_ENABLE_MAPPING === 'true'
+  const heading = mapping ? 'Đối chiếu minh chứng' : 'Chọn minh chứng và tiêu chí'
+  const [scope, setScope] = useState<Scope>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const intent = useIntent()
@@ -68,14 +72,14 @@ export function MappingPanel({
   }
   return (
     <section
-      aria-label="Đối chiếu minh chứng"
-      className="panel mt-4 grid min-w-0 gap-5 [overflow-wrap:anywhere]"
+      aria-label={heading}
+      className="panel mt-4 grid min-w-0 gap-4 [overflow-wrap:anywhere]"
     >
-      <h2>{mapping ? 'Đối chiếu minh chứng' : 'Phạm vi đánh giá'}</h2>
+      <h2>{heading}</h2>
       {mapping && (
-        <p className="text-muted-foreground">
-          AI tìm đoạn minh chứng liên quan tới từng điều kiện để bạn duyệt. Duyệt một liên kết không
-          có nghĩa là đã đạt tiêu chí.
+        <p>
+          Mục tiêu bản {goal.revisionNo} · Đề xuất chỉ để tham khảo. Xác nhận liên kết không đồng
+          nghĩa với đạt tiêu chí.
         </p>
       )}
       {scope ? (
@@ -99,10 +103,26 @@ export function MappingPanel({
             ))}
           </fieldset>
           <fieldset disabled={busy} className="grid min-w-0 gap-2">
-            <legend className="mb-2 font-medium">Tiêu chí</legend>
-            {!goal.criteria.length && <p>Thêm tiêu chí tại trang mục tiêu trước khi đối chiếu.</p>}
+            <legend className="mb-2 font-medium">Tiêu chí của mục tiêu</legend>
+            {!goal.criteria.some((c) => c.role === 'target' && c.title) && (
+              <>
+                <p>
+                  Để đánh giá minh chứng, hãy gắn ít nhất một tiêu chí với vai trò Mục tiêu. Bạn vẫn
+                  có thể lưu minh chứng để dùng sau.
+                </p>
+                <Button
+                  variant="outline"
+                  className="justify-self-start"
+                  aria-expanded={choosing}
+                  onClick={() => setChoosing(!choosing)}
+                >
+                  {choosing ? 'Thu gọn bộ tiêu chí' : 'Chọn từ bộ tiêu chí chung'}
+                </Button>
+                {choosing && <Catalog goal={goal} />}
+              </>
+            )}
             {goal.criteria.map(({ criterionVersionId: id, title, versionLabel, scope, role }) => (
-              <label key={id} className="flex min-h-9 items-center gap-3">
+              <label key={id} className="assessment-choice">
                 <input
                   type="checkbox"
                   disabled={!title || (role !== 'target' && !mapping)}
@@ -111,13 +131,12 @@ export function MappingPanel({
                     setPins(e.target.checked ? [...pins, id] : pins.filter((v) => v !== id))
                   }
                 />
-                <span>
-                  {title ?? 'Tiêu chí không còn khả dụng'}
-                  <span className="description">
-                    {scope === 'personal' ? 'Tiêu chí cá nhân' : 'Bộ chung'}, phiên bản{' '}
-                    {versionLabel}
-                    {role === 'exploration' && '. Khám phá, chỉ dùng để đối chiếu'}
-                  </span>
+                <span className="grid min-w-0 gap-1">
+                  <strong>{title ?? 'Không khả dụng'}</strong>
+                  <small>
+                    {scope === 'personal' ? 'Cá nhân' : 'Chung'} · Bản {versionLabel}
+                    {role === 'exploration' && ' · Khám phá, chỉ dùng để đối chiếu'}
+                  </small>
                 </span>
               </label>
             ))}

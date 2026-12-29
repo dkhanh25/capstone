@@ -1,5 +1,6 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { isAxiosError } from 'axios'
+import { ArrowRight, Clock, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { z } from 'zod'
 import {
@@ -70,7 +71,7 @@ const submits: Partial<Record<Mode, string>> = {
 const immediate = ['start', 'pause', 'resume', 'continue', 'reopen'] as const
 type Immediate = (typeof immediate)[number]
 const isImmediate = (mode: Mode): mode is Immediate => immediate.some((event) => event === mode)
-type Props = { action: Action; goalId: string; refresh: () => Promise<void> }
+type Props = { goalPaused?: boolean; action: Action; goalId: string; refresh: () => Promise<void> }
 export function ActionCard(props: Props) {
   const { action: a } = props
   const [mode, setMode] = useState<Mode>()
@@ -92,16 +93,36 @@ export function ActionCard(props: Props) {
     props.goalId,
     r?.evidenceRevisionId ? [r.evidenceRevisionId] : [],
   )
+  const canEdit = env.VITE_ENABLE_ACTION_WRITES === 'true'
+  const minutes = a.step.estimatedMinutes
   return (
     <article className="panel grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="description">
-          Bước {a.position}
-          {a.step.estimatedMinutes && `, khoảng ${a.step.estimatedMinutes} phút`}
+        <span className="rounded bg-muted px-2 py-1 text-xs font-medium">
+          •{' '}
+          {props.goalPaused && a.state !== 'completed' ? 'Tạm dừng mục tiêu' : `Bước ${a.position}`}
         </span>
+        {!!minutes &&
+          (canEdit && !mode && !transition.isPending ? (
+            <Button
+              variant="outline"
+              onClick={() => {
+                notify('')
+                setError('')
+                setMode('edit')
+              }}
+            >
+              <Clock />
+              {minutes} phút
+            </Button>
+          ) : (
+            <span>{minutes} phút</span>
+          ))}
         <Status tone={tones[a.state]}>{states[a.state]}</Status>
       </div>
       <h2>{a.step.task}</h2>
+      <span className="description">Bản {a.revisionNo}</span>
+
       <Facts
         items={[
           ['Kết quả mong đợi', a.step.expectedOutput],
@@ -114,6 +135,14 @@ export function ActionCard(props: Props) {
           ],
         ]}
       />
+      {a.sourcePriority && env.VITE_ENABLE_ASSESSMENTS === 'true' && (
+        <a
+          className="underline"
+          href={`/assessments?${new URLSearchParams({ goalId: props.goalId, assessmentId: a.sourcePriority.basis.assessmentId, criterionVersionId: a.sourcePriority.basis.criterionVersionId })}`}
+        >
+          Xem căn cứ →
+        </a>
+      )}
       {r && (
         <div className="rounded-lg bg-muted p-3">
           <strong>Kết quả đã ghi{r.actionRevisionId !== a.revisionId ? ' ở bản cũ' : ''}</strong>
@@ -125,7 +154,7 @@ export function ActionCard(props: Props) {
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      {env.VITE_ENABLE_ACTION_WRITES === 'true' &&
+      {canEdit &&
         (mode ? (
           <Editor
             {...props}
@@ -151,7 +180,9 @@ export function ActionCard(props: Props) {
                     else setMode(m)
                   }}
                 >
+                  {m === 'edit' && <Pencil />}
                   {labels[m]}
+                  {m === 'result' && <ArrowRight />}
                 </Button>
               ))}
           </div>
@@ -299,7 +330,7 @@ function Editor({
           />
         )}
         {mode === 'complete' && saved && (
-          <label className="flex min-h-9 items-center gap-3">
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3 has-checked:bg-muted">
             <input
               type="checkbox"
               checked={v.reuse}

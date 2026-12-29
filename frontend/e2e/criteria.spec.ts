@@ -16,6 +16,7 @@ test('search the shared catalog and replace a pinned version only after confirma
   request,
 }) => {
   await page.goto('/goals')
+  await page.locator('.goal-more summary').click()
   await page.getByRole('link', { name: 'Xem bộ tiêu chí' }).click()
   const search = page.getByLabel('Tìm tiêu chí')
   await search.fill('zzz')

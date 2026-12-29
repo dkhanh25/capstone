@@ -4,6 +4,8 @@ import { useRef, useState } from 'react'
 import {
   type CreateGoal,
   type GoalCriterion,
+  type GoalSummary,
+  getGetGoalQueryKey,
   getListGoalsQueryKey,
   useCreateGoal,
 } from '@/api/generated/uc01-goals'
@@ -15,14 +17,28 @@ import { selections } from './criteria'
 import { CriteriaPicker } from './criteria-picker'
 
 import { useGoalForm } from './use-goal-form'
-export function CreateGoalSheet({ onCreated }: { onCreated: (id: string) => void }) {
+export function CreateGoalSheet({
+  onCreated,
+  items,
+}: {
+  onCreated: (id: string) => void
+  items: GoalSummary[]
+}) {
   const [open, setOpen] = useState(false)
   const [pins, setPins] = useState<GoalCriterion[]>([])
   const client = useQueryClient()
+  // UC11 lists versions by ID only. Suggest pins already read for this page.
+  const known = new Map<string, GoalCriterion>()
+  if (open)
+    for (const item of items) {
+      const detail = client.getQueryData(getGetGoalQueryKey(item.id))
+      for (const pin of detail?.criteria ?? [])
+        if (pin.scope === 'personal' && pin.selectable && pin.title) known.set(pin.criterionId, pin)
+    }
   const intent = useRef<{ body: string; key: string } | null>(null)
   const create = useCreateGoal()
   const problem = create.error?.response?.data
-  const { form, pending, formProps, inputs } = useGoalForm({
+  const { form, pending, formProps, inputs, advanced, show } = useGoalForm({
     problem,
     clearError: () => {
       if (create.isError) create.reset()
@@ -45,6 +61,7 @@ export function CreateGoalSheet({ onCreated }: { onCreated: (id: string) => void
     },
   })
   function dismiss() {
+    show(false)
     setPins([])
     intent.current = null
     form.reset()
@@ -63,7 +80,7 @@ export function CreateGoalSheet({ onCreated }: { onCreated: (id: string) => void
       <SheetTrigger asChild>
         <Button>
           <Plus aria-hidden />
-          Tạo mục tiêu
+          Thêm mục tiêu
         </Button>
       </SheetTrigger>
       <ModalContent
@@ -77,14 +94,22 @@ export function CreateGoalSheet({ onCreated }: { onCreated: (id: string) => void
         <form {...formProps} className="flex min-h-0 flex-1 flex-col">
           <ModalBody>
             {inputs}
-            <CriteriaPicker
-              pins={pins}
-              disabled={pending}
-              change={(next) => {
-                setPins(next)
-                create.reset()
-              }}
-            />
+            {!advanced && (
+              <p className="rounded-lg border bg-muted p-4 text-[13px] leading-relaxed text-muted-foreground">
+                Mục tiêu mới có kế hoạch và minh chứng riêng. Bạn có thể tự thêm bước.
+              </p>
+            )}
+            {advanced && (
+              <CriteriaPicker
+                known={[...known.values()]}
+                pins={pins}
+                disabled={pending}
+                change={(next) => {
+                  setPins(next)
+                  create.reset()
+                }}
+              />
+            )}
             {create.isError && (
               <p role="alert" className="text-destructive">
                 {problem?.status === 422
@@ -103,12 +128,25 @@ export function CreateGoalSheet({ onCreated }: { onCreated: (id: string) => void
             <Button type="button" variant="outline" disabled={pending} onClick={dismiss}>
               Hủy
             </Button>
-            <Button
-              type="submit"
-              disabled={pending || problem?.status === 409 || problem?.status === 401}
-            >
-              {pending ? 'Đang lưu…' : 'Lưu mục tiêu'}
-            </Button>
+            {advanced ? (
+              <Button
+                type="submit"
+                disabled={pending || problem?.status === 409 || problem?.status === 401}
+              >
+                {pending ? 'Đang lưu…' : 'Lưu mục tiêu'}
+              </Button>
+            ) : (
+              <Button
+                key="choose-criteria"
+                type="button"
+                onClick={(event) => {
+                  event.preventDefault()
+                  show(true)
+                }}
+              >
+                Chọn tiêu chí
+              </Button>
+            )}
           </ModalFooter>
         </form>
       </ModalContent>

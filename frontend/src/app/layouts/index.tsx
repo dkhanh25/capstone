@@ -1,12 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouterState } from '@tanstack/react-router'
-import { PanelLeft } from 'lucide-react'
+import { ChevronDown, Crosshair, PanelLeft } from 'lucide-react'
 import { type ReactNode, useEffect, useState } from 'react'
 import { sessionKey } from '@/api'
 import { useGetCurrentSession } from '@/api/generated/uc00-accounts'
+import { useGetGoal } from '@/api/generated/uc01-goals'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { loginUrl } from '@/features/access'
 import { AccountPanel } from '@/features/account'
+import { GoalSwitcher } from '@/features/goals'
 import { useWorkspace } from '@/stores'
 import { Brand, MobileNav, Sidebar } from './navigation'
 
@@ -59,9 +61,17 @@ export function Workspace({ children }: { children: ReactNode }) {
           >
             <PanelLeft size={18} />
           </button>
-          <div className="md:hidden">
-            <Brand />
-          </div>
+          {(pathname === '/assessments' ||
+            pathname === '/goals' ||
+            pathname === '/plan' ||
+            pathname === '/today') &&
+          goalId ? (
+            <GoalHeader path={pathname} id={goalId} />
+          ) : (
+            <div className="md:hidden">
+              <Brand />
+            </div>
+          )}
           <AccountPanel session={session.data} />
         </header>
         <main key={pathname} className="workspace-content">
@@ -69,6 +79,26 @@ export function Workspace({ children }: { children: ReactNode }) {
         </main>
         <MobileNav pathname={pathname} goalId={goalId} />
       </div>
+    </div>
+  )
+}
+
+function GoalHeader({
+  id,
+  path,
+}: {
+  id: string
+  path: '/assessments' | '/goals' | '/today' | '/plan'
+}) {
+  const goal = useGetGoal(id, { query: { structuralSharing: false, refetchOnMount: false } })
+  return (
+    <div className="mr-auto flex min-w-0 items-center gap-2 pr-2 md:ml-3 md:border-l md:pl-4">
+      <span className="brand md:hidden">
+        <i aria-hidden />
+      </span>
+      <Crosshair size={17} className="hidden shrink-0 md:block" />
+      <GoalSwitcher path={path} goalId={id} label={goal.data?.title ?? 'Đổi mục tiêu'} />
+      <ChevronDown size={16} className="shrink-0" aria-hidden />
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { db } from '../../../mocks/node'
+import { holdGoalWrite } from './goal-test-setup'
 import { GoalsPage } from './index'
 import type { Search } from './schemas'
 
@@ -50,6 +51,7 @@ describe('Goal transitions', () => {
   it('keeps pinned criteria and revision through the full lifecycle', async () => {
     const user = userEvent.setup()
     renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
+    await user.click(await screen.findByLabelText('Thông tin và thao tác khác'))
     const original = structuredClone(db.goals[0]?.goal)
     for (const name of ['Tạm dừng', 'Tiếp tục', 'Đóng mục tiêu', 'Mở lại']) {
       await user.click(await button(name))
@@ -81,13 +83,17 @@ describe('Goal transitions', () => {
     const user = userEvent.setup()
     renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
     const pause = await button('Tạm dừng')
-    db.settings.delay = 80
+    await user.click(await screen.findByLabelText('Thông tin và thao tác khác'))
+    const release = holdGoalWrite('*/api/v1/goals/:id/transitions')
     db.settings.failure = '500'
     await user.click(pause)
-    expect(pause).toBeDisabled()
-    expect(await button('Đóng mục tiêu')).toBeDisabled()
+    try {
+      expect(pause).toBeDisabled()
+      expect(await button('Đóng mục tiêu')).toBeDisabled()
+    } finally {
+      release()
+    }
     expect(await screen.findByRole('alert')).toHaveTextContent('Chưa xác nhận')
-    db.settings.delay = 0
     await user.click(pause)
     expect(await button('Tiếp tục')).toBeVisible()
   })
@@ -95,6 +101,7 @@ describe('Goal transitions', () => {
     renderWithProviders(<Page />)
     await screen.findByText(/phiên bản 0.1/)
     await userEvent.click(screen.getByRole('button', { name: /Thiết kế REST/ }))
+    await userEvent.click(await screen.findByLabelText('Thông tin và thao tác khác'))
     expect(await screen.findByText(/làm việc thủ công/)).toBeVisible()
     expect(screen.queryByText(/phiên bản 0.1/)).toBeNull()
   })

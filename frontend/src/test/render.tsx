@@ -8,8 +8,7 @@ import {
 import { render } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { createQueryClient } from '@/lib/query'
-export function renderWithProviders(view: ReactNode) {
-  const client = createQueryClient()
+export function renderWithProviders(view: ReactNode, client = createQueryClient()) {
   client.setDefaultOptions({ queries: { retry: false, gcTime: 0 } })
   const router = createRouter({ routeTree: createRootRoute(), history: createMemoryHistory() })
   return render(

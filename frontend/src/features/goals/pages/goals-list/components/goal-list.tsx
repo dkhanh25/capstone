@@ -36,7 +36,7 @@ export function GoalList({
   }
   const summary = items.find((item) => item.id === selected)
   return (
-    <div className="goals">
+    <div className="goals goal-workspace">
       {items.length > 0 && (
         <section
           id="goal-choices"
@@ -61,7 +61,15 @@ export function GoalList({
               <span className="min-w-0">
                 <strong>{item.title}</strong>
                 <span className="description">
-                  {labels[item.state]}, {item.evidenceCount} minh chứng
+                  {item.id === selected
+                    ? 'Đang chọn'
+                    : item.state === 'active'
+                      ? 'Có thể tiếp tục'
+                      : labels[item.state]}
+                  {item.id === selected && item.state !== 'active'
+                    ? ` · ${labels[item.state]}`
+                    : ''}{' '}
+                  · {item.evidenceCount} minh chứng
                 </span>
               </span>
               <ChevronRight

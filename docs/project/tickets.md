@@ -22,9 +22,15 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 ## Thứ tự làm tiếp
 
+Ưu tiên cao cho vòng cải tiến tiếp theo · [Rà soát trải nghiệm từ buổi luyện đến phản hồi](ux-review.md).
+
 Cập nhật 29/12. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. SWE-TST-01 bản 1.0 đã công bố.
 
 **Đã đi hết luồng chính trên web thật ngày 29/12** bằng dữ liệu mẫu: mục tiêu, minh chứng, AI đánh giá, ưu tiên, thêm bước, sửa minh chứng, đánh giá lại. Lần đầu AI báo thiếu đúng một điều kiện, sau khi bổ sung thì đủ cả ba. Lần đầu mất hơn 60 giây nên hệ thống gọi thêm model dự phòng. Đối chiếu, gợi ý và sửa bước chưa thử được trên web vì màn chưa bật.
+
+| Thiếu | Ai làm |
+| --- | --- |
+| Cần kiểm tra toàn bộ luồng trên web thật | Dùng `SWE-TST-01` bản 1.0 do Khánh công bố ngày 28/12. Gắn vào mục tiêu kiểm thử giá trị biên, nộp minh chứng, kiểm tra đánh giá và lưu bước tiếp theo. |
 
 Màn hình đang hiện mã dài (ID của mục tiêu, minh chứng, tiêu chí) ở phần đánh giá và khoảng trống. Khánh nên thay bằng tên.
 
@@ -172,6 +178,8 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 | BE-31 | Operator soạn bản nháp | Có | BE-03 | M | Xong |
 | BE-32 | Operator rà soát, công bố, ngừng dùng | Có | BE-31 | M | Xong |
 | BE-33 | Operator đọc lại bản nháp và lịch sử công bố | Có | BE-31 | S | Xong |
+
+**Đề xuất cho giai đoạn sau M7 — chọn tiêu chí khi tạo mục tiêu.** Từ nội dung mục tiêu, gợi ý các phiên bản đã công bố và giải thích lý do phù hợp. Người học chọn trước khi gắn. Nếu chưa có tiêu chí phù hợp, cho phép AI soạn bản nháp cá nhân gồm điều kiện quan sát được, minh chứng cần nộp và ví dụ. Người học sửa và xác nhận trước khi dùng riêng (FR12, BE-29/30). Cần thống nhất API sinh bản nháp với Nam. Công bố vào bộ chung vẫn qua rà soát FR15. Luôn cho phép lưu mục tiêu và lập kế hoạch thủ công.
 
 ### M8. Nhắc rà soát
 

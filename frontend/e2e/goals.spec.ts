@@ -37,34 +37,48 @@ for (const width of [320, 1280])
     const details = page.getByRole('region', { name: 'Chi tiết mục tiêu' })
     const plan = details.getByRole('link', { name: 'Xem kế hoạch' })
     const href = '/plan?goalId=g6'
+    await page.locator('.goal-more summary').click()
     await expect(plan).toHaveAttribute('href', href)
     const title = await details.getByRole('heading', { level: 2 }).innerText()
     await plan.click()
     const nav = page.getByRole('navigation', {
       name: width < 768 ? 'Điều hướng chính' : 'Không gian',
     })
-    const back = nav.getByRole('link', { name: 'Mục tiêu' })
+    if (width < 768) await nav.getByRole('button', { name: 'Thêm' }).click()
+    const back = (width < 768 ? page.getByRole('dialog') : nav).getByRole('link', {
+      name: 'Mục tiêu',
+    })
     await expect(back).toHaveAttribute('href', '/goals?goalId=g6')
     await back.click()
+    await page.locator('.goal-more summary').click()
     await expect(plan).toHaveAttribute('href', href)
     await expect(details.getByRole('heading', { level: 2 })).toHaveText(title)
-    await page.getByRole('button', { name: /Kiểm thử phần mềm/ }).click()
+    await page
+      .locator('#goal-choices')
+      .getByRole('button', { name: /Kiểm thử phần mềm/ })
+      .click()
     await expect(page).toHaveURL(/goalId=g1/)
     await page.reload()
+    await page.locator('.goal-more summary').click()
     await expect(plan).toHaveAttribute('href', '/plan?goalId=g1')
     await page.goBack()
+    await page.locator('.goal-more summary').click()
     await expect(plan).toHaveAttribute('href', href)
   })
 
 test('unavailable goal never opens a different goal', async ({ page }) => {
   await page.goto('/goals?goalId=missing')
   await expect(page.getByRole('alert')).toContainText('Không tìm thấy mục tiêu')
-  await expect(page.getByRole('button', { name: 'Chỉnh sửa' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Chỉnh mục tiêu' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Kế hoạch', exact: true })).toHaveAttribute(
     'href',
     '/plan',
   )
-  await page.getByRole('button', { name: /Kiểm thử phần mềm/ }).click()
+  await page
+    .locator('#goal-choices')
+    .getByRole('button', { name: /Kiểm thử phần mềm/ })
+    .click()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByRole('link', { name: 'Xem kế hoạch' })).toHaveAttribute(
     'href',
     '/plan?goalId=g1',
@@ -81,7 +95,9 @@ for (const width of [320, 390, 1280])
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Tạo mục tiêu' })).toBeFocused()
     await page.keyboard.press('Tab')
-    await expect(page.getByRole('button', { name: /Kiểm thử phần mềm/ })).toBeFocused()
+    await expect(
+      page.locator('#goal-choices').getByRole('button', { name: /Kiểm thử phần mềm/ }),
+    ).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
@@ -91,7 +107,7 @@ for (const width of [320, 390, 1280])
         .filter((v) => ['critical', 'serious'].includes(v.impact ?? ''))
         .map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })),
     ).toEqual([])
-    await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
+    await page.getByRole('button', { name: 'Thêm mục tiêu' }).click()
     const dialog = page.getByRole('dialog')
     const title = dialog.getByLabel(/Tên mục tiêu/)
     await expect(title).toBeFocused()
@@ -106,7 +122,7 @@ for (const width of [320, 390, 1280])
         .map((v) => v.id),
     ).toEqual([])
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: 'Tạo mục tiêu' })).toBeFocused()
+    await expect(page.getByRole('button', { name: 'Thêm mục tiêu' })).toBeFocused()
   })
 test('writes persist across refresh and sanitized logs exclude inputs', async ({
   page,
@@ -182,13 +198,19 @@ test('keyboard transitions persist and refresh filtered lists', async ({ page })
   await expect(button('Tiếp tục')).toBeEnabled()
   await page.getByRole('combobox').selectOption('paused')
   await expect(page).toHaveURL(/state=paused/)
+  await page.locator('.goal-more summary').click()
   await button('Đóng mục tiêu').click()
-  await expect(page.getByRole('button', { name: /Kiểm thử phần mềm/ })).toHaveCount(0)
+  await expect(
+    page.locator('#goal-choices').getByRole('button', { name: /Kiểm thử phần mềm/ }),
+  ).toHaveCount(0)
   await page.getByRole('combobox').selectOption('closed')
   await button('Mở lại').click()
-  await expect(page.getByRole('button', { name: /Kiểm thử phần mềm/ })).toHaveCount(0)
+  await expect(
+    page.locator('#goal-choices').getByRole('button', { name: /Kiểm thử phần mềm/ }),
+  ).toHaveCount(0)
   await page.getByRole('combobox').selectOption('active')
   await expect(button('Tạm dừng')).toBeVisible()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByText(/phiên bản 0.1/)).toBeVisible()
 })
 
@@ -224,10 +246,11 @@ test('a lost create response can be retried once without duplicating the goal', 
   request,
 }) => {
   await page.goto('/goals?state=paused')
-  await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
+  await page.getByRole('button', { name: 'Thêm mục tiêu' }).click()
   const title = page.getByLabel(/Tên mục tiêu/)
   const name = 'Rà soát API'
   await title.fill(name)
+  await page.getByRole('button', { name: 'Chọn tiêu chí', exact: true }).click()
   const keys: string[] = []
   await page.route('**/api/v1/goals', async (route) => {
     if (route.request().method() !== 'POST') return route.continue()
@@ -261,8 +284,9 @@ test('two tabs compare stale revisions before saving only the edited fields', as
   const other = await context.newPage()
   await Promise.all([page.goto('/goals'), other.goto('/goals')])
   for (const tab of [page, other]) {
-    await tab.getByRole('button', { name: 'Chỉnh sửa' }).click()
+    await tab.getByRole('button', { name: 'Chỉnh mục tiêu' }).click()
     await expect(tab.getByLabel(/Tên mục tiêu/)).toBeFocused()
+    await tab.getByRole('button', { name: 'Chọn tiêu chí', exact: true }).click()
   }
   const save = page.getByRole('button', { name: 'Lưu thay đổi' })
   await expect(save).toBeDisabled()
@@ -299,10 +323,12 @@ test('two tabs compare stale revisions before saving only the edited fields', as
   expect(accepted.status()).toBe(200)
   expect(accepted.request().headers()['if-match']).toBe(updated.headers().etag)
   expect(accepted.request().postDataJSON()).toEqual({ title: 'Tên tôi sửa' })
-  expect((await accepted.json()).revisionNo).toBe(5)
+  await page.locator('.goal-more summary').click()
+  await expect(page.getByText('Bản sửa đổi 5')).toBeVisible()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Tên tôi sửa' })).toBeVisible()
   await expect(page.getByText('30 phút')).toBeVisible()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByText(/phiên bản 0.1/)).toBeVisible()
 })
 
@@ -382,13 +408,15 @@ test('selects catalog and personal versions from a viewed goal and keeps pins ac
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('http://127.0.0.1:4180/goals')
+  await page.goto('/goals')
   await page.getByRole('button', { name: /Tối ưu truy vấn/ }).click()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByText(/cá nhân, phiên bản 1/)).toBeVisible()
-  await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
+  await page.getByRole('button', { name: 'Thêm mục tiêu' }).click()
   const dialog = page.getByRole('dialog')
   const button = (name: string | RegExp) => dialog.getByRole('button', { name })
   await dialog.getByLabel(/Tên mục tiêu/).fill('Thử API')
+  await page.getByRole('button', { name: 'Chọn tiêu chí', exact: true }).click()
   await button('Bộ tiêu chí chung').click()
   await dialog.getByText('Xem điều kiện và nguồn').first().click()
   await expect(dialog.getByRole('link', { name: 'pytest: parametrize' }).first()).toBeVisible()
@@ -416,6 +444,12 @@ test('selects catalog and personal versions from a viewed goal and keeps pins ac
   ])
   await expect(page.getByRole('heading', { name: 'Thử API' })).toBeVisible()
   await page.reload()
+  await page.getByRole('button', { name: 'Chỉnh mục tiêu' }).click()
+  await page.getByRole('button', { name: 'Chọn tiêu chí', exact: true }).click()
+  await button('Xem các phiên bản').click()
+  await button(/^Đổi phiên bản .* phiên bản 2$/).click()
+  await button('Lưu thay đổi').click()
+  await page.locator('.goal-more summary').click()
   await expect(page.getByText(/Tiêu chí chính, cá nhân, phiên bản 2/)).toBeVisible()
   await expect(page.getByText(/Khám phá, bộ chung, phiên bản 0.2/)).toBeVisible()
 })

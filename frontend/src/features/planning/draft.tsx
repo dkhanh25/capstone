@@ -1,4 +1,6 @@
 import { useForm, useStore } from '@tanstack/react-form'
+import { X } from 'lucide-react'
+import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { z } from 'zod'
 import { type PrioritySelected, useSavePlanStepDraft } from '@/api/generated/uc04'
@@ -76,24 +78,29 @@ export function Draft({ manualRoute, goalId, initial, refresh, latest, close }: 
   const stale =
     code === 'priority_changed' || code === 'assessment_changed' || code === 'resource_not_found'
   const changed = code === 'plan_changed'
-  return (
+  const editor = (
     <form
-      className="panel grid min-w-0 gap-4"
+      className={manualRoute ? 'grid min-w-0 gap-4' : 'panel grid min-w-0 gap-4'}
       onSubmit={(e) => {
         e.preventDefault()
         void form.handleSubmit()
       }}
     >
-      <h3 className="text-base font-semibold">Bước mới</h3>
-      <p className="text-muted-foreground">
-        {priority
-          ? `Cho ưu tiên ${priority.basis.conditionRef}: ${priority.reason}`
-          : 'Bước này không gắn với ưu tiên nào.'}
-      </p>
-      <fieldset disabled={mutation.isPending} className="grid max-w-2xl min-w-0 gap-4">
+      {!manualRoute && (
+        <>
+          <h3 className="text-base font-semibold">Bước mới</h3>
+          <p className="text-muted-foreground">
+            {priority
+              ? `Ưu tiên ${priority.basis.conditionRef} · ${priority.reason}`
+              : 'Bước thủ công, không gắn ưu tiên.'}
+          </p>
+        </>
+      )}
+      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-4">
         {fields.map(([name, label]) => (
           <FormTextField
             key={name}
+            multiline={manualRoute && name === 'expectedOutput'}
             label={label}
             value={values[name]}
             onChange={(v) => form.setFieldValue(name, v)}
@@ -136,15 +143,55 @@ export function Draft({ manualRoute, goalId, initial, refresh, latest, close }: 
         ) : (
           mutation.isError && <p role="alert">Chưa lưu được bước. Kiểm tra nội dung rồi thử lại.</p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className={manualRoute ? 'flex flex-row-reverse gap-2 pt-2' : 'flex flex-wrap gap-2'}>
           <Button type="submit" disabled={changed || stale || mutation.isPending}>
-            Thêm vào kế hoạch
+            {manualRoute ? 'Lưu bước' : 'Thêm vào kế hoạch'}
           </Button>
           <Button type="button" variant="outline" onClick={() => close()}>
-            Bỏ bản nháp
+            {manualRoute ? 'Hủy' : 'Bỏ bản nháp'}
           </Button>
         </div>
       </fieldset>
     </form>
+  )
+  if (!manualRoute) return editor
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open && !mutation.isPending) close()
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
+        <Dialog.Content
+          onOpenAutoFocus={(event) => {
+            const input =
+              event.currentTarget instanceof HTMLElement
+                ? event.currentTarget.querySelector('input')
+                : null
+            if (input) {
+              event.preventDefault()
+              input.focus()
+            }
+          }}
+          aria-describedby={undefined}
+          onInteractOutside={(e) => e.preventDefault()}
+          className="fixed top-1/2 left-1/2 z-50 grid max-h-[90dvh] w-[calc(100%-28px)] max-w-lg -translate-1/2 gap-5 overflow-auto rounded-[14px] bg-card p-[19px] shadow-xl md:p-6"
+        >
+          <div className="flex items-center justify-between border-b pb-4">
+            <Dialog.Title className="text-[22px]">Thêm bước</Dialog.Title>
+            <Dialog.Close
+              disabled={mutation.isPending}
+              aria-label="Đóng"
+              className="-mr-2 grid size-10 place-items-center"
+            >
+              <X size={18} />
+            </Dialog.Close>
+          </div>
+          {editor}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }

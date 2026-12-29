@@ -7,6 +7,7 @@ import {
   FolderOpen,
   History,
   ListChecks,
+  ScanLine,
   Sun,
   Target,
   X,
@@ -28,13 +29,15 @@ const primary = [
   ['Kế hoạch', ListChecks, '/plan'],
   ['Minh chứng', FolderOpen, '/evidence'],
 ] as const
+const assessment = ['Nhận định', ScanLine, '/assessments'] as const
+const enabled = env.VITE_ENABLE_ASSESSMENTS === 'true'
 const secondary = [
   ['Lịch rà soát', CalendarDays, '/schedule'],
   ['Bộ tiêu chí', BookOpen, '/criteria'],
   ['Lịch sử', History, '/history'],
   ['Hướng dẫn', CircleHelp, '/guide'],
 ] as const
-type Item = (typeof primary)[number] | (typeof secondary)[number]
+type Item = typeof assessment | (typeof primary)[number] | (typeof secondary)[number]
 type Props = { pathname: string; goalId?: string }
 
 export function Brand() {
@@ -77,19 +80,25 @@ export function Sidebar(props: Props) {
       <Brand />
       <nav aria-label="Không gian">
         <small>Không gian</small>
-        {primary.map((item) => itemLink(item, props))}
-        <small>Tài nguyên</small>
-        {secondary.map((item) => itemLink(item, props))}
+        {[primary[0], primary[2], primary[3]].map((item) => itemLink(item, props))}
+        {enabled && itemLink(assessment, props)}
+        {itemLink(secondary[2], props)}
+        <small>Quản lý</small>
+        {[primary[1], secondary[1], secondary[0], secondary[3]].map((item) =>
+          itemLink(item, props),
+        )}
       </nav>
     </aside>
   )
 }
 export function MobileNav(props: Props) {
   const [open, setOpen] = useState(false)
-  const moreActive = secondary.some(([, , path]) => props.pathname === path)
+  const tabs = enabled ? [primary[0], primary[2], primary[3], assessment] : primary
+  const extras = enabled ? [primary[1], ...secondary] : secondary
+  const moreActive = extras.some(([, , path]) => props.pathname === path)
   return (
     <nav aria-label="Điều hướng chính" className="mobile-bar md:hidden">
-      {primary.map((item) => itemLink(item, props, true))}
+      {tabs.map((item) => itemLink(item, props, true))}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger className="mobile-tab" data-active={moreActive}>
           <Ellipsis aria-hidden />
@@ -111,7 +120,7 @@ export function MobileNav(props: Props) {
           </div>
           <SheetDescription className="sr-only">Các trang khác trong Eterate</SheetDescription>
           <nav aria-label="Trang khác">
-            {secondary.map((item) => itemLink(item, props, false, () => setOpen(false)))}
+            {extras.map((item) => itemLink(item, props, false, () => setOpen(false)))}
           </nav>
         </SheetContent>
       </Sheet>

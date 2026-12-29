@@ -18,25 +18,10 @@ const support = {
   conflicting: 'Mâu thuẫn',
 }
 const examples = { sufficient: 'Đầy đủ', missing: 'Còn thiếu', conflicting: 'Mâu thuẫn' }
-export function Catalog({ goal }: { goal?: Goal }) {
+export function Catalog({ goal, initialVersion }: { goal?: Goal; initialVersion?: string }) {
   const [term, setTerm] = useState('')
-  const [version, select] = useState('')
-  const query = useQuery({
-    queryKey: [...getListPublishedCriteriaQueryKey(), 'all'],
-    queryFn: async ({ signal }) => {
-      const all: PublishedCriterion[] = []
-      let cursor: string | undefined
-      const seen = new Set<string>()
-      do {
-        const page = await listPublishedCriteria({ limit: 100, cursor }, undefined, signal)
-        all.push(...page.items)
-        cursor = page.nextCursor ?? undefined
-        if (cursor && seen.has(cursor)) throw Error('Repeated cursor')
-        if (cursor) seen.add(cursor)
-      } while (cursor)
-      return all
-    },
-  })
+  const [version, select] = useState(initialVersion ?? '')
+  const query = usePublishedCatalog()
   if (query.isError) return <ErrorState retry={() => void query.refetch()} />
   if (query.isPending) return <LoadingState />
   const rows = query.data.filter((c) =>
@@ -160,4 +145,23 @@ export function Catalog({ goal }: { goal?: Goal }) {
       )}
     </>
   )
+}
+
+export function usePublishedCatalog() {
+  return useQuery({
+    queryKey: [...getListPublishedCriteriaQueryKey(), 'all'],
+    queryFn: async ({ signal }) => {
+      const all: PublishedCriterion[] = []
+      let cursor: string | undefined
+      const seen = new Set<string>()
+      do {
+        const page = await listPublishedCriteria({ limit: 100, cursor }, undefined, signal)
+        all.push(...page.items)
+        cursor = page.nextCursor ?? undefined
+        if (cursor && seen.has(cursor)) throw Error('Repeated cursor')
+        if (cursor) seen.add(cursor)
+      } while (cursor)
+      return all
+    },
+  })
 }

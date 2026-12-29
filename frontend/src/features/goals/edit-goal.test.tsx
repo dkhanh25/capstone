@@ -13,7 +13,9 @@ async function edit() {
   renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
   // List selection renders the heading before the detail request enables editing.
   expect(await screen.findByRole('heading', { name: 'Kiểm thử phần mềm' })).toBeVisible()
-  await user.click(await screen.findByRole('button', { name: 'Chỉnh sửa' }))
+  await user.click(await screen.findByLabelText('Thông tin và thao tác khác'))
+  await user.click(await screen.findByRole('button', { name: 'Chỉnh mục tiêu' }))
+  await user.click(screen.getByRole('button', { name: 'Chọn tiêu chí' }))
   const dialog = within(screen.getByRole('dialog'))
   return {
     user,

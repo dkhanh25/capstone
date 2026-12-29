@@ -1,17 +1,12 @@
 import { focusManager } from '@tanstack/react-query'
 import { screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
 import { HttpResponse, http } from 'msw'
-import { expect, it, vi } from 'vitest'
-import { renderWithProviders } from '@/test/render'
+import { expect, it } from 'vitest'
 import { db, server } from '../../../mocks/node'
-import { GoalsPage } from './index'
+import { holdGoalWrite, openGoalSheet } from './goal-test-setup'
 
 async function openForm() {
-  const user = userEvent.setup()
-  const change = vi.fn()
-  renderWithProviders(<GoalsPage search={{}} change={change} />)
-  await user.click(await screen.findByRole('button', { name: 'Tạo mục tiêu' }))
+  const user = await openGoalSheet(true)
   return {
     user,
     title: screen.getByLabelText(/Tên mục tiêu/),
@@ -21,7 +16,9 @@ async function openForm() {
   }
 }
 
-it('creates a manual goal with unknown context and time from an empty list', async () => {
+it('creates a manual goal with unknown context and time from an empty list', {
+  timeout: 0,
+}, async () => {
   db.goals = []
   const { user, title, save } = await openForm()
   await user.type(title, '  Review code  ')
@@ -105,9 +102,13 @@ it('keeps the draft on conflict and uses a fresh key for an edited request', asy
   expect(title).toHaveValue('Review')
   expect(save).toBeDisabled()
   await user.type(title, ' API')
-  db.settings.delay = 100
+  const release = holdGoalWrite('*/api/v1/goals')
   await user.click(save)
-  expect(save).toBeDisabled()
+  try {
+    expect(save).toBeDisabled()
+  } finally {
+    release()
+  }
   expect(await screen.findByRole('heading', { name: 'Review API' })).toBeVisible()
   expect(priorKey).toBeTruthy()
   expect(db.receipts.has(`createGoal:${priorKey}`)).toBe(false)

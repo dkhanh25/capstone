@@ -20,7 +20,7 @@ export const env = createEnv({
       .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
     VITE_ENABLE_ACTION_WRITES: z
       .enum(['true', 'false'])
-      .default(['mock', 'test'].includes(import.meta.env.MODE) ? 'true' : 'false'),
+      .default(['mock', 'test', 'production'].includes(import.meta.env.MODE) ? 'true' : 'false'),
     VITE_ENABLE_PLANNING: z
       .enum(['true', 'false'])
       .default(['mock', 'test', 'production'].includes(import.meta.env.MODE) ? 'true' : 'false'),

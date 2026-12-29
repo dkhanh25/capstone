@@ -77,7 +77,7 @@ Planning defaults to enabled in production, mock and test builds. Use `VITE_ENAB
 
 ### Action workspace (UC05)
 
-Open /plan?goalId=g1 from the goal details. Plan reads and manual append use the M1 API. The linked assessment handoff continues to use UC04. Set VITE_ENABLE_ACTION_WRITES=true only where action PATCH, transitions and result recording exist. Mock and test modes enable them by default. A saved result remains pinned to the step revision, and completion can reuse it without submitting another result.
+Open /plan?goalId=g1 from the goal details or open the current step from /today. Plan reads and manual append use the M1 API. The linked assessment handoff continues to use UC04. Production, mock and test builds enable action edits, transitions and result recording by default (BE-17/18). Set VITE_ENABLE_ACTION_WRITES=false for older deployments. A saved result remains pinned to the step revision, and completion can reuse it without submitting another result.
 
 ### Reviews and history (UC06)
 

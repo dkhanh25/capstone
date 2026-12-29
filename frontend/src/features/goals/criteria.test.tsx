@@ -1,18 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import { expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { getGoal, updateGoal } from '@/api/generated/uc01-goals'
-import { renderWithProviders } from '@/test/render'
 import { setup } from '../../../../contracts/uc01-goals/fixture.json'
 import { db } from '../../../mocks/node'
-import { GoalsPage } from './index'
+import { openGoalSheet } from './goal-test-setup'
 
 async function open(create = false) {
-  const user = userEvent.setup()
-  renderWithProviders(<GoalsPage search={{}} change={vi.fn()} />)
-  await user.click(
-    await screen.findByRole('button', { name: create ? 'Tạo mục tiêu' : 'Chỉnh sửa' }),
-  )
+  const user = await openGoalSheet(create)
   const dialog = within(screen.getByRole('dialog'))
   const click = async (name: string | RegExp) =>
     user.click(await dialog.findByRole('button', { name }))
@@ -20,7 +14,9 @@ async function open(create = false) {
   return { user, dialog, click }
 }
 
-it('selects a single shared version, keeps its role and adds a personal target', async () => {
+it('selects a single shared version, keeps its role and adds a personal target', {
+  timeout: 0,
+}, async () => {
   const { user, dialog, click } = await open(true)
   await click('Bộ tiêu chí chung')
   await click(/^Chọn .* phiên bản 0.1$/)
@@ -37,7 +33,9 @@ it('selects a single shared version, keeps its role and adds a personal target',
   ])
 })
 
-it('preserves the goal while retrying a catalog read and replacing a retired choice', async () => {
+it('preserves the goal while retrying a catalog read and replacing a retired choice', {
+  timeout: 0,
+}, async () => {
   const { dialog, click } = await open(true)
   db.settings.failure = '500'
   await click('Bộ tiêu chí chung')

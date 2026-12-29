@@ -21,7 +21,7 @@ test('manual action, result replay, completion, reopening and pause origin', asy
   await page.getByLabel('Việc cần làm').fill('Viết kiểm thử')
   await page.getByLabel('Kết quả mong đợi').fill('Ca biên')
   await page.getByLabel('Điều kiện hoàn thành').fill('Chạy thành công')
-  await page.getByText('Thêm vào kế hoạch').click()
+  await page.getByText('Lưu bước').click()
   const card = page.getByRole('article')
   const event = async (name: string) => {
     await card.getByRole('button', { name, exact: true }).click()

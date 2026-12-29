@@ -1,0 +1,49 @@
+.findings .panel h2 {
+  font-size: 19px;
+  line-height: 1.3;
+}
+.findings [data-slot="button"] {
+  min-height: 40px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.findings [data-variant="outline"] {
+  background: linear-gradient(white, #f6f5ee);
+  border-color: #c9c8be;
+  border-top-color: white;
+  box-shadow: 0 1px 2px #23242120;
+}
+.findings [data-variant="default"] {
+  background: linear-gradient(#383934, #20211e);
+  box-shadow: 0 2px 3px #23242124;
+}
+.findings [data-slot="button"]:hover {
+  filter: brightness(0.95);
+}
+.finding-row {
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+}
+.finding-row[data-open="true"] {
+  background: #f3f3ed;
+  border-color: #b6b7ad;
+  border-left: 2px solid #ff501c;
+}
+.finding-alert {
+  background: #fceadf;
+  color: #a63109;
+}
+@media (max-width: 600px) {
+  .findings .panel h2 {
+    font-size: 18px;
+  }
+  .findings .panel {
+    padding: 21px 18px 17px;
+  }
+  .findings .goals {
+    gap: 16px;
+  }
+  .findings [data-slot="button"] {
+    padding-inline: 10px;
+  }
+}

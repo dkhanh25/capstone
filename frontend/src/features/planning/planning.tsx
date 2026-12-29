@@ -28,10 +28,12 @@ export function Planning({
   goalId,
   item,
   goal,
+  focusGap,
 }: {
   goalId: string
   item?: Assessment
   goal?: Goal
+  focusGap?: string
 }) {
   const gaps = useListAssessmentGaps(item?.assessmentId ?? '', {
     query: { enabled: !!item, staleTime: 0, refetchOnWindowFocus: true },
@@ -85,68 +87,75 @@ export function Planning({
           ) : (
             <>
               {!page.items.length && <p>Không có khoảng trống trong phạm vi đánh giá này.</p>}
-              {page.items.map((g) => (
-                <div className="grid min-w-0 gap-2 rounded-xl border p-4" key={g.basis.gapId}>
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="min-w-0 flex-1 basis-60 text-base font-semibold">
-                      {nameOf(g.basis.criterionVersionId, g.basis.conditionRef)}
-                    </h3>
-                    <Status tone="warn">{kinds[g.kind]}</Status>
+              {focusGap && !page.items.some((g) => g.basis.gapId === focusGap) && (
+                <p>Khoảng trống này không còn khả dụng.</p>
+              )}
+              {page.items
+                .filter((g) => !focusGap || g.basis.gapId === focusGap)
+                .map((g) => (
+                  <div className="grid min-w-0 gap-2 rounded-xl border p-4" key={g.basis.gapId}>
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="min-w-0 flex-1 basis-60 text-base font-semibold">
+                        {nameOf(g.basis.criterionVersionId, g.basis.conditionRef)}
+                      </h3>
+                      <Status tone="warn">{kinds[g.kind]}</Status>
+                    </div>
+                    <Facts
+                      items={[
+                        ['Cần có', g.expectedCondition],
+                        ['Hiện tại', g.observedSupport],
+                      ]}
+                    />
+                    {g.citations.map((q) => (
+                      <blockquote
+                        key={[q.evidenceRevisionId, q.start, q.end].join(':')}
+                        className="quote"
+                      >
+                        {q.excerpt}
+                        <footer className="description">
+                          Trích từ {evidenceName(q.evidenceRevisionId)} · {q.evidenceRevisionId} · [
+                          {q.start}, {q.end}]
+                        </footer>
+                      </blockquote>
+                    ))}
+                    {current(g) || choice?.gap.basis.gapId === g.basis.gapId ? (
+                      <>
+                        {current(g) && <p className="description">Gợi ý · {g.suggestedReason}</p>}
+                        {choice?.gap.basis.gapId === g.basis.gapId ? (
+                          <Priority
+                            choice={choice}
+                            obsolete={!current(g)}
+                            goalId={goalId}
+                            latest={page.currentPriorityId}
+                            refresh={refresh}
+                            close={() => choose(undefined)}
+                            done={(value) => {
+                              choose(undefined)
+                              setSelected(value)
+                              open({ selection: value, base: value.basePlanRevisionId })
+                              notify('Đã lưu ưu tiên.')
+                              void refresh()
+                            }}
+                          />
+                        ) : (
+                          <Button
+                            className="justify-self-start"
+                            variant="outline"
+                            aria-label={`Chọn làm ưu tiên: ${g.basis.conditionRef}`}
+                            disabled={!!choice || !!draft}
+                            onClick={() => choose({ gap: g, expected: page.currentPriorityId })}
+                          >
+                            Chọn làm ưu tiên
+                          </Button>
+                        )}
+                      </>
+                    ) : (
+                      <p className="text-muted-foreground">
+                        Kết quả này đã cũ. Hãy đánh giá lại rồi chọn ưu tiên.
+                      </p>
+                    )}
                   </div>
-                  <Facts
-                    items={[
-                      ['Cần có', g.expectedCondition],
-                      ['Hiện tại', g.observedSupport],
-                    ]}
-                  />
-                  {g.citations.map((q) => (
-                    <blockquote
-                      key={[q.evidenceRevisionId, q.start, q.end].join(':')}
-                      className="quote"
-                    >
-                      {q.excerpt}
-                      <footer className="description">
-                        Trích từ {evidenceName(q.evidenceRevisionId)}
-                      </footer>
-                    </blockquote>
-                  ))}
-                  {current(g) || choice?.gap.basis.gapId === g.basis.gapId ? (
-                    <>
-                      {choice?.gap.basis.gapId === g.basis.gapId ? (
-                        <Priority
-                          choice={choice}
-                          obsolete={!current(g)}
-                          goalId={goalId}
-                          latest={page.currentPriorityId}
-                          refresh={refresh}
-                          close={() => choose(undefined)}
-                          done={(value) => {
-                            choose(undefined)
-                            setSelected(value)
-                            open({ selection: value, base: value.basePlanRevisionId })
-                            notify('Đã lưu ưu tiên.')
-                            void refresh()
-                          }}
-                        />
-                      ) : (
-                        <Button
-                          className="justify-self-start"
-                          variant="outline"
-                          aria-label={`Chọn làm ưu tiên: ${g.basis.conditionRef}`}
-                          disabled={!!choice || !!draft}
-                          onClick={() => choose({ gap: g, expected: page.currentPriorityId })}
-                        >
-                          Chọn làm ưu tiên
-                        </Button>
-                      )}
-                    </>
-                  ) : (
-                    <p className="text-muted-foreground">
-                      Kết quả này đã cũ. Hãy đánh giá lại rồi chọn ưu tiên.
-                    </p>
-                  )}
-                </div>
-              ))}
+                ))}
               {page.currentPriorityId && (
                 <p>
                   <strong>Ưu tiên hiện tại:</strong>{' '}
@@ -168,6 +177,9 @@ export function Planning({
         </>
       ) : plan.data ? (
         <>
+          <p className="description">
+            Phiên bản · {plan.data.planRevisionId ?? 'Chưa có kế hoạch'}
+          </p>
           {!plan.data.items.length && <p>Chưa có bước nào.</p>}
           <ol className="grid list-decimal gap-2 pl-5">
             {plan.data.items.map((a) => (
