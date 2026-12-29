@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowRight, ChevronDown, Clock, Pencil } from 'lucide-react'
+import { ArrowRight, Pencil } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import type { Goal } from '@/api/generated/uc01-goals'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui'
 import { ModalBody, ModalContent } from '@/components/ui/modal'
 import { useSources } from '@/features/assessments/use-sources'
 import { canPractice, Editor } from './action-card'
+import { DurationButton } from './duration/duration-button'
 
 type PracticeProps = {
   goalId: string
@@ -31,6 +32,7 @@ export function PracticePage({
 }: PracticeProps) {
   const navigate = useNavigate()
   const [dialog, show] = useState<'edit' | 'block' | 'skip'>()
+  const [durationTag, setDurationTag] = useState<string>()
   const [notice, announce] = useState('')
   const parent = (
     <Link to="/plan" search={{ goalId, stepId: action?.id }}>
@@ -64,18 +66,14 @@ export function PracticePage({
   return (
     <div className="min-w-0 [overflow-wrap:anywhere]">
       <PageHeader title="Ghi kết quả" parent={parent}>
-        {step.estimatedMinutes && (
-          <Button
-            variant="outline"
-            className="min-h-10"
-            aria-label={`Chỉnh thời lượng, ${step.estimatedMinutes} phút`}
-            onClick={() => show('edit')}
-          >
-            <Clock />
-            {step.estimatedMinutes} phút
-            <ChevronDown />
-          </Button>
-        )}
+        <DurationButton
+          action={action}
+          refresh={refresh}
+          onSaved={(message, updated) => {
+            setDurationTag(updated.etag)
+            announce(message)
+          }}
+        />
       </PageHeader>
       {(block || action.state === 'planned') && (
         <Button
@@ -110,6 +108,7 @@ export function PracticePage({
           <Editor
             {...props}
             practice
+            durationTag={durationTag}
             mode={intent === 'complete' && action.state !== 'blocked' ? 'complete' : 'result'}
             close={(message) => {
               if (message) close(message)

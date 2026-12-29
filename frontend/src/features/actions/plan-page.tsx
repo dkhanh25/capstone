@@ -223,6 +223,7 @@ function Plan({ goalId, record, intent, stepId }: PlanProps & { goalId: string }
                   goalId={goalId}
                   refresh={refresh}
                   goalPaused={paused}
+                  readOnly={goal.data.state === 'closed'}
                 />
               </div>
             ))}

@@ -1,7 +1,7 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { Link } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
-import { ArrowRight, Check, Clock, Pencil } from 'lucide-react'
+import { ArrowRight, Check, Pencil } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { z } from 'zod'
 import {
@@ -19,6 +19,7 @@ import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { useRevisionNames } from '@/features/evidence/revision-names'
 import { useIntent } from '@/lib/use-intent'
+import { DurationButton } from './duration/duration-button'
 import { SourcePicker } from './source-picker'
 
 export const states: Record<ActionState, string> = {
@@ -78,6 +79,7 @@ export function canPractice(action: Action) {
 type Props = {
   number?: number
   goalPaused?: boolean
+  readOnly?: boolean
   action: Action
   goalId: string
   refresh: () => Promise<void>
@@ -194,22 +196,15 @@ export function ActionCard(props: Props) {
               ? 'Tạm dừng mục tiêu'
               : `Bước ${props.number ?? a.position}`}
           </span>
-          {!!minutes &&
-            (canEdit && !mode && !transition.isPending ? (
-              <Button
-                variant="outline"
-                onClick={() => {
-                  notify('')
-                  setError('')
-                  setMode('edit')
-                }}
-              >
-                <Clock />
-                {minutes} phút
-              </Button>
-            ) : (
-              <span>{minutes} phút</span>
-            ))}
+          <DurationButton
+            action={a}
+            disabled={!!mode || transition.isPending || props.goalPaused || props.readOnly}
+            refresh={props.refresh}
+            onSaved={(s) => {
+              setError('')
+              notify(s)
+            }}
+          />
           <Status tone={tones[a.state]}>{states[a.state]}</Status>
         </div>
       )}
@@ -273,14 +268,17 @@ export function Editor({
   action,
   goalId,
   mode: initialMode,
+  durationTag,
   practice,
   refresh,
   close,
-}: Props & { mode: Mode; practice?: boolean; close: (s: string) => void }) {
+}: Props & { mode: Mode; practice?: boolean; durationTag?: string; close: (s: string) => void }) {
   const submitMode = useRef(initialMode)
   const mayComplete = options[action.state].includes('complete')
   const mayRecord = options[action.state].includes('result')
-  const [base, setBase] = useState(action)
+  const [snapshot, setBase] = useState(action)
+  // A duration-only edit from this page is already confirmed. Keep the typed note and use its new ETag.
+  const base = practice && durationTag === action.etag ? action : snapshot
   const [original] = useState(action.step)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)

@@ -18,7 +18,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui'
-import { ActionCard } from '@/features/actions'
+import { ActionCard, DurationButton } from '@/features/actions'
 
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
@@ -277,12 +277,7 @@ function Session({
                 Mở kế hoạch
               </Link>
             )}
-            {step?.estimatedMinutes ? (
-              <span className="inline-flex items-center gap-2">
-                <Clock3 aria-hidden size={16} />
-                {step.estimatedMinutes} phút
-              </span>
-            ) : null}
+            {action && <DurationButton variant="hero" action={action} refresh={refresh} />}
           </div>
         </div>
         {empty ? (
