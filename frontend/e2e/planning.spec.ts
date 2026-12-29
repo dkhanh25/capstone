@@ -81,12 +81,14 @@ test('preserves drafts on plan conflicts and requires an explicit new base', asy
     },
   })
   expect(other.status()).toBe(201)
-  await page.getByText('Thêm vào kế hoạch').click()
-  await expect(page.getByText('Thay đổi ở tab khác')).toBeVisible()
+  const save = page.getByRole('dialog').getByRole('button', { name: 'Lưu bước' })
+  await save.click()
+  await expect(page.getByRole('alert')).toContainText('Kế hoạch đã thay đổi')
+  await expect(page.locator('button').getByText('Thay đổi ở tab khác')).toBeVisible()
   await expect(page.getByLabel('Việc cần làm')).toHaveValue('Kiểm tra giá trị 6')
-  await expect(page.getByText('Thêm vào kế hoạch')).toBeDisabled()
+  await expect(save).toBeDisabled()
   await page.getByText('Dùng phiên bản mới').click()
-  await page.getByText('Thêm vào kế hoạch').click()
+  await save.click()
   await expect(page.getByText(/Đã thêm bước/)).toBeVisible()
 })
 test('never silently detaches an obsolete priority', async ({ page, request }) => {
