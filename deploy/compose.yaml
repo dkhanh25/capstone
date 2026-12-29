@@ -4,7 +4,9 @@ services:
   backend:
     image: ${BACKEND_IMAGE:?set by eterate-deploy}
     restart: unless-stopped
-    env_file: /etc/eterate/backend.env
+    env_file:
+      - path: /etc/eterate/backend.env
+        format: raw
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_FORWARD_HEADERS_STRATEGY: native
