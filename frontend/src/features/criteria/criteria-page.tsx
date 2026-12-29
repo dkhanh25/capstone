@@ -3,7 +3,6 @@ import { z } from 'zod'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
-import { Button } from '@/components/ui'
 import { useWorkspace } from '@/stores'
 import { Catalog } from './catalog'
 import { Personal } from './personal'
@@ -41,37 +40,36 @@ export function CriteriaPage({ search, change }: { search: Search; change: (s: S
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             {target ? (
-              <>
-                <span className="description">Mục tiêu đang chọn</span>
-                <h2>{target.title}</h2>
-              </>
+              <p>
+                Đang gắn cho mục tiêu <strong>{target.title}</strong>
+              </p>
             ) : search.goalId ? (
               <p>{goal.isError ? 'Mục tiêu không khả dụng.' : 'Đang tải mục tiêu…'}</p>
             ) : (
-              <p>Mở từ một mục tiêu để gắn phiên bản cụ thể.</p>
+              <p>Chọn một mục tiêu nếu bạn muốn gắn tiêu chí vào đó.</p>
             )}
           </div>
           <a href="/goals" className="underline">
-            Chọn mục tiêu
+            {target ? 'Đổi mục tiêu' : 'Chọn mục tiêu'}
           </a>
         </div>
         {personal && (
-          <div className="flex flex-wrap gap-2">
-            <Button
+          <div className="segments">
+            <button
+              type="button"
               disabled={editing}
               aria-pressed={!active}
-              variant={active ? 'outline' : 'default'}
               onClick={() => change({ ...search, tab: 'shared' })}
             >
               Bộ chung
-            </Button>
-            <Button
+            </button>
+            <button
+              type="button"
               aria-pressed={active}
-              variant={active ? 'default' : 'outline'}
               onClick={() => change({ ...search, tab: 'personal' })}
             >
               Của tôi
-            </Button>
+            </button>
           </div>
         )}
         {active ? (

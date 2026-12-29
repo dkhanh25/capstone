@@ -18,13 +18,9 @@ import {
 } from '@/api/generated/uc02-evidence'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { ModalBody, ModalContent, ModalFooter } from '@/components/ui/modal'
+import { Sheet } from '@/components/ui/sheet'
+import { cn } from '@/lib/utils'
 import { kinds } from '../../model'
 
 const schema = z.object({
@@ -188,8 +184,14 @@ export function EvidenceEditor({
         if (!open) dismiss()
       }}
     >
-      <SheetContent
-        showCloseButton={false}
+      <ModalContent
+        title={base ? 'Chỉnh sửa minh chứng' : 'Thêm minh chứng'}
+        description={
+          base
+            ? 'Lưu thành phiên bản mới. Đánh giá dùng bản trước sẽ cần xem lại.'
+            : 'Chỉ cần tiêu đề và nội dung. Phần còn lại có thể bổ sung sau.'
+        }
+        className="max-w-2xl"
         onOpenAutoFocus={() => {
           if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement
         }}
@@ -197,129 +199,132 @@ export function EvidenceEditor({
           event.preventDefault()
           opener.current?.focus()
         }}
-        className="w-full overflow-y-auto p-5 sm:max-w-lg sm:p-7"
         onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => {
+          if (form.state.isDirty) e.preventDefault()
+        }}
       >
-        <SheetHeader className="gap-2 p-0">
-          <SheetTitle className="text-xl">
-            {base ? 'Chỉnh sửa minh chứng' : 'Thêm minh chứng'}
-          </SheetTitle>
-          <SheetDescription>
-            {base
-              ? 'Lưu thành phiên bản mới. Các nhận định dùng bản trước cần được xem lại.'
-              : 'Nhập tiêu đề và nội dung. Có thể để trống các thông tin chưa biết.'}
-          </SheetDescription>
-        </SheetHeader>
         {denied ? (
-          <div role="alert">
-            Minh chứng không khả dụng. <Button onClick={dismiss}>Đóng</Button>
-          </div>
+          <ModalBody>
+            <p role="alert">Minh chứng không khả dụng.</p>
+          </ModalBody>
         ) : (
           <form
             ref={element}
-            className="grid min-w-0 gap-5"
+            className="flex min-h-0 flex-1 flex-col"
             onSubmit={(e) => {
               e.preventDefault()
               if (!form.state.isSubmitting) void form.handleSubmit()
             }}
           >
-            <fieldset className="grid min-w-0 gap-4" disabled={pending}>
-              <label className="grid gap-2 font-medium">
-                Loại nguồn
-                <select
-                  className="filter"
-                  disabled={!!base}
-                  value={kind}
-                  onChange={(e) => {
-                    setKind(e.target.value as SourceKind)
-                    create.reset()
-                  }}
-                >
-                  {Object.values(SourceKind).map((k) => (
-                    <option value={k} key={k}>
-                      {kinds[k]}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {kind === 'reported_opinion' && (
-                <p className="rounded-lg bg-muted p-3">
-                  Ý kiến do bạn thuật lại, chưa xác minh với người nhận xét. Không gửi thông báo cho
-                  họ.
-                </p>
-              )}
-              {fields.map(([key, label]) => (
-                <form.Field key={key} name={key}>
-                  {(field) => (
-                    <div className="grid min-w-0 gap-1">
-                      <FormTextField
-                        label={label}
-                        type={key === 'observedAt' ? 'date' : 'text'}
-                        multiline={key === 'text'}
-                        value={field.state.value}
-                        onChange={(v) => {
-                          if (mutation.isError && !conflict) mutation.reset()
-                          field.handleChange(v)
-                        }}
-                        onBlur={field.handleBlur}
-                        error={field.state.meta.errors[0]?.message ?? errors[key]}
-                      />
-                      {key === 'text' && (
-                        <p className="text-right text-xs text-muted-foreground">
-                          {Array.from(field.state.value).length} / 20.000 ký tự
-                        </p>
-                      )}
-                      {key === 'referenceUrl' && (
-                        <p className="text-xs text-muted-foreground">
-                          HTTPS, tối đa 2.048 ký tự. Chỉ lưu để tham khảo, không truy cập liên kết.
-                        </p>
-                      )}
-                    </div>
-                  )}
-                </form.Field>
-              ))}
-            </fieldset>
-            {conflict ? (
-              <div className="grid gap-3 rounded-lg bg-muted p-4 [overflow-wrap:anywhere]">
-                <p role="alert">Đã có thay đổi ở phiên khác. Bản nháp của bạn vẫn ở trên.</p>
-                {latest ? (
-                  <>
-                    <strong>Bản mới nhất · {latest.current.revisionNo}</strong>
-                    {fields.map(([key, label]) => (
-                      <div key={key}>
-                        <strong>{label}</strong>
-                        <p className="whitespace-pre-wrap">{latest.current[key] ?? 'Chưa rõ'}</p>
-                      </div>
-                    ))}
-                    <Button type="button" onClick={() => resolve(latest, true)}>
-                      Giữ phần tôi đã sửa
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => resolve(latest, false)}>
-                      Dùng bản mới nhất
-                    </Button>
-                  </>
-                ) : (
-                  <Button
-                    type="button"
-                    disabled={refresh.isFetching}
-                    onClick={() => void compare()}
+            <ModalBody>
+              <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2" disabled={pending}>
+                <label className="grid content-start gap-2 font-medium">
+                  Loại nguồn
+                  <select
+                    className="filter"
+                    disabled={!!base}
+                    value={kind}
+                    onChange={(e) => {
+                      setKind(e.target.value as SourceKind)
+                      create.reset()
+                    }}
                   >
-                    Tải lại bản mới nhất
-                  </Button>
+                    {Object.values(SourceKind).map((k) => (
+                      <option value={k} key={k}>
+                        {kinds[k]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {kind === 'reported_opinion' && (
+                  <p className="rounded-lg bg-muted p-3 sm:col-span-2">
+                    Ý kiến do bạn thuật lại, chưa xác minh với người nhận xét. Không gửi thông báo
+                    cho họ.
+                  </p>
                 )}
-              </div>
-            ) : (
-              mutation.isError && (
-                <p role="alert" className="text-destructive">
-                  {problem?.status === 422
-                    ? 'Kiểm tra thông tin đã nhập.'
-                    : problem?.status === 409
-                      ? 'Yêu cầu bị trùng. Hãy kiểm tra danh sách trước khi tạo lại.'
-                      : 'Chưa xác nhận được kết quả. Thử lại với nội dung hiện tại.'}
-                </p>
-              )
-            )}
-            <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                {fields.map(([key, label]) => (
+                  <form.Field key={key} name={key}>
+                    {(field) => (
+                      <div
+                        className={cn(
+                          'grid min-w-0 content-start gap-1.5',
+                          ['title', 'text', 'referenceUrl'].includes(key) && 'sm:col-span-2',
+                        )}
+                      >
+                        <FormTextField
+                          label={label}
+                          type={key === 'observedAt' ? 'date' : 'text'}
+                          multiline={key === 'text'}
+                          value={field.state.value}
+                          onChange={(v) => {
+                            if (mutation.isError && !conflict) mutation.reset()
+                            field.handleChange(v)
+                          }}
+                          onBlur={field.handleBlur}
+                          error={field.state.meta.errors[0]?.message ?? errors[key]}
+                        />
+                        {key === 'text' && (
+                          <p className="text-right text-xs text-muted-foreground">
+                            {Array.from(field.state.value).length} / 20.000 ký tự
+                          </p>
+                        )}
+                        {key === 'referenceUrl' && (
+                          <p className="text-xs text-muted-foreground">
+                            Bắt đầu bằng https://. Liên kết chỉ được lưu lại, AI không mở ra đọc.
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </form.Field>
+                ))}
+              </fieldset>
+              {conflict ? (
+                <div className="grid gap-3 rounded-lg bg-muted p-4 [overflow-wrap:anywhere]">
+                  <p role="alert">Đã có thay đổi ở phiên khác. Bản nháp của bạn vẫn ở trên.</p>
+                  {latest ? (
+                    <>
+                      <strong>Bản mới nhất, bản {latest.current.revisionNo}</strong>
+                      {fields.map(([key, label]) => (
+                        <div key={key}>
+                          <strong>{label}</strong>
+                          <p className="whitespace-pre-wrap">{latest.current[key] ?? 'Chưa rõ'}</p>
+                        </div>
+                      ))}
+                      <Button type="button" onClick={() => resolve(latest, true)}>
+                        Giữ phần tôi đã sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => resolve(latest, false)}
+                      >
+                        Dùng bản mới nhất
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      type="button"
+                      disabled={refresh.isFetching}
+                      onClick={() => void compare()}
+                    >
+                      Tải lại bản mới nhất
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                mutation.isError && (
+                  <p role="alert" className="text-destructive">
+                    {problem?.status === 422
+                      ? 'Kiểm tra thông tin đã nhập.'
+                      : problem?.status === 409
+                        ? 'Yêu cầu bị trùng. Hãy kiểm tra danh sách trước khi tạo lại.'
+                        : 'Chưa xác nhận được kết quả. Thử lại với nội dung hiện tại.'}
+                  </p>
+                )
+              )}
+            </ModalBody>
+            <ModalFooter>
               <Button type="button" variant="outline" disabled={pending} onClick={dismiss}>
                 Hủy
               </Button>
@@ -334,10 +339,10 @@ export function EvidenceEditor({
               >
                 {pending ? 'Đang lưu…' : 'Lưu minh chứng'}
               </Button>
-            </div>
+            </ModalFooter>
           </form>
         )}
-      </SheetContent>
+      </ModalContent>
     </Sheet>
   )
 }

@@ -61,7 +61,7 @@ describe('Goal transitions', () => {
       revisionNo: original?.revisionNo,
       criteria: original?.criteria,
     })
-    expect(screen.getByText(/Phiên bản 0.1/)).toBeVisible()
+    expect(screen.getByText(/phiên bản 0.1/)).toBeVisible()
   })
   it('refreshes an outdated tag without replaying the write', async () => {
     const user = userEvent.setup()
@@ -93,9 +93,9 @@ describe('Goal transitions', () => {
   })
   it('isolates manual goals from the previous selection', async () => {
     renderWithProviders(<Page />)
-    await screen.findByText(/Phiên bản 0.1/)
+    await screen.findByText(/phiên bản 0.1/)
     await userEvent.click(screen.getByRole('button', { name: /Thiết kế REST/ }))
     expect(await screen.findByText(/làm việc thủ công/)).toBeVisible()
-    expect(screen.queryByText(/Phiên bản 0.1/)).toBeNull()
+    expect(screen.queryByText(/phiên bản 0.1/)).toBeNull()
   })
 })

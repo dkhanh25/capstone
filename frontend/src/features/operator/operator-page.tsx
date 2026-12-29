@@ -17,7 +17,7 @@ import {
   updateCriterionDraft,
   useListPublishedCriteria,
 } from '@/api/generated/uc07-catalog'
-import { PageHeader } from '@/components/common'
+import { Facts, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button, Input } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
@@ -113,7 +113,9 @@ function Workspace() {
         </p>
         {!editing && !version && (
           <section className="panel grid gap-4">
-            <Button onClick={() => start()}>Tạo tiêu chí chung</Button>
+            <Button className="justify-self-start" onClick={() => start()}>
+              Tạo tiêu chí chung
+            </Button>
             {list.isError ? (
               <ErrorState retry={() => void list.refetch()} />
             ) : !list.data ? (
@@ -127,7 +129,7 @@ function Workspace() {
                   >
                     <h2>{item.content.title}</h2>
                     <p>
-                      {item.code} · {item.versionLabel}
+                      {item.code}, phiên bản {item.versionLabel}
                     </p>
                     <Button variant="outline" onClick={() => start(item)}>
                       Tạo phiên bản mới
@@ -286,45 +288,38 @@ function Workspace() {
     </>
   )
 }
+const examples = { sufficient: 'đầy đủ', missing: 'còn thiếu', conflicting: 'mâu thuẫn' }
 function Summary({ content: c }: { content: CriterionDraftContent }) {
   return (
-    <div className="grid gap-3">
+    <div className="grid gap-4">
       <h3 className="text-xl font-semibold">{c.title}</h3>
-      <p>
-        {c.domain} · {c.taskDepth} · {c.goalContext}
-      </p>
-      <p>Điều kiện tiên quyết · {c.prerequisites.join(', ') || 'Không có'}</p>
-      {c.conditions.map((v) => (
-        <p key={v.ref}>
-          {v.ref} · {v.title} · {v.text}
-        </p>
-      ))}
-      <p>Bổ sung · {c.optionalEnrichments.join(', ') || 'Không có'}</p>
-      <p>Minh chứng · {c.acceptedEvidence}</p>
-      <p>Giới hạn · {c.inferenceLimits}</p>
-      {c.supportAnchors && (
-        <p>
-          Đủ · {c.supportAnchors.supported}
-          <br />
-          Một phần · {c.supportAnchors.partial}
-          <br />
-          Chưa đủ · {c.supportAnchors.insufficient}
-          <br />
-          Mâu thuẫn · {c.supportAnchors.conflicting}
-        </p>
-      )}
-      {c.examples.map((v) => (
-        <p key={v.kind + v.text}>
-          Ví dụ · {v.kind} · {v.text}
-        </p>
-      ))}
-      {c.sources.map((v) => (
-        <p key={v.title + v.locator}>
-          Nguồn · {v.title} · {v.url} · {v.version} · {v.locator} · {v.accessedOn} · {v.claim} ·{' '}
-          {v.reuseStatus}
-        </p>
-      ))}
-      <p>Lý do điều chỉnh · {c.adaptationRationale}</p>
+      <Facts
+        items={[
+          ['Lĩnh vực', c.domain],
+          ['Độ sâu nhiệm vụ', c.taskDepth],
+          ['Bối cảnh', c.goalContext],
+          ...c.conditions.map((v): [string, string] => [`${v.ref}. ${v.title}`, v.text]),
+          ['Điều kiện tiên quyết', c.prerequisites.join('; ')],
+          ['Mở rộng tùy chọn', c.optionalEnrichments.join('; ')],
+          ['Minh chứng được chấp nhận', c.acceptedEvidence],
+          ['Không thể kết luận', c.inferenceLimits],
+          ['Khi đủ minh chứng', c.supportAnchors?.supported],
+          ['Khi có một phần', c.supportAnchors?.partial],
+          ['Khi chưa đủ', c.supportAnchors?.insufficient],
+          ['Khi mâu thuẫn', c.supportAnchors?.conflicting],
+          ...c.examples.map((v, i): [string, string] => [
+            `Ví dụ ${i + 1}: ${examples[v.kind]}`,
+            v.text,
+          ]),
+          ...c.sources.map((v, i): [string, string] => [
+            `Nguồn ${i + 1}`,
+            [v.title, v.url, v.version, v.locator, v.accessedOn, v.reuseStatus]
+              .filter(Boolean)
+              .join('; '),
+          ]),
+          ['Lý do điều chỉnh', c.adaptationRationale],
+        ]}
+      />
     </div>
   )
 }

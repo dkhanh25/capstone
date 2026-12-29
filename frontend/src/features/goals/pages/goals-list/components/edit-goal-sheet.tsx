@@ -12,13 +12,8 @@ import {
 } from '@/api/generated/uc01-goals'
 import { getListPublishedCriteriaQueryKey } from '@/api/generated/uc07-catalog'
 import { Button } from '@/components/ui'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { ModalBody, ModalContent, ModalFooter } from '@/components/ui/modal'
+import { Sheet } from '@/components/ui/sheet'
 import { mergePins, samePins, selections } from './criteria'
 import { CriteriaPicker } from './criteria-picker'
 import { type GoalValues, toDraft, toValues, useGoalForm } from './use-goal-form'
@@ -121,116 +116,118 @@ export function EditGoalSheet({
         if (!open) cancel()
       }}
     >
-      <SheetContent
-        showCloseButton={false}
-        className="w-full overflow-y-auto p-5 sm:max-w-md sm:p-7"
+      <ModalContent
+        title="Chỉnh sửa mục tiêu"
+        description="Khi lưu, bản trước vẫn được giữ lại."
         onInteractOutside={(e) => e.preventDefault()}
+        onEscapeKeyDown={(e) => {
+          if (modified.length || criteriaChanged) e.preventDefault()
+        }}
       >
-        <SheetHeader className="gap-2 p-0">
-          <SheetTitle className="text-xl">Chỉnh sửa mục tiêu</SheetTitle>
-          <SheetDescription>
-            Bản sửa đổi {base.revisionNo} · Khi lưu, hệ thống tạo bản mới và giữ lại bản trước.
-          </SheetDescription>
-        </SheetHeader>
         {denied ? (
-          <div role="alert">
-            Không thể truy cập mục tiêu này. <Button onClick={cancel}>Đóng</Button>
-          </div>
+          <ModalBody>
+            <p role="alert">Không thể truy cập mục tiêu này.</p>
+          </ModalBody>
         ) : (
-          <form {...formProps} className="grid gap-5 pt-2">
-            {inputs}
-            <CriteriaPicker
-              pins={pins}
-              disabled={pending}
-              change={(next) => {
-                setPins(next)
-                if (!conflict) update.reset()
-              }}
-            />
-            {conflict ? (
-              <div className="grid gap-3 rounded-lg border bg-muted p-4 text-sm [overflow-wrap:anywhere]">
-                <p role="alert" className="font-semibold">
-                  Mục tiêu đã thay đổi. Bản nháp của bạn vẫn ở trên.
-                </p>
-                {latest ? (
-                  <>
-                    <strong>Bản mới nhất · {latest.revisionNo}</strong>
-                    <dl className="grid gap-2">
-                      {fields.map(([key, label]) => (
-                        <div key={key}>
-                          <dt className="text-muted-foreground">{label}</dt>
-                          <dd>{latest[key] ?? 'Chưa xác định'}</dd>
-                        </div>
-                      ))}
-                      <div>
-                        <dt className="text-muted-foreground">Tiêu chí</dt>
-                        <dd>
-                          {latest.criteria.length
-                            ? latest.criteria.map((pin) => (
-                                <p key={pin.criterionVersionId}>
-                                  {pin.title ?? 'Nội dung không còn khả dụng'} ·{' '}
-                                  {pin.scope === 'personal' ? 'Cá nhân' : 'Bộ chung'} ·{' '}
-                                  {pin.versionLabel} ·{' '}
-                                  {pin.role === 'target' ? 'Mục tiêu chính' : 'Khám phá'}
-                                </p>
-                              ))
-                            : 'Chưa có tiêu chí'}
-                        </dd>
-                      </div>
-                    </dl>
-                    <p>
-                      Chỉ giữ các trường bạn đã sửa. Các trường còn lại sẽ lấy theo bản mới nhất.
-                      Kiểm tra lại trước khi lưu.
-                    </p>
-                    <Button type="button" onClick={() => resolve(latest, true)}>
-                      Giữ phần tôi đã sửa
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => resolve(latest, false)}>
-                      Dùng bản mới nhất
-                    </Button>
-                  </>
-                ) : current.isFetching ? (
-                  <span role="status">Đang tải bản mới nhất…</span>
-                ) : (
-                  <Button type="button" onClick={() => void compare()}>
-                    Tải lại bản mới nhất
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <>
-                {(modified.length > 0 || criteriaChanged) && (
-                  <div className="grid gap-2 rounded-lg bg-muted p-4 text-sm" aria-live="polite">
-                    <strong>
-                      Thay đổi ·{' '}
-                      {[
-                        ...modified.map(([, label]) => label),
-                        ...(criteriaChanged ? ['Tiêu chí'] : []),
-                      ].join(', ')}
-                    </strong>
-                    {targetsChanged && (
-                      <p>Đổi tiêu chí chính sẽ khiến các đánh giá liên quan cần được xem lại.</p>
-                    )}
-                    {'skillContext' in patch && (
-                      <p>Đổi bối cảnh sẽ khiến các đánh giá liên quan cần được xem lại.</p>
-                    )}
-                    {'minutesPerSession' in patch && (
-                      <p>Các bước hiện tại vẫn được giữ nguyên khi đổi thời lượng.</p>
-                    )}
-                  </div>
-                )}
-                {update.isError && (
-                  <p role="alert" className="text-destructive">
-                    {problem?.status === 422
-                      ? 'Kiểm tra lại thông tin mục tiêu.'
-                      : problem?.status === 409
-                        ? 'Phiên bản đã ngừng cho chọn mới. Hãy đổi phiên bản hoặc bỏ tiêu chí.'
-                        : 'Chưa xác nhận được thay đổi. Bạn có thể thử lưu lại.'}
+          <form {...formProps} className="flex min-h-0 flex-1 flex-col">
+            <ModalBody>
+              {inputs}
+              <CriteriaPicker
+                pins={pins}
+                disabled={pending}
+                change={(next) => {
+                  setPins(next)
+                  if (!conflict) update.reset()
+                }}
+              />
+              {conflict ? (
+                <div className="grid gap-3 rounded-lg border bg-muted p-4 [overflow-wrap:anywhere]">
+                  <p role="alert" className="font-semibold">
+                    Mục tiêu đã thay đổi. Bản nháp của bạn vẫn ở trên.
                   </p>
-                )}
-              </>
-            )}
-            <div className="flex flex-wrap justify-end gap-2 border-t pt-4">
+                  {latest ? (
+                    <>
+                      <strong>Bản mới nhất</strong>
+                      <dl className="grid gap-2">
+                        {fields.map(([key, label]) => (
+                          <div key={key}>
+                            <dt className="text-muted-foreground">{label}</dt>
+                            <dd>{latest[key] ?? 'Chưa xác định'}</dd>
+                          </div>
+                        ))}
+                        <div>
+                          <dt className="text-muted-foreground">Tiêu chí</dt>
+                          <dd>
+                            {latest.criteria.length
+                              ? latest.criteria.map((pin) => (
+                                  <p key={pin.criterionVersionId}>
+                                    {pin.title ?? 'Nội dung không còn khả dụng'}, phiên bản{' '}
+                                    {pin.versionLabel} (
+                                    {pin.role === 'target' ? 'tiêu chí chính' : 'khám phá'})
+                                  </p>
+                                ))
+                              : 'Chưa có tiêu chí'}
+                          </dd>
+                        </div>
+                      </dl>
+                      <p>
+                        Chỉ giữ các trường bạn đã sửa. Các trường còn lại sẽ lấy theo bản mới nhất.
+                        Kiểm tra lại trước khi lưu.
+                      </p>
+                      <Button type="button" onClick={() => resolve(latest, true)}>
+                        Giữ phần tôi đã sửa
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => resolve(latest, false)}
+                      >
+                        Dùng bản mới nhất
+                      </Button>
+                    </>
+                  ) : current.isFetching ? (
+                    <span role="status">Đang tải bản mới nhất…</span>
+                  ) : (
+                    <Button type="button" onClick={() => void compare()}>
+                      Tải lại bản mới nhất
+                    </Button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {(modified.length > 0 || criteriaChanged) && (
+                    <div className="grid gap-2 rounded-lg bg-muted p-4 text-sm" aria-live="polite">
+                      <strong>
+                        Bạn đã đổi:{' '}
+                        {[
+                          ...modified.map(([, label]) => label),
+                          ...(criteriaChanged ? ['Tiêu chí'] : []),
+                        ].join(', ')}
+                      </strong>
+                      {targetsChanged && (
+                        <p>Đổi tiêu chí chính sẽ khiến các đánh giá liên quan cần được xem lại.</p>
+                      )}
+                      {'skillContext' in patch && (
+                        <p>Đổi bối cảnh sẽ khiến các đánh giá liên quan cần được xem lại.</p>
+                      )}
+                      {'minutesPerSession' in patch && (
+                        <p>Các bước hiện tại vẫn được giữ nguyên khi đổi thời lượng.</p>
+                      )}
+                    </div>
+                  )}
+                  {update.isError && (
+                    <p role="alert" className="text-destructive">
+                      {problem?.status === 422
+                        ? 'Kiểm tra lại thông tin mục tiêu.'
+                        : problem?.status === 409
+                          ? 'Phiên bản đã ngừng cho chọn mới. Hãy đổi phiên bản hoặc bỏ tiêu chí.'
+                          : 'Chưa xác nhận được thay đổi. Bạn có thể thử lưu lại.'}
+                    </p>
+                  )}
+                </>
+              )}
+            </ModalBody>
+            <ModalFooter>
               <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
                 Hủy
               </Button>
@@ -240,10 +237,10 @@ export function EditGoalSheet({
               >
                 {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
               </Button>
-            </div>
+            </ModalFooter>
           </form>
         )}
-      </SheetContent>
+      </ModalContent>
     </Sheet>
   )
 }

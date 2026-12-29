@@ -79,6 +79,8 @@ for (const width of [320, 390, 1280])
     await expect(page.getByRole('button', { name: 'Tạm dừng', exact: true })).toBeVisible()
     await page.getByRole('combobox').focus()
     await page.keyboard.press('Tab')
+    await expect(page.getByRole('button', { name: 'Tạo mục tiêu' })).toBeFocused()
+    await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: /Kiểm thử phần mềm/ })).toBeFocused()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
@@ -187,7 +189,7 @@ test('keyboard transitions persist and refresh filtered lists', async ({ page })
   await expect(page.getByRole('button', { name: /Kiểm thử phần mềm/ })).toHaveCount(0)
   await page.getByRole('combobox').selectOption('active')
   await expect(button('Tạm dừng')).toBeVisible()
-  await expect(page.getByText(/Phiên bản 0.1/)).toBeVisible()
+  await expect(page.getByText(/phiên bản 0.1/)).toBeVisible()
 })
 
 test('UC01 replays normalized create requests and rejects incompatible writes', async ({
@@ -297,11 +299,11 @@ test('two tabs compare stale revisions before saving only the edited fields', as
   expect(accepted.status()).toBe(200)
   expect(accepted.request().headers()['if-match']).toBe(updated.headers().etag)
   expect(accepted.request().postDataJSON()).toEqual({ title: 'Tên tôi sửa' })
-  await expect(page.getByText('Bản sửa đổi 5')).toBeVisible()
+  expect((await accepted.json()).revisionNo).toBe(5)
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Tên tôi sửa' })).toBeVisible()
   await expect(page.getByText('30 phút')).toBeVisible()
-  await expect(page.getByText(/Phiên bản 0.1/)).toBeVisible()
+  await expect(page.getByText(/phiên bản 0.1/)).toBeVisible()
 })
 
 test('UC01 patch rejects stale or invalid writes without advancing the revision', async ({
@@ -380,24 +382,23 @@ test('selects catalog and personal versions from a viewed goal and keeps pins ac
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 800 })
-  await page.goto('/goals')
+  await page.goto('http://127.0.0.1:4180/goals')
   await page.getByRole('button', { name: /Tối ưu truy vấn/ }).click()
-  await expect(page.getByText(/Cá nhân · pc1/)).toBeVisible()
+  await expect(page.getByText(/cá nhân, phiên bản 1/)).toBeVisible()
   await page.getByRole('button', { name: 'Tạo mục tiêu' }).click()
   const dialog = page.getByRole('dialog')
   const button = (name: string | RegExp) => dialog.getByRole('button', { name })
   await dialog.getByLabel(/Tên mục tiêu/).fill('Thử API')
   await button('Bộ tiêu chí chung').click()
-  await dialog.getByText('Điều kiện và nguồn').first().click()
+  await dialog.getByText('Xem điều kiện và nguồn').first().click()
   await expect(dialog.getByRole('link', { name: 'pytest: parametrize' }).first()).toBeVisible()
   await button(/^Chọn .* phiên bản 0.2$/).focus()
   await page.keyboard.press('Enter')
   await dialog.getByRole('combobox').selectOption('exploration')
   await button('Cá nhân').click()
-  await button(/Phản hồi đầu vào sai · pc1/).click()
-  await dialog.getByText('Điều kiện và nguồn').first().click()
-  await expect(dialog.getByText(/Do bạn định nghĩa/).first()).toBeVisible()
-  await button(/^Chọn .* phiên bản 1$/).click()
+  await dialog.getByText('Xem điều kiện và nguồn').first().click()
+  await expect(dialog.getByText(/Do bạn tự đặt/).first()).toBeVisible()
+  await button(/^Chọn .* phiên bản 2$/).click()
   expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   const scan = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
   expect(
@@ -411,14 +412,10 @@ test('selects catalog and personal versions from a viewed goal and keeps pins ac
   await button('Lưu mục tiêu').click()
   expect((await create).postDataJSON().criteria).toEqual([
     { criterionVersionId: 'cv2', role: 'exploration' },
-    { criterionVersionId: 'pcv1', role: 'target' },
+    { criterionVersionId: 'pcv2', role: 'target' },
   ])
   await expect(page.getByRole('heading', { name: 'Thử API' })).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Chỉnh sửa' }).click()
-  await button('Xem các phiên bản').click()
-  await button(/^Đổi phiên bản .* phiên bản 2$/).click()
-  await button('Lưu thay đổi').click()
-  await expect(page.getByText(/Cá nhân · pc1 · Mục tiêu chính · Phiên bản 2/)).toBeVisible()
-  await expect(page.getByText(/Bộ chung · Khám phá · Phiên bản 0.2/)).toBeVisible()
+  await expect(page.getByText(/Tiêu chí chính, cá nhân, phiên bản 2/)).toBeVisible()
+  await expect(page.getByText(/Khám phá, bộ chung, phiên bản 0.2/)).toBeVisible()
 })

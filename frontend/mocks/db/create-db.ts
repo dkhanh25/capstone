@@ -134,6 +134,7 @@ export function createDb(config: Partial<Config> = {}) {
     published,
     retired: new Set([setup.retiredCriterionVersionId]),
     personal,
+    archivedPersonal: new Map<string, string>(),
     goals: seed(settings.dataset),
     evidence: seedEvidence(settings.dataset),
     previousRevisions: new Map<string, Goal>(),

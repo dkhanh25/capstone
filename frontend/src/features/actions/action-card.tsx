@@ -12,8 +12,10 @@ import {
 } from '@/api/generated/uc05-actions'
 import { useRecordActionResult } from '@/api/generated/uc05-progress'
 import { env } from '@/app/config'
+import { Facts, Status, type Tone } from '@/components/common'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
+import { useRevisionNames } from '@/features/evidence/revision-names'
 import { useIntent } from '@/lib/use-intent'
 import { SourcePicker } from './source-picker'
 
@@ -24,6 +26,14 @@ export const states: Record<ActionState, string> = {
   blocked: 'Gặp trở ngại',
   skipped: 'Đã bỏ qua',
   completed: 'Đã hoàn thành',
+}
+const tones: Record<ActionState, Tone> = {
+  planned: 'neutral',
+  in_progress: 'active',
+  paused: 'neutral',
+  blocked: 'warn',
+  skipped: 'neutral',
+  completed: 'good',
 }
 type Mode = TransitionAction['event'] | 'edit' | 'result'
 const labels: Record<Mode, string> = {
@@ -46,38 +56,75 @@ const options: Record<ActionState, Mode[]> = {
   skipped: ['reopen'],
   completed: ['reopen'],
 }
+const main: Partial<Record<ActionState, Mode>> = {
+  planned: 'start',
+  in_progress: 'complete',
+  blocked: 'continue',
+  paused: 'resume',
+}
+const submits: Partial<Record<Mode, string>> = {
+  edit: 'Lưu thay đổi',
+  result: 'Lưu kết quả',
+  block: 'Lưu trở ngại',
+}
+const immediate = ['start', 'pause', 'resume', 'continue', 'reopen'] as const
+type Immediate = (typeof immediate)[number]
+const isImmediate = (mode: Mode): mode is Immediate => immediate.some((event) => event === mode)
 type Props = { action: Action; goalId: string; refresh: () => Promise<void> }
 export function ActionCard(props: Props) {
   const { action: a } = props
   const [mode, setMode] = useState<Mode>()
   const [message, notify] = useState('')
+  const [error, setError] = useState('')
+  const transition = useTransitionAction()
   const r = a.latestResult
+  async function apply(event: Immediate) {
+    try {
+      await transition.mutateAsync({ id: a.id, headers: { 'If-Match': a.etag }, data: { event } })
+      await props.refresh()
+      notify('Đã cập nhật bước.')
+    } catch {
+      setError('Chưa xác nhận được thay đổi. Kiểm tra trạng thái mới nhất rồi thử lại.')
+      await props.refresh()
+    }
+  }
+  const evidenceName = useRevisionNames(
+    props.goalId,
+    r?.evidenceRevisionId ? [r.evidenceRevisionId] : [],
+  )
   return (
     <article className="panel grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="description">
-          Bước {a.position} · Bản {a.revisionNo}
-          {a.step.estimatedMinutes && ` · ${a.step.estimatedMinutes} phút`}
+          Bước {a.position}
+          {a.step.estimatedMinutes && `, khoảng ${a.step.estimatedMinutes} phút`}
         </span>
-        <strong>{states[a.state]}</strong>
+        <Status tone={tones[a.state]}>{states[a.state]}</Status>
       </div>
       <h2>{a.step.task}</h2>
-      <p>Kết quả mong đợi · {a.step.expectedOutput}</p>
-      <p>Hoàn thành khi · {a.step.completionCondition}</p>
-      {a.stateReason && <p>Lý do · {a.stateReason}</p>}
-      {a.sourcePriority && (
-        <p>
-          Ưu tiên {a.sourcePriority.basis.conditionRef} · {a.sourcePriority.reason}
-        </p>
-      )}
+      <Facts
+        items={[
+          ['Kết quả mong đợi', a.step.expectedOutput],
+          ['Hoàn thành khi', a.step.completionCondition],
+          [a.state === 'blocked' ? 'Trở ngại' : 'Lý do', a.stateReason],
+          [
+            'Vì sao cần làm',
+            a.sourcePriority &&
+              `${a.sourcePriority.reason} (điều kiện ${a.sourcePriority.basis.conditionRef})`,
+          ],
+        ]}
+      />
       {r && (
         <div className="rounded-lg bg-muted p-3">
           <strong>Kết quả đã ghi{r.actionRevisionId !== a.revisionId ? ' ở bản cũ' : ''}</strong>
           <p className="whitespace-pre-wrap">{r.note}</p>
-          {r.evidenceRevisionId && <p>Minh chứng · {r.evidenceRevisionId}</p>}
+          {r.evidenceRevisionId && (
+            <p className="description">Kèm {evidenceName(r.evidenceRevisionId)}</p>
+          )}
         </div>
       )}
       {message && <p role="status">{message}</p>}
+      {error && <p role="alert">{error}</p>}
       {env.VITE_ENABLE_ACTION_WRITES === 'true' &&
         (mode ? (
           <Editor
@@ -90,18 +137,23 @@ export function ActionCard(props: Props) {
           />
         ) : (
           <div className="flex flex-wrap gap-2">
-            {[...options[a.state], 'edit' as const].map((m) => (
-              <Button
-                key={m}
-                variant="outline"
-                onClick={() => {
-                  notify('')
-                  setMode(m)
-                }}
-              >
-                {labels[m]}
-              </Button>
-            ))}
+            {[...options[a.state], 'edit' as const]
+              .sort((x, y) => Number(y === main[a.state]) - Number(x === main[a.state]))
+              .map((m) => (
+                <Button
+                  key={m}
+                  variant={m === main[a.state] ? 'default' : 'outline'}
+                  disabled={transition.isPending}
+                  onClick={() => {
+                    notify('')
+                    setError('')
+                    if (isImmediate(m)) void apply(m)
+                    else setMode(m)
+                  }}
+                >
+                  {labels[m]}
+                </Button>
+              ))}
           </div>
         ))}
     </article>
@@ -247,12 +299,12 @@ function Editor({
           />
         )}
         {mode === 'complete' && saved && (
-          <label>
+          <label className="flex min-h-9 items-center gap-3">
             <input
               type="checkbox"
               checked={v.reuse}
               onChange={(e) => form.setFieldValue('reuse', e.target.checked)}
-            />{' '}
+            />
             Dùng kết quả đã ghi
           </label>
         )}
@@ -293,7 +345,7 @@ function Editor({
         )}
         <div className="flex flex-wrap gap-2">
           <Button disabled={stale || busy} type="submit">
-            Xác nhận
+            {submits[mode] ?? labels[mode]}
           </Button>
           <Button variant="outline" type="button" onClick={() => close('')}>
             Hủy

@@ -102,5 +102,5 @@ it('requires the current evidence and target role before queuing an assessment',
 it('keeps the recorded sources of older and mixed assessments after provider changes', () => {
   expect(assessmentSource('fake-adapter')).toBe('Giả lập')
   expect(assessmentSource('fixture-adapter')).toBe('Giả lập')
-  expect(assessmentSource('primary-v1, backup-v3')).toBe('primary-v1, backup-v3')
+  expect(assessmentSource('primary-v1, backup-v3')).toBe('AI trong Eterate')
 })

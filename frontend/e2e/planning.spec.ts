@@ -9,10 +9,10 @@ test.beforeEach(async ({ request }) => {
 })
 async function priority(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung/ }).check()
+  await page.getByLabel('Dùng bản này để đánh giá').check()
+  await page.getByRole('checkbox', { name: /Bộ chung/ }).check()
   await page.getByText('Bắt đầu đánh giá').click()
-  await page.getByText('Chọn ưu tiên R3').click()
+  await page.getByRole('button', { name: 'Chọn làm ưu tiên: R3' }).click()
   await page.getByLabel('Lý do ưu tiên').fill('Cần kiểm tra biên trên')
   await page.getByText('Lưu ưu tiên').click()
   await expect(page.getByText('Đã lưu ưu tiên.')).toBeVisible()
@@ -31,7 +31,7 @@ test('discard keeps priority and a lost save appends a linked step once', async 
   const actions = '/api/v1/goals/g1/actions'
   const before = await (await request.get(actions)).json()
   await page.getByText('Bỏ bản nháp').click()
-  await expect(page.getByText(/Ưu tiên hiện tại .*Cần kiểm tra/)).toBeVisible()
+  await expect(page.getByText(/Ưu tiên hiện tại:.*Cần kiểm tra/)).toBeVisible()
   await page.getByText('Soạn từ ưu tiên').click()
   await fill(page)
   await page.getByLabel(/Số phút dự kiến/).fill('0')
@@ -67,7 +67,7 @@ test('preserves drafts on plan conflicts and requires an explicit new base', asy
   request,
 }) => {
   await page.goto('/evidence?goalId=g1')
-  await page.getByRole('button', { name: 'Thêm bước thủ công' }).click()
+  await page.getByRole('button', { name: 'Thêm bước' }).click()
   await fill(page)
   const other = await request.post('/api/v1/goals/g1/plan-revisions', {
     headers: { 'Idempotency-Key': 'other' },

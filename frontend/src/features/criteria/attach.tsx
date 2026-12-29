@@ -52,9 +52,11 @@ export function Attach({
     )
   }
   return (
-    <div className="grid gap-2 border-t pt-3">
+    <div className="grid gap-3 border-t pt-4">
       {selected && (
-        <strong role="status">Đã gắn · {prior.role === 'target' ? 'Mục tiêu' : 'Khám phá'}</strong>
+        <strong role="status">
+          Đã gắn vào mục tiêu ({prior.role === 'target' ? 'tiêu chí chính' : 'khám phá'})
+        </strong>
       )}
       {!role ? (
         <Button
@@ -72,18 +74,18 @@ export function Attach({
         <>
           <p>
             {prior && !selected
-              ? `Thay bản ${prior.versionLabel} bằng bản ${label}`
-              : `Phiên bản ${label}`}{' '}
-            · {goal.title}
+              ? `Thay bản ${prior.versionLabel} bằng bản ${label} trong`
+              : `Gắn phiên bản ${label} vào`}{' '}
+            “{goal.title}”.
           </p>
-          <label>
-            Vai trò{' '}
+          <label className="grid justify-items-start gap-2 font-medium">
+            Vai trò
             <select
               className="filter"
               value={role}
               onChange={(e) => setRole(e.target.value === 'target' ? 'target' : 'exploration')}
             >
-              <option value="target">Mục tiêu</option>
+              <option value="target">Tiêu chí chính</option>
               <option value="exploration">Khám phá</option>
             </select>
           </label>
@@ -113,7 +115,7 @@ export function Attach({
               disabled={!tag || save.isPending || stale || unchanged}
               onClick={() => submit(goal, role)}
             >
-              Xác nhận
+              Gắn tiêu chí
             </Button>
             <Button variant="outline" disabled={save.isPending} onClick={() => setRole(undefined)}>
               Hủy

@@ -1,5 +1,6 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { useState } from 'react'
+import type { Goal } from '@/api/generated/uc01-goals'
 import type { Assessment } from '@/api/generated/uc03-assessments'
 import {
   type Gap,
@@ -7,8 +8,11 @@ import {
   useListAssessmentGaps,
   useSelectAssessmentPriority,
 } from '@/api/generated/uc04'
+import { Facts, Status } from '@/components/common'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
+import { useConditionNames } from '@/features/criteria/condition-names'
+import { useRevisionNames } from '@/features/evidence/revision-names'
 import { useIntent } from '@/lib/use-intent'
 import { Draft } from './draft'
 import { usePlan } from './use-plan'
@@ -20,7 +24,15 @@ const kinds = {
 }
 type Choice = { gap: Gap; expected: string | null }
 
-export function Planning({ goalId, item }: { goalId: string; item?: Assessment }) {
+export function Planning({
+  goalId,
+  item,
+  goal,
+}: {
+  goalId: string
+  item?: Assessment
+  goal?: Goal
+}) {
   const gaps = useListAssessmentGaps(item?.assessmentId ?? '', {
     query: { enabled: !!item, staleTime: 0, refetchOnWindowFocus: true },
   })
@@ -30,6 +42,16 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
   const [draft, open] = useState<{ selection?: PrioritySelected; base: string | null }>()
   const [message, notify] = useState('')
   const page = gaps.data
+  const nameOf = useConditionNames(goal)
+  const evidenceName = useRevisionNames(
+    goalId,
+    page?.items.flatMap((g) => g.citations.map((q) => q.evidenceRevisionId)) ?? [],
+  )
+  const priority =
+    selected?.priority.id === page?.currentPriorityId
+      ? selected?.priority
+      : plan.data?.items.find((a) => a.sourcePriority?.id === page?.currentPriorityId)
+          ?.sourcePriority
   const unavailable =
     gaps.isError || (page && (page.goalId !== goalId || page.assessmentId !== item?.assessmentId))
   function current(gap: Gap) {
@@ -49,7 +71,7 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
     await Promise.all([plan.refetch(), ...(item ? [gaps.refetch()] : [])])
   }
   return (
-    <section className="grid min-w-0 gap-3 border-t pt-4" aria-label="Ưu tiên và kế hoạch">
+    <section className="grid min-w-0 gap-4 border-t pt-6" aria-label="Ưu tiên và kế hoạch">
       {item && (
         <>
           <h2>Khoảng trống cần cải thiện</h2>
@@ -65,25 +87,31 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
               {!page.items.length && <p>Không có khoảng trống trong phạm vi đánh giá này.</p>}
               {page.items.map((g) => (
                 <div className="grid min-w-0 gap-2 rounded-xl border p-4" key={g.basis.gapId}>
-                  <h3 className="font-semibold">
-                    {g.basis.criterionVersionId} · {g.basis.conditionRef} · {kinds[g.kind]}
-                  </h3>
-                  <p>Yêu cầu · {g.expectedCondition}</p>
-                  <p>Quan sát · {g.observedSupport}</p>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <h3 className="min-w-0 flex-1 basis-60 text-base font-semibold">
+                      {nameOf(g.basis.criterionVersionId, g.basis.conditionRef)}
+                    </h3>
+                    <Status tone="warn">{kinds[g.kind]}</Status>
+                  </div>
+                  <Facts
+                    items={[
+                      ['Cần có', g.expectedCondition],
+                      ['Hiện tại', g.observedSupport],
+                    ]}
+                  />
                   {g.citations.map((q) => (
                     <blockquote
                       key={[q.evidenceRevisionId, q.start, q.end].join(':')}
-                      className="rounded-lg bg-muted p-3 whitespace-pre-wrap"
+                      className="quote"
                     >
                       {q.excerpt}
-                      <footer>
-                        {q.evidenceRevisionId} · [{q.start}, {q.end})
+                      <footer className="description">
+                        Trích từ {evidenceName(q.evidenceRevisionId)}
                       </footer>
                     </blockquote>
                   ))}
                   {current(g) || choice?.gap.basis.gapId === g.basis.gapId ? (
                     <>
-                      {current(g) && <p>Gợi ý · {g.suggestedReason}</p>}
                       {choice?.gap.basis.gapId === g.basis.gapId ? (
                         <Priority
                           choice={choice}
@@ -104,30 +132,34 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
                         <Button
                           className="justify-self-start"
                           variant="outline"
+                          aria-label={`Chọn làm ưu tiên: ${g.basis.conditionRef}`}
                           disabled={!!choice || !!draft}
                           onClick={() => choose({ gap: g, expected: page.currentPriorityId })}
                         >
-                          Chọn ưu tiên {g.basis.conditionRef}
+                          Chọn làm ưu tiên
                         </Button>
                       )}
                     </>
                   ) : (
-                    <p>Chỉ xem · Cần đánh giá mới trước khi chọn ưu tiên.</p>
+                    <p className="text-muted-foreground">
+                      Kết quả này đã cũ. Hãy đánh giá lại rồi chọn ưu tiên.
+                    </p>
                   )}
                 </div>
               ))}
               {page.currentPriorityId && (
                 <p>
-                  Ưu tiên hiện tại · {page.currentPriorityId}
-                  {selected?.priority.id === page.currentPriorityId &&
-                    ` · ${selected.priority.reason}`}
+                  <strong>Ưu tiên hiện tại:</strong>{' '}
+                  {priority
+                    ? `${nameOf(priority.basis.criterionVersionId, priority.basis.conditionRef)}. ${priority.reason}`
+                    : 'bạn đã chọn một ưu tiên trước đó.'}
                 </p>
               )}
             </>
           )}
         </>
       )}
-      <h2>Kế hoạch của bạn</h2>
+      <h2 className={item && 'mt-4'}>Kế hoạch của bạn</h2>
       {message && <p role="status">{message}</p>}
       {plan.isError ? (
         <>
@@ -136,14 +168,14 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
         </>
       ) : plan.data ? (
         <>
-          <p>Phiên bản · {plan.data.planRevisionId ?? 'Chưa có kế hoạch'}</p>
+          {!plan.data.items.length && <p>Chưa có bước nào.</p>}
           <ol className="grid list-decimal gap-2 pl-5">
             {plan.data.items.map((a) => (
               <li key={a.id}>
                 {a.step.task}
                 {a.sourcePriority && (
                   <p className="description">
-                    Ưu tiên {a.sourcePriority.basis.conditionRef} · {a.sourcePriority.reason}
+                    Cho ưu tiên {a.sourcePriority.basis.conditionRef}: {a.sourcePriority.reason}
                   </p>
                 )}
               </li>
@@ -158,7 +190,7 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
                   open({ base: plan.data.planRevisionId })
                 }}
               >
-                Thêm bước thủ công
+                Thêm bước
               </Button>
               {selected &&
                 selected.priority.id === page?.currentPriorityId &&
@@ -185,7 +217,7 @@ export function Planning({ goalId, item }: { goalId: string; item?: Assessment }
           latest={plan.isSuccess ? plan.data.planRevisionId : undefined}
           close={(saved) => {
             open(undefined)
-            notify(saved ? `Đã thêm bước · ${saved}` : 'Đã bỏ bản nháp.')
+            notify(saved ? `Đã thêm bước “${saved}”` : 'Đã bỏ bản nháp.')
           }}
         />
       )}
@@ -274,7 +306,7 @@ function Priority({
           Lưu ưu tiên
         </Button>
         <Button variant="outline" disabled={mutation.isPending} type="button" onClick={close}>
-          Đóng
+          Hủy
         </Button>
       </div>
     </form>

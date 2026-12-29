@@ -21,7 +21,7 @@ export function SourcePicker({
           {list.isSuccess &&
             list.data.items.map((r) => (
               <option key={r.id} value={r.revisionId}>
-                {r.title} · Bản {r.revisionNo}
+                {r.title}, bản {r.revisionNo}
               </option>
             ))}
         </select>

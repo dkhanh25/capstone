@@ -13,13 +13,8 @@ import {
 } from '@/api/generated/uc09-deletions'
 import { env } from '@/app/config'
 import { Button } from '@/components/ui'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { ModalBody, ModalContent, ModalFooter } from '@/components/ui/modal'
+import { Sheet, SheetTrigger } from '@/components/ui/sheet'
 import { useIntent } from '@/lib/use-intent'
 import { useWorkspace } from '@/stores'
 
@@ -34,6 +29,12 @@ const names = {
   reviews: 'Tổng kết',
   feedback: 'Phản hồi',
   inference: 'Phân tích',
+}
+const actions = {
+  account: 'Xóa tài khoản và dữ liệu',
+  goal: 'Xóa mục tiêu',
+  evidence: 'Xóa minh chứng',
+  personal_criterion: 'Xóa tiêu chí',
 }
 let pending: { id: string; receipt: string | null } | undefined
 
@@ -120,61 +121,56 @@ export function DeleteData({ target, label }: { target: DeletionTarget; label: s
   return (
     <Sheet open={open} onOpenChange={(v) => (v ? setOpen(true) : close())}>
       <SheetTrigger
-        className="min-h-11 font-semibold text-destructive underline"
+        className="min-h-11 justify-self-start font-medium text-destructive underline-offset-4 hover:underline"
         onClick={() => void view()}
       >
-        Xem trước khi xóa
+        {actions[target.scope]}
       </SheetTrigger>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        className="mx-auto max-h-[90dvh] max-w-xl overflow-auto rounded-t-2xl p-6 [overflow-wrap:anywhere]"
-      >
-        <SheetTitle>Xác nhận phạm vi xóa</SheetTitle>
-        <SheetDescription>{label}</SheetDescription>
-        {preview && (
-          <>
-            <p>Những dữ liệu có thể bị ảnh hưởng</p>
-            <ul className="list-inside list-disc">
-              {preview.affected.map((type) => (
-                <li key={type}>{names[type]}</li>
-              ))}
-            </ul>
-            <p>{preview.retentionNotice}</p>
-            <p>Xem trước có hiệu lực đến {new Date(preview.expiresAt).toLocaleString('vi-VN')}.</p>
-            {target.scope === 'account' && (
-              <p>Bạn sẽ bị đăng xuất. Giữ trang trạng thái mở để theo dõi yêu cầu.</p>
-            )}
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                disabled={busy}
-                checked={checked}
-                onChange={(e) => check(e.target.checked)}
-              />
-              Tôi hiểu việc xóa không thể hoàn tác.
-            </label>
-          </>
-        )}
-        {busy && <p role="status">Đang xử lý…</p>}
-        {error && <p role="alert">{error}</p>}
-        <div className="flex flex-wrap gap-3">
+      <ModalContent phone="bottom" title={`${actions[target.scope]}?`} description={label}>
+        <ModalBody>
+          {preview && (
+            <>
+              <p>Những dữ liệu bị xóa hoặc bị ảnh hưởng:</p>
+              <ul className="list-inside list-disc">
+                {preview.affected.map((type) => (
+                  <li key={type}>{names[type]}</li>
+                ))}
+              </ul>
+              <p>{preview.retentionNotice}</p>
+              <p>
+                Bản xem trước này có hiệu lực đến{' '}
+                {new Date(preview.expiresAt).toLocaleString('vi-VN')}.
+              </p>
+              {target.scope === 'account' && (
+                <p>Bạn sẽ bị đăng xuất. Giữ trang trạng thái mở để theo dõi yêu cầu.</p>
+              )}
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  disabled={busy}
+                  checked={checked}
+                  onChange={(e) => check(e.target.checked)}
+                />
+                Tôi hiểu việc xóa không thể hoàn tác.
+              </label>
+            </>
+          )}
+          {busy && <p role="status">Đang xử lý…</p>}
+          {error && <p role="alert">{error}</p>}
+        </ModalBody>
+        <ModalFooter>
           <Button disabled={busy} variant="outline" onClick={close}>
             Hủy
           </Button>
           {preview ? (
-            <Button
-              disabled={busy || !checked}
-              className="bg-destructive text-white"
-              onClick={() => void submit()}
-            >
+            <Button disabled={busy || !checked} variant="destructive" onClick={() => void submit()}>
               Xác nhận xóa
             </Button>
           ) : (
             !busy && <Button onClick={() => void view()}>Xem lại phạm vi</Button>
           )}
-        </div>
-      </SheetContent>
+        </ModalFooter>
+      </ModalContent>
     </Sheet>
   )
 }

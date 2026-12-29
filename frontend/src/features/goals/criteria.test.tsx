@@ -28,7 +28,6 @@ it('selects a single shared version, keeps its role and adds a personal target',
   await click(/^Đổi phiên bản .* phiên bản 0.2$/)
   expect(dialog.getByRole('combobox')).toHaveValue('exploration')
   await click('Cá nhân')
-  await user.type(dialog.getByLabelText('ID tiêu chí cá nhân'), 'pc1{Enter}')
   await click(/^Chọn .* phiên bản 2$/)
   await click('Lưu mục tiêu')
   expect(await screen.findByRole('heading', { name: 'Review' })).toBeVisible()
@@ -75,7 +74,7 @@ it('retains another tab’s added pin when only the local role changed', async (
   await click('Giữ phần tôi đã sửa')
   expect(dialog.getAllByRole('combobox')).toHaveLength(2)
   await click('Lưu thay đổi')
-  await screen.findByText('Bản sửa đổi 5')
+  await waitFor(() => expect(db.goals[0]?.goal.revisionNo).toBe(5))
   expect(db.goals[0]?.goal.criteria).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ criterionVersionId: 'pcv1', role: 'target' }),
@@ -85,13 +84,13 @@ it('retains another tab’s added pin when only the local role changed', async (
 })
 
 it('handles absent personal criteria, removes selections and returns to manual work', async () => {
-  const { user, dialog, click } = await open()
+  const { dialog, click } = await open()
+  db.personal.splice(0)
   await click('Cá nhân')
-  await user.type(dialog.getByLabelText('ID tiêu chí cá nhân'), 'missing{Enter}')
-  expect(await dialog.findByRole('alert')).toHaveTextContent('Không tìm thấy')
+  expect(await dialog.findByText(/chưa có tiêu chí cá nhân/)).toBeVisible()
   await click(/^Bỏ /)
   await click('Lưu thay đổi')
-  await screen.findByText('Bản sửa đổi 4')
+  await waitFor(() => expect(db.goals[0]?.goal.revisionNo).toBe(4))
   expect(db.goals[0]?.goal.criteria).toEqual([])
 })
 it('keeps retired pins readable without advancing the revision on reads', async () => {

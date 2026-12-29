@@ -9,8 +9,8 @@ test.beforeEach(async ({ request }) => {
 })
 async function choose(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung/ }).check()
+  await page.getByLabel('Dùng bản này để đánh giá').check()
+  await page.getByRole('checkbox', { name: /Bộ chung/ }).check()
 }
 test('pins the reviewed link, reads exact findings and disputes without modifying support', async ({
   page,
@@ -21,16 +21,16 @@ test('pins the reviewed link, reads exact findings and disputes without modifyin
   const card = page.getByRole('article').first()
   await card.getByLabel('Xác nhận').check()
   await card.getByText('Lưu quyết định').click()
-  await expect(card).toContainText('Quyết định của bạn · Xác nhận')
+  await expect(card).toContainText('Quyết định của bạn: Xác nhận')
   await page.getByText('Bắt đầu đánh giá').click()
-  await expect(page.getByText('Một phần · Hiện tại')).toBeVisible({ timeout: 10000 })
-  await page.getByText('R1 · Có căn cứ').click()
-  await expect(page.getByText(/er8 .*Đã duyệt/)).toBeVisible()
-  await page.getByText('Phản hồi về kết quả').click()
+  await expect(page.getByText('Một phần', { exact: true })).toBeVisible({ timeout: 10000 })
+  await page.locator('summary', { hasText: 'R1.' }).click()
+  await expect(page.getByText(/Liên kết bạn đã duyệt/)).toBeVisible()
+  await page.getByText('Bạn không đồng ý với kết quả?').click()
   await page.getByLabel('Lý do chưa đồng ý').fill('Xem lại phạm vi kiểm thử')
   await page.getByText('Gửi phản hồi').click()
   await expect(page.getByText(/Đã ghi nhận phản hồi/)).toBeVisible()
-  await expect(page.getByText('Một phần · Hiện tại')).toBeVisible()
+  await expect(page.getByText('Một phần', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(
     (
@@ -61,8 +61,10 @@ test('cancels, retries ambiguous submission and reopens insufficient results aft
   await page.getByText('Đánh giá lại').click()
   await expect(page.getByText(/Chưa thể xác nhận yêu cầu/)).toBeVisible()
   await page.getByText('Đánh giá lại').click()
-  await expect(page.getByText('Chưa đủ minh chứng · Hiện tại')).toBeVisible({ timeout: 10000 })
+  await expect(page.getByText('Chưa đủ minh chứng', { exact: true })).toBeVisible({
+    timeout: 10000,
+  })
   await page.reload()
-  await expect(page.getByText('Chưa đủ minh chứng · Hiện tại')).toBeVisible()
+  await expect(page.getByText('Chưa đủ minh chứng', { exact: true })).toBeVisible()
   expect((await (await request.get(`${control}/state`)).json()).runs).toBe(2)
 })

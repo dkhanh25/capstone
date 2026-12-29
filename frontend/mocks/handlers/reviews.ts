@@ -125,7 +125,7 @@ export async function reviews(db: DB, req: Request, goalId: string, op: string) 
       resourceId: a.assessmentId,
       eventId: `assessment-${a.assessmentId}`,
       occurredAt: a.createdAt,
-      summary: `Đánh giá ${a.assessmentId}`,
+      summary: 'Đánh giá theo tiêu chí',
       planRevisionId: null,
       reviewId: null,
       comparison: !prev

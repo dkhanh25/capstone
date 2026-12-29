@@ -26,7 +26,7 @@ for (const width of [320, 390, 1280]) {
       await expect(panel).toBeVisible()
       expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
       const bounds = await panel.boundingBox()
-      expect(bounds?.width).toBe(mobile ? width : 384)
+      expect(bounds?.width).toBe(mobile ? width : 448)
       if (width === 390)
         expect(
           (await new AxeBuilder({ page }).include('[role="dialog"]').analyze()).violations.map(
@@ -48,7 +48,7 @@ for (const width of [320, 390, 1280]) {
       expect((await patch).postDataJSON()).toEqual({ displayName: 'Khánh Trần' })
       await expect(panel.getByRole('status')).toHaveText('Đã lưu hồ sơ.')
       await expect(save).toBeDisabled()
-      await panel.getByRole('button', { name: 'Đóng tài khoản' }).click()
+      await panel.getByRole('button', { name: 'Đóng' }).click()
       await expect(trigger).toBeFocused()
       await expect(avatar).toHaveAttribute('data-initial', 'K')
       expect(await avatar.evaluate((el) => getComputedStyle(el, '::before').content)).toBe('"K"')

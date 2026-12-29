@@ -1,10 +1,16 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import type { Goal } from '@/api/generated/uc01-goals'
+import { type Goal, getListGoalsQueryKey } from '@/api/generated/uc01-goals'
 import {
+  getListPersonalCriteriaQueryKey,
   type PersonalCriterionVersion,
+  useArchivePersonalCriterion,
+  useListPersonalCriteria,
   useListPersonalCriterionVersions,
 } from '@/api/generated/uc11-personal-criteria'
-import { Button, Input } from '@/components/ui'
+import { ConfirmDialog, Facts, Status } from '@/components/common'
+import { ErrorState, LoadingState } from '@/components/feedback'
+import { Button } from '@/components/ui'
 import { DeleteData } from '@/features/privacy'
 import { formatDate } from '@/lib/date'
 import { Attach } from './attach'
@@ -18,28 +24,17 @@ type Props = {
   setEditing: (v: boolean) => void
 }
 export function Personal({ goal, id, open, editing, setEditing }: Props) {
-  const [input, setInput] = useState(id ?? '')
   const [base, setBase] = useState<PersonalCriterionVersion>()
   const [cursor, setCursor] = useState<string>()
   const [saved, setSaved] = useState('')
-  const query = useListPersonalCriterionVersions(
-    id ?? '',
-    { cursor, limit: 10 },
-    { query: { enabled: !!id, staleTime: 0 } },
-  )
-  const known = goal?.criteria.filter((c) => c.scope === 'personal' && c.title) ?? []
-  function lookup(next: string) {
-    setCursor(undefined)
-    setSaved('')
-    setInput(next)
-    open(next)
-  }
+  const list = useListPersonalCriteria({ cursor, limit: 20 }, { query: { staleTime: 0 } })
+  const items = list.data?.items ?? []
+  const selected = id ?? items[0]?.id
   function edit(version?: PersonalCriterionVersion) {
     setBase(version)
     setSaved('')
     setEditing(true)
   }
-  const valid = /^[A-Za-z0-9_-]+$/.test(input.trim())
   if (editing)
     return (
       <PersonalEditor
@@ -48,124 +43,190 @@ export function Personal({ goal, id, open, editing, setEditing }: Props) {
         close={(value) => {
           setEditing(false)
           if (value) {
-            lookup(value.id)
-            setSaved(`Đã lưu bản ${value.versionNo} · ID ${value.id}`)
+            open(value.id)
+            setSaved(`Đã lưu bản ${value.versionNo} của “${value.title}”.`)
           }
         }}
       />
     )
   return (
     <>
-      <div className="panel grid min-w-0 gap-3">
-        <h2>Tiêu chí cá nhân</h2>
-        <p>Nhập ID để mở các phiên bản riêng của bạn. Hãy lưu ID sau khi tạo để tra cứu lại.</p>
-        <form
-          className="flex min-w-0 flex-wrap items-center gap-2"
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (valid) {
-              if (id === input.trim()) void query.refetch()
-              lookup(input.trim())
-            }
-          }}
-        >
-          <Input
-            aria-label="ID tiêu chí cá nhân"
-            className="min-w-0 flex-auto md:w-48"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-          />
-          <Button variant="outline" disabled={!valid} type="submit">
-            Tra cứu
-          </Button>
-          <Button type="button" onClick={() => edit()}>
-            Tạo tiêu chí cá nhân
-          </Button>
-        </form>
-        {input && !valid && (
-          <p role="alert">ID chỉ gồm chữ không dấu, chữ số, dấu gạch ngang hoặc gạch dưới.</p>
-        )}
-        {!!known.length && (
-          <div className="grid min-w-0 gap-1">
-            <strong>Đã gắn vào mục tiêu</strong>
-            {known.map((p) => (
-              <button
-                type="button"
-                key={p.criterionId}
-                className="text-left underline"
-                onClick={() => lookup(p.criterionId)}
-              >
-                {p.title} · {p.criterionId}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-xl text-muted-foreground">
+          Tiêu chí bạn tự đặt, chỉ bạn xem được. Không tương đương với bộ tiêu chí chung.
+        </p>
+        <Button onClick={() => edit()}>Tạo tiêu chí cá nhân</Button>
       </div>
       {saved && <p role="status">{saved}</p>}
-      {id &&
-        (query.isError ? (
-          <div className="panel">
-            <p role="alert">
-              {query.error.response?.status === 404
-                ? 'Tiêu chí không khả dụng.'
-                : 'Không tải được phiên bản.'}
-            </p>
-            <Button variant="outline" onClick={() => void query.refetch()}>
-              Thử lại
-            </Button>
-          </div>
-        ) : query.isPending ? (
-          <p role="status">Đang tải…</p>
-        ) : (
-          <>
-            {!query.data.items.length && <p>Không có phiên bản.</p>}
-            {query.data.items.map((v, i) => (
-              <article className="panel grid min-w-0 gap-3" key={v.versionId}>
-                <span className="description">
-                  Cá nhân · {v.id} · Bản {v.versionNo} · {formatDate(v.createdAt)}
+      {list.isError ? (
+        <ErrorState retry={() => void list.refetch()} />
+      ) : list.isPending ? (
+        <LoadingState />
+      ) : !selected ? (
+        <p className="panel">Bạn chưa có tiêu chí cá nhân nào.</p>
+      ) : (
+        <div className="goals">
+          <div className="panel list goal-choices">
+            {items.map((item) => (
+              <button
+                type="button"
+                className="rounded-lg"
+                key={item.id}
+                aria-pressed={item.id === selected}
+                onClick={() => {
+                  setSaved('')
+                  open(item.id)
+                }}
+              >
+                <span className="min-w-0 flex-1">
+                  <strong>{item.latestVersion.title}</strong>
+                  <span className="description">
+                    {item.latestVersion.conditions.length} điều kiện, bản{' '}
+                    {item.latestVersion.versionNo}
+                  </span>
                 </span>
-                <h2>{v.title}</h2>
-                {!cursor && i === 0 && (
-                  <DeleteData
-                    target={{ scope: 'personal_criterion', targetId: v.id }}
-                    label={`Tiêu chí và tất cả phiên bản · ${v.title}`}
-                  />
-                )}
-                {v.conditions.map((c) => (
-                  <p key={c.ref} className="whitespace-pre-wrap">
-                    <strong>{c.ref}</strong> · {c.text}
-                  </p>
-                ))}
-                <p>
-                  {v.sources.length
-                    ? `Nguồn bạn khai báo · ${v.sources.join(' · ')}`
-                    : 'Do bạn định nghĩa.'}{' '}
-                  Chưa xác lập mức tương đương với bộ tiêu chí chung.
-                </p>
-                {!cursor && i === 0 && (
-                  <Button className="justify-self-start" variant="outline" onClick={() => edit(v)}>
-                    Tạo phiên bản mới
+                {item.state === 'archived' && <Status>Đã lưu trữ</Status>}
+              </button>
+            ))}
+            {(cursor || list.data.nextCursor) && (
+              <div className="flex gap-2 p-2">
+                {cursor && (
+                  <Button variant="outline" onClick={() => setCursor(undefined)}>
+                    Trang đầu
                   </Button>
                 )}
-                <Attach
-                  goal={goal}
-                  scope="personal"
-                  id={v.id}
-                  version={v.versionId}
-                  label={String(v.versionNo)}
-                />
-              </article>
-            ))}
-            <div className="flex flex-wrap gap-2">
-              {cursor && <Button onClick={() => setCursor(undefined)}>Bản mới nhất</Button>}
-              {query.data.nextCursor && (
-                <Button onClick={() => setCursor(query.data.nextCursor ?? undefined)}>
-                  Xem bản cũ hơn
-                </Button>
-              )}
-            </div>
-          </>
-        ))}
+                {list.data.nextCursor && (
+                  <Button
+                    variant="outline"
+                    onClick={() => setCursor(list.data.nextCursor ?? undefined)}
+                  >
+                    Tiếp theo
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+          <Versions
+            key={selected}
+            id={selected}
+            goal={goal}
+            archived={items.find((item) => item.id === selected)?.state === 'archived'}
+            edit={edit}
+          />
+        </div>
+      )}
     </>
+  )
+}
+
+function Versions({
+  id,
+  goal,
+  archived,
+  edit,
+}: {
+  id: string
+  goal?: Goal
+  archived: boolean
+  edit: (version: PersonalCriterionVersion) => void
+}) {
+  const [cursor, setCursor] = useState<string>()
+  const client = useQueryClient()
+  const archive = useArchivePersonalCriterion()
+  const query = useListPersonalCriterionVersions(
+    id,
+    { cursor, limit: 10 },
+    { query: { staleTime: 0 } },
+  )
+  if (query.isError)
+    return query.error.response?.status === 404 ? (
+      <p className="panel" role="alert">
+        Tiêu chí không khả dụng.
+      </p>
+    ) : (
+      <ErrorState retry={() => void query.refetch()} />
+    )
+  if (query.isPending) return <LoadingState />
+  return (
+    <div className="grid min-w-0 gap-4">
+      {query.data.items.map((v, i) => {
+        const latest = !cursor && i === 0
+        return (
+          <article className="panel grid min-w-0 gap-4" key={v.versionId}>
+            <div>
+              <h2>{v.title}</h2>
+              <p className="description">
+                Bản {v.versionNo}
+                {latest ? ' (mới nhất)' : ''}, lưu ngày {formatDate(v.createdAt)}
+              </p>
+            </div>
+            <Facts
+              items={[
+                ...v.conditions.map((c): [string, string] => [`Điều kiện ${c.ref}`, c.text]),
+                ['Nguồn bạn khai báo', v.sources.join('; ')],
+              ]}
+            />
+            {archived ? (
+              latest && <p>Tiêu chí đã lưu trữ, không chọn mới hoặc sửa được nữa.</p>
+            ) : (
+              <Attach
+                goal={goal}
+                scope="personal"
+                id={v.id}
+                version={v.versionId}
+                label={String(v.versionNo)}
+              />
+            )}
+            {latest && (
+              <div className="flex flex-wrap items-center gap-2 border-t pt-4">
+                {!archived && (
+                  <>
+                    <Button variant="outline" onClick={() => edit(v)}>
+                      Tạo phiên bản mới
+                    </Button>
+                    <ConfirmDialog
+                      title="Lưu trữ tiêu chí này?"
+                      description="Bạn sẽ không chọn mới hoặc sửa được nữa, và không hoàn tác được. Mục tiêu đang dùng vẫn giữ nguyên."
+                      action="Lưu trữ"
+                      trigger={
+                        <Button variant="outline" disabled={archive.isPending}>
+                          Lưu trữ
+                        </Button>
+                      }
+                      confirm={() =>
+                        archive.mutate(
+                          { id },
+                          {
+                            onSuccess: () => {
+                              void client.invalidateQueries({
+                                queryKey: getListPersonalCriteriaQueryKey(),
+                              })
+                              void client.invalidateQueries({ queryKey: getListGoalsQueryKey() })
+                            },
+                          },
+                        )
+                      }
+                    />
+                  </>
+                )}
+                <DeleteData
+                  target={{ scope: 'personal_criterion', targetId: v.id }}
+                  label={`“${v.title}” và tất cả phiên bản`}
+                />
+              </div>
+            )}
+            {latest && archive.isError && <p role="alert">Chưa lưu trữ được. Hãy thử lại.</p>}
+          </article>
+        )
+      })}
+      <div className="flex flex-wrap gap-2">
+        {cursor && <Button onClick={() => setCursor(undefined)}>Bản mới nhất</Button>}
+        {query.data.nextCursor && (
+          <Button variant="outline" onClick={() => setCursor(query.data.nextCursor ?? undefined)}>
+            Xem bản cũ hơn
+          </Button>
+        )}
+      </div>
+    </div>
   )
 }

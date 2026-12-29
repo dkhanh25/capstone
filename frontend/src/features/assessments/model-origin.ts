@@ -1,10 +1,7 @@
-/** Stored results retain the adapter used when the run completed. */
+/** The stored origin names the provider's model. Learners only need to know whether an AI judged it. */
 export function assessmentSource(origin: string) {
-  return origin
+  const simulated = origin
     .split(',')
-    .map((name) => {
-      const id = name.trim()
-      return id === 'fake-adapter' || id === 'fixture-adapter' ? 'Giả lập' : id
-    })
-    .join(', ')
+    .every((name) => ['fake-adapter', 'fixture-adapter'].includes(name.trim()))
+  return simulated ? 'Giả lập' : 'AI trong Eterate'
 }

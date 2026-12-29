@@ -1,7 +1,7 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { ChevronDown, LogOut, X } from 'lucide-react'
+import { ChevronDown, LogOut } from 'lucide-react'
 import { useState } from 'react'
 import { z } from 'zod'
 import { clearSession, sessionKey } from '@/api'
@@ -14,14 +14,8 @@ import {
 import { env } from '@/app/config'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet'
+import { ModalBody, ModalContent } from '@/components/ui/modal'
+import { Sheet, SheetTrigger } from '@/components/ui/sheet'
 import { useWorkspace } from '@/stores'
 
 const nameSchema = z.string().trim().min(1)
@@ -65,66 +59,54 @@ export function AccountPanel({ session }: { session: Session }) {
         <span className="hidden truncate sm:inline">{session.displayName}</span>
         <ChevronDown size={16} aria-hidden className="shrink-0" />
       </SheetTrigger>
-      <SheetContent
-        side="bottom"
-        showCloseButton={false}
-        className="max-h-[90dvh] gap-6 overflow-y-auto rounded-t-2xl bg-card px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:inset-y-0 md:left-auto md:w-96 md:max-h-dvh md:rounded-none md:border-l md:p-6"
-      >
-        <div className="flex items-center justify-between">
-          <SheetTitle className="text-xl">Tài khoản</SheetTitle>
-          <SheetClose
-            disabled={busy}
-            aria-label="Đóng tài khoản"
-            className="grid size-11 place-items-center rounded-full hover:bg-muted"
-          >
-            <X size={20} aria-hidden />
-          </SheetClose>
-        </div>
-        <div className="flex items-center gap-3 border-b pb-5">
-          <Avatar name={session.displayName} />
-          <div className="min-w-0">
-            <strong className="block text-base [overflow-wrap:anywhere]">
-              {session.displayName}
-            </strong>
-            <SheetDescription>
-              {session.roles
-                .map((role) => (role === 'operator' ? 'Người vận hành' : 'Người học'))
-                .join(' · ')}
-            </SheetDescription>
+      <ModalContent phone="bottom" title="Tài khoản" focusField={false} className="max-w-md">
+        <ModalBody>
+          <div className="flex items-center gap-3 border-b pb-5">
+            <Avatar name={session.displayName} />
+            <div className="min-w-0">
+              <strong className="block text-base [overflow-wrap:anywhere]">
+                {session.displayName}
+              </strong>
+              <p className="text-muted-foreground">
+                {session.roles
+                  .map((role) => (role === 'operator' ? 'Người vận hành' : 'Người học'))
+                  .join(', ')}
+              </p>
+            </div>
           </div>
-        </div>
-        <ProfileForm session={session} update={update} busy={busy} />
-        {env.VITE_ENABLE_PRIVACY === 'true' && (
-          <a
-            className="flex min-h-11 items-center underline"
-            href={goalId ? `/privacy?goalId=${goalId}` : '/privacy'}
-          >
-            Dữ liệu cá nhân
-          </a>
-        )}
-        {env.VITE_ENABLE_OPERATOR === 'true' && session.roles.includes('operator') && (
-          <a className="flex min-h-11 items-center underline" href="/catalog">
-            Quản trị bộ tiêu chí
-          </a>
-        )}
-        <div className="grid gap-3 border-t pt-4">
-          {logout.isError && (
-            <p role="alert" className="text-destructive">
-              Chưa thể đăng xuất. Vui lòng thử lại.
-            </p>
+          <ProfileForm session={session} update={update} busy={busy} />
+          {env.VITE_ENABLE_PRIVACY === 'true' && (
+            <a
+              className="flex min-h-11 items-center underline"
+              href={goalId ? `/privacy?goalId=${goalId}` : '/privacy'}
+            >
+              Dữ liệu cá nhân
+            </a>
           )}
-          <Button
-            variant="outline"
-            type="button"
-            className="h-11"
-            onClick={signOut}
-            disabled={busy}
-          >
-            <LogOut aria-hidden />
-            {logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
-          </Button>
-        </div>
-      </SheetContent>
+          {env.VITE_ENABLE_OPERATOR === 'true' && session.roles.includes('operator') && (
+            <a className="flex min-h-11 items-center underline" href="/catalog">
+              Quản trị bộ tiêu chí
+            </a>
+          )}
+          <div className="grid gap-3 border-t pt-4">
+            {logout.isError && (
+              <p role="alert" className="text-destructive">
+                Chưa thể đăng xuất. Vui lòng thử lại.
+              </p>
+            )}
+            <Button
+              variant="outline"
+              type="button"
+              className="h-11"
+              onClick={signOut}
+              disabled={busy}
+            >
+              <LogOut aria-hidden />
+              {logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất'}
+            </Button>
+          </div>
+        </ModalBody>
+      </ModalContent>
     </Sheet>
   )
 }

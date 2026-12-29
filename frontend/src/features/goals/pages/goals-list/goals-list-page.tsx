@@ -21,22 +21,21 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
               state={search.state}
               choose={(goalId) => change({ goalId, state: search.state })}
             />
-            {query.data &&
-              query.error?.response?.status !== 401 &&
-              query.error?.response?.status !== 403 && (
-                <CreateGoalSheet items={items} onCreated={(goalId) => change({ goalId })} />
-              )}
             <select
-              className="filter"
               aria-label="Trạng thái mục tiêu"
               value={search.state ?? ''}
               onChange={(e) => change({ state: (e.target.value || undefined) as Search['state'] })}
             >
-              <option value="">Tất cả trạng thái</option>
+              <option value="">Mọi trạng thái</option>
               <option value="active">Đang thực hiện</option>
               <option value="paused">Tạm dừng</option>
               <option value="closed">Đã đóng</option>
             </select>
+            {query.data &&
+              query.error?.response?.status !== 401 &&
+              query.error?.response?.status !== 403 && (
+                <CreateGoalSheet onCreated={(goalId) => change({ goalId })} />
+              )}
           </div>
         </PageHeader>
       </div>

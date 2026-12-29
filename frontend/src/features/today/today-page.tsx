@@ -153,7 +153,7 @@ function Session({ items, id }: { items: Action[]; id: string }) {
                       : action.state === 'in_progress'
                         ? 'Tiếp tục bước đang làm'
                         : 'Bước tiếp theo'}{' '}
-                  · {ordered.indexOf(action) + 1}/{items.length}
+                  ({ordered.indexOf(action) + 1}/{items.length})
                 </span>
               </div>
               <h2 className="text-balance">{step.task}</h2>
@@ -166,10 +166,7 @@ function Session({ items, id }: { items: Action[]; id: string }) {
           ) : (
             <>
               <h2>{items.length ? 'Không còn bước đang chờ' : 'Lên kế hoạch cho buổi đầu tiên'}</h2>
-              <p>
-                Trong Kế hoạch, chọn “Thêm bước thủ công” và ghi một việc bạn có thể làm trong buổi
-                này.
-              </p>
+              <p>Trong Kế hoạch, chọn “Thêm bước” và ghi một việc bạn có thể làm trong buổi này.</p>
             </>
           )}
           <div className="iteration-actions">
@@ -188,7 +185,7 @@ function Session({ items, id }: { items: Action[]; id: string }) {
           </div>
         </div>
         <Link className="iteration-link" to="/evidence" search={{ goalId: id }}>
-          Ghi minh chứng <ArrowRight aria-hidden size={16} />
+          Ghi minh chứng
         </Link>
       </section>
       {step && (

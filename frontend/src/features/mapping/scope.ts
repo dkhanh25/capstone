@@ -10,7 +10,7 @@ export type Scope = {
   id: string
   goalRevisionId: string
   sources: EvidenceRevision[]
-  conditions: { criterionVersionId: string; conditionRef: string; label: string }[]
+  conditions: { criterionVersionId: string; conditionRef: string; title: string; label: string }[]
 }
 export async function conditionsFor(pin: GoalCriterion): Promise<Scope['conditions']> {
   let cursor: string | undefined
@@ -24,9 +24,12 @@ export async function conditionsFor(pin: GoalCriterion): Promise<Scope['conditio
     for (const row of page.items) {
       const version = 'content' in row ? row.criterionVersionId : row.versionId
       if (version !== pin.criterionVersionId) continue
-      return ('content' in row ? row.content.conditions : row.conditions).map((c) => ({
+      const conditions: { ref: string; text: string; title?: string }[] =
+        'content' in row ? row.content.conditions : row.conditions
+      return conditions.map((c) => ({
         criterionVersionId: version,
         conditionRef: c.ref,
+        title: c.title ?? c.text,
         label: [
           pin.scope === 'personal' ? 'Cá nhân' : 'Chung',
           pin.title,
