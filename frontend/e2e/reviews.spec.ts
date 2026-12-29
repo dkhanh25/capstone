@@ -16,11 +16,10 @@ test('a blocked review survives a lost response, does not pause work or reassess
   request,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/plan?goalId=g1')
-  await page.getByRole('link', { name: 'Tổng kết và lịch sử' }).click()
+  await page.goto('/history?goalId=g1')
   const actions = '/api/v1/goals/g1/actions'
   const before = await (await request.get(actions)).json()
-  await page.getByText('Viết tổng kết').press('Enter')
+  await page.getByRole('button', { name: 'Viết tổng kết' }).press('Enter')
   await page.getByRole('combobox', { name: 'Phạm vi', exact: true }).selectOption('a3')
   await page.getByLabel('Tình hình thực tế').selectOption('blocked')
   const obstacles = page.getByLabel(/Trở ngại \(không/)
@@ -48,7 +47,7 @@ test('a blocked review survives a lost response, does not pause work or reassess
   await page.getByRole('button', { name: 'Lưu tổng kết' }).click()
   await expect(page.getByText(/Đã lưu tổng kết/)).toBeVisible()
   await page.reload()
-  await expect(page.getByText(/Trở ngại · Máy chủ/)).toBeVisible()
+  await expect(page.getByText(/^Máy chủ chưa sẵn sàng/).first()).toBeVisible()
   await expect(page.getByText('Đã ghi tổng kết')).toHaveCount(1)
   expect(await (await request.get(actions)).json()).toEqual(before)
   expect((await (await request.get('http://127.0.0.1:4100/__mock/state')).json()).runs).toBe(0)
@@ -58,7 +57,7 @@ test('retains reflection across a plan conflict and requires explicit confirmati
   request,
 }) => {
   await page.goto('/history?goalId=g2')
-  await page.getByText('Viết tổng kết').click()
+  await page.getByRole('button', { name: 'Viết tổng kết' }).click()
   await page.getByLabel('Tình hình thực tế').selectOption('not_started')
   const field = page.getByLabel(/Điều đã học/)
   await field.fill('Chưa có dữ liệu')

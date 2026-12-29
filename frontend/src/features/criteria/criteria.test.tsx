@@ -42,8 +42,8 @@ it('rejects missing conditions and exposes only published versions', async () =>
   ).rejects.toMatchObject({ response: { status: 422, data: { code: 'invalid_criterion' } } })
   db.retired.add('cv2')
   renderWithProviders(<CriteriaPage search={{}} change={vi.fn()} />)
-  expect(await screen.findByText(/Đã công bố .*0.1/)).toBeVisible()
-  expect(screen.queryByText(/Bản 0.2/)).toBeNull()
+  expect(await screen.findByText(/SWE-TST-02, phiên bản 0.1/)).toBeVisible()
+  expect(screen.queryByText(/phiên bản 0.2/)).toBeNull()
 })
 it('preserves an edited draft across concurrent version creation', async () => {
   const user = userEvent.setup()
@@ -60,7 +60,7 @@ it('preserves an edited draft across concurrent version creation', async () => {
     scenarios.appendVersion.request.headers,
   )
   await user.click(screen.getByText('Lưu phiên bản'))
-  expect(await screen.findByText(/Bản 3 · Remote/)).toBeVisible()
+  expect(await screen.findByText(/Bản 3: Remote/)).toBeVisible()
   expect(title).toHaveValue('Local')
   expect(screen.getByText('Lưu phiên bản')).toBeDisabled()
   await user.click(screen.getByText(/Giữ nội dung và dùng bản mới/))

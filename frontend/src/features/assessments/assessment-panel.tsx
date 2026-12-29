@@ -1,4 +1,5 @@
 import { isAxiosError } from 'axios'
+import { LoaderCircle } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { type CreateAssessmentRun, useCreateAssessmentRun } from '@/api/generated/assessment'
 import type { Goal } from '@/api/generated/uc01-goals'
@@ -155,16 +156,13 @@ export function AssessmentPanel({
     </Button>
   )
   return (
-    <section aria-label="Đánh giá" className="grid min-w-0 gap-3 border-t pt-4">
+    <section aria-label="Đánh giá" className="grid min-w-0 gap-4 border-t pt-6">
       <h2>Đánh giá theo tiêu chí</h2>
-      <p className="text-sm text-muted-foreground">
-        Kiểm tra từng nhận định và minh chứng được trích dẫn trước khi chọn ưu tiên.
-      </p>
-      <p>
-        {mappingId
-          ? 'Dùng phạm vi đã đối chiếu và các quyết định đã lưu. Liên kết bị từ chối sẽ được loại trừ.'
-          : 'Đánh giá trực tiếp các phiên bản đã chọn ở trên.'}
-      </p>
+      {mappingId && (
+        <p>
+          Dùng phạm vi đã đối chiếu và các quyết định đã lưu. Liên kết bị từ chối sẽ được loại trừ.
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       {id &&
         (run.isError ? (
@@ -176,10 +174,14 @@ export function AssessmentPanel({
           <p role="status">Đang tải trạng thái…</p>
         ) : status.state === 'pending' ? (
           <>
-            <p role="status">Đang đánh giá…</p>
+            <p role="status" className="flex items-center gap-3">
+              <LoaderCircle aria-hidden size={18} className="shrink-0 motion-safe:animate-spin" />
+              Đang đánh giá, thường mất khoảng một phút. Bạn có thể rời trang, kết quả sẽ nằm trong
+              lịch sử đánh giá.
+            </p>
             <div className="flex flex-wrap gap-2">
-              {retry}
               <Button
+                variant="outline"
                 disabled={cancel.isPending}
                 onClick={() => cancel.mutate({ id }, { onSettled: () => void run.refetch() })}
               >
@@ -201,13 +203,23 @@ export function AssessmentPanel({
         ))}
       {limitError && <p role="alert">{limitError}</p>}
       {(!id || (status && status.state !== 'pending')) && (
-        <Button
-          className="justify-self-start"
-          disabled={busy || !sources.length || !targets.length || !!limitError}
-          onClick={start}
-        >
-          {busy ? 'Đang gửi đánh giá…' : id ? 'Đánh giá lại' : 'Bắt đầu đánh giá'}
-        </Button>
+        <>
+          <Button
+            className="justify-self-start"
+            disabled={busy || !sources.length || !targets.length || !!limitError}
+            aria-describedby="assessment-hint"
+            onClick={start}
+          >
+            {busy ? 'Đang gửi đánh giá…' : id ? 'Đánh giá lại' : 'Bắt đầu đánh giá'}
+          </Button>
+          <p id="assessment-hint" className="text-sm text-muted-foreground">
+            {!sources.length
+              ? 'Đánh dấu “Dùng bản này để đánh giá” ở minh chứng phía trên trước.'
+              : !targets.length
+                ? 'Chọn ít nhất một tiêu chí chính trước.'
+                : 'Nội dung đã chọn sẽ được gửi tới dịch vụ AI bên ngoài để phân tích.'}
+          </p>
+        </>
       )}
       <History key={result?.assessmentId ?? 'browse'} goal={goal} target={result?.assessmentId} />
     </section>

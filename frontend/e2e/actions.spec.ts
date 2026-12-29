@@ -17,7 +17,7 @@ test('manual action, result replay, completion, reopening and pause origin', asy
 }) => {
   await page.setViewportSize({ width: 320, height: 840 })
   await page.goto('/plan?goalId=g2')
-  await page.getByRole('button', { name: 'Thêm bước thủ công' }).press('Enter')
+  await page.getByRole('button', { name: 'Thêm bước' }).press('Enter')
   await page.getByLabel('Việc cần làm').fill('Viết kiểm thử')
   await page.getByLabel('Kết quả mong đợi').fill('Ca biên')
   await page.getByLabel('Điều kiện hoàn thành').fill('Chạy thành công')
@@ -25,12 +25,11 @@ test('manual action, result replay, completion, reopening and pause origin', asy
   const card = page.getByRole('article')
   const event = async (name: string) => {
     await card.getByRole('button', { name, exact: true }).click()
-    await card.getByRole('button', { name: 'Xác nhận' }).click()
   }
   await event('Bắt đầu')
   await card.getByText('Ghi trở ngại').click()
   await card.getByLabel('Lý do gặp trở ngại').fill('Thiếu môi trường')
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Lưu trở ngại' }).click()
   await event('Tạm dừng')
   await event('Tiếp tục')
   await expect(card).toContainText('Thiếu môi trường')
@@ -53,16 +52,16 @@ test('manual action, result replay, completion, reopening and pause origin', asy
     },
     { times: 1 },
   )
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Lưu kết quả' }).click()
   await expect(card.getByRole('alert')).toBeVisible()
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Lưu kết quả' }).click()
   await expect(card).toContainText('Đã ghi kết quả')
   const read = async () => (await (await request.get('/api/v1/goals/g2/actions')).json()).items[0]
   const before = await read()
   expect(before.state).toBe('in_progress')
   await card.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
   await card.getByLabel('Dùng kết quả đã ghi').check()
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
   await event('Mở lại')
   await expect(card).toContainText('Đã lên kế hoạch')
   expect((await read()).latestResult).toEqual(before.latestResult)
@@ -84,10 +83,10 @@ test('stale edit requires comparison before retry and preserves unrelated edits'
       })
     ).status(),
   ).toBe(200)
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(card.getByLabel('Việc cần làm')).toHaveValue('Chỉnh sửa cục bộ')
   await card.getByText('Dùng bản mới làm mốc').click()
-  await card.getByRole('button', { name: 'Xác nhận' }).click()
+  await card.getByRole('button', { name: 'Lưu thay đổi' }).click()
   await expect(card.getByRole('heading', { name: 'Chỉnh sửa cục bộ' })).toBeVisible()
   await expect(card).toContainText('Cập nhật từ tab khác')
 })

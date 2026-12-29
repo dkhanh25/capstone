@@ -36,7 +36,7 @@ export function SuggestionFeedback({ id, version, initial }: Props) {
       <label>
         Lý do (không bắt buộc)
         <textarea
-          className="block w-full rounded-lg border p-2"
+          className="mt-2 block w-full rounded-[9px] border border-input bg-card p-3"
           value={reason}
           onChange={(e) => change(e.target.value)}
         />

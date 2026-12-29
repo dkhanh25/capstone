@@ -10,7 +10,7 @@ import {
   useListEvidenceRevisions,
 } from '@/api/generated/uc02-evidence'
 import { env } from '@/app/config'
-import { EmptyState, PageHeader } from '@/components/common'
+import { EmptyState, Facts, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { GoalSwitcher } from '@/features/goals'
@@ -60,12 +60,6 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
     )
   return (
     <>
-      <a
-        href={`/goals?goalId=${goalId}`}
-        className="mb-2 hidden text-sm text-muted-foreground hover:underline md:inline-block"
-      >
-        ← Mục tiêu
-      </a>
       <span id="evidence-workspace" />
       <PageHeader title="Minh chứng">
         <Button onClick={() => edit('new')}>
@@ -88,7 +82,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
             })
           }
         >
-          <option value="">Tất cả nguồn</option>
+          <option value="">Mọi nguồn</option>
           {Object.values(SourceKind).map((k) => (
             <option key={k} value={k}>
               {kinds[k]}
@@ -107,8 +101,8 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
             })
           }
         >
-          <option value="">Tất cả trạng thái</option>
-          <option value="true">Đang dùng</option>
+          <option value="">Đã dùng hoặc chưa</option>
+          <option value="true">Đã dùng để đánh giá</option>
           <option value="false">Chưa dùng</option>
         </select>
       </div>
@@ -127,13 +121,13 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
         </EmptyState>
       ) : (
         <div className="goals">
-          <div className="panel list">
+          <div className="panel list goal-choices">
             {list.data.items.map((item) => (
               <button
                 type="button"
                 key={item.id}
                 onClick={() => select(item.id)}
-                className="rounded-lg aria-pressed:bg-muted"
+                className="rounded-lg"
                 aria-pressed={active.id === item.id}
               >
                 <span className="target">
@@ -142,8 +136,8 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
                 <span className="min-w-0">
                   <strong>{item.title}</strong>
                   <span className="description">
-                    {kinds[item.sourceKind]} · Bản {item.revisionNo}
-                    {item.inUse ? ' · Đang dùng' : ''}
+                    {kinds[item.sourceKind]}
+                    {item.inUse ? ', đã dùng để đánh giá' : ''}
                   </span>
                 </span>
                 <ChevronRight className="ml-auto shrink-0" size={16} aria-hidden />
@@ -157,7 +151,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
             selectSource={
               enabled
                 ? (r) => (
-                    <label className="flex items-center gap-2">
+                    <label className="flex min-h-11 items-center gap-3 rounded-lg border bg-card px-4 font-medium has-checked:border-ring has-checked:bg-[#fff0e5]">
                       <input
                         type="checkbox"
                         checked={sources.some((s) => s.revisionId === r.revisionId)}
@@ -167,7 +161,7 @@ function GoalEvidence({ goalId, search, change }: Props & { goalId: string }) {
                             : remove(r.revisionId)
                         }
                       />
-                      Chọn bản này để đối chiếu
+                      Dùng bản này để đánh giá
                     </label>
                   )
                 : undefined
@@ -254,7 +248,7 @@ function Revisions({
                 {query.data.items.map((r) => (
                   <option key={r.revisionId} value={r.revisionId}>
                     Bản {r.revisionNo}
-                    {r.revisionId === query.data.currentRevisionId ? ' · Hiện tại' : ''}
+                    {r.revisionId === query.data.currentRevisionId ? ' (mới nhất)' : ''}
                   </option>
                 ))}
               </select>
@@ -274,12 +268,8 @@ function Revisions({
           </div>
           <div>
             <h2 id={`source-${current.revisionId}`}>{current.title}</h2>
-            <DeleteData
-              target={{ scope: 'evidence', targetId: item.id }}
-              label={`Minh chứng và tất cả phiên bản · ${current.title}`}
-            />
             <p className="description">
-              {kinds[item.sourceKind]} · {formatDate(current.createdAt)}
+              {kinds[item.sourceKind]}, lưu ngày {formatDate(current.createdAt)}
             </p>
           </div>
           {item.sourceKind === 'reported_opinion' && (
@@ -291,20 +281,17 @@ function Revisions({
           <div className="whitespace-pre-wrap rounded-lg bg-muted p-4 leading-relaxed">
             {current.text}
           </div>
-          {latest ? selectSource?.(current) : selectSource && <p>Chọn bản hiện tại để đánh giá.</p>}
-          <dl className="grid gap-3">
-            {[
+          {latest
+            ? selectSource?.(current)
+            : selectSource && <p>Chỉ bản mới nhất mới dùng để đánh giá được.</p>}
+          <Facts
+            items={[
               ['Phần bạn đóng góp', current.contribution],
               ['Nguồn hoặc người nhận xét', current.sourceRef],
-              ['Ngày thực hiện', current.observedAt],
-              ['Liên kết tham khảo · chưa xác minh', current.referenceUrl],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd>{value ?? 'Chưa rõ'}</dd>
-              </div>
-            ))}
-          </dl>
+              ['Ngày thực hiện', current.observedAt && formatDate(current.observedAt)],
+              ['Liên kết tham khảo (chưa xác minh)', current.referenceUrl],
+            ]}
+          />
           {cursor && (
             <Button
               variant="outline"
@@ -327,6 +314,10 @@ function Revisions({
               Xem bản cũ hơn
             </Button>
           )}
+          <DeleteData
+            target={{ scope: 'evidence', targetId: item.id }}
+            label={`“${current.title}” và tất cả phiên bản`}
+          />
         </>
       ) : (
         <p>Không tìm thấy phiên bản.</p>

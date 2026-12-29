@@ -10,9 +10,9 @@ test.beforeEach(async ({ request }) => {
 async function start(page: Page) {
   await page.goto('/evidence?goalId=g1')
   const button = page.getByRole('button', { name: 'Bắt đầu đối chiếu' })
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
   await expect(button).toBeDisabled()
-  await page.getByRole('checkbox', { name: /Chung/ }).check()
+  await page.getByLabel('Dùng bản này để đánh giá').check()
+  await expect(page.getByRole('checkbox', { name: /Bộ chung/ })).toBeChecked()
   await button.click()
 }
 test('reviews both associations independently and corrects an exclusive end on mobile', async ({
@@ -24,12 +24,13 @@ test('reviews both associations independently and corrects an exclusive end on m
   await expect(cards).toHaveCount(2, { timeout: 10000 })
   await cards.first().getByLabel('Xác nhận').check()
   await cards.first().getByText('Lưu quyết định').click()
-  await expect(cards.first()).toContainText('Quyết định của bạn · Xác nhận')
+  await expect(cards.first()).toContainText('Quyết định của bạn: Xác nhận')
   const second = cards.nth(1)
   await second.getByLabel('Từ chối').check()
   await second.getByText('Lưu quyết định').click()
-  await expect(second).toContainText('Quyết định của bạn · Từ chối')
+  await expect(second).toContainText('Quyết định của bạn: Từ chối')
   await second.getByLabel('Điều chỉnh').check()
+  await second.getByText('Nhập vị trí bằng số').click()
   await second.getByLabel('Kết thúc').fill('5000')
   await expect(second.getByText('Lưu quyết định')).toBeDisabled()
   await second.getByLabel('Kết thúc').fill('9')
@@ -42,10 +43,10 @@ test('reviews both associations independently and corrects an exclusive end on m
     ).violations,
   ).toEqual([])
   await second.getByText('Lưu quyết định').click()
-  await expect(second).toContainText('Quyết định của bạn · Điều chỉnh')
-  await expect(second.getByRole('blockquote').last()).toContainText('[0, 9)')
-  await expect(second.getByRole('blockquote').first()).toContainText('[0, 56)')
-  await expect(cards.first()).toContainText('Quyết định của bạn · Xác nhận')
+  await expect(second).toContainText('Quyết định của bạn: Điều chỉnh')
+  await expect(second.getByRole('blockquote').last()).toContainText(/^Chấp nhậnTrích từ/)
+  await expect(second.getByRole('blockquote').first()).toContainText('Chấp nhận từ 1 đến 5')
+  await expect(cards.first()).toContainText('Quyết định của bạn: Xác nhận')
 })
 test('cancels a pending mapping and keeps inputs for a deliberate rerun', async ({
   page,
@@ -86,7 +87,7 @@ test('replays lost admission and decision responses without creating a second ru
   await card.getByText('Lưu quyết định').click()
   await expect(card.getByRole('alert')).toContainText('Chưa xác nhận')
   await card.getByText('Lưu quyết định').click()
-  await expect(card).toContainText('Quyết định của bạn · Xác nhận')
+  await expect(card).toContainText('Quyết định của bạn: Xác nhận')
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu quyết định.' })).toBeVisible()
   expect((await (await request.get(`${control}/state`)).json()).runs).toBe(1)
 })

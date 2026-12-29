@@ -32,7 +32,7 @@ export function PrivacyPage({ goalId }: { goalId?: string }) {
             {goal.isSuccess && (
               <label className="flex min-h-11 min-w-0 items-center gap-2">
                 <input type="radio" name="scope" checked={selected} onChange={() => set(true)} />
-                Mục tiêu · {goal.data.title}
+                Mục tiêu “{goal.data.title}”
               </label>
             )}
             <GoalSwitcher path="/privacy" goalId={goalId ?? ''} />
@@ -46,7 +46,7 @@ export function PrivacyPage({ goalId }: { goalId?: string }) {
             />
             <section className="panel grid justify-items-start gap-3">
               <h2>Xóa dữ liệu</h2>
-              <p>Bạn có thể xem phạm vi bị ảnh hưởng trước khi quyết định.</p>
+              <p>Bạn sẽ thấy danh sách dữ liệu bị ảnh hưởng trước khi xác nhận.</p>
               <DeleteData
                 target={target ? { scope: 'goal', targetId: target.id } : { scope: 'account' }}
                 label={target ? target.title : 'Toàn bộ tài khoản'}

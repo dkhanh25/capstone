@@ -27,15 +27,40 @@ export function EmptyState({ children }: { children: ReactNode }) {
     </div>
   )
 }
+type Fact = [label: string, value: ReactNode]
+export function Facts({ items }: { items: Fact[] }) {
+  return (
+    <dl className="facts">
+      {items
+        .filter(([, value]) => value !== null && value !== undefined && value !== '')
+        .map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+    </dl>
+  )
+}
+export type Tone = 'good' | 'warn' | 'active' | 'neutral'
+export function Status({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+  return (
+    <span className="status" data-tone={tone}>
+      {children}
+    </span>
+  )
+}
 export function ConfirmDialog({
   title,
   description,
   trigger,
+  action = 'Xác nhận',
   confirm,
 }: {
   title: string
   description: string
   trigger: ReactNode
+  action?: string
   confirm: () => void
 }) {
   return (
@@ -48,7 +73,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Hủy</AlertDialogCancel>
-          <AlertDialogAction onClick={confirm}>Xác nhận</AlertDialogAction>
+          <AlertDialogAction onClick={confirm}>{action}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

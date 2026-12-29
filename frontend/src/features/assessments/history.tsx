@@ -7,9 +7,12 @@ import {
   listGoalAssessments,
 } from '@/api/generated/uc03-assessments'
 import { env } from '@/app/config'
+import { Status, type Tone } from '@/components/common'
 import { Button } from '@/components/ui'
+import { useConditionNames } from '@/features/criteria/condition-names'
+import { useRevisionNames } from '@/features/evidence/revision-names'
 import { Planning } from '@/features/planning'
-import { formatDate } from '@/lib/date'
+import { formatDateTime } from '@/lib/date'
 import { Dispute } from './dispute'
 import { assessmentSource } from './model-origin'
 
@@ -19,14 +22,38 @@ const support = {
   insufficient: 'Chưa đủ minh chứng',
   conflicting: 'Minh chứng mâu thuẫn',
 }
-const age = { current: 'Hiện tại', stale: 'Cần xem lại', historical: 'Lịch sử' }
+const supportTone: Record<keyof typeof support, Tone> = {
+  supported: 'good',
+  partial: 'warn',
+  insufficient: 'warn',
+  conflicting: 'warn',
+}
+const age = {
+  current: null,
+  stale: 'Cần đánh giá lại vì dữ liệu đã thay đổi.',
+  historical: 'Kết quả cũ, chỉ để xem lại.',
+}
 const finding = {
   supported: 'Có căn cứ',
   unmet: 'Chưa đạt',
   missing: 'Thiếu minh chứng',
   conflicting: 'Mâu thuẫn',
 }
-const origin = { reviewed: 'Đã duyệt', provisional: 'Tạm thời', direct: 'Trực tiếp' }
+const findingTone: Record<keyof typeof finding, Tone> = {
+  supported: 'good',
+  unmet: 'warn',
+  missing: 'warn',
+  conflicting: 'warn',
+}
+const origin = {
+  reviewed: 'Liên kết bạn đã duyệt',
+  provisional: 'Liên kết chưa duyệt',
+  direct: null,
+}
+function summary(a: Assessment) {
+  const labels = [...new Set(a.criteria.map((c) => support[c.support]))].join(', ')
+  return `${formatDateTime(a.createdAt)}, ${labels.toLocaleLowerCase('vi')}`
+}
 
 export function History({ goal, target }: { goal: Goal; target?: string }) {
   const [selected, select] = useState(target)
@@ -65,7 +92,7 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
     return (
       <>
         <p>Chưa có đánh giá nào cho mục tiêu này.</p>
-        {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} />}
+        {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} goal={goal} />}
       </>
     )
   const item = selected ? query.data.find((a) => a.assessmentId === selected) : query.data[0]
@@ -81,7 +108,7 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
           {!item && <option value="">Chọn kết quả</option>}
           {query.data.map((a) => (
             <option key={a.assessmentId} value={a.assessmentId}>
-              {formatDate(a.createdAt)} · {a.assessmentId}
+              {summary(a)}
             </option>
           ))}
         </select>
@@ -89,7 +116,12 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
       {item ? (
         <>
           {query.data.length > 1 && (
-            <Comparison key={`compare-${item.assessmentId}`} current={item} options={query.data} />
+            <Comparison
+              key={`compare-${item.assessmentId}`}
+              current={item}
+              options={query.data}
+              goal={goal}
+            />
           )}
           <Results key={item.assessmentId} item={item} goal={goal} />
         </>
@@ -103,7 +135,16 @@ export function History({ goal, target }: { goal: Goal; target?: string }) {
   )
 }
 
-function Comparison({ current, options }: { current: Assessment; options: Assessment[] }) {
+function Comparison({
+  current,
+  options,
+  goal,
+}: {
+  current: Assessment
+  options: Assessment[]
+  goal: Goal
+}) {
+  const nameOf = useConditionNames(goal)
   const [id, choose] = useState('')
   const other = options.find((a) => a.assessmentId === id)
   const same = (a: string[], b: string[]) => a.length === b.length && a.every((v) => b.includes(v))
@@ -131,7 +172,7 @@ function Comparison({ current, options }: { current: Assessment; options: Assess
             .filter((a) => a.assessmentId !== current.assessmentId)
             .map((a) => (
               <option key={a.assessmentId} value={a.assessmentId}>
-                {formatDate(a.createdAt)} · {a.assessmentId}
+                {summary(a)}
               </option>
             ))}
         </select>
@@ -149,23 +190,20 @@ function Comparison({ current, options }: { current: Assessment; options: Assess
             const match = other.criteria.find((v) => v.criterionVersionId === c.criterionVersionId)
             return (
               <div className="grid gap-2 border-t pt-3" key={c.criterionVersionId}>
-                <strong>Tiêu chí · {c.criterionVersionId}</strong>
-                <p>
-                  Đang xem · {support[c.support]} · {age[c.currentness]}
-                </p>
+                <strong>{criterionTitle(goal, c.criterionVersionId)}</strong>
+                <p>Lần đang xem: {support[c.support]}</p>
                 {match ? (
                   <>
-                    <p>
-                      Đối chiếu · {support[match.support]} · {age[match.currentness]}
-                    </p>
+                    <p>Lần so sánh: {support[match.support]}</p>
                     {c.conditions.map((row) => {
                       const before = match.conditions.find(
                         (r) => r.conditionRef === row.conditionRef,
                       )
                       return (
                         <p key={row.conditionRef}>
-                          {row.conditionRef} · Đang xem {finding[row.finding]} · Đối chiếu{' '}
-                          {before ? finding[before.finding] : 'Không có'}
+                          <strong>{nameOf(c.criterionVersionId, row.conditionRef)}</strong>
+                          <br />
+                          {before ? finding[before.finding] : 'Không có'} → {finding[row.finding]}
                         </p>
                       )
                     })}
@@ -182,55 +220,69 @@ function Comparison({ current, options }: { current: Assessment; options: Assess
   )
 }
 
+function criterionTitle(goal: Goal, versionId: string) {
+  return goal.criteria.find((p) => p.criterionVersionId === versionId)?.title ?? 'Tiêu chí đã gỡ'
+}
+
 function Results({ item, goal }: { item: Assessment; goal: Goal }) {
+  const evidenceName = useRevisionNames(goal.id, item.evidenceRevisionIds)
+  const nameOf = useConditionNames(goal)
   return (
     <>
-      <div className="rounded-lg bg-muted p-3">
+      <div className="grid gap-1 text-sm text-muted-foreground">
         <p>
-          Phiên bản mục tiêu {item.goalRevisionId} · {item.methodVersion} ·{' '}
-          {assessmentSource(item.modelOrigin)}
+          Đánh giá lúc {formatDateTime(item.createdAt)}. Người chấm:{' '}
+          {assessmentSource(item.modelOrigin)}.
         </p>
-        <p>Minh chứng · {item.evidenceRevisionIds.join(', ')}</p>
-        <p>Quyết định · {item.mappingDecisionIds.join(', ') || 'Không có'}</p>
+        <p>Minh chứng đã dùng: {item.evidenceRevisionIds.map(evidenceName).join('; ')}.</p>
+        {item.goalRevisionId !== goal.revisionId && (
+          <p>Mục tiêu đã được sửa sau lần đánh giá này.</p>
+        )}
         <p>Kết quả chỉ phản ánh phạm vi đã chọn, không xác định trình độ.</p>
       </div>
-      {item.criteria.map((c) => {
-        const pin = goal.criteria.find((p) => p.criterionVersionId === c.criterionVersionId)
-        return (
-          <section key={c.criterionVersionId} className="grid min-w-0 gap-2 rounded-xl border p-4">
-            <h3 className="font-semibold">
-              {pin?.title ?? 'Tiêu chí'} · {pin?.versionLabel} ({c.criterionVersionId})
+      {item.criteria.map((c) => (
+        <section key={c.criterionVersionId} className="grid min-w-0 gap-3 rounded-xl border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <h3 className="min-w-0 flex-1 basis-60 text-base font-semibold">
+              {criterionTitle(goal, c.criterionVersionId)}
             </h3>
-            <strong>
-              {support[c.support]} · {age[c.currentness]}
-            </strong>
-            <p>{c.explanation}</p>
-            <p>{c.limitation}</p>
-            {c.unresolvedQuestion && <p>{c.unresolvedQuestion}</p>}
+            <Status tone={supportTone[c.support]}>{support[c.support]}</Status>
+          </div>
+          {age[c.currentness] && <p role="status">{age[c.currentness]}</p>}
+          <p>{c.explanation}</p>
+          {c.unresolvedQuestion && <p className="font-medium">{c.unresolvedQuestion}</p>}
+          <p className="text-sm text-muted-foreground">{c.limitation}</p>
+          <div>
             {c.conditions.map((r) => (
-              <details key={r.conditionRef} className="border-t py-2">
-                <summary className="cursor-pointer font-medium">
-                  {r.conditionRef} · {finding[r.finding]}
+              <details key={r.conditionRef} className="border-t">
+                <summary className="py-2 font-medium">
+                  <span className="min-w-0 flex-1">
+                    {nameOf(c.criterionVersionId, r.conditionRef)}
+                  </span>
+                  <Status tone={findingTone[r.finding]}>{finding[r.finding]}</Status>
                 </summary>
-                <p>{r.reason}</p>
-                {r.citations.map((q) => (
-                  <blockquote
-                    className="mt-2 rounded-lg bg-muted p-3 whitespace-pre-wrap"
-                    key={[q.evidenceRevisionId, q.start, q.end, q.mappingDecisionId].join(':')}
-                  >
-                    {q.excerpt}
-                    <footer className="description">
-                      {q.evidenceRevisionId} · [{q.start}, {q.end}) · {origin[q.mappingStatus]}
-                    </footer>
-                  </blockquote>
-                ))}
+                <div className="pb-4 md:pl-6">
+                  <p>{r.reason}</p>
+                  {r.citations.map((q) => (
+                    <blockquote
+                      className="quote"
+                      key={[q.evidenceRevisionId, q.start, q.end, q.mappingDecisionId].join(':')}
+                    >
+                      {q.excerpt}
+                      <footer className="description">
+                        Trích từ {evidenceName(q.evidenceRevisionId)}
+                        {origin[q.mappingStatus] && `. ${origin[q.mappingStatus]}`}
+                      </footer>
+                    </blockquote>
+                  ))}
+                </div>
               </details>
             ))}
-          </section>
-        )
-      })}
+          </div>
+        </section>
+      ))}
       <Dispute item={item} />
-      {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} item={item} />}
+      {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} item={item} goal={goal} />}
     </>
   )
 }

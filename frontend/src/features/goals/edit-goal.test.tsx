@@ -36,7 +36,7 @@ it('prevents empty patches, clears optional fields explicitly and preserves revi
   await user.clear(context)
   await user.clear(minutes)
   await user.click(save)
-  expect(await screen.findByText('Bản sửa đổi 4')).toBeVisible()
+  await waitFor(() => expect(db.goals[0]?.goal.revisionNo).toBe(4))
   expect(db.previousRevisions.get(setup.goal.revisionId)).toMatchObject({
     title: 'Kiểm thử phần mềm',
     minutesPerSession: 15,
@@ -66,7 +66,7 @@ it('compares a stale draft, merges only local edits and waits for explicit save'
   expect(minutes).toHaveValue('40')
   expect(db.goals[0]?.goal.revisionNo).toBe(4)
   await user.click(save)
-  expect(await screen.findByText('Bản sửa đổi 5')).toBeVisible()
+  await waitFor(() => expect(db.goals[0]?.goal.revisionNo).toBe(5))
   expect(db.goals[0]?.goal).toMatchObject({ title: 'Local', minutesPerSession: 40 })
 })
 it('retries a failed conflict read and can discard the draft without writing', async () => {

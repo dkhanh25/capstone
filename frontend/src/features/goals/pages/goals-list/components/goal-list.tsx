@@ -61,8 +61,7 @@ export function GoalList({
               <span className="min-w-0">
                 <strong>{item.title}</strong>
                 <span className="description">
-                  {item.id === selected ? 'Đang chọn · ' : ''}
-                  {labels[item.state]} · {item.evidenceCount} minh chứng
+                  {labels[item.state]}, {item.evidenceCount} minh chứng
                 </span>
               </span>
               <ChevronRight

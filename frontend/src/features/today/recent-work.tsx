@@ -1,20 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowUpRight,
-  Check,
-  FileText,
-  Minus,
-  NotebookPen,
-  SquareCode,
-  TriangleAlert,
-} from 'lucide-react'
+import { Check, FileText, Minus, NotebookPen, SquareCode, TriangleAlert } from 'lucide-react'
 import type { Goal } from '@/api/generated/uc01-goals'
 import { useListEvidence } from '@/api/generated/uc02-evidence'
 import { useListGoalAssessments } from '@/api/generated/uc03-assessments'
 import { env } from '@/app/config'
 import { ErrorState, LoadingState } from '@/components/feedback'
-import { assessmentSource } from '@/features/assessments'
+import { useConditionNames } from '@/features/criteria/condition-names'
 import { kinds } from '@/features/evidence/model'
+import { formatDate, formatDateTime } from '@/lib/date'
 
 const findings = {
   supported: 'Có căn cứ',
@@ -22,7 +15,7 @@ const findings = {
   unmet: 'Chưa đạt',
   conflicting: 'Mâu thuẫn',
 }
-const origins = { current: 'Hiện tại', stale: 'Cần xem lại', historical: 'Lịch sử' }
+const origins = { current: '', stale: ', cần đánh giá lại', historical: ', kết quả cũ' }
 
 export function RecentWork({ goal }: { goal: Goal }) {
   const search = { goalId: goal.id }
@@ -32,6 +25,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
   const assessment = history.data?.items[0]
   const criterion = assessment?.criteria[0]
   const pin = goal.criteria.find((c) => c.criterionVersionId === criterion?.criterionVersionId)
+  const nameOf = useConditionNames(goal)
   const visible = criterion?.conditions.slice(0, 3) ?? []
   return (
     <div className={enabled ? 'work-ledger' : 'min-w-0'}>
@@ -39,7 +33,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
         <div className="work-heading">
           <h2>Minh chứng gần đây</h2>
           <Link to="/evidence" search={search}>
-            Xem tất cả <ArrowUpRight aria-hidden size={15} />
+            Xem tất cả minh chứng
           </Link>
         </div>
         {evidence.isPending ? (
@@ -65,13 +59,10 @@ export function RecentWork({ goal }: { goal: Goal }) {
                   <div className="min-w-0">
                     <h3>{item.title}</h3>
                     <p>
-                      {kinds[item.sourceKind]} · Bản {item.revisionNo} ·{' '}
-                      {new Date(item.updatedAt).toLocaleDateString('vi-VN')}
+                      {kinds[item.sourceKind]}, cập nhật {formatDate(item.updatedAt)}
                     </p>
                   </div>
-                  <span className="work-status" data-used={item.inUse}>
-                    {item.inUse ? 'Đang dùng' : 'Đã lưu'}
-                  </span>
+                  {item.inUse && <span className="work-status">Đã dùng để đánh giá</span>}
                 </li>
               )
             })}
@@ -83,7 +74,7 @@ export function RecentWork({ goal }: { goal: Goal }) {
           <div className="work-heading">
             <h2>Đánh giá gần nhất</h2>
             <Link to="/evidence" search={search}>
-              Xem căn cứ <ArrowUpRight aria-hidden size={15} />
+              Xem chi tiết đánh giá
             </Link>
           </div>
           {history.isPending ? (
@@ -92,16 +83,15 @@ export function RecentWork({ goal }: { goal: Goal }) {
             <ErrorState retry={() => void history.refetch()} />
           ) : !criterion ? (
             <p className="ledger-note">
-              Chọn minh chứng và tiêu chí mục tiêu trong trang Minh chứng để bắt đầu đánh giá.
+              Vào trang Minh chứng, chọn minh chứng và tiêu chí rồi bấm “Bắt đầu đánh giá”.
             </p>
           ) : (
             <>
               <div className="assessment-caption">
                 <h3>{pin?.title ?? 'Tiêu chí đã đánh giá'}</h3>
                 <p>
-                  {origins[criterion.currentness]} ·{' '}
-                  {assessment && <>{assessmentSource(assessment.modelOrigin)} · </>}
-                  {new Date(assessment?.createdAt ?? '').toLocaleDateString('vi-VN')}
+                  {assessment && `Lúc ${formatDateTime(assessment.createdAt)}`}
+                  {origins[criterion.currentness]}
                 </p>
               </div>
               <ul>
@@ -114,7 +104,10 @@ export function RecentWork({ goal }: { goal: Goal }) {
                         : Minus
                   return (
                     <li className="condition-line" key={c.conditionRef}>
-                      <strong>{c.conditionRef}</strong> <span>{findings[c.finding]}</span>
+                      <span className="min-w-0 flex-1">
+                        {nameOf(criterion.criterionVersionId, c.conditionRef)}
+                      </span>
+                      <span className="shrink-0 text-muted-foreground">{findings[c.finding]}</span>
                       <Icon size={18} data-finding={c.finding} aria-hidden />
                     </li>
                   )

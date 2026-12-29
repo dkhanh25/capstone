@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import { useState } from 'react'
 import { z } from 'zod'
 import {
+  getListPersonalCriteriaQueryKey,
   getListPersonalCriterionVersionsQueryKey,
   type PersonalCriterionVersion,
   useCreatePersonalCriterion,
@@ -54,9 +55,12 @@ export function PersonalEditor({ initial, close }: Props) {
               headers,
             })
           : await create.mutateAsync({ data: parsed.data, headers })
-        await client.invalidateQueries({
-          queryKey: getListPersonalCriterionVersionsQueryKey(saved.id),
-        })
+        await Promise.all([
+          client.invalidateQueries({
+            queryKey: getListPersonalCriterionVersionsQueryKey(saved.id),
+          }),
+          client.invalidateQueries({ queryKey: getListPersonalCriteriaQueryKey() }),
+        ])
         close(saved)
       } catch (err) {
         if (base && isAxiosError(err) && err.response?.data?.code === 'criterion_changed')
@@ -80,7 +84,7 @@ export function PersonalEditor({ initial, close }: Props) {
           ? `Dựa trên bản ${base.versionNo}. Mục tiêu vẫn giữ phiên bản đã gắn.`
           : 'Tiêu chí chỉ thuộc về bạn. Hãy mô tả điều có thể quan sát hoặc kiểm tra.'}
       </p>
-      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-4">
+      <fieldset disabled={mutation.isPending} className="grid max-w-2xl min-w-0 gap-4">
         <FormTextField
           label="Tên tiêu chí"
           value={values.title}
@@ -129,7 +133,9 @@ export function PersonalEditor({ initial, close }: Props) {
                   )}
                 </div>
               ))}
-              {!isCondition && !values.sources.length && <p>Không có nguồn · Do bạn định nghĩa.</p>}
+              {!isCondition && !values.sources.length && (
+                <p className="text-muted-foreground">Chưa khai báo nguồn (không bắt buộc).</p>
+              )}
               <Button
                 type="button"
                 variant="outline"
@@ -147,11 +153,11 @@ export function PersonalEditor({ initial, close }: Props) {
             {current ? (
               <>
                 <strong>
-                  Bản {current.versionNo} · {current.title}
+                  Bản {current.versionNo}: {current.title}
                 </strong>
                 {current.conditions.map((c) => (
                   <p key={c.ref}>
-                    {c.ref} · {c.text}
+                    {c.ref}. {c.text}
                   </p>
                 ))}
                 <p>{current.sources.join(' · ') || 'Do bạn định nghĩa.'}</p>

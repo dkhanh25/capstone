@@ -6,6 +6,7 @@ import {
   listPublishedCriteria,
   type PublishedCriterion,
 } from '@/api/generated/uc07-catalog'
+import { Facts } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Input } from '@/components/ui'
 import { Attach } from './attach'
@@ -49,6 +50,8 @@ export function Catalog({ goal }: { goal?: Goal }) {
   return (
     <>
       <Input
+        type="search"
+        className="max-w-md"
         aria-label="Tìm tiêu chí"
         placeholder="Tìm theo tên, mã hoặc lĩnh vực"
         value={term}
@@ -58,67 +61,80 @@ export function Catalog({ goal }: { goal?: Goal }) {
         <p className="panel">Không có tiêu chí phù hợp.</p>
       ) : (
         <div className="goals">
-          <div className="panel grid min-w-0 content-start gap-2">
+          <div className="panel list goal-choices">
             {rows.map((row) => (
               <button
                 type="button"
-                className="grid min-w-0 gap-1 rounded-lg p-3 text-left aria-pressed:bg-muted"
+                className="rounded-lg"
                 key={row.criterionVersionId}
                 aria-pressed={row === current}
                 onClick={() => select(row.criterionVersionId)}
               >
-                <span className="description">
-                  {row.code} · Bản {row.versionLabel}
+                <span className="min-w-0">
+                  <strong>{row.content.title}</strong>
+                  <span className="description">
+                    {row.content.domain}, phiên bản {row.versionLabel}
+                  </span>
                 </span>
-                <strong>{row.content.title}</strong>
-                <span>{row.content.domain}</span>
               </button>
             ))}
           </div>
           <article key={current.criterionVersionId} className="panel grid min-w-0 gap-4">
-            <p className="description">
-              Đã công bố · {current.code} · Bản {current.versionLabel}
-            </p>
-            <h2>{c.title}</h2>
+            <div>
+              <h2>{c.title}</h2>
+              <p className="description">
+                {current.code}, phiên bản {current.versionLabel}
+              </p>
+            </div>
             <p>{c.goalContext}</p>
-            <p>Độ sâu nhiệm vụ {c.taskDepth} do dự án xác định, không phải mức năng lực.</p>
-            <h3 className="font-semibold">Điều kiện quan sát</h3>
-            {c.conditions.map((r) => (
-              <div key={r.ref}>
-                <strong>
-                  {r.ref} · {r.title}
-                </strong>
-                <p>{r.text}</p>
-              </div>
-            ))}
-            <p>Minh chứng · {c.acceptedEvidence}</p>
-            <p>Giới hạn · {c.inferenceLimits}</p>
-            {!!c.prerequisites.length && (
-              <p>Điều kiện tiên quyết · {c.prerequisites.join(' · ')}</p>
-            )}
-            {!!c.optionalEnrichments.length && (
-              <p>Mở rộng tùy chọn · {c.optionalEnrichments.join(' · ')}</p>
-            )}
-            <details>
-              <summary className="cursor-pointer font-semibold">Mức hỗ trợ và ví dụ</summary>
-              {Object.entries(support).map(([k, label]) => (
-                <p className="mt-2" key={k}>
-                  <strong>{label}</strong> · {c.supportAnchors[k as keyof typeof support]}
-                </p>
+            <section className="grid gap-3 border-t pt-4">
+              <h3 className="text-base font-semibold">Cần thể hiện được</h3>
+              {c.conditions.map((r) => (
+                <div key={r.ref}>
+                  <strong>
+                    {r.ref}. {r.title}
+                  </strong>
+                  <p>{r.text}</p>
+                </div>
               ))}
-              {c.examples.map((e) => (
-                <p className="mt-2" key={e.kind + e.text}>
-                  Ví dụ · {examples[e.kind]} · {e.text}
-                </p>
-              ))}
+            </section>
+            <section className="border-t pt-4">
+              <Facts
+                items={[
+                  ['Minh chứng được chấp nhận', c.acceptedEvidence],
+                  ['Không thể kết luận', c.inferenceLimits],
+                  ['Nên biết trước', c.prerequisites.join('; ')],
+                  ['Có thể làm thêm', c.optionalEnrichments.join('; ')],
+                  [
+                    'Độ sâu nhiệm vụ',
+                    `${c.taskDepth}, do dự án xác định và không phải mức năng lực`,
+                  ],
+                ]}
+              />
+            </section>
+            <details className="border-t pt-2">
+              <summary className="font-semibold">Mức hỗ trợ và ví dụ</summary>
+              <Facts
+                items={[
+                  ...Object.entries(support).map(([k, label]): [string, string] => [
+                    label,
+                    c.supportAnchors[k as keyof typeof support],
+                  ]),
+                  ...c.examples.map((e, i): [string, string] => [
+                    `Ví dụ ${i + 1}: ${examples[e.kind].toLocaleLowerCase('vi')}`,
+                    e.text,
+                  ]),
+                ]}
+              />
             </details>
-            <details>
-              <summary className="cursor-pointer font-semibold">Nguồn và lý do điều chỉnh</summary>
+            <details className="border-t pt-2">
+              <summary className="font-semibold">Nguồn và lý do điều chỉnh</summary>
               <p className="mt-2">{c.adaptationRationale}</p>
               {c.sources.map((s) => (
                 <div key={s.title + s.locator} className="mt-3">
-                  <strong>{s.claim === 'source_backed' ? 'Theo nguồn' : 'Dự án điều chỉnh'}</strong>{' '}
-                  ·{' '}
+                  <strong>
+                    {s.claim === 'source_backed' ? 'Theo nguồn' : 'Dự án điều chỉnh'}:
+                  </strong>{' '}
                   {s.url?.startsWith('https://') ? (
                     <a className="underline" href={s.url} target="_blank" rel="noreferrer">
                       {s.title}
@@ -126,10 +142,8 @@ export function Catalog({ goal }: { goal?: Goal }) {
                   ) : (
                     s.title
                   )}
-                  <p>
-                    {[s.version, s.locator, s.accessedOn, s.reuseStatus]
-                      .filter(Boolean)
-                      .join(' · ')}
+                  <p className="text-muted-foreground">
+                    {[s.version, s.locator, s.accessedOn, s.reuseStatus].filter(Boolean).join('; ')}
                   </p>
                 </div>
               ))}

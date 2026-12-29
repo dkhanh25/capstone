@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
+import { Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { type GoalSummary, getListGoalsQueryKey, listGoals } from '@/api/generated/uc01-goals'
-import { ErrorState, LoadingState } from '@/components/feedback'
-import { Button, Input } from '@/components/ui'
+import { ErrorState } from '@/components/feedback'
+import { Input } from '@/components/ui'
 import type { Search } from '../../../schemas'
 
 function normalize(s: string) {
@@ -20,12 +21,11 @@ export function SearchGoals({
   state: Search['state']
   choose: (id: string) => void
 }) {
-  const [open, toggle] = useState(false)
   const [value, update] = useState('')
   const needle = normalize(value)
   const all = useQuery({
     queryKey: [...getListGoalsQueryKey(), 'search', state],
-    enabled: open && !!needle,
+    enabled: !!needle,
     queryFn: async ({ signal }) => {
       const items: GoalSummary[] = []
       const visited = new Set<string>()
@@ -42,51 +42,55 @@ export function SearchGoals({
   })
   const hits = all.data?.filter((g) => normalize(g.title).includes(needle)) ?? []
   return (
-    <div className="grid w-full gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="justify-self-start"
-        aria-expanded={open}
-        onClick={() => toggle(!open)}
-      >
-        {open ? 'Đóng tìm kiếm' : 'Tìm mục tiêu'}
-      </Button>
-      {open && (
-        <div className="grid min-w-0 gap-2">
-          <Input
-            type="search"
-            aria-label="Tên mục tiêu cần tìm"
-            placeholder="Tìm theo tên trong tất cả các trang"
-            value={value}
-            onChange={(e) => update(e.target.value)}
-          />
-          {needle &&
-            (all.isError ? (
-              <ErrorState retry={() => void all.refetch()} />
-            ) : all.isPending ? (
-              <LoadingState />
-            ) : (
-              <div className="grid max-h-64 gap-1 overflow-auto">
-                {!hits.length && <p role="status">Không tìm thấy mục tiêu phù hợp.</p>}
-                {hits.map((g) => (
-                  <button
-                    type="button"
-                    className="min-h-11 rounded-lg p-2 text-left [overflow-wrap:anywhere] hover:bg-muted"
-                    key={g.id}
-                    onClick={() => {
-                      choose(g.id)
-                      toggle(false)
-                      update('')
-                    }}
-                  >
-                    {g.title}
-                  </button>
-                ))}
-              </div>
-            ))}
+    <search
+      className="goal-search"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') update('')
+      }}
+    >
+      <SearchIcon
+        aria-hidden
+        size={17}
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+      />
+      <Input
+        type="search"
+        className="pl-9"
+        aria-label="Tìm mục tiêu"
+        placeholder="Tìm mục tiêu"
+        autoComplete="off"
+        value={value}
+        onChange={(e) => update(e.target.value)}
+      />
+      {needle && (
+        <div className="search-results">
+          {all.isError ? (
+            <ErrorState retry={() => void all.refetch()} />
+          ) : all.isPending ? (
+            <p role="status" className="p-2 text-muted-foreground">
+              Đang tìm…
+            </p>
+          ) : !hits.length ? (
+            <p role="status" className="p-2">
+              Không có mục tiêu nào tên “{value.trim()}”.
+            </p>
+          ) : (
+            hits.map((g) => (
+              <button
+                type="button"
+                className="block min-h-11 w-full rounded-lg px-3 py-2 text-left [overflow-wrap:anywhere] hover:bg-muted"
+                key={g.id}
+                onClick={() => {
+                  choose(g.id)
+                  update('')
+                }}
+              >
+                {g.title}
+              </button>
+            ))
+          )}
         </div>
       )}
-    </div>
+    </search>
   )
 }

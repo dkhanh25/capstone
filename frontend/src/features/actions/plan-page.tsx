@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import { getListGoalActionsQueryKey } from '@/api/generated/uc05-actions'
-import { env } from '@/app/config'
 import { PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
@@ -65,22 +64,6 @@ function Plan({ goalId }: { goalId: string }) {
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="mr-auto">{goal.data.title}</h2>
         <GoalSwitcher goalId={goalId} path="/plan" />
-        {env.VITE_ENABLE_REMINDERS === 'true' && (
-          <a className="underline" href={`/schedule?goalId=${goalId}`}>
-            Lịch rà soát
-          </a>
-        )}
-        {env.VITE_ENABLE_REVIEWS === 'true' && (
-          <a className="underline" href={`/history?goalId=${goalId}`}>
-            Tổng kết và lịch sử
-          </a>
-        )}
-        <a className="hidden underline md:inline" href={`/goals?goalId=${goalId}`}>
-          Mục tiêu
-        </a>
-        <a className="hidden underline md:inline" href={`/evidence?goalId=${goalId}`}>
-          Minh chứng
-        </a>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <select
@@ -103,15 +86,13 @@ function Plan({ goalId }: { goalId: string }) {
             setMessage('')
           }}
         >
-          Thêm bước thủ công
+          Thêm bước
         </Button>
       </div>
       {message && <p role="status">{message}</p>}
       {['mock', 'mapping-test'].includes(import.meta.env.MODE) && goalId === 'g1' && (
         <details className="panel">
-          <summary className="cursor-pointer font-semibold">
-            Gợi ý mẫu · Kiểm tra giá trị ngay ngoài biên
-          </summary>
+          <summary className="font-semibold">Gợi ý mẫu: kiểm tra giá trị ngay ngoài biên</summary>
           <p className="my-3">
             Thử thêm đầu vào 6 khi hàm chỉ nhận số từ 1 đến 5. Đây là ví dụ để thử phản hồi, không
             làm thay đổi kế hoạch.
@@ -130,7 +111,7 @@ function Plan({ goalId }: { goalId: string }) {
             setBase(undefined)
             if (task) {
               setFilter('')
-              setMessage(`Đã thêm bước · ${task}`)
+              setMessage(`Đã thêm bước “${task}”`)
             }
           }}
         />
@@ -139,7 +120,7 @@ function Plan({ goalId }: { goalId: string }) {
         <p className="panel">
           {filter
             ? 'Không có bước phù hợp.'
-            : 'Kế hoạch chưa có bước nào. Chọn “Thêm bước thủ công” và ghi một việc bạn có thể hoàn thành trong buổi luyện tiếp theo.'}
+            : 'Kế hoạch chưa có bước nào. Chọn “Thêm bước” và ghi một việc bạn có thể hoàn thành trong buổi luyện tiếp theo.'}
         </p>
       )}
       {rows.map((action) => (

@@ -38,11 +38,7 @@ function Field({
     <div className="grid gap-2">
       <Label htmlFor={id}>{label}</Label>
       {options ? (
-        <select
-          {...props}
-          className="rounded-md border p-2"
-          onChange={(e) => onChange(e.target.value)}
-        >
+        <select {...props} onChange={(e) => onChange(e.target.value)}>
           {options.map((item) => (
             <option key={item}>{item}</option>
           ))}
@@ -51,7 +47,7 @@ function Field({
         <textarea
           {...props}
           rows={6}
-          className="w-full rounded-md border border-input p-3 text-sm leading-relaxed"
+          className="w-full rounded-[9px] border border-input bg-card p-3 text-base leading-relaxed aria-invalid:border-destructive md:text-sm"
           onChange={(e) => onChange(e.target.value)}
         />
       ) : (

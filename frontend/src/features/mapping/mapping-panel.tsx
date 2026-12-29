@@ -18,8 +18,11 @@ export function MappingPanel({
   sources: EvidenceRevision[]
   remove: (id: string) => void
 }) {
-  const [pins, setPins] = useState<string[]>([])
+  const [pins, setPins] = useState<string[]>(() =>
+    goal.criteria.filter((c) => c.role === 'target' && c.title).map((c) => c.criterionVersionId),
+  )
   const [scope, setScope] = useState<Scope>()
+  const mapping = env.VITE_ENABLE_MAPPING === 'true'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const intent = useIntent()
@@ -66,23 +69,29 @@ export function MappingPanel({
   return (
     <section
       aria-label="Đối chiếu minh chứng"
-      className="panel mt-4 grid min-w-0 gap-4 [overflow-wrap:anywhere]"
+      className="panel mt-4 grid min-w-0 gap-5 [overflow-wrap:anywhere]"
     >
-      <h2>Đối chiếu minh chứng</h2>
-      <p>
-        Mục tiêu bản {goal.revisionNo} · Đề xuất chỉ để tham khảo. Xác nhận liên kết không đồng
-        nghĩa với đạt tiêu chí.
-      </p>
+      <h2>{mapping ? 'Đối chiếu minh chứng' : 'Phạm vi đánh giá'}</h2>
+      {mapping && (
+        <p className="text-muted-foreground">
+          AI tìm đoạn minh chứng liên quan tới từng điều kiện để bạn duyệt. Duyệt một liên kết không
+          có nghĩa là đã đạt tiêu chí.
+        </p>
+      )}
       {scope ? (
         <Progress scope={scope} reset={() => setScope(undefined)} />
       ) : (
         <>
           <fieldset disabled={busy} className="grid min-w-0 gap-3">
-            <legend className="mb-2 font-medium">Phiên bản đã chọn</legend>
-            {sources.length === 0 && <p>Chọn ít nhất một phiên bản minh chứng ở trên.</p>}
+            <legend className="mb-2 font-medium">Minh chứng</legend>
+            {sources.length === 0 && (
+              <p className="text-muted-foreground">Chưa chọn minh chứng nào.</p>
+            )}
             {sources.map((s) => (
               <div key={s.revisionId} className="flex flex-wrap items-center justify-between gap-2">
-                {s.title} · Bản {s.revisionNo}
+                <span>
+                  {s.title}, bản {s.revisionNo}
+                </span>
                 <Button variant="outline" size="sm" onClick={() => remove(s.revisionId)}>
                   Bỏ chọn
                 </Button>
@@ -90,26 +99,31 @@ export function MappingPanel({
             ))}
           </fieldset>
           <fieldset disabled={busy} className="grid min-w-0 gap-2">
-            <legend className="mb-2 font-medium">Tiêu chí của mục tiêu</legend>
+            <legend className="mb-2 font-medium">Tiêu chí</legend>
             {!goal.criteria.length && <p>Thêm tiêu chí tại trang mục tiêu trước khi đối chiếu.</p>}
             {goal.criteria.map(({ criterionVersionId: id, title, versionLabel, scope, role }) => (
-              <label key={id} className="flex items-center gap-2">
+              <label key={id} className="flex min-h-9 items-center gap-3">
                 <input
                   type="checkbox"
-                  disabled={!title || (role !== 'target' && env.VITE_ENABLE_MAPPING !== 'true')}
+                  disabled={!title || (role !== 'target' && !mapping)}
                   checked={pins.includes(id)}
                   onChange={(e) =>
                     setPins(e.target.checked ? [...pins, id] : pins.filter((v) => v !== id))
                   }
                 />
-                {scope === 'personal' ? 'Cá nhân' : 'Chung'} · {title ?? 'Không khả dụng'} ·{' '}
-                {versionLabel}
-                {role === 'exploration' && ' · Khám phá, chỉ dùng để đối chiếu'}
+                <span>
+                  {title ?? 'Tiêu chí không còn khả dụng'}
+                  <span className="description">
+                    {scope === 'personal' ? 'Tiêu chí cá nhân' : 'Bộ chung'}, phiên bản{' '}
+                    {versionLabel}
+                    {role === 'exploration' && '. Khám phá, chỉ dùng để đối chiếu'}
+                  </span>
+                </span>
               </label>
             ))}
           </fieldset>
           {error && <p role="alert">{error}</p>}
-          {env.VITE_ENABLE_MAPPING === 'true' && (
+          {mapping && (
             <Button
               className="justify-self-start"
               disabled={busy || !sources.length || !pins.length}
@@ -170,14 +184,14 @@ function Progress({ scope, reset }: { scope: Scope; reset: () => void }) {
   return (
     <>
       <p className="description">
-        Đã gửi {scope.sources.map((s) => `${s.title} · Bản ${s.revisionNo}`).join(', ')}
+        Đã gửi {scope.sources.map((s) => `${s.title}, bản ${s.revisionNo}`).join('; ')}
       </p>
       {status.state === 'pending' ? (
         <>
-          <p role="status">Đang đối chiếu…</p>
+          <p role="status">Đang đối chiếu, thường mất khoảng một phút…</p>
           <div className="flex flex-wrap gap-2">
-            {retry}
             <Button
+              variant="outline"
               disabled={cancel.isPending}
               onClick={() =>
                 cancel.mutate({ id: scope.id }, { onSettled: () => void run.refetch() })

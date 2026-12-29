@@ -21,15 +21,15 @@ test('search the shared catalog and replace a pinned version only after confirma
   await search.fill('zzz')
   await expect(page.getByText('Không có tiêu chí phù hợp.')).toBeVisible()
   await search.fill('Kiểm thử')
-  await page.getByRole('button', { name: /Bản 0.2/ }).click()
+  await page.getByRole('button', { name: /phiên bản 0.2/ }).click()
   await page.getByText('Nguồn và lý do điều chỉnh').press('Enter')
   await page.getByText('Mức hỗ trợ và ví dụ').press('Enter')
   await page.getByText('Gắn vào mục tiêu').click()
   await page.getByLabel('Vai trò').selectOption('exploration')
   const read = async () => (await (await request.get('/api/v1/goals/g1')).json()).criteria
   expect((await read())[0].criterionVersionId).toBe('cv1')
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
-  await expect(page.getByText('Đã gắn · Khám phá')).toBeVisible()
+  await page.getByRole('button', { name: 'Gắn tiêu chí' }).click()
+  await expect(page.getByText(/Đã gắn vào mục tiêu \(khám phá\)/)).toBeVisible()
   expect(await read()).toMatchObject([{ criterionVersionId: 'cv2', role: 'exploration' }])
 })
 test('create, retry after response loss, pin and revise a private criterion on mobile', async ({
@@ -66,15 +66,17 @@ test('create, retry after response loss, pin and revise a private criterion on m
   await page.getByText('Lưu tiêu chí').click()
   await expect(page.getByText(/Đã lưu bản 1/)).toBeVisible()
   await page.getByText('Gắn vào mục tiêu').click()
-  await page.getByRole('button', { name: 'Xác nhận' }).click()
-  await expect(page.getByText('Đã gắn · Mục tiêu')).toBeVisible()
+  await page.getByRole('button', { name: 'Gắn tiêu chí' }).click()
+  await expect(page.getByText(/Đã gắn vào mục tiêu \(tiêu chí chính\)/)).toBeVisible()
   await page.getByText('Tạo phiên bản mới').click()
   await page.getByLabel('Tên tiêu chí').fill('Bản chỉnh sửa')
   await page.getByText('Lưu phiên bản').click()
   await expect(page.getByText(/Đã lưu bản 2/)).toBeVisible()
   await page.reload()
   await expect(page.getByRole('article')).toHaveCount(2)
-  await expect(page.getByRole('article').last()).toContainText('Đã gắn · Mục tiêu')
+  await expect(page.getByRole('article').last()).toContainText(
+    /Đã gắn vào mục tiêu \(tiêu chí chính\)/,
+  )
   expect((await (await request.get('/api/v1/goals/g2')).json()).criteria[0].versionLabel).toBe('1')
 })
 test('keeps the role and concurrent goal edits when reconfirming a stale assignment', async ({
@@ -94,13 +96,13 @@ test('keeps the role and concurrent goal edits when reconfirming a stale assignm
       })
     ).status(),
   ).toBe(200)
-  const confirm = page.getByRole('button', { name: 'Xác nhận' })
+  const confirm = page.getByRole('button', { name: 'Gắn tiêu chí' })
   await confirm.click()
   await expect(confirm).toBeDisabled()
   await page.getByText('Tải lại mục tiêu').click()
   await expect(page.getByLabel('Vai trò')).toHaveValue('exploration')
   await confirm.click()
-  await expect(page.getByText('Đã gắn · Khám phá')).toBeVisible()
+  await expect(page.getByText(/Đã gắn vào mục tiêu \(khám phá\)/)).toBeVisible()
   expect(await (await request.get(path)).json()).toMatchObject({
     title: 'Mục tiêu vừa sửa',
     criteria: [{ role: 'exploration' }],

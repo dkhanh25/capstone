@@ -1,12 +1,4 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  BookOpen,
-  Check,
-  FolderOpen,
-  ListChecks,
-  Target,
-} from 'lucide-react'
+import { ArrowDown, BookOpen, Check, FolderOpen, ListChecks, Target } from 'lucide-react'
 import { Brand } from '@/app/layouts/navigation'
 import { Button } from '@/components/ui'
 
@@ -25,7 +17,7 @@ const steps = [
     icon: BookOpen,
     title: 'Xác định thế nào là đạt',
     instruction:
-      'Chọn “Xem bộ tiêu chí” trong mục tiêu. Tìm tiêu chí phù hợp, bấm “Gắn vào mục tiêu” rồi “Xác nhận”.',
+      'Chọn “Xem bộ tiêu chí” trong mục tiêu. Tìm tiêu chí phù hợp, bấm “Gắn vào mục tiêu” rồi “Gắn tiêu chí”.',
     example: 'Kiểm tra cả hai đầu của khoảng',
     detail: 'Hàm phải nhận 1 và 5, đồng thời từ chối 0 và 6. Đây là bốn trường hợp cần kiểm tra.',
   },
@@ -43,7 +35,7 @@ const steps = [
     icon: ListChecks,
     title: 'Chọn bước luyện tập tiếp theo',
     instruction:
-      'Trong Kế hoạch, chọn “Thêm bước thủ công”. Ghi việc cần làm, kết quả mong đợi và điều kiện hoàn thành rồi bấm “Thêm vào kế hoạch”.',
+      'Trong Kế hoạch, chọn “Thêm bước”. Ghi việc cần làm, kết quả mong đợi và điều kiện hoàn thành rồi bấm “Thêm vào kế hoạch”.',
     example: 'Thêm ca kiểm thử với số 6',
     detail: 'Trong 15 phút, viết và chạy ca kiểm thử để xác nhận hàm từ chối số 6.',
   },
@@ -53,7 +45,7 @@ function Example({ index }: { index: number }) {
   return (
     <div
       aria-hidden
-      className="my-7 flex items-center justify-between gap-1 font-mono text-lg sm:my-10 sm:text-2xl"
+      className="my-7 flex items-center justify-between gap-1 text-lg tabular-nums sm:my-10 sm:text-2xl"
     >
       {[0, 1, 2, 3, 4, 5, 6].map((n) => {
         const edge = n === 0 || n === 6
@@ -65,7 +57,7 @@ function Example({ index }: { index: number }) {
             ? 'bg-primary text-white'
             : edge
               ? 'border-2 border-dashed border-ring text-ring'
-              : 'bg-white'
+              : 'bg-muted'
         return (
           <span
             key={n}
@@ -84,11 +76,8 @@ export function Guide({ signedIn = false }: { signedIn?: boolean }) {
   const start = signedIn ? '/goals' : '/login?mode=register'
   const action = signedIn ? 'Vào mục tiêu' : 'Tạo tài khoản'
   const cta = (
-    <Button asChild className="h-12 rounded-full px-6 text-base">
-      <a href={start}>
-        {action}
-        <ArrowRight aria-hidden />
-      </a>
+    <Button asChild className="h-12 px-6 text-base">
+      <a href={start}>{action}</a>
     </Button>
   )
   return (
@@ -100,13 +89,12 @@ export function Guide({ signedIn = false }: { signedIn?: boolean }) {
           href={signedIn ? '/today' : '/login'}
         >
           {signedIn ? 'Vào ứng dụng' : 'Đăng nhập'}
-          <ArrowRight size={16} aria-hidden />
         </a>
       </header>
       <main className="max-w-none p-0">
-        <div className="grid min-h-[72svh] content-center justify-items-center gap-7 py-16 text-center">
+        <div className="grid content-center justify-items-center gap-7 py-20 sm:py-28 text-center">
           <h1 className="max-w-[19ch] text-balance text-[clamp(2.25rem,7vw,5.25rem)] leading-[1.12]">
-            Từ bài đã làm đến <span className="text-ring">bước luyện tập tiếp theo.</span>
+            Từ bài đã làm đến bước luyện tập tiếp theo
           </h1>
           <p className="max-w-xl text-pretty text-base leading-relaxed text-muted-foreground sm:text-xl">
             Đặt mục tiêu, đối chiếu bài làm với tiêu chí và chọn việc cần luyện trong buổi tới.
@@ -138,11 +126,11 @@ export function Guide({ signedIn = false }: { signedIn?: boolean }) {
             <article
               key={step.name}
               id={`step-${i + 1}`}
-              className="grid min-h-[74svh] content-center items-center gap-8 border-b py-14 md:grid-cols-2 md:gap-12 lg:gap-20"
+              className="grid content-center items-center gap-8 border-b py-14 sm:py-20 md:grid-cols-2 md:gap-12 lg:gap-20"
             >
               <div className="grid gap-5">
-                <p className="flex items-center gap-3 font-semibold text-ring">
-                  <span className="font-mono">0{i + 1} / 04</span> · {step.name}
+                <p className="font-semibold text-ring">
+                  Bước {i + 1}: {step.name}
                 </p>
                 <h2 className="max-w-[17ch] text-balance text-3xl leading-tight sm:text-5xl">
                   {step.title}
@@ -151,10 +139,8 @@ export function Guide({ signedIn = false }: { signedIn?: boolean }) {
                   {step.instruction}
                 </p>
               </div>
-              <div className="min-w-0 rounded-3xl bg-muted p-5 sm:p-9">
-                <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-                  Ví dụ · Kiểm thử giá trị biên
-                </p>
+              <div className="min-w-0 rounded-2xl border bg-card p-5 sm:p-9">
+                <p className="mb-3 text-muted-foreground">Ví dụ về kiểm thử giá trị biên</p>
                 <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">{step.example}</h3>
                 <Example index={i} />
                 <p className="text-base leading-relaxed">{step.detail}</p>

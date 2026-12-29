@@ -7,11 +7,13 @@ import {
   useGetGoalResume,
   useListGoalHistory,
 } from '@/api/generated/uc06-reviews'
-import { PageHeader } from '@/components/common'
+import { Facts, PageHeader } from '@/components/common'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
+import { useRevisionNames } from '@/features/evidence/revision-names'
+import { GoalSwitcher } from '@/features/goals'
 import { usePlan } from '@/features/planning'
-import { formatDate } from '@/lib/date'
+import { formatDateTime } from '@/lib/date'
 import { useWorkspace } from '@/stores'
 import { choices, observations, ReviewForm } from './review-form'
 
@@ -41,9 +43,12 @@ export function ReviewPage({ goalId }: { goalId?: string }) {
       {goalId ? (
         <Workspace goalId={goalId} />
       ) : (
-        <a className="underline" href="/goals">
-          Chọn mục tiêu để xem lịch sử
-        </a>
+        <div className="panel grid justify-items-start gap-3">
+          <p>Chọn một mục tiêu để xem tổng kết và lịch sử.</p>
+          <Button asChild>
+            <a href="/goals">Chọn mục tiêu</a>
+          </Button>
+        </div>
       )}
     </>
   )
@@ -61,6 +66,8 @@ function Workspace({ goalId }: { goalId: string }) {
   const resume = useGetGoalResume(goalId, options)
   const history = useListGoalHistory(goalId, { cursor, limit: 10 }, options)
   const plan = usePlan(goalId, goal.isSuccess)
+  const cited = resume.data?.latestReview?.evidenceRevisionId
+  const evidenceName = useRevisionNames(goalId, cited ? [cited] : [])
   useEffect(() => {
     if (goal.data) select(goalId)
   }, [goal.data, goalId, select])
@@ -86,31 +93,38 @@ function Workspace({ goalId }: { goalId: string }) {
     <div className="grid min-w-0 gap-4 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2>{goal.data.title}</h2>
-        <a className="underline" href={`/plan?goalId=${goalId}`}>
-          Xem kế hoạch
-        </a>
-        <a className="underline" href={`/evidence?goalId=${goalId}`}>
-          Xem minh chứng
-        </a>
+        <GoalSwitcher goalId={goalId} path="/history" />
       </div>
       {r.hasRedactions && <p role="status">Một phần lịch sử không còn khả dụng.</p>}
       <section className="panel grid min-w-0 gap-3">
-        <h2>Tiếp tục công việc</h2>
-        {r.action && <p>Bước đang theo dõi · {r.action.task}</p>}
+        <h2>{choices[r.nextStep.choice]}</h2>
+        <p>{r.nextStep.reason}</p>
+        <Facts
+          items={[
+            ['Bước đang theo dõi', r.action?.task],
+            ['Bản nháp đã lưu', r.draft?.text],
+          ]}
+        />
         {last ? (
           <div className="grid gap-2 rounded-lg bg-muted p-3">
-            <strong>Tổng kết gần nhất · {observations[last.observation]}</strong>
-            {last.reflection && <p className="whitespace-pre-wrap">{last.reflection}</p>}
-            {last.obstacles && <p>Trở ngại · {last.obstacles}</p>}
-            {last.evidenceRevisionId && <p>Minh chứng · {last.evidenceRevisionId}</p>}
-            {!!last.resultIds.length && <p>Kết quả · {last.resultIds.join(', ')}</p>}
+            <strong>
+              Tổng kết gần nhất: {observations[last.observation].toLocaleLowerCase('vi')}
+            </strong>
+            <Facts
+              items={[
+                ['Điều đã học', last.reflection],
+                ['Trở ngại', last.obstacles],
+                ['Minh chứng', last.evidenceRevisionId && evidenceName(last.evidenceRevisionId)],
+                [
+                  'Kết quả bước',
+                  last.resultIds.length ? `${last.resultIds.length} kết quả đã ghi` : null,
+                ],
+              ]}
+            />
           </div>
         ) : (
-          <p>Chưa có tổng kết khả dụng.</p>
+          <p className="text-muted-foreground">Bạn chưa viết tổng kết nào.</p>
         )}
-        {r.draft && <p>Bản nháp đã lưu · {r.draft.text}</p>}
-        <strong>{choices[r.nextStep.choice]}</strong>
-        <p>{r.nextStep.reason}</p>
         {message && <p role="status">{message}</p>}
         {plan.isError && !plan.data ? (
           <Button onClick={() => void plan.refetch()}>Tải lại kế hoạch</Button>
@@ -174,17 +188,20 @@ function Workspace({ goalId }: { goalId: string }) {
 }
 function Event({ event: e }: { event: HistoryEvent }) {
   return (
-    <li className="grid gap-1 border-t py-3">
-      <span className="description">{formatDate(e.occurredAt)}</span>
+    <li className="grid gap-1 border-t py-3 sm:grid-cols-[9rem_1fr]">
+      <time className="text-muted-foreground" dateTime={e.occurredAt}>
+        {formatDateTime(e.occurredAt)}
+      </time>
       {e.kind === 'redacted' ? (
         <p>Nội dung không còn khả dụng.</p>
       ) : (
-        <>
+        <div className="min-w-0">
           <strong>{kinds[e.kind]}</strong>
-          <p>{e.summary}</p>
-          {e.planRevisionId && <p className="description">Kế hoạch · {e.planRevisionId}</p>}
-          {comparisons[e.comparison] && <p>{comparisons[e.comparison]}</p>}
-        </>
+          {e.summary !== kinds[e.kind] && <p>{e.summary}</p>}
+          {comparisons[e.comparison] && (
+            <p className="text-muted-foreground">{comparisons[e.comparison]}</p>
+          )}
+        </div>
       )}
     </li>
   )

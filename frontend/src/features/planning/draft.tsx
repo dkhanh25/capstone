@@ -78,19 +78,19 @@ export function Draft({ manualRoute, goalId, initial, refresh, latest, close }: 
   const changed = code === 'plan_changed'
   return (
     <form
-      className="grid min-w-0 gap-3 rounded-lg border p-3"
+      className="panel grid min-w-0 gap-4"
       onSubmit={(e) => {
         e.preventDefault()
         void form.handleSubmit()
       }}
     >
-      <h3 className="font-semibold">Soạn bước mới</h3>
-      <p>
+      <h3 className="text-base font-semibold">Bước mới</h3>
+      <p className="text-muted-foreground">
         {priority
-          ? `Ưu tiên ${priority.basis.conditionRef} · ${priority.reason}`
-          : 'Bước thủ công, không gắn ưu tiên.'}
+          ? `Cho ưu tiên ${priority.basis.conditionRef}: ${priority.reason}`
+          : 'Bước này không gắn với ưu tiên nào.'}
       </p>
-      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-3">
+      <fieldset disabled={mutation.isPending} className="grid max-w-2xl min-w-0 gap-4">
         {fields.map(([name, label]) => (
           <FormTextField
             key={name}

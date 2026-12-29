@@ -120,8 +120,7 @@ export function GoalDetails({
         />
       ) : (
         <>
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span>Bản sửa đổi {goal.revisionNo}</span>
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <strong className="goal-state" data-state={goal.state}>
               {action.state}
             </strong>
@@ -130,14 +129,14 @@ export function GoalDetails({
           <dl className="grid gap-3">
             <div>
               <dt className="text-sm text-muted-foreground">Bối cảnh</dt>
-              <dd>{goal.skillContext ?? 'Chưa xác định'}</dd>
+              <dd>{goal.skillContext ?? 'Chưa ghi'}</dd>
             </div>
             <div>
               <dt className="text-sm text-muted-foreground">Thời gian mỗi lần làm việc</dt>
-              <dd>{goal.minutesPerSession ? `${goal.minutesPerSession} phút` : 'Chưa xác định'}</dd>
+              <dd>{goal.minutesPerSession ? `${goal.minutesPerSession} phút` : 'Chưa ghi'}</dd>
             </div>
           </dl>
-          <div className="border-y py-4">
+          <div className="border-t pt-4">
             <h3 className="font-semibold">Tiêu chí</h3>
             {goal.criteria.length ? (
               <ul className="grid gap-3 pt-2">
@@ -145,10 +144,9 @@ export function GoalDetails({
                   <li key={c.criterionVersionId}>
                     {c.title ?? 'Nội dung không còn khả dụng'}
                     <span className="description">
-                      {c.scope === 'personal' ? `Cá nhân · ${c.criterionId}` : 'Bộ chung'} ·{' '}
-                      {c.role === 'target' ? 'Mục tiêu chính' : 'Khám phá'} · Phiên bản{' '}
-                      {c.versionLabel}
-                      {!c.selectable && ' · Ngừng cho chọn mới'}
+                      {c.role === 'target' ? 'Tiêu chí chính' : 'Khám phá'},{' '}
+                      {c.scope === 'personal' ? 'cá nhân' : 'bộ chung'}, phiên bản {c.versionLabel}
+                      {!c.selectable && '. Đã ngừng cho chọn mới'}
                     </span>
                   </li>
                 ))}
@@ -191,7 +189,11 @@ export function GoalDetails({
               <Pencil aria-hidden />
               Chỉnh sửa
             </Button>
-            <Button disabled={busy} onClick={() => submit(action.event)}>
+            <Button
+              variant={goal.state === 'active' ? 'outline' : 'default'}
+              disabled={busy}
+              onClick={() => submit(action.event)}
+            >
               <action.icon aria-hidden />
               {action.label}
             </Button>

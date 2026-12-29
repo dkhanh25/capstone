@@ -31,11 +31,7 @@ export function Dispute({ item }: { item: Assessment }) {
     const available = typeof document !== 'undefined' && !!document.getElementById(link)
     return (
       <div>
-        <p role="status">Đã ghi nhận phản hồi cho {item.assessmentId}. Kết quả được giữ nguyên.</p>
-        <p>
-          Phiên bản {review.goalRevisionId} · {review.evidenceRevisionIds.join(', ')} ·{' '}
-          {review.mappingDecisionIds.join(', ')}
-        </p>
+        <p role="status">Đã ghi nhận phản hồi. Kết quả được giữ nguyên.</p>
         {!available && (
           <p>Phiên bản gốc chưa mở trên trang này. Hãy kiểm tra lại lịch sử minh chứng.</p>
         )}
@@ -47,7 +43,7 @@ export function Dispute({ item }: { item: Assessment }) {
   }
   return (
     <details>
-      <summary className="cursor-pointer font-medium">Phản hồi về kết quả</summary>
+      <summary className="font-medium">Bạn không đồng ý với kết quả?</summary>
       <form
         className="mt-3 grid gap-3"
         onSubmit={(e) => {
@@ -61,8 +57,8 @@ export function Dispute({ item }: { item: Assessment }) {
           value={v.reason}
           onChange={(s) => form.setFieldValue('reason', s)}
         />
-        <label>
-          Xem lại sau khi gửi{' '}
+        <label className="grid gap-2 justify-items-start font-medium">
+          Xem lại sau khi gửi
           <select
             className="filter"
             value={v.reviewTarget}
@@ -86,7 +82,12 @@ export function Dispute({ item }: { item: Assessment }) {
                 : 'Chưa thể ghi nhận. Kiểm tra lý do và thử lại.'}
           </p>
         )}
-        <Button disabled={!v.reason.trim() || mutation.isPending} type="submit">
+        <Button
+          className="justify-self-start"
+          variant="outline"
+          disabled={!v.reason.trim() || mutation.isPending}
+          type="submit"
+        >
           Gửi phản hồi
         </Button>
       </form>

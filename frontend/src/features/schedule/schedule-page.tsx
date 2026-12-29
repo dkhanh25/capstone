@@ -81,7 +81,7 @@ function Settings({ id }: { id: string }) {
         {r.dueAt &&
           r.timezone &&
           r.state !== 'disabled' &&
-          ` · ${stamp(r.dueAt, r.timezone)} (${r.timezone})`}
+          `, ${stamp(r.dueAt, r.timezone)} (${r.timezone})`}
       </p>
       {notice && <p role="status">{notice}</p>}
       {goal.data.state === 'active' ? (
@@ -177,7 +177,7 @@ function Editor({
       }}
     >
       <fieldset disabled={save.isPending || stale} className="grid min-w-0 gap-4" onChange={change}>
-        <label htmlFor="due" className="grid min-w-0 gap-2">
+        <label htmlFor="due" className="grid min-w-0 gap-2 font-medium">
           Ngày và giờ rà soát
           <Input
             required
@@ -188,7 +188,7 @@ function Editor({
             aria-invalid={status === 422 && !badZone}
           />
         </label>
-        <label htmlFor="zone" className="grid gap-2">
+        <label htmlFor="zone" className="grid gap-2 font-medium">
           Múi giờ
           <Input
             required
@@ -288,7 +288,7 @@ function Deliveries({ id }: { id: string }) {
       {list.data.items.length === 0 && <p>Chưa có email nhắc.</p>}
       {list.data.items.map((d) => (
         <p key={d.id}>
-          {stamp(d.dueAt)} · {delivery[d.state]}
+          {stamp(d.dueAt)}: {delivery[d.state]}
         </p>
       ))}
       {cursor && (
@@ -342,7 +342,7 @@ function CheckpointLink({ item }: { item: Checkpoint }) {
     <a className="grid gap-1 border-t py-3 hover:underline" href={`${page}?goalId=${item.goalId}`}>
       <strong>{goal.data.title}</strong>
       <span>
-        {item.state === 'due' ? 'Đến hạn' : 'Sắp tới'} · {stamp(item.dueAt, item.timezone)} (
+        {item.state === 'due' ? 'Đến hạn' : 'Sắp tới'}: {stamp(item.dueAt, item.timezone)} (
         {item.timezone})
       </span>
     </a>

@@ -51,7 +51,7 @@ The **Đổi mục tiêu** sheet on Today, Plan and Evidence loads one page at a
 
 ## Account
 
-The avatar, name and chevron form one button with a minimum height of 44 CSS pixels. The [phone layout](previews/account-mobile.png) opens a bottom sheet. The [desktop layout](previews/account-desktop.png) uses a right panel. Opening it preserves the current route and pending work. Escape, outside click and the close button discard unsaved profile edits and restore focus.
+The avatar, name and chevron form one button with a minimum height of 44 CSS pixels. The [phone layout](previews/account-mobile.png) opens a bottom sheet. The [desktop layout](previews/account-desktop.png) is a centered dialog. Opening it preserves the current route and pending work. Escape, outside click and the close button discard unsaved profile edits and restore focus.
 
 The [UC00 contract](../../contracts/uc00-accounts/README.md) maps profile editing to D11.02 and confirmation to D13.07. Show the name and roles from the current session. Save only a changed, nonblank display name. Refresh the header from the returned session. A failed save preserves the draft for retry. Keep **Đăng xuất** separate from the save action inside the panel. Block duplicate actions while a request is pending.
 

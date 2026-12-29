@@ -77,18 +77,19 @@ export function ReviewForm({ goalId, plan, draft, refresh, close }: Props) {
   const mismatch = (!!v.actionId && !action) || (!!v.resultId && v.resultId !== result?.id)
   return (
     <form
+      className="border-t pt-4"
       onSubmit={(e) => {
         e.preventDefault()
         void form.handleSubmit()
       }}
     >
-      <fieldset disabled={mutation.isPending} className="grid min-w-0 gap-3">
-        <legend className="mb-2 font-semibold">Viết tổng kết</legend>
-        <p>
+      <fieldset disabled={mutation.isPending} className="grid max-w-2xl min-w-0 gap-5">
+        <legend className="mb-2 text-base font-semibold">Viết tổng kết</legend>
+        <p className="text-muted-foreground">
           Ghi nhận tình hình và dự định tiếp theo. Thay đổi trạng thái hoặc đánh giá lại cần thao
           tác riêng.
         </p>
-        <label className="grid gap-1">
+        <label className="grid gap-2 font-medium">
           Phạm vi
           <select
             className="filter w-full"
@@ -107,16 +108,16 @@ export function ReviewForm({ goalId, plan, draft, refresh, close }: Props) {
           </select>
         </label>
         {result && (
-          <label>
+          <label className="flex min-h-9 items-center gap-3">
             <input
               type="checkbox"
               checked={v.resultId === result.id}
               onChange={(e) => form.setFieldValue('resultId', e.target.checked ? result.id : '')}
-            />{' '}
-            Kèm kết quả · {result.note ?? result.evidenceRevisionId}
+            />
+            Kèm kết quả đã ghi{result.note && `: ${result.note}`}
           </label>
         )}
-        <label className="grid gap-1">
+        <label className="grid gap-2 font-medium">
           Tình hình thực tế
           <select
             required
@@ -150,7 +151,7 @@ export function ReviewForm({ goalId, plan, draft, refresh, close }: Props) {
           value={v.evidence}
           change={(s) => form.setFieldValue('evidence', s)}
         />
-        <label className="grid gap-1">
+        <label className="grid gap-2 font-medium">
           Dự định tiếp theo
           <select
             className="filter w-full"

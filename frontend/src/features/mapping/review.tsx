@@ -1,7 +1,7 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   type Association,
   type CreateDecision,
@@ -51,7 +51,6 @@ export function Review({ scope }: { scope: Scope }) {
     return <p role="alert">Đề xuất không khớp dữ liệu đã gửi.</p>
   return (
     <>
-      <p>Phương pháp · {page.methodVersion}</p>
       {notice && <p role="status">{notice}</p>}
       {historical && (
         <p role="status">Kết quả lịch sử, chỉ xem. Chọn phiên bản mới nhất để đối chiếu lại.</p>
@@ -61,19 +60,21 @@ export function Review({ scope }: { scope: Scope }) {
         const group = page.items.filter((p) => condition(scope, p.original) === c)
         return group.length ? (
           <section className="grid min-w-0 gap-3" key={`${c.criterionVersionId}:${c.conditionRef}`}>
-            <h3 className="font-semibold">{c.label}</h3>
+            <h3 className="text-base font-semibold">
+              {c.conditionRef}. {c.title}
+            </h3>
             {group.map((p) => (
               <article
                 id={`proposal-${p.proposalId}`}
                 key={p.proposalId}
                 className="grid min-w-0 gap-3 rounded-xl border p-4"
               >
-                <strong>Đề xuất gốc</strong>
+                <strong>AI đề xuất</strong>
                 <Quote scope={scope} link={p.original} />
                 <p>{p.reason}</p>
                 {p.latestDecision ? (
                   <div className="grid gap-2">
-                    <strong>Quyết định của bạn · {labels[p.latestDecision.choice]}</strong>
+                    <strong>Quyết định của bạn: {labels[p.latestDecision.choice]}</strong>
                     {p.latestDecision.association && (
                       <>
                         <p>{condition(scope, p.latestDecision.association)?.label}</p>
@@ -83,7 +84,7 @@ export function Review({ scope }: { scope: Scope }) {
                     {p.latestDecision.reason && <p>{p.latestDecision.reason}</p>}
                   </div>
                 ) : (
-                  <p>Tạm thời · chưa duyệt</p>
+                  <p className="text-muted-foreground">Chưa duyệt</p>
                 )}
                 {!historical && (
                   <DecisionForm
@@ -115,12 +116,46 @@ const labels = { confirm: 'Xác nhận', correct: 'Điều chỉnh', reject: 'T�
 function Quote({ scope, link }: { scope: Scope; link: Association }) {
   const source = scope.sources.find((s) => s.revisionId === link.evidenceRevisionId)
   return (
-    <blockquote className="rounded-lg bg-muted p-3 whitespace-pre-wrap">
+    <blockquote className="quote">
       {link.excerpt}
       <footer className="description">
-        {source?.title} · Bản {source?.revisionNo} · [{link.start}, {link.end})
+        Trích từ {source?.title}, bản {source?.revisionNo}
       </footer>
     </blockquote>
+  )
+}
+function PassagePicker({
+  text,
+  change,
+}: {
+  text: string
+  change: (start: number, end: number) => void
+}) {
+  const box = useRef<HTMLParagraphElement>(null)
+  const report = useEffectEvent(change)
+  useEffect(() => {
+    function read() {
+      const selection = document.getSelection()
+      const node = box.current?.firstChild
+      if (!node || !selection?.rangeCount || selection.isCollapsed) return
+      const range = selection.getRangeAt(0)
+      if (range.startContainer !== node || range.endContainer !== node) return
+      const count = (offset: number) => Array.from(text.slice(0, offset)).length
+      report(count(range.startOffset), count(range.endOffset))
+    }
+    document.addEventListener('selectionchange', read)
+    return () => document.removeEventListener('selectionchange', read)
+  }, [text])
+  return (
+    <div className="grid gap-2">
+      <p>Bôi đen đoạn bạn muốn trích:</p>
+      <p
+        ref={box}
+        className="max-h-56 cursor-text overflow-auto rounded-[9px] border border-input bg-card p-3 leading-relaxed whitespace-pre-wrap select-text"
+      >
+        {text}
+      </p>
+    </div>
   )
 }
 function DecisionForm({
@@ -224,7 +259,7 @@ function DecisionForm({
         </div>
         {v.choice === 'correct' && (
           <>
-            <label>
+            <label className="grid gap-2">
               Điều kiện
               <select
                 className="filter w-full"
@@ -233,13 +268,12 @@ function DecisionForm({
               >
                 {scope.conditions.map((row, i) => (
                   <option key={`${row.criterionVersionId}:${row.conditionRef}`} value={i}>
-                    {row.label}
+                    {row.conditionRef}. {row.title}
                   </option>
                 ))}
               </select>
             </label>
-            <p>{c?.label}</p>
-            <label>
+            <label className="grid gap-2">
               Minh chứng
               <select
                 className="filter w-full"
@@ -248,33 +282,45 @@ function DecisionForm({
               >
                 {scope.sources.map((s) => (
                   <option key={s.revisionId} value={s.revisionId}>
-                    {s.title} · Bản {s.revisionNo}
+                    {s.title}, bản {s.revisionNo}
                   </option>
                 ))}
               </select>
             </label>
-            <p className="max-h-48 overflow-auto whitespace-pre-wrap">{source?.text}</p>
-            <p>
-              Đếm ký tự từ 0, không tính vị trí kết thúc. Tổng cộng{' '}
-              {Array.from(source?.text ?? '').length} ký tự.
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {(['start', 'end'] as const).map((k) => (
-                <label key={k}>
-                  {k === 'start' ? 'Bắt đầu' : 'Kết thúc'}
-                  <input
-                    className="filter w-full"
-                    type="number"
-                    min="0"
-                    required
-                    value={v[k]}
-                    onChange={(e) => form.setFieldValue(k, e.target.value)}
-                  />
-                </label>
-              ))}
-            </div>
+            <PassagePicker
+              text={source?.text ?? ''}
+              change={(start, end) => {
+                form.setFieldValue('start', String(start))
+                form.setFieldValue('end', String(end))
+              }}
+            />
+            <details>
+              <summary>Nhập vị trí bằng số</summary>
+              <p className="text-muted-foreground">
+                Đếm ký tự từ 0, không tính vị trí kết thúc. Tổng cộng{' '}
+                {Array.from(source?.text ?? '').length} ký tự.
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(['start', 'end'] as const).map((k) => (
+                  <label key={k}>
+                    {k === 'start' ? 'Bắt đầu' : 'Kết thúc'}
+                    <input
+                      className="filter w-full"
+                      type="number"
+                      min="0"
+                      required
+                      value={v[k]}
+                      onChange={(e) => form.setFieldValue(k, e.target.value)}
+                    />
+                  </label>
+                ))}
+              </div>
+            </details>
             {excerpt ? (
-              <blockquote className="whitespace-pre-wrap bg-muted p-3">{excerpt}</blockquote>
+              <blockquote className="quote">
+                {excerpt}
+                <footer className="description">Đoạn sẽ được lưu</footer>
+              </blockquote>
             ) : (
               <p role="alert">Chọn đoạn có nội dung trong phạm vi minh chứng.</p>
             )}

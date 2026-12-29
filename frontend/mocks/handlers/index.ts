@@ -11,7 +11,7 @@ import { evidence } from './evidence'
 import { feedback } from './feedback'
 import { goalInput, goals } from './goals'
 import { admitMapping, mapping } from './mapping'
-import { writePersonal } from './personal'
+import { archivePersonal, personalCriteria, writePersonal } from './personal'
 import { planning } from './planning'
 import { privacy } from './privacy'
 import { json, problem } from './responses'
@@ -65,6 +65,8 @@ const operations = [
   ['DELETE', '/sessions/current', 'endCurrentSession'],
   ['GET', '/catalog/criteria', 'listPublishedCriteria'],
   ['GET', '/personal-criteria/:id/versions', 'listPersonalCriterionVersions'],
+  ['GET', '/personal-criteria', 'listPersonalCriteria'],
+  ['POST', '/personal-criteria/:id/archive', 'archivePersonalCriterion'],
   ['GET', '/goals/:id/evidence', 'listEvidence'],
   ['POST', '/goals/:id/evidence', 'createEvidence'],
   ['PATCH', '/evidence/:id', 'updateEvidence'],
@@ -155,12 +157,26 @@ async function respond(db: DB, req: Request) {
     if (session === 'other') return problem(404)
     return writePersonal(db, req, id)
   }
-  if (operation === 'listPublishedCriteria' || operation === 'listPersonalCriterionVersions') {
-    const shared = operation === 'listPublishedCriteria'
-    const rows = shared
-      ? db.published.filter((c) => !db.retired.has(c.criterionVersionId))
-      : db.personal.filter((c) => c.id === id)
-    if (!shared && (session === 'other' || !rows.length)) return problem(404)
+  if (operation === 'archivePersonalCriterion') {
+    const row = id && session === 'owner' ? archivePersonal(db, id) : undefined
+    return row ? json(row) : problem(404)
+  }
+  if (
+    operation === 'listPublishedCriteria' ||
+    operation === 'listPersonalCriteria' ||
+    operation === 'listPersonalCriterionVersions'
+  ) {
+    const state = new URL(req.url).searchParams.get('state')
+    const rows =
+      operation === 'listPublishedCriteria'
+        ? db.published.filter((c) => !db.retired.has(c.criterionVersionId))
+        : operation === 'listPersonalCriteria'
+          ? session === 'owner'
+            ? personalCriteria(db).filter((c) => !state || c.state === state)
+            : []
+          : db.personal.filter((c) => c.id === id)
+    if (operation === 'listPersonalCriterionVersions' && (session === 'other' || !rows.length))
+      return problem(404)
     const params = new URL(req.url).searchParams
     const cursor = params.get('cursor') ?? '0'
     const limit = params.get('limit') ?? '20'
