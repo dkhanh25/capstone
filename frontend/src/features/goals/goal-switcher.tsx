@@ -26,7 +26,7 @@ export function GoalSwitcher(props: Props) {
         aria-label={props.label ? `Đổi mục tiêu · ${props.label}` : undefined}
         className={
           props.label
-            ? 'min-h-11 max-w-full shrink-0 truncate font-medium underline underline-offset-4'
+            ? 'min-h-11 min-w-0 truncate font-medium underline underline-offset-4'
             : 'min-h-11 shrink-0 font-medium underline underline-offset-4'
         }
       >

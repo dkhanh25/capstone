@@ -305,7 +305,7 @@ function Deliveries({ id }: { id: string }) {
   )
 }
 
-export function Checkpoints() {
+function Checkpoints() {
   const [cursor, set] = useState<string>()
   const [now] = useState(() => startOfDay(new Date()))
   const list = useListCheckpoints(

@@ -1,1 +1,2 @@
-export { Checkpoints, SchedulePage } from './schedule-page'
+export { ReminderBell } from './reminder-bell'
+export { SchedulePage } from './schedule-page'

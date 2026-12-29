@@ -5,10 +5,12 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { sessionKey } from '@/api'
 import { useGetCurrentSession } from '@/api/generated/uc00-accounts'
 import { useGetGoal } from '@/api/generated/uc01-goals'
+import { env } from '@/app/config'
 import { ErrorState, LoadingState } from '@/components/feedback'
 import { loginUrl } from '@/features/access'
 import { AccountPanel } from '@/features/account'
 import { GoalSwitcher } from '@/features/goals'
+import { ReminderBell } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
 import { Brand, MobileNav, Sidebar } from './navigation'
 
@@ -72,7 +74,10 @@ export function Workspace({ children }: { children: ReactNode }) {
               <Brand />
             </div>
           )}
-          <AccountPanel session={session.data} />
+          <div className="ml-auto flex max-w-[60%] shrink-0 items-center gap-1 md:gap-3">
+            {env.VITE_ENABLE_REMINDERS === 'true' && <ReminderBell goalId={goalId} />}
+            <AccountPanel session={session.data} />
+          </div>
         </header>
         <main key={pathname} className="workspace-content">
           {children}

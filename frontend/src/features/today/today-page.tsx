@@ -21,7 +21,6 @@ import {
 import { ActionCard } from '@/features/actions'
 
 import { Draft, usePlan } from '@/features/planning'
-import { Checkpoints } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
 import { RecentWork } from './recent-work'
 
@@ -76,11 +75,6 @@ export function TodayPage({ goalId }: { goalId?: string }) {
             </Button>
           </div>
         </section>
-      )}
-      {env.VITE_ENABLE_REMINDERS === 'true' && (
-        <div className="mt-6">
-          <Checkpoints />
-        </div>
       )}
     </>
   )
