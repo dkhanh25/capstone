@@ -27,7 +27,7 @@ public interface GoalMapper {
     @Mapping(target = "minutesPerSession", source = "goal.currentRevision.minutesPerSession")
     GoalSummaryResponse toSummaryResponse(Goal goal, long evidenceCount);
 
-    @Mapping(target = "scope", constant = "SHARED")
+    @Mapping(target = "scope", source = "version.criterion.scope")
     @Mapping(target = "title", source = "version.title")
     GoalCriterionResponse toCriterionResponse(GoalCriterion pin, CriterionVersion version);
 }

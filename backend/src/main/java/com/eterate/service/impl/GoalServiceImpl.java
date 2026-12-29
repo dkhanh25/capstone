@@ -95,7 +95,7 @@ public class GoalServiceImpl implements GoalService {
         Goal goal = findForUpdate(ownerId, goalId, ifMatch);
         GoalRevision current = goal.getCurrentRevision();
         List<GoalCriterion> criteria = request.criteria().present()
-                ? pinCriteria(request.criteria().value(), pinnedVersionIds(current))
+                ? pinCriteria(ownerId, request.criteria().value(), pinnedVersionIds(current))
                 : List.copyOf(current.getCriteria());
         GoalRevision next = new GoalRevision(goal, current.getRevisionNo() + 1,
                 Texts.strip(request.title().orElse(current.getTitle())),
@@ -131,7 +131,7 @@ public class GoalServiceImpl implements GoalService {
     }
 
     private GoalSnapshot saveGoal(UUID ownerId, CreateGoalRequest request) {
-        List<GoalCriterion> criteria = pinCriteria(request.criteria(), Set.of());
+        List<GoalCriterion> criteria = pinCriteria(ownerId, request.criteria(), Set.of());
         Goal goal = goals.save(new Goal(ownerId));
         return moveTo(goal, new GoalRevision(goal, 1, Texts.strip(request.title()),
                 Texts.strip(request.skillContext()), request.minutesPerSession(), criteria));
@@ -149,8 +149,9 @@ public class GoalServiceImpl implements GoalService {
         return goal;
     }
 
-    private List<GoalCriterion> pinCriteria(List<CriterionSelection> selections, Set<UUID> pinnedVersionIds) {
-        Map<UUID, CriterionVersion> versions = findVersions(selections.stream()
+    private List<GoalCriterion> pinCriteria(UUID ownerId, List<CriterionSelection> selections,
+            Set<UUID> pinnedVersionIds) {
+        Map<UUID, CriterionVersion> versions = findVersions(ownerId, selections.stream()
                 .map(CriterionSelection::criterionVersionId).toList());
         Set<UUID> criterionIds = new HashSet<>();
         List<GoalCriterion> pins = new ArrayList<>();
@@ -176,14 +177,14 @@ public class GoalServiceImpl implements GoalService {
         return revision.getCriteria().stream().map(GoalCriterion::getCriterionVersionId).collect(Collectors.toSet());
     }
 
-    private Map<UUID, CriterionVersion> findVersions(List<UUID> ids) {
-        return criterionVersions.findVisibleByIds(ids).stream()
+    private Map<UUID, CriterionVersion> findVersions(UUID ownerId, List<UUID> ids) {
+        return criterionVersions.findVisibleByIds(ids, ownerId).stream()
                 .collect(Collectors.toMap(CriterionVersion::getId, Function.identity()));
     }
 
     private GoalSnapshot snapshot(Goal goal) {
         List<GoalCriterion> pins = goal.getCurrentRevision().getCriteria();
-        Map<UUID, CriterionVersion> versions = findVersions(pins.stream()
+        Map<UUID, CriterionVersion> versions = findVersions(goal.getOwnerId(), pins.stream()
                 .map(GoalCriterion::getCriterionVersionId).toList());
         List<GoalCriterionResponse> criteria = pins.stream()
                 .map(pin -> mapper.toCriterionResponse(pin, versions.get(pin.getCriterionVersionId()))).toList();

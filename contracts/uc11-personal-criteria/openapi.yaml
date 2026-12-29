@@ -1,10 +1,10 @@
 openapi: 3.1.0
 info:
   title: Eterate personal criteria
-  version: 0.2.0-rc.1
+  version: 0.3.0
   x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
-    UC11 private criteria. Archiving and deletion are not covered yet.
+    UC11 private criteria: create, revise, list and archive. Deletion is in uc09-deletions.
     Every request requires a valid application session and current owner access. The
     account contract defines session transport. All paths use /api/v1.
 servers:
@@ -13,6 +13,34 @@ security:
   - BearerToken: []
 paths:
   /personal-criteria:
+    get:
+      operationId: listPersonalCriteria
+      summary: List the owner's private criteria
+      description: |
+        One item per criterion with its latest version, most recently revised first.
+        Without state both active and archived criteria are returned; a picker asks for
+        state=active.
+      parameters:
+      - name: state
+        in: query
+        required: false
+        description: An unknown value is 400 invalid_request.
+        schema: { $ref: '#/components/schemas/PersonalCriterionState' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of private criteria.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalCriterionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
     post:
       operationId: createPersonalCriterion
       summary: Create a private criterion with version 1
@@ -53,7 +81,7 @@ paths:
               schema: { $ref: '#/components/schemas/Problem' }
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
         '422':
-          description: invalid_criterion for a blank title, a missing or blank condition, or another invalid body.
+          description: invalid_criterion for a blank title, a missing or blank condition, a value over its limit, or another invalid body.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
             Cache-Control: { $ref: '#/components/headers/NoStore' }
@@ -121,6 +149,7 @@ paths:
         '409':
           description: |
             criterion_changed: expectedVersionId is not the latest version.
+            invalid_transition: the criterion is archived.
             idempotency_conflict: the key was accepted for a different write.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
@@ -130,13 +159,38 @@ paths:
               schema: { $ref: '#/components/schemas/Problem' }
         '415': { $ref: '#/components/responses/UnsupportedMedia' }
         '422':
-          description: invalid_criterion for a blank title, a missing or blank condition, or another invalid body.
+          description: invalid_criterion for a blank title, a missing or blank condition, a value over its limit, or another invalid body.
           headers:
             X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
+  /personal-criteria/{id}/archive:
+    post:
+      operationId: archivePersonalCriterion
+      summary: Stop new selection of a private criterion
+      description: |
+        Every version stops being selectable and no version can be added. Versions stay
+        readable. Goals that already pinned one keep it, read it with selectable false
+        and keep their results. Archiving again returns the same result, so a retry needs
+        no idempotency key. There is no way back; create a new criterion instead.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      responses:
+        '200':
+          description: The archived criterion.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PersonalCriterion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
 components:
@@ -233,21 +287,24 @@ components:
     Id: {type: string, pattern: '^[A-Za-z0-9_-]+$'}
     Text: {type: string, minLength: 1, pattern: \S}
     NextCursor: {type: [string, 'null'], description: Null on the last page.}
+    Title: {type: string, minLength: 1, maxLength: 200, pattern: \S}
     ConditionTexts:
       type: array
       minItems: 1
+      maxItems: 10
       description: Observable conditions in display order.
-      items: { $ref: '#/components/schemas/Text' }
+      items: {type: string, minLength: 1, maxLength: 1000, pattern: \S}
     SourceTexts:
       type: array
+      maxItems: 10
       description: Sources declared by the owner. Empty means user-defined with no source.
-      items: { $ref: '#/components/schemas/Text' }
+      items: {type: string, minLength: 1, maxLength: 500, pattern: \S}
     CreatePersonalCriterion:
       type: object
       additionalProperties: false
       required: [title, conditions, sources]
       properties:
-        title: { $ref: '#/components/schemas/Text' }
+        title: { $ref: '#/components/schemas/Title' }
         conditions: { $ref: '#/components/schemas/ConditionTexts' }
         sources: { $ref: '#/components/schemas/SourceTexts' }
     CreatePersonalCriterionVersion:
@@ -256,7 +313,7 @@ components:
       required: [expectedVersionId, title, conditions, sources]
       properties:
         expectedVersionId: { $ref: '#/components/schemas/Id' }
-        title: { $ref: '#/components/schemas/Text' }
+        title: { $ref: '#/components/schemas/Title' }
         conditions: { $ref: '#/components/schemas/ConditionTexts' }
         sources: { $ref: '#/components/schemas/SourceTexts' }
     Condition:
@@ -275,13 +332,32 @@ components:
         versionId: {$ref: '#/components/schemas/Id', description: Use as criterionVersionId when selecting it in a goal.}
         versionNo: {type: integer, minimum: 1}
         scope: {type: string, const: personal}
-        title: { $ref: '#/components/schemas/Text' }
+        title: { $ref: '#/components/schemas/Title' }
         conditions:
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/Condition' }
         sources: { $ref: '#/components/schemas/SourceTexts' }
         createdAt: {type: string, format: date-time}
+    PersonalCriterionState: {type: string, enum: [active, archived]}
+    PersonalCriterion:
+      type: object
+      additionalProperties: false
+      required: [id, state, latestVersion, archivedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        state: {$ref: '#/components/schemas/PersonalCriterionState', description: Only an active criterion can be newly selected or revised.}
+        latestVersion: { $ref: '#/components/schemas/PersonalCriterionVersion' }
+        archivedAt: {type: [string, 'null'], format: date-time}
+    PersonalCriterionList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/PersonalCriterion' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
     PersonalCriterionVersionList:
       type: object
       additionalProperties: false
@@ -300,7 +376,7 @@ components:
         status: {type: integer, minimum: 400, maximum: 599}
         code:
           type: string
-          enum: [invalid_request, authentication_required, resource_not_found, criterion_changed, idempotency_conflict, invalid_criterion, unsupported_media_type, internal_error, service_unavailable]
+          enum: [invalid_request, authentication_required, resource_not_found, criterion_changed, invalid_transition, idempotency_conflict, invalid_criterion, unsupported_media_type, internal_error, service_unavailable]
         correlationId: {type: string, format: uuid}
         detail: {type: string, description: 'Optional safe detail, with no inaccessible references or source text.'}
         errors:

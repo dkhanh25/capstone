@@ -12,6 +12,12 @@ import org.springframework.data.jpa.repository.Query;
 public interface CriterionRepository extends JpaRepository<Criterion, UUID> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("select criterion from Criterion criterion where criterion.id = :id")
-    Optional<Criterion> findForUpdate(UUID id);
+    @Query("select criterion from Criterion criterion where criterion.id = :id and criterion.ownerId is null")
+    Optional<Criterion> findSharedForUpdate(UUID id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select criterion from Criterion criterion where criterion.id = :id and criterion.ownerId = :ownerId")
+    Optional<Criterion> findOwnedForUpdate(UUID id, UUID ownerId);
+
+    boolean existsByIdAndOwnerId(UUID id, UUID ownerId);
 }

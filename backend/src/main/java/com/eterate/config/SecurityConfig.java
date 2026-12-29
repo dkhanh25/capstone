@@ -23,6 +23,7 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 public class SecurityConfig {
 
     private static final String CATALOG = ApiPaths.V1 + "/catalog/**";
+    private static final String PUBLISHED_CRITERIA = ApiPaths.V1 + "/catalog/criteria";
     private static final String[] PUBLIC_POSTS = { ApiPaths.V1 + "/accounts", ApiPaths.V1 + "/sessions",
             ApiPaths.V1 + "/email-verifications", ApiPaths.V1 + "/email-verifications/*/confirm",
             ApiPaths.V1 + "/recoveries", ApiPaths.V1 + "/recoveries/*/confirm" };
@@ -34,7 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(routes -> routes
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_POSTS).permitAll()
-                        .requestMatchers(HttpMethod.GET, CATALOG).authenticated()
+                        .requestMatchers(HttpMethod.GET, PUBLISHED_CRITERIA).authenticated()
                         .requestMatchers(CATALOG).hasAuthority(Role.OPERATOR.getValue())
                         .anyRequest().authenticated())
                 .addFilterBefore(bearerToken, AuthorizationFilter.class)

@@ -39,7 +39,7 @@ create table goal_evidence (
 );
 ```
 
-Shared criteria are the exception: `scope = 'shared'` with a null owner, readable by everyone once published.
+Shared criteria are the exception: `criterion.owner_id` is null and everyone can read them once published. A private criterion lives in the same tables with its owner set and its versions in status `personal`, which no catalog query returns. Pass the reader to `findVisibleByIds`; it hides private criteria of anyone else.
 
 ## Heads and revisions
 

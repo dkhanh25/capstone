@@ -2,9 +2,11 @@ package com.eterate.common.entity;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import com.eterate.common.dto.CriterionContent;
 import com.eterate.common.dto.CriterionExample;
+import com.eterate.common.dto.PersonalContent;
 import com.eterate.common.dto.SupportAnchors;
 import com.eterate.common.enums.CriterionStatus;
 import com.eterate.common.enums.TaskDepth;
@@ -86,6 +88,10 @@ public class CriterionVersion extends BaseEntity {
 
     private String adaptationRationale;
 
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(nullable = false)
+    private List<String> declaredSources;
+
     private Instant publishedAt;
 
     private Instant retiredAt;
@@ -99,7 +105,23 @@ public class CriterionVersion extends BaseEntity {
         this.versionNo = versionNo;
         this.versionLabel = versionLabel;
         this.status = CriterionStatus.DRAFT;
+        this.declaredSources = List.of();
         replaceContent(content);
+    }
+
+    public CriterionVersion(Criterion criterion, int versionNo, PersonalContent content) {
+        this.criterion = criterion;
+        this.versionNo = versionNo;
+        this.versionLabel = String.valueOf(versionNo);
+        this.status = CriterionStatus.PERSONAL;
+        this.title = content.title();
+        this.conditions = IntStream.range(0, content.conditions().size())
+                .mapToObj(i -> new CriterionCondition("R" + (i + 1), content.conditions().get(i))).toList();
+        this.optionalEnrichments = List.of();
+        this.examples = List.of();
+        this.prerequisites = List.of();
+        this.sources = List.of();
+        this.declaredSources = content.sources();
     }
 
     public void replaceContent(CriterionContent content) {
@@ -138,6 +160,7 @@ public class CriterionVersion extends BaseEntity {
     }
 
     public boolean isSelectable() {
-        return status == CriterionStatus.PUBLISHED;
+        return status == CriterionStatus.PUBLISHED
+                || status == CriterionStatus.PERSONAL && criterion.getArchivedAt() == null;
     }
 }

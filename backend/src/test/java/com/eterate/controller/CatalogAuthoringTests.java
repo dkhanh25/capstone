@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -41,7 +42,8 @@ class CatalogAuthoringTests {
 
     private static final String CONTRACT = "uc07-catalog";
     private static final String CRITERIA = "/api/v1/catalog/criteria";
-    private static final String VERSIONS = "/api/v1/catalog/versions/";
+    private static final String HISTORY = "/api/v1/catalog/versions";
+    private static final String VERSIONS = HISTORY + "/";
 
     @Autowired
     ApiClient api;
@@ -237,6 +239,48 @@ class CatalogAuthoringTests {
     }
 
     @Test
+    void operatorReopensADraftAfterReloadingAndFinishesIt() throws Exception {
+        String draft = id(read(review(create(content()), "approved")));
+
+        assertThat(versions("?status=draft")).contains(draft);
+        MockHttpServletResponse reopened = send(get(VERSIONS + draft), null);
+        JsonNode version = expectVersion(reopened, 200, "draft");
+        assertThat(version.get("content")).isEqualTo(content());
+
+        expectVersion(publish(reopened, reviewId(reopened)), 200, "published");
+        assertThat(versions("?status=draft")).doesNotContain(draft);
+    }
+
+    @Test
+    void fr15Ac05HistoryKeepsEveryVersionWithItsReviewAndDates() throws Exception {
+        JsonNode retired = read(retire(publishNewResponse()));
+        String criterion = retired.get("criterionId").asString();
+        JsonNode draft = read(addVersion(criterion, "0.2"));
+
+        assertThat(history("?limit=1&criterionId=" + criterion)).containsExactly(draft, retired);
+        assertThat(retired.at("/validReview/reviewerName").asString()).isEqualTo("Test");
+        assertThat(retired.get("publishedAt").isNull()).isFalse();
+        assertThat(history("?status=retired&criterionId=" + criterion)).containsExactly(retired);
+        assertThat(history("?criterionId=" + UUID.randomUUID())).isEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = { "?status=wrong", "?criterionId=wrong", "?cursor=wrong", "?limit=0" })
+    void invalidHistoryQueryIs400(String query) throws Exception {
+        expectProblem(send(get(HISTORY + query), null), 400, "invalid_request");
+    }
+
+    @Test
+    void draftsAndHistoryAreOnlyForOperators() throws Exception {
+        String draft = id(read(create(content())));
+
+        expectProblem(api.send(operator, get(HISTORY)), 403, "forbidden");
+        expectProblem(api.send(operator, get(VERSIONS + draft)), 403, "forbidden");
+        expectProblem(api.send(get(HISTORY)), 401, "authentication_required");
+        expectProblem(send(get(VERSIONS + UUID.randomUUID()), null), 404, "resource_not_found");
+    }
+
+    @Test
     void fr15Ac06OnlyOperatorsMayWriteAndTheRoleOpensNoPrivateRecord() throws Exception {
         String body = createBody(content(), code);
         MockHttpServletRequestBuilder learner = post(CRITERIA).header("Idempotency-Key", "k-1");
@@ -390,6 +434,22 @@ class CatalogAuthoringTests {
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request, String body) throws Exception {
         request.with(signedInAs(operator, "operator"));
         return body == null ? api.send(request) : api.send(request, body);
+    }
+
+    private List<String> versions(String query) throws Exception {
+        return history(query).stream().map(this::id).toList();
+    }
+
+    private List<JsonNode> history(String query) throws Exception {
+        List<JsonNode> items = new ArrayList<>();
+        String cursor = "";
+        do {
+            JsonNode page = api.expectBody(send(get(HISTORY + query + cursor), null), 200, CONTRACT,
+                    "CatalogVersionList");
+            page.get("items").forEach(items::add);
+            cursor = page.get("nextCursor").isNull() ? null : "&cursor=" + page.get("nextCursor").asString();
+        } while (cursor != null);
+        return items;
     }
 
     private List<String> publishedVersions() throws Exception {

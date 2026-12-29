@@ -23,6 +23,12 @@ public class CriterionCondition {
     @Column(nullable = false)
     private String text;
 
+    CriterionCondition(String ref, String text) {
+        this.ref = ref;
+        this.title = ref;
+        this.text = text;
+    }
+
     CriterionCondition(ConditionContent content) {
         this.ref = content.ref();
         this.title = content.title();

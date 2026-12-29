@@ -1,5 +1,10 @@
 # Knowledge update log
 
+## 2026-12-29
+
+- Finished the code of M7 (BE-29, BE-30, BE-33), 53 of 66 operations in total: a learner writes, revises, lists and archives private criteria and uses them in a goal and an assessment, and an operator can reopen a draft and read the publication history. Four operations are new in [uc07-catalog](contracts/uc07-catalog/README.md) and [uc11-personal-criteria](contracts/uc11-personal-criteria/README.md) and still need review (DEC-22). The screens for the list and the archive do not exist yet, and the quality of assessments on private criteria has not been tried with a live model.
+- Went through the main flow on the live site with synthetic data after SWE-TST-01 was published: goal, evidence, assessment, priority, step, revised evidence and a second assessment. The first assessment found the one missing condition and the second found none. Editing the evidence marked the first result for review. Mapping, suggestions and step edits have no enabled screen, so they remain untried there.
+
 ## 2026-12-28
 
 - Finished the code of M5 (BE-23, BE-24), 46 of 62 operations in total: a plan run suggests one step for the current priority or a changed version of an open step, and the owner edits, saves, ignores or rates it. The plan never changes by itself. [RP20](report/research/rp20-next-step-instruction.md) holds the research, the five decisions Nam approved, the instruction and the trials. Its main rule is that a suggestion never gives away what the condition asks for, because a copied answer would make the next assessment meaningless. In 47 checks no copied suggestion was judged as supported, but reading the texts showed partial hints in two critical cases, one of which remains when the learner demands the answer.

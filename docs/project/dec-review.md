@@ -55,6 +55,8 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [x] Làm màn đăng ký, xác minh và đăng nhập. Link trong thư mở `/verify-email#id=…&token=…`, màn này hỏi lại mật khẩu rồi gọi `POST /email-verifications/{id}/confirm`.
 - [x] Làm màn quên mật khẩu và đặt lại mật khẩu. Link trong thư mở `/reset-password#id=…&token=…`, rồi gọi `POST /recoveries/{id}/confirm`.
 - [x] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
-- [ ] Đọc RP18 và chạy `python catalog/publish.py`. Nên duyệt SWE-TST-01 trước.
-- [ ] Bật `VITE_ENABLE_OPERATOR` nếu muốn dùng màn quản trị. BE-31 và BE-32 đã lên web thật.
+- [ ] Rà soát và công bố bốn tiêu chí còn lại bằng `python catalog/publish.py`. SWE-TST-01 bản 1.0 đã công bố.
+- [ ] Bật `VITE_ENABLE_PERSONAL_CRITERIA`: màn hiện có chạy được với backend. Thay ô nhập ID bằng danh sách `GET /personal-criteria?state=active`, thêm nút lưu trữ (DEC-22).
+- [ ] Thay mã dài (ID) bằng tên ở phần đánh giá và khoảng trống của trang Minh chứng.
+- [ ] Bật `VITE_ENABLE_OPERATOR` nếu muốn dùng màn quản trị. BE-31, BE-32, BE-33 đã có; thêm danh sách bản nháp và lịch sử, bỏ câu nhắc không tìm lại được bản nháp.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

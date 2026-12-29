@@ -129,7 +129,8 @@ public class AssessmentServiceImpl implements AssessmentService {
                 .collect(Collectors.toMap(RunCriterion::getCriterionVersionId, Function.identity()));
         requireExactly(selected.keySet(), draft.criteria().stream().map(CriterionDraft::criterionVersionId).toList(),
                 "criteria differ from the run");
-        Map<UUID, CriterionVersion> versions = criterionVersions.findVisibleByIds(selected.keySet()).stream()
+        Map<UUID, CriterionVersion> versions = criterionVersions
+                .findVisibleByIds(selected.keySet(), run.getOwnerId()).stream()
                 .collect(Collectors.toMap(CriterionVersion::getId, Function.identity()));
         Map<UUID, NormalizedText> texts = evidenceRevisions.findAllById(pinnedRevisionIds(run)).stream()
                 .collect(Collectors.toMap(EvidenceRevision::getId, revision -> new NormalizedText(revision.getText())));

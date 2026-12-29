@@ -11,7 +11,8 @@ public enum CriterionStatus {
 
     DRAFT("draft"),
     PUBLISHED("published"),
-    RETIRED("retired");
+    RETIRED("retired"),
+    PERSONAL("personal");
 
     @JsonValue
     @EnumeratedValue

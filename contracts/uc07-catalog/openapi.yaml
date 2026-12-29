@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate shared catalog
-  version: 0.2.0-rc.1
+  version: 0.3.0
   x-review: Nam approved DEC-1 and DEC-2 on 2026-12-25, see D39
   description: |
     UC07 catalog operation and the published list used by UC01. Every request requires
@@ -129,7 +129,67 @@ paths:
               schema: { $ref: '#/components/schemas/Problem' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/Unavailable' }
+  /catalog/versions:
+    get:
+      operationId: listCatalogVersions
+      summary: Read drafts and publication history
+      description: |
+        Newest version first, in every status. Use status=draft to find unfinished work
+        and criterionId for the history of one criterion. The review that allowed a
+        publication stays in validReview. Requires the catalog operator role, which gives
+        no access to private criteria.
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: An unknown value is 400 invalid_request.
+        schema: { $ref: '#/components/schemas/VersionStatus' }
+      - name: criterionId
+        in: query
+        required: false
+        description: An unknown criterion gives an empty page.
+        schema: { $ref: '#/components/schemas/Id' }
+      - { $ref: '#/components/parameters/Cursor' }
+      - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: One page of versions.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersionList' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
   /catalog/versions/{id}:
+    get:
+      operationId: getCatalogVersion
+      summary: Reopen one version
+      description: |
+        Returns the ETag needed to edit, review, publish or retire the version. Requires
+        the catalog operator role.
+      parameters:
+      - { $ref: '#/components/parameters/ResourceId' }
+      responses:
+        '200':
+          description: The version in its current state.
+          headers:
+            X-Correlation-ID: { $ref: '#/components/headers/CorrelationId' }
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            ETag: { $ref: '#/components/headers/ETag' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogVersion' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/Unavailable' }
     patch:
       operationId: updateCriterionDraft
       summary: Replace the content of a draft
@@ -631,7 +691,7 @@ components:
         criterionVersionId: { $ref: '#/components/schemas/Id' }
         code: { $ref: '#/components/schemas/CriterionCode' }
         versionLabel: { $ref: '#/components/schemas/VersionLabel' }
-        status: {type: string, enum: [draft, published, retired]}
+        status: { $ref: '#/components/schemas/VersionStatus' }
         content: { $ref: '#/components/schemas/CriterionDraftContent' }
         validReview:
           anyOf:
@@ -640,6 +700,16 @@ components:
           description: Latest review of exactly this content. Null after an edit.
         publishedAt: {type: [string, 'null'], format: date-time}
         retiredAt: {type: [string, 'null'], format: date-time}
+    VersionStatus: {type: string, enum: [draft, published, retired]}
+    CatalogVersionList:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogVersion' }
+        nextCursor: { $ref: '#/components/schemas/NextCursor' }
     Problem:
       type: object
       required: [type, title, status, code, correlationId]

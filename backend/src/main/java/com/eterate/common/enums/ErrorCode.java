@@ -17,6 +17,7 @@ public enum ErrorCode {
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
     METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED, "Method not allowed"),
     CRITERION_RETIRED(HttpStatus.CONFLICT, "Criterion version not selectable"),
+    CRITERION_CHANGED(HttpStatus.CONFLICT, "Criterion has a newer version"),
     CATALOG_IDENTITY_EXISTS(HttpStatus.CONFLICT, "Catalog identity already exists"),
     CATALOG_REVIEW_REQUIRED(HttpStatus.CONFLICT, "Catalog review required"),
     INVALID_TRANSITION(HttpStatus.CONFLICT, "Transition not allowed"),

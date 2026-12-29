@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.eterate.common.constants.ApiHeaders;
 import com.eterate.common.constants.ApiPaths;
+import com.eterate.common.constants.Paging;
 import com.eterate.common.dto.CatalogVersionSnapshot;
 import com.eterate.common.dto.request.CreateCriterionRequest;
 import com.eterate.common.dto.request.CreateCriterionVersionRequest;
@@ -11,23 +12,29 @@ import com.eterate.common.dto.request.PublishCriterionRequest;
 import com.eterate.common.dto.request.ReviewCriterionRequest;
 import com.eterate.common.dto.request.UpdateCriterionDraftRequest;
 import com.eterate.common.dto.response.CatalogVersionResponse;
+import com.eterate.common.dto.response.PageResponse;
+import com.eterate.common.enums.CriterionStatus;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.exception.InvalidBody;
 import com.eterate.security.CurrentUser;
 import com.eterate.service.CatalogAuthoringService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -52,6 +59,20 @@ public class CatalogAuthoringController {
             @RequestHeader(ApiHeaders.IDEMPOTENCY_KEY) @Pattern(regexp = ApiHeaders.IDEMPOTENCY_KEY_PATTERN) String key,
             @Valid @RequestBody CreateCriterionVersionRequest request) {
         return created(catalog.addVersion(user.id(), id, key, request));
+    }
+
+    @GetMapping("/versions")
+    public PageResponse<CatalogVersionResponse> list(
+            @RequestParam(required = false) CriterionStatus status,
+            @RequestParam(required = false) UUID criterionId,
+            @RequestParam(required = false) String cursor,
+            @RequestParam(defaultValue = Paging.DEFAULT_LIMIT) @Min(1) @Max(Paging.MAX_LIMIT) int limit) {
+        return catalog.list(status, criterionId, cursor, limit);
+    }
+
+    @GetMapping("/versions/{id}")
+    public ResponseEntity<CatalogVersionResponse> get(@PathVariable UUID id) {
+        return ok(catalog.get(id));
     }
 
     @PatchMapping("/versions/{id}")

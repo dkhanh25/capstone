@@ -152,7 +152,7 @@ public class InferenceRunServiceImpl implements InferenceRunService {
         List<UUID> criterionIds = request.criterionVersionIds();
         boolean readable = goalRevisions.existsByIdAndOwnerId(request.goalRevisionId(), ownerId)
                 && evidenceRevisions.countByOwnerIdAndIdIn(ownerId, evidenceIds) == evidenceIds.size()
-                && criterionVersions.findVisibleByIds(criterionIds).size() == criterionIds.size()
+                && criterionVersions.findVisibleByIds(criterionIds, ownerId).size() == criterionIds.size()
                 && mappings.areReadable(ownerId, decisionIds(request));
         if (!readable) {
             throw new NotFoundException();

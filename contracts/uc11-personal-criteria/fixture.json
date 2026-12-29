@@ -311,6 +311,188 @@
           "correlationId": "a1110000-0000-4000-8000-000000000007"
         }
       }
+    },
+    "listActive": {
+      "operationId": "listPersonalCriteria",
+      "after": "appendVersion",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/personal-criteria?state=active"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1110000-0000-4000-8000-000000000008",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "pc1",
+              "state": "active",
+              "latestVersion": {
+                "id": "pc1",
+                "versionId": "pcv2",
+                "versionNo": 2,
+                "scope": "personal",
+                "title": "Phản hồi đầu vào sai",
+                "conditions": [
+                  {
+                    "ref": "R1",
+                    "text": "Gửi yêu cầu thiếu tên. Phản hồi có mã 400 và thông báo nêu rõ trường name."
+                  }
+                ],
+                "sources": [],
+                "createdAt": "2026-12-20T10:20:00Z"
+              },
+              "archivedAt": null
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "archive": {
+      "operationId": "archivePersonalCriterion",
+      "setupOverride": {
+        "clock": "2026-12-20T10:30:00Z"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/personal-criteria/pc1/archive"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1110000-0000-4000-8000-000000000009",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "id": "pc1",
+          "state": "archived",
+          "latestVersion": {
+            "id": "pc1",
+            "versionId": "pcv1",
+            "versionNo": 1,
+            "scope": "personal",
+            "title": "Phản hồi đầu vào sai",
+            "conditions": [
+              {
+                "ref": "R1",
+                "text": "Gửi yêu cầu thiếu tên. Phản hồi phải có mã 400 và thông báo lỗi."
+              }
+            ],
+            "sources": [],
+            "createdAt": "2026-12-20T10:10:00Z"
+          },
+          "archivedAt": "2026-12-20T10:30:00Z"
+        }
+      },
+      "expectedEffects": {
+        "pinnedCriterionVersionId": "pcv1",
+        "pinnedSelectable": false
+      }
+    },
+    "listArchived": {
+      "operationId": "listPersonalCriteria",
+      "after": "archive",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/personal-criteria?state=archived"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "a1110000-0000-4000-8000-000000000010",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "id": "pc1",
+              "state": "archived",
+              "latestVersion": {
+                "id": "pc1",
+                "versionId": "pcv1",
+                "versionNo": 1,
+                "scope": "personal",
+                "title": "Phản hồi đầu vào sai",
+                "conditions": [
+                  {
+                    "ref": "R1",
+                    "text": "Gửi yêu cầu thiếu tên. Phản hồi phải có mã 400 và thông báo lỗi."
+                  }
+                ],
+                "sources": [],
+                "createdAt": "2026-12-20T10:10:00Z"
+              },
+              "archivedAt": "2026-12-20T10:30:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    "appendToArchived": {
+      "operationId": "createPersonalCriterionVersion",
+      "after": "archive",
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/personal-criteria/pc1/versions",
+        "headers": {
+          "Content-Type": "application/json",
+          "Idempotency-Key": "pc1-v2c"
+        },
+        "body": {
+          "expectedVersionId": "pcv1",
+          "title": "Phản hồi đầu vào sai",
+          "conditions": [
+            "Gửi yêu cầu thiếu tên. Phản hồi có mã 400 và thông báo nêu rõ trường name."
+          ],
+          "sources": []
+        }
+      },
+      "response": {
+        "status": 409,
+        "headers": {
+          "X-Correlation-ID": "a1110000-0000-4000-8000-000000000011",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-transition",
+          "title": "Transition not allowed",
+          "status": 409,
+          "code": "invalid_transition",
+          "correlationId": "a1110000-0000-4000-8000-000000000011"
+        }
+      },
+      "expectedEffects": {
+        "versionCount": 1
+      }
+    },
+    "archiveDifferentOwner": {
+      "operationId": "archivePersonalCriterion",
+      "setupOverride": {
+        "sessionOwnerId": "owner-2"
+      },
+      "request": {
+        "method": "POST",
+        "path": "/api/v1/personal-criteria/pc1/archive"
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "a1110000-0000-4000-8000-000000000012",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "a1110000-0000-4000-8000-000000000012"
+        }
+      }
     }
   }
 }

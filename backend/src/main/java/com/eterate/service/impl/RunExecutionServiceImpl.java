@@ -90,8 +90,9 @@ public class RunExecutionServiceImpl implements RunExecutionService {
         GoalBrief goalBrief = new GoalBrief(goal.getTitle(), goal.getSkillContext());
         List<PinnedMapping> pinned = pinnedMappings.findPinned(run);
         List<UUID> versionIds = run.getCriteria().stream().map(RunCriterion::getCriterionVersionId).toList();
-        List<CriterionTask> tasks = criterionVersions.findVisibleByIds(versionIds).stream()
-                .sorted(Comparator.comparing((CriterionVersion version) -> version.getCriterion().getCode()))
+        List<CriterionTask> tasks = criterionVersions.findVisibleByIds(versionIds, run.getOwnerId()).stream()
+                .sorted(Comparator.comparing((CriterionVersion version) -> version.getCriterion().getCode(),
+                        Comparator.nullsLast(Comparator.naturalOrder())).thenComparing(CriterionVersion::getId))
                 .map(version -> new CriterionTask(version.getId(), new CriterionPrompt(describe(version), goalBrief,
                         evidence, describeExclusions(version, pinned, segments)), segments))
                 .toList();

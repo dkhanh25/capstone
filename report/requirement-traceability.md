@@ -39,13 +39,13 @@ Tất cả VF là nhóm kiểm tra kế hoạch, chưa có kết quả thực th
 
 ## Tiến độ hiện thực
 
-Cập nhật 2026-12-28. "Backend" là phần API của AC, đã có test tự động đi kèm từng [ticket](../docs/project/tickets.md), không phải nghiệm thu cả AC. Chưa có nhóm VF hay VQ nào được chạy. Trạng thái giao diện đọc từ code frontend trên `main`. "Đang tắt" nghĩa là màn đã có, chạy với API giả và chờ backend.
+Cập nhật 2026-12-29. "Backend" là phần API của AC, đã có test tự động đi kèm từng [ticket](../docs/project/tickets.md), không phải nghiệm thu cả AC. Chưa có nhóm VF hay VQ nào được chạy. Trạng thái giao diện đọc từ code frontend trên `main`. "Đang tắt" nghĩa là màn đã có, chạy với API giả và chờ backend.
 
 | FR | Backend đã có | Backend còn thiếu | Giao diện |
 | --- | --- | --- | --- |
 | FR01 | AC01, AC02 | AC03 (BE-37), AC04 (BE-38), AC05 (BE-39) | Có màn tài khoản. Màn xuất và xóa dữ liệu đang tắt |
 | FR02 | AC01–AC07 | — | Có |
-| FR03 | AC01–AC04 | AC05 (BE-29) | Có phần chọn tiêu chí. Production chưa có tiêu chí công bố |
+| FR03 | AC01–AC05 | — | Có phần chọn tiêu chí. Production có một tiêu chí công bố |
 | FR04 | AC01–AC04, AC06 | AC05 (BE-38) | Có |
 | FR05 | AC01–AC05 | — | Có màn đối chiếu, đang tắt chờ Khánh bật `VITE_ENABLE_MAPPING` |
 | FR06 | AC01–AC06, AI thật đã bật trên web | — | Có |
@@ -54,9 +54,9 @@ Cập nhật 2026-12-28. "Backend" là phần API của AC, đã có test tự �
 | FR09 | AC02, AC04 | AC01 (BE-26), AC03, AC06 (BE-27), AC05 (BE-25) | Đang tắt |
 | FR10 | AC01–AC04 | — | Chỉ có với dữ liệu mẫu |
 | FR11 | AC01–AC04 | — | Có |
-| FR12 | — | AC01–AC04 (BE-29), AC05 (BE-30) | Đang tắt |
+| FR12 | AC01–AC04, phần lưu trữ của AC05 | Phần xóa của AC05 (BE-38) | Đang tắt |
 | FR13 | — | AC01, AC02 (BE-34), AC06 (BE-35), AC03–AC05 (BE-36) | Đang tắt |
-| FR15 | AC01–AC06 | Đọc lại bản nháp (BE-33) | Đang tắt |
+| FR15 | AC01–AC06 | — | Đang tắt |
 | FR16 | AC03, AC06 | AC01, AC04, AC05 (BE-28), AC02 (BE-25) | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
 
 ## UC theo đặc tả RP07 (approved under D27)

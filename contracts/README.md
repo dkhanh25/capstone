@@ -1,6 +1,6 @@
 # API contracts
 
-All **62 operations** have OpenAPI 3.1.0 contracts and fixtures in 18 folders. The HTTP base path remains `/api/v1`. Each file’s `info.version` identifies its own contract revision. Directions are approved. Schemas can still change while they are implemented. [Open issues and UI needs outside the inventory](PENDING.md) · [Authoring guide](../docs/backend/contract-first.md).
+All **66 operations** have OpenAPI 3.1.0 contracts and fixtures in 18 folders. The HTTP base path remains `/api/v1`. Each file’s `info.version` identifies its own contract revision. Directions are approved. Schemas can still change while they are implemented. [Open issues and UI needs outside the inventory](PENDING.md) · [Authoring guide](../docs/backend/contract-first.md).
 
 ## Verify the generated Fetch client
 
@@ -49,12 +49,12 @@ Pass a bearer explicitly in the final RequestInit for protected routes. Use the 
 | [uc05-actions](uc05-actions/README.md) | Read, edit, split, reorder and progress steps (5) | 75–80% | 0.4.0 |
 | [uc05-progress](uc05-progress/README.md) | Manual action, result, suggested steps, versioned feedback (4) | — | 0.2.0 |
 | [uc06-reviews](uc06-reviews/README.md) | Review, history, resume (3) | — | D38 |
-| [uc07-catalog](uc07-catalog/README.md) | Published list (1), operator steps (6) | 80–90% | D39 |
+| [uc07-catalog](uc07-catalog/README.md) | Published list (1), operator steps (6), drafts and history (2) | 80–90% | 0.3.0 |
 | [uc08a-reminders](uc08a-reminders/README.md) | Reminder and deliveries (3) | 85% | D39 |
 | [uc08a-checkpoints](uc08a-checkpoints/README.md) | Goal checkpoints (1) | — | D38 |
 | [uc09-exports](uc09-exports/README.md) | Export (3) | 75–85% | D39 |
 | [uc09-deletions](uc09-deletions/README.md) | Preview, confirm and track deletion (3) | — | D38 |
-| [uc11-personal-criteria](uc11-personal-criteria/README.md) | Private criteria (3) | 80–90% | D39 |
+| [uc11-personal-criteria](uc11-personal-criteria/README.md) | Private criteria: create, revise, list, archive (5) | 80–90% | 0.3.0 |
 
 The percentages are a judgment made on 2026-12-22 by comparing the desktop Figma text with FR, RP10, state tables and sequences. They are not measurements. The 75% cutoff applied to the December 22 batch. Mobile frames and prototype links were not checked.
 

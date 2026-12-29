@@ -16,8 +16,14 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.eterate.common.constants.ApiHeaders;
+import com.eterate.common.dto.AssessmentAnswer;
+import com.eterate.common.dto.ConditionAnswer;
+import com.eterate.common.dto.ConditionBrief;
+import com.eterate.common.dto.CriterionBrief;
+import com.eterate.common.enums.Finding;
 import com.eterate.integration.AssessmentProtocol;
 import com.eterate.integration.FakeModel;
 import com.eterate.job.InferenceDispatcher;
@@ -121,6 +127,33 @@ class FirstSliceTests {
         assertThat(listed.get("sourcePriority")).isEqualTo(selected.get("priority"));
         assertThat(listed.at("/sourcePriority/basis/assessmentId").asString()).isEqualTo(assessment);
         assertThat(assessments().getFirst()).isEqualTo(saved);
+    }
+
+    @Test
+    void fr12Ac03PersonalCriterionIsAssessedOnlyByItsDeclaredCondition() throws Exception {
+        JsonNode personal = create("personal-criteria", """
+                {"title":"Phản hồi đầu vào sai","conditions":["Có một ca bị từ chối."],"sources":["Ghi chú"]}""",
+                "uc11-personal-criteria", "PersonalCriterionVersion");
+        criterion = personal.get("versionId").asString();
+        MockHttpServletResponse read = api.send(owner, get("/api/v1/goals/" + id(goal)));
+        goal = api.expectBody(api.send(owner, patch("/api/v1/goals/" + id(goal))
+                .header(HttpHeaders.IF_MATCH, read.getHeader(HttpHeaders.ETAG)), """
+                {"criteria":[{"criterionVersionId":"%s","role":"target"}]}""".formatted(criterion)), 200,
+                "uc01-goals", "Goal");
+        AtomicReference<CriterionBrief> sent = new AtomicReference<>();
+        model.answer(prompt -> {
+            sent.set(prompt.criterion());
+            return new AssessmentAnswer(List.of(new ConditionAnswer("R1", Finding.MISSING, List.of(), "Chưa thấy ca.")),
+                    "Chưa có ca bị từ chối.", "Chỉ xét điều kiện bạn tự đặt.", null);
+        });
+
+        JsonNode run = finished(submitRun("run"));
+
+        assertThat(run.get("state").asString()).isEqualTo("succeeded");
+        assertThat(sent.get()).isEqualTo(new CriterionBrief("Phản hồi đầu vào sai", null,
+                List.of(new ConditionBrief("R1", "R1", "Có một ca bị từ chối.")), null, List.of(), null, List.of()));
+        JsonNode gap = gaps(run.at("/resultRefs/0/assessmentId").asString()).at("/items/0");
+        assertThat(gap.get("expectedCondition").asString()).isEqualTo("Có một ca bị từ chối.");
     }
 
     @Test

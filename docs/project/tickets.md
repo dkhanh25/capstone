@@ -18,23 +18,22 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4 và M5 ngày 28/12, tức 46/62 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4, M5 ngày 28/12 và M7 ngày 29/12, tức 53/66 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
-Cập nhật 28/12. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. Để người dùng đi hết luồng chính chỉ còn thiếu:
+Cập nhật 29/12. Nhóm bảo vệ và demo ngày **05/01/2027**. BE-31, BE-32 và BE-40 đã lên web thật, AI thật đã bật. SWE-TST-01 bản 1.0 đã công bố.
 
-| Thiếu | Ai làm |
-| --- | --- |
-| Chưa có tiêu chí nào được công bố | Khánh rà soát [RP18](../../report/research/rp18-catalog-criteria.md) rồi chạy [lệnh công bố](../../catalog/README.md#review-and-publish). Tài khoản `dkhanh25` đã có quyền |
-| Chưa ai đi hết luồng trên web thật | Thử bằng dữ liệu mẫu ngay khi có tiêu chí đầu tiên |
+**Đã đi hết luồng chính trên web thật ngày 29/12** bằng dữ liệu mẫu: mục tiêu, minh chứng, AI đánh giá, ưu tiên, thêm bước, sửa minh chứng, đánh giá lại. Lần đầu AI báo thiếu đúng một điều kiện, sau khi bổ sung thì đủ cả ba. Lần đầu mất hơn 60 giây nên hệ thống gọi thêm model dự phòng. Đối chiếu, gợi ý và sửa bước chưa thử được trên web vì màn chưa bật.
+
+Màn hình đang hiện mã dài (ID của mục tiêu, minh chứng, tiêu chí) ở phần đánh giá và khoảng trống. Khánh nên thay bằng tên.
 
 Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
-M3, M4 và M5 đã có code ngày 28/12. Nam chốt cùng ngày: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
+M3, M4, M5 có code ngày 28/12, M7 ngày 29/12. Nam chốt ngày 28/12: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
 
-1. Khi có tiêu chí đầu tiên: thử cả luồng trên web thật và sửa lỗi. Việc này xen lên trước.
-2. M6 (BE-25 đến BE-28), M7 còn lại (BE-29, BE-30, BE-33).
+1. Khánh rà soát và công bố bốn tiêu chí còn lại ([RP18](../../report/research/rp18-catalog-criteria.md), [lệnh công bố](../../catalog/README.md#review-and-publish)).
+2. M6 (BE-25 đến BE-28).
 3. M8, M9, rồi BE-41, BE-43, BE-44.
 4. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
 
@@ -86,11 +85,12 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-19 | Cách tách bước, đổi thứ tự và xếp ưu tiên trong bốn API mới của M3 | Có thể đổi BE-19, BE-20 | Trợ lý chọn theo D33, D34 và DEC-14. Chờ Nam và Khánh xem |
 | DEC-20 | Cách đối chiếu minh chứng, gồm chia theo câu và dữ liệu gửi cho bước nhận định | BE-21, BE-22 | Nam chốt 28/12 ([RP19](../../report/research/rp19-mapping-instruction.md)). Cần báo Khánh |
 | DEC-21 | Cách AI gợi ý bước: không cho sẵn đáp án, phạm vi, phản hồi và nguồn tài liệu | BE-23, BE-24 | Nam chốt 28/12 ([RP20](../../report/research/rp20-next-step-instruction.md#8-nam-đã-chốt-28122026)). Cần báo Khánh |
+| DEC-22 | Lưu trữ tiêu chí cá nhân không hoàn tác được, giới hạn độ dài, cách đọc lại bản nháp và lịch sử catalog | Có thể đổi BE-30, BE-33 | Trợ lý chọn theo FR12, FR15. Chờ Nam và Khánh xem |
 | DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
 
-Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 62 API](../../contracts/README.md).
+Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 66 API](../../contracts/README.md).
 
 ### M0. Nền tảng
 
@@ -167,11 +167,11 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-29 | Tạo và xem phiên bản tiêu chí cá nhân | Có | BE-04 | M | Chưa làm |
-| BE-30 | Danh sách và lưu trữ tiêu chí cá nhân | Thiếu | BE-29 | S | Chưa làm |
+| BE-29 | Tạo và xem phiên bản tiêu chí cá nhân | Có | BE-04 | M | Xong |
+| BE-30 | Danh sách và lưu trữ tiêu chí cá nhân | Có | BE-29 | S | Xong |
 | BE-31 | Operator soạn bản nháp | Có | BE-03 | M | Xong |
 | BE-32 | Operator rà soát, công bố, ngừng dùng | Có | BE-31 | M | Xong |
-| BE-33 | Operator đọc lại bản nháp và lịch sử công bố | Thiếu | BE-31 | S | Chưa làm |
+| BE-33 | Operator đọc lại bản nháp và lịch sử công bố | Có | BE-31 | S | Xong |
 
 ### M8. Nhắc rà soát
 
@@ -398,9 +398,13 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-29. Tiêu chí cá nhân.** Contract [uc11-personal-criteria](../../contracts/uc11-personal-criteria/README.md).
 - API: `POST /personal-criteria`, `POST /personal-criteria/{id}/versions`, `GET /personal-criteria/{id}/versions`
+- Lưu chung bảng với tiêu chí chung nhưng có chủ và trạng thái riêng, nên không câu truy vấn catalog nào trả ra. Người khác và operator đều nhận `404`.
+- AI chỉ nhận tên và các điều kiện người dùng đã viết, các ô còn lại để trống. Chưa thử chất lượng AI với tiêu chí cá nhân.
 - AC: FR03-AC05, FR12-AC01, FR12-AC02, FR12-AC03, FR12-AC04
 
 **BE-30. Danh sách và lưu trữ tiêu chí cá nhân.** API mới, chưa có trong RP10. Màn chọn tiêu chí D14.05 cần danh sách này.
+- API: `GET /personal-criteria`, `POST /personal-criteria/{id}/archive`
+- Lưu trữ rồi thì không chọn mới, không thêm phiên bản. Mục tiêu đang dùng vẫn giữ. Phần xóa thuộc BE-38.
 - AC: FR12-AC05
 
 **BE-31. Operator soạn bản nháp.** Contract [uc07-catalog](../../contracts/uc07-catalog/README.md).
@@ -412,10 +416,12 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 - API: `POST /catalog/versions/{id}/reviews`, `POST /catalog/versions/{id}/publish`, `POST /catalog/versions/{id}/retire`
 - Sửa bản nháp làm mất hiệu lực lần rà soát trước. Bản đã công bố không sửa được.
 - Quyền được kiểm ở `SecurityConfig`, trước khi đọc nội dung gửi lên.
-- Hai lần rà soát của cùng một bản nháp cần cùng một phiên làm việc trên màn quản trị, vì chưa có API đọc lại bản nháp (BE-33).
 - AC: FR15-AC02, FR15-AC03, FR15-AC05
 
-**BE-33. Đọc lại bản nháp.** API mới, chưa có trong RP10. Thiếu nó thì operator tải lại trang sẽ không mở lại được bản đang soạn.
+**BE-33. Đọc lại bản nháp.** API mới, chưa có trong RP10. Operator tải lại trang vẫn mở lại được bản đang soạn.
+- API: `GET /catalog/versions`, `GET /catalog/versions/{id}`
+- Chỉ operator đọc được. Lọc theo `status` để tìm bản nháp, theo `criterionId` để xem lịch sử.
+- AC: FR15-AC01, FR15-AC05
 
 ### M8
 

@@ -69,7 +69,7 @@ public class PriorityServiceImpl implements PriorityService {
                 .orElseThrow(NotFoundException::new);
         Optional<GoalWorkspace> workspace = workspaces.findByGoalIdAndOwnerId(assessment.getGoalId(), ownerId);
         Map<UUID, CriterionVersion> versions = criterionVersions.findVisibleByIds(assessment.getCriteria().stream()
-                .map(CriterionResult::getCriterionVersionId).toList()).stream()
+                .map(CriterionResult::getCriterionVersionId).toList(), ownerId).stream()
                 .collect(Collectors.toMap(CriterionVersion::getId, Function.identity()));
         List<GapResponse> gaps = assessment.getCriteria().stream()
                 .flatMap(result -> gapsOf(result, versions.get(result.getCriterionVersionId()))).toList();

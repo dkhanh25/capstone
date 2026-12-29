@@ -61,12 +61,12 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
 
-Routes are under `/api/v1`. All 62 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
+Routes are under `/api/v1`. All 66 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
 
 | Module | Use cases, FR | Operations |
 | --- | --- | --- |
 | `account` | UC00 · FR01 | `POST /accounts`, `PATCH /accounts/current`, `POST /sessions`, `GET /sessions/current`, `DELETE /sessions/current`, `POST /recoveries`, `POST /recoveries/{id}/confirm`, `POST /email-verifications`, `POST /email-verifications/{id}/confirm` |
-| `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | `GET /catalog/criteria`; operator `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`; owner `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions` |
+| `catalog` | UC07, UC11, UC01 · FR03, FR12, FR15 | `GET /catalog/criteria`; operator `POST /catalog/criteria`, `POST /catalog/criteria/{id}/versions`, `PATCH /catalog/versions/{id}`, `POST /catalog/versions/{id}/reviews`, `…/publish`, `…/retire`, `GET /catalog/versions`, `GET /catalog/versions/{id}`; owner `GET` and `POST /personal-criteria`, `POST` and `GET /personal-criteria/{id}/versions`, `POST /personal-criteria/{id}/archive` |
 | `goal` | UC01 · FR02 | `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
 | `evidence` | UC02, UC10 · FR04, FR11 | `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
 | `inference` | UC03, UC04 read · FR05–FR07 | `POST /goals/{id}/inference-runs` (assessment, mapping and plan), `GET /inference-runs/{id}`, `POST /inference-runs/{id}/cancel`, `GET /inference-runs/{id}/mapping-proposals`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, `GET /assessments/{id}/gaps`, `POST /assessments/{id}/disputes` |
@@ -91,7 +91,7 @@ Raise the relevant row when its slice starts. Do not settle it silently in code.
 | --- | --- |
 | ST02 lists `complete` only from `in_progress`, while its review note allows direct completion of work done off-platform | ST02, FR08-AC04 |
 | Plan runs still need a contract. Mapping has [one](../../contracts/uc03-mapping/README.md) | UC03, UC05 |
-| No operation for: archiving a personal criterion (FR12-AC05), saving a draft response (FR16-AC02), listing catalog drafts for an operator (UC07-M01) | RP10 §3 |
+| No operation for saving a draft response (FR16-AC02) | RP10 §3 |
 | Response when `If-Match` is absent is unspecified. The proposed contracts assume `400 invalid_request` | All `PATCH`, UC08a `PUT` |
 | Idempotency receipt retention is open. [D39](../decisions/d39.md) settles email, the deletion receipt and the marker store | RP13–RP16 handoff |
 | RP10's sample inference body omits `mappingDecisionIds`, which the assessment branch requires | The OpenAPI wins |

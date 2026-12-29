@@ -7,8 +7,15 @@ import com.eterate.common.dto.CriterionContent;
 import com.eterate.common.dto.request.CreateCriterionRequest;
 import com.eterate.common.dto.request.CreateCriterionVersionRequest;
 import com.eterate.common.dto.request.ReviewCriterionRequest;
+import com.eterate.common.dto.response.CatalogVersionResponse;
+import com.eterate.common.dto.response.PageResponse;
+import com.eterate.common.enums.CriterionStatus;
 
 public interface CatalogAuthoringService {
+
+    PageResponse<CatalogVersionResponse> list(CriterionStatus status, UUID criterionId, String cursor, int limit);
+
+    CatalogVersionSnapshot get(UUID versionId);
 
     CatalogVersionSnapshot create(UUID operatorId, String idempotencyKey, CreateCriterionRequest request);
 

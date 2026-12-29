@@ -2,6 +2,7 @@ package com.eterate.service.impl;
 
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -10,16 +11,20 @@ import java.util.UUID;
 import com.eterate.common.dto.CatalogVersionSnapshot;
 import com.eterate.common.dto.CriterionContent;
 import com.eterate.common.dto.IdempotentRequest;
+import com.eterate.common.dto.VersionPosition;
 import com.eterate.common.dto.request.CreateCriterionRequest;
 import com.eterate.common.dto.request.CreateCriterionVersionRequest;
 import com.eterate.common.dto.request.ReviewCriterionRequest;
+import com.eterate.common.dto.response.CatalogVersionResponse;
 import com.eterate.common.dto.response.FieldProblem;
+import com.eterate.common.dto.response.PageResponse;
 import com.eterate.common.entity.Account;
 import com.eterate.common.entity.Criterion;
 import com.eterate.common.entity.CriterionReview;
 import com.eterate.common.entity.CriterionVersion;
 import com.eterate.common.enums.CriterionStatus;
 import com.eterate.common.enums.ErrorCode;
+import com.eterate.exception.BadRequestException;
 import com.eterate.exception.ConflictException;
 import com.eterate.exception.InvalidInputException;
 import com.eterate.exception.NotFoundException;
@@ -30,9 +35,11 @@ import com.eterate.repository.CriterionReviewRepository;
 import com.eterate.repository.CriterionVersionRepository;
 import com.eterate.service.CatalogAuthoringService;
 import com.eterate.service.IdempotencyService;
+import com.eterate.util.CursorCodec;
 import com.eterate.util.EntityTag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +54,31 @@ public class CatalogAuthoringServiceImpl implements CatalogAuthoringService {
     private final AccountRepository accounts;
     private final IdempotencyService idempotency;
     private final CriterionMapper mapper;
+    private final CursorCodec cursors;
     private final Clock clock;
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResponse<CatalogVersionResponse> list(CriterionStatus status, UUID criterionId, String cursor,
+            int limit) {
+        if (status == CriterionStatus.PERSONAL) {
+            throw new BadRequestException();
+        }
+        VersionPosition before = cursor == null
+                ? VersionPosition.START
+                : cursors.decode(cursor, VersionPosition.class);
+        Set<CriterionStatus> statuses = status == null ? EnumSet.allOf(CriterionStatus.class) : EnumSet.of(status);
+        List<CriterionVersion> rows = versions.findCatalogBefore(statuses, criterionId, before.versionId(),
+                Limit.of(limit + 1));
+        return PageResponse.of(rows, limit, mapper::toCatalogResponse,
+                version -> cursors.encode(new VersionPosition(version.getId())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CatalogVersionSnapshot get(UUID versionId) {
+        return toSnapshot(versions.findShared(versionId).orElseThrow(NotFoundException::new));
+    }
 
     @Override
     public CatalogVersionSnapshot create(UUID operatorId, String idempotencyKey, CreateCriterionRequest request) {
@@ -62,7 +93,7 @@ public class CatalogAuthoringServiceImpl implements CatalogAuthoringService {
     public CatalogVersionSnapshot addVersion(UUID operatorId, UUID criterionId, String idempotencyKey,
             CreateCriterionVersionRequest request) {
         requireDistinctRefs(request.content());
-        Criterion criterion = criteria.findForUpdate(criterionId).orElseThrow(NotFoundException::new);
+        Criterion criterion = criteria.findSharedForUpdate(criterionId).orElseThrow(NotFoundException::new);
         IdempotentRequest submission = new IdempotentRequest(operatorId, "createCriterionVersion", idempotencyKey,
                 List.of(criterionId, request));
         return idempotency.execute(submission, CatalogVersionSnapshot.class, () -> {
@@ -128,7 +159,7 @@ public class CatalogAuthoringServiceImpl implements CatalogAuthoringService {
     }
 
     private CriterionVersion findForUpdate(UUID versionId) {
-        return versions.findForUpdate(versionId).orElseThrow(NotFoundException::new);
+        return versions.findSharedForUpdate(versionId).orElseThrow(NotFoundException::new);
     }
 
     private void requireCurrent(CriterionVersion version, String ifMatch, CriterionStatus expected) {
@@ -179,6 +210,10 @@ public class CatalogAuthoringServiceImpl implements CatalogAuthoringService {
 
     private CatalogVersionSnapshot snapshot(CriterionVersion version) {
         versions.flush();
+        return toSnapshot(version);
+    }
+
+    private CatalogVersionSnapshot toSnapshot(CriterionVersion version) {
         return new CatalogVersionSnapshot(tagOf(version), mapper.toCatalogResponse(version));
     }
 
