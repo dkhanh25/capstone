@@ -52,7 +52,7 @@ export function AccountPanel({ session }: { session: Session }) {
   return (
     <Sheet open={open} onOpenChange={changeOpen}>
       <SheetTrigger
-        className="flex min-h-11 min-w-11 max-w-[55%] items-center gap-2 rounded-full px-2 hover:bg-muted data-[state=open]:bg-muted"
+        className="flex min-h-11 min-w-11 max-w-44 items-center gap-2 rounded-full px-2 hover:bg-muted data-[state=open]:bg-muted"
         aria-label={`Tài khoản, ${session.displayName}`}
       >
         <Avatar name={session.displayName} />
