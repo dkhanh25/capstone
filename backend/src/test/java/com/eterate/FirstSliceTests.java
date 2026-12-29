@@ -222,6 +222,7 @@ class FirstSliceTests {
 
         assertThat(timedOut.get("state").asString()).isEqualTo("failed");
         assertThat(timedOut.get("reason").asString()).isEqualTo("timed_out");
+        dispatcher.recover();
         assertThat(assessments()).isEmpty();
         create("goals/" + id(goal) + "/plan-revisions", step(null), "uc04", "PlanStepSaved");
         model.answer(prompt -> partial("S1", "S2"));
