@@ -55,7 +55,7 @@ Cập nhật 2026-12-29. "Backend" là phần API của AC, đã có test tự �
 | FR10 | AC01–AC04 | — | Chỉ có với dữ liệu mẫu |
 | FR11 | AC01–AC04 | — | Có |
 | FR12 | AC01–AC04, phần lưu trữ của AC05 | Phần xóa của AC05 (BE-38) | Đang tắt |
-| FR13 | — | AC01, AC02 (BE-34), AC06 (BE-35), AC03–AC05 (BE-36) | Đang tắt |
+| FR13 | AC01–AC06 | — | Đang tắt |
 | FR15 | AC01–AC06 | — | Đang tắt |
 | FR16 | AC01–AC06 | — | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
 

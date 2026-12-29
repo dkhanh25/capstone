@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4, M5 ngày 28/12, M6 và M7 ngày 29/12, tức 59/69 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4, M5 ngày 28/12, M6, M7 và M8 ngày 29/12, tức 63/69 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
@@ -39,7 +39,7 @@ Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soá
 M3, M4, M5 có code ngày 28/12, M6 và M7 ngày 29/12. Nam chốt ngày 28/12: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
 
 1. Khánh rà soát và công bố bốn tiêu chí còn lại ([RP18](../../report/research/rp18-catalog-criteria.md), [lệnh công bố](../../catalog/README.md#review-and-publish)).
-2. M8, M9, rồi BE-41, BE-43, BE-44.
+2. M9, rồi BE-41, BE-43, BE-44.
 3. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
 
 ## Feature và ticket tương ứng
@@ -185,9 +185,9 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-34 | Đọc và lưu lịch nhắc | Có | BE-04 | M | Chưa làm |
-| BE-35 | Checkpoint trong ứng dụng | Có | BE-34 | S | Chưa làm |
-| BE-36 | Gửi email nhắc và xem trạng thái gửi | Có | BE-06, BE-15, BE-34, BE-47 | L | Chưa làm |
+| BE-34 | Đọc và lưu lịch nhắc | Có | BE-04 | M | Xong |
+| BE-35 | Checkpoint trong ứng dụng | Có | BE-34 | S | Xong |
+| BE-36 | Gửi email nhắc và xem trạng thái gửi | Có | BE-06, BE-15, BE-34, BE-47 | L | Xong |
 
 ### M9. Xuất và xóa dữ liệu
 

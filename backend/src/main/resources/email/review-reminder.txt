@@ -1,0 +1,17 @@
+Chào bạn,
+
+Đây là lời nhắc rà soát theo lịch bạn đã bật trên Eterate cho mục tiêu:
+{{goalTitle}}
+
+Thời điểm hẹn: {{scheduledAt}} ({{timezone}})
+
+Mở mục tiêu để xem lại công việc đã lưu:
+{{link}}
+
+Quản lý hoặc tắt lịch nhắc này:
+{{scheduleLink}}
+
+Email này không chứa nội dung minh chứng hoặc nhận định. Việc mở liên kết không tự hoàn thành hoạt động hay thay đổi đánh giá kỹ năng.
+
+Trân trọng,
+Đội ngũ Eterate

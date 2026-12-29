@@ -1,5 +1,6 @@
 package com.eterate.repository;
 
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,4 +14,9 @@ public interface GoalReviewRepository extends JpaRepository<GoalReview, UUID> {
             select review from GoalReview review where review.goalId = :goalId
             order by review.createdAt desc, review.id desc limit 1""")
     Optional<GoalReview> findLatest(UUID goalId);
+
+    @Query("""
+            select count(review) > 0 from GoalReview review
+            where review.goalId = :goalId and review.createdAt >= :dueAt""")
+    boolean existsByGoalIdAndCreatedAtGreaterThanEqual(UUID goalId, Instant dueAt);
 }

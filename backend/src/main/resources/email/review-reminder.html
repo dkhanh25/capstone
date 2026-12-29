@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{subject}}</title>
+<style>
+@media (prefers-color-scheme: dark) {
+  .page { background: #1f1f1f !important; }
+  .text { color: #e6e6e3 !important; }
+}
+</style>
+</head>
+<body class="page" style="margin:0;padding:0;background:#ffffff">
+<div style="display:none;max-height:0;overflow:hidden">Lời nhắc rà soát mục tiêu {{goalTitle}} vào {{scheduledAt}} ({{timezone}}).</div>
+<table class="page" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff">
+<tr>
+<td align="center" style="padding:40px 24px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px">
+<tr>
+<td class="text" align="left" style="color:#232421;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:26px">
+<img src="cid:logo" alt="Eterate" width="140" height="34" style="display:block;border:0;margin:0 0 32px">
+<p style="margin:0 0 16px">Chào bạn,</p>
+<p style="margin:0 0 16px">Đây là lời nhắc rà soát theo lịch bạn đã bật trên Eterate cho mục tiêu <strong style="font-weight:600">{{goalTitle}}</strong>.</p>
+<p style="margin:0 0 28px">Thời điểm hẹn: <strong style="font-weight:600">{{scheduledAt}}</strong> ({{timezone}}).</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td style="background:#232421;border:1px solid #4a4b46;border-radius:6px"><a href="{{link}}" style="display:inline-block;padding:12px 24px;color:#ffffff;font-size:16px;line-height:20px;font-weight:600;text-decoration:none">Mở mục tiêu</a></td>
+</tr>
+</table>
+<p style="margin:28px 0 0"><a href="{{scheduleLink}}" style="color:inherit;text-decoration:underline">Quản lý hoặc tắt lịch nhắc này</a></p>
+<p style="margin:16px 0 0">Email này không chứa nội dung minh chứng hoặc nhận định. Việc mở liên kết không tự hoàn thành hoạt động hay thay đổi đánh giá kỹ năng.</p>
+<p style="margin:28px 0 0">Trân trọng,<br>Đội ngũ Eterate</p>
+</td>
+</tr>
+</table>
+</td>
+</tr>
+</table>
+</body>
+</html>

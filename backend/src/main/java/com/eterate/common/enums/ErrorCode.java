@@ -41,6 +41,7 @@ public enum ErrorCode {
     INVALID_FEEDBACK(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid feedback"),
     RESULT_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "Result required"),
     INVALID_DISPUTE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid dispute"),
+    INVALID_SCHEDULE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid schedule"),
     MAPPING_REVIEW_UNAVAILABLE(HttpStatus.UNPROCESSABLE_CONTENT, "Mapping review unavailable"),
     INVALID_MAPPING(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid mapping"),
     INVALID_INPUT(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid input"),

@@ -27,6 +27,7 @@ import com.eterate.common.entity.Goal;
 import com.eterate.common.entity.GoalCriterion;
 import com.eterate.common.entity.GoalRevision;
 import com.eterate.common.entity.GoalTransition;
+import com.eterate.common.entity.Reminder;
 import com.eterate.common.enums.ErrorCode;
 import com.eterate.common.enums.GoalEvent;
 import com.eterate.common.enums.GoalState;
@@ -39,6 +40,7 @@ import com.eterate.repository.EvidenceRepository;
 import com.eterate.repository.GoalRepository;
 import com.eterate.repository.GoalRevisionRepository;
 import com.eterate.repository.GoalTransitionRepository;
+import com.eterate.repository.ReminderRepository;
 import com.eterate.service.CurrentnessService;
 import com.eterate.service.GoalService;
 import com.eterate.service.IdempotencyService;
@@ -58,6 +60,7 @@ public class GoalServiceImpl implements GoalService {
     private final GoalRepository goals;
     private final GoalRevisionRepository revisions;
     private final GoalTransitionRepository transitions;
+    private final ReminderRepository reminders;
     private final CriterionVersionRepository criterionVersions;
     private final EvidenceRepository evidenceItems;
     private final CurrentnessService currentness;
@@ -137,8 +140,10 @@ public class GoalServiceImpl implements GoalService {
     private GoalSnapshot saveGoal(UUID ownerId, CreateGoalRequest request) {
         List<GoalCriterion> criteria = pinCriteria(ownerId, request.criteria(), Set.of());
         Goal goal = goals.save(new Goal(ownerId));
-        return moveTo(goal, new GoalRevision(goal, 1, Texts.strip(request.title()),
+        GoalSnapshot created = moveTo(goal, new GoalRevision(goal, 1, Texts.strip(request.title()),
                 Texts.strip(request.skillContext()), request.minutesPerSession(), criteria));
+        reminders.save(new Reminder(ownerId, goal.getId()));
+        return created;
     }
 
     private GoalSnapshot moveTo(Goal goal, GoalRevision revision) {

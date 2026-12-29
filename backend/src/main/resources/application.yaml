@@ -90,3 +90,9 @@ eterate:
     budget:
       per-run: 0
       per-period: 0
+  reminder:
+    delivery-window: 5m
+    lease: 30s
+    max-attempts: 3
+    retry-delay: 15s
+    recovery-interval: 30m
