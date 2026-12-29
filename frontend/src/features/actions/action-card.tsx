@@ -95,38 +95,13 @@ export function ActionCard(props: Props) {
   )
   const canEdit = env.VITE_ENABLE_ACTION_WRITES === 'true'
   const minutes = a.step.estimatedMinutes
-  return (
-    <article className="panel grid min-w-0 gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="rounded bg-muted px-2 py-1 text-xs font-medium">
-          •{' '}
-          {props.goalPaused && a.state !== 'completed' ? 'Tạm dừng mục tiêu' : `Bước ${a.position}`}
-        </span>
-        {!!minutes &&
-          (canEdit && !mode && !transition.isPending ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                notify('')
-                setError('')
-                setMode('edit')
-              }}
-            >
-              <Clock />
-              {minutes} phút
-            </Button>
-          ) : (
-            <span>{minutes} phút</span>
-          ))}
-        <Status tone={tones[a.state]}>{states[a.state]}</Status>
-      </div>
-      <h2>{a.step.task}</h2>
-      <span className="description">Bản {a.revisionNo}</span>
-
+  const recorded = a.state === 'completed' && r?.actionRevisionId === a.revisionId
+  const details = (
+    <>
       <Facts
         items={[
           ['Kết quả mong đợi', a.step.expectedOutput],
-          ['Hoàn thành khi', a.step.completionCondition],
+          ['Hoàn thành khi', recorded ? null : a.step.completionCondition],
           [a.state === 'blocked' ? 'Trở ngại' : 'Lý do', a.stateReason],
           [
             'Vì sao cần làm',
@@ -143,50 +118,122 @@ export function ActionCard(props: Props) {
           Xem căn cứ →
         </a>
       )}
+    </>
+  )
+  const controls =
+    canEdit &&
+    (mode ? (
+      <Editor
+        {...props}
+        mode={mode}
+        close={(s) => {
+          setMode(undefined)
+          notify(s)
+        }}
+      />
+    ) : (
+      <div className="flex flex-wrap gap-2">
+        {[...options[a.state], 'edit' as const]
+          .sort((x, y) => Number(y === main[a.state]) - Number(x === main[a.state]))
+          .map((m) => (
+            <Button
+              key={m}
+              variant={m === main[a.state] ? 'default' : 'outline'}
+              disabled={transition.isPending}
+              onClick={() => {
+                notify('')
+                setError('')
+                if (isImmediate(m)) void apply(m)
+                else setMode(m)
+              }}
+            >
+              {m === 'edit' && <Pencil />}
+              {labels[m]}
+              {m === 'result' && <ArrowRight />}
+            </Button>
+          ))}
+      </div>
+    ))
+  return (
+    <article
+      className={recorded ? 'panel grid min-w-0 gap-5 md:gap-6' : 'panel grid min-w-0 gap-3'}
+    >
+      {recorded ? (
+        <span className="flex w-fit items-center gap-1.5 rounded bg-muted px-2 py-1 text-[13px] font-medium">
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          Đã ghi kết quả
+        </span>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="rounded bg-muted px-2 py-1 text-xs font-medium">
+            •{' '}
+            {props.goalPaused && a.state !== 'completed'
+              ? 'Tạm dừng mục tiêu'
+              : `Bước ${a.position}`}
+          </span>
+          {!!minutes &&
+            (canEdit && !mode && !transition.isPending ? (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  notify('')
+                  setError('')
+                  setMode('edit')
+                }}
+              >
+                <Clock />
+                {minutes} phút
+              </Button>
+            ) : (
+              <span>{minutes} phút</span>
+            ))}
+          <Status tone={tones[a.state]}>{states[a.state]}</Status>
+        </div>
+      )}
+      <h2>{a.step.task}</h2>
+      {!recorded && <span className="description">Bản {a.revisionNo}</span>}
+
+      {recorded ? <p>{a.step.completionCondition}</p> : details}
       {r && (
-        <div className="rounded-lg bg-muted p-3">
+        <div
+          className={
+            r.actionRevisionId === a.revisionId
+              ? 'grid gap-1 rounded-lg bg-[#e7eee5] px-4 py-3.5 text-[13.5px] leading-[1.65] tracking-[-0.2px] text-[#3e5d43]'
+              : 'rounded-lg bg-muted p-3'
+          }
+        >
           <strong>Kết quả đã ghi{r.actionRevisionId !== a.revisionId ? ' ở bản cũ' : ''}</strong>
-          <p className="whitespace-pre-wrap">{r.note}</p>
-          {r.evidenceRevisionId && (
-            <p className="description">Kèm {evidenceName(r.evidenceRevisionId)}</p>
-          )}
+          {r.note && <p className="whitespace-pre-wrap">{r.note}</p>}
+          {r.evidenceRevisionId && <p>Kèm {evidenceName(r.evidenceRevisionId)}</p>}
         </div>
       )}
       {message && <p role="status">{message}</p>}
       {error && <p role="alert">{error}</p>}
-      {canEdit &&
-        (mode ? (
-          <Editor
-            {...props}
-            mode={mode}
-            close={(s) => {
-              setMode(undefined)
-              notify(s)
-            }}
-          />
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {[...options[a.state], 'edit' as const]
-              .sort((x, y) => Number(y === main[a.state]) - Number(x === main[a.state]))
-              .map((m) => (
-                <Button
-                  key={m}
-                  variant={m === main[a.state] ? 'default' : 'outline'}
-                  disabled={transition.isPending}
-                  onClick={() => {
-                    notify('')
-                    setError('')
-                    if (isImmediate(m)) void apply(m)
-                    else setMode(m)
-                  }}
-                >
-                  {m === 'edit' && <Pencil />}
-                  {labels[m]}
-                  {m === 'result' && <ArrowRight />}
-                </Button>
-              ))}
+      {recorded && env.VITE_ENABLE_REVIEWS === 'true' && (
+        <a
+          className="inline-flex min-h-10 w-fit items-center gap-2 hover:underline"
+          href={`/history?goalId=${encodeURIComponent(props.goalId)}`}
+        >
+          Xem lịch sử <ArrowRight size={16} aria-hidden />
+        </a>
+      )}
+      {recorded ? (
+        <details>
+          <summary className="cursor-pointer text-[13px] text-muted-foreground hover:underline">
+            Chi tiết bước{canEdit ? ' và thao tác' : ''}
+          </summary>
+          <div className="mt-4 grid gap-3">
+            <span className="description">
+              Bước {a.position}, bản {a.revisionNo}
+              {minutes && `, ${minutes} phút`}
+            </span>
+            {details}
+            {controls}
           </div>
-        ))}
+        </details>
+      ) : (
+        controls
+      )}
     </article>
   )
 }

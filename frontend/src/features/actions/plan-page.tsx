@@ -105,9 +105,9 @@ function Plan({ goalId }: { goalId: string }) {
           />
         )}
 
-        <div className="goals">
+        <div className="goals min-[962px]:grid-cols-[1.12fr_1fr]">
           <div className="grid min-w-0 gap-5 max-[961px]:contents">
-            <section className="panel grid gap-5">
+            <section className="panel grid gap-5 md:p-7">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="text-[19px]">{goal.data.title}</h2>
                 <span className="shrink-0 rounded border bg-muted px-2 py-1 font-mono text-xs">
@@ -140,7 +140,7 @@ function Plan({ goalId }: { goalId: string }) {
                       <span className="description">
                         {paused && a.state !== 'completed'
                           ? 'Mục tiêu tạm dừng'
-                          : a.latestResult
+                          : a.latestResult?.actionRevisionId === a.revisionId
                             ? 'Đã ghi kết quả'
                             : states[a.state]}
                       </span>
