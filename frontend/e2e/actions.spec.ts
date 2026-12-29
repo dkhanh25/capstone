@@ -35,7 +35,7 @@ test('manual action, result replay, completion, reopening and pause origin', asy
   await expect(card).toContainText('Thiếu môi trường')
   await event('Tiếp tục làm')
   await card.getByText('Ghi kết quả').click()
-  await card.getByLabel('Ghi chú kết quả').fill('Đã chạy')
+  await page.getByLabel('Kết quả của bạn').fill('Đã chạy')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(
     (
@@ -52,16 +52,17 @@ test('manual action, result replay, completion, reopening and pause origin', asy
     },
     { times: 1 },
   )
-  await card.getByRole('button', { name: 'Lưu kết quả' }).click()
-  await expect(card.getByRole('alert')).toBeVisible()
-  await card.getByRole('button', { name: 'Lưu kết quả' }).click()
+  await page.getByRole('button', { name: 'Lưu kết quả' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await page.getByRole('button', { name: 'Lưu kết quả' }).click()
   await expect(card).toContainText('Đã ghi kết quả')
   const read = async () => (await (await request.get('/api/v1/goals/g2/actions')).json()).items[0]
   const before = await read()
   expect(before.state).toBe('in_progress')
-  await card.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
-  await card.getByLabel('Dùng kết quả đã ghi').check()
-  await card.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
+  await card.getByRole('link', { name: 'Hoàn thành' }).click()
+  await expect(page.getByLabel('Dùng kết quả đã ghi')).toBeChecked()
+  await page.getByRole('button', { name: 'Hoàn thành', exact: true }).click()
+  await card.locator('summary').click()
   await event('Mở lại')
   await expect(card).toContainText('Đã lên kế hoạch')
   expect((await read()).latestResult).toEqual(before.latestResult)

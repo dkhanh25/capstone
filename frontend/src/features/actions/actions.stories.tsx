@@ -9,5 +9,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 export const Normal: Story = {}
+export const Practice: Story = { args: { record: 'a3' } }
 export const Empty: Story = { args: { goalId: 'g2' } }
 export const Unavailable: Story = { parameters: { mock: { session: 'other' } } }

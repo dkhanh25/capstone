@@ -1,7 +1,8 @@
 import { useForm, useStore } from '@tanstack/react-form'
+import { Link } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
-import { ArrowRight, Clock, Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, Check, Clock, Pencil } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { z } from 'zod'
 import {
   type Action,
@@ -71,7 +72,16 @@ const submits: Partial<Record<Mode, string>> = {
 const immediate = ['start', 'pause', 'resume', 'continue', 'reopen'] as const
 type Immediate = (typeof immediate)[number]
 const isImmediate = (mode: Mode): mode is Immediate => immediate.some((event) => event === mode)
-type Props = { goalPaused?: boolean; action: Action; goalId: string; refresh: () => Promise<void> }
+export function canPractice(action: Action) {
+  return env.VITE_ENABLE_ACTION_WRITES === 'true' && options[action.state].includes('result')
+}
+type Props = {
+  number?: number
+  goalPaused?: boolean
+  action: Action
+  goalId: string
+  refresh: () => Promise<void>
+}
 export function ActionCard(props: Props) {
   const { action: a } = props
   const [mode, setMode] = useState<Mode>()
@@ -135,23 +145,36 @@ export function ActionCard(props: Props) {
       <div className="flex flex-wrap gap-2">
         {[...options[a.state], 'edit' as const]
           .sort((x, y) => Number(y === main[a.state]) - Number(x === main[a.state]))
-          .map((m) => (
-            <Button
-              key={m}
-              variant={m === main[a.state] ? 'default' : 'outline'}
-              disabled={transition.isPending}
-              onClick={() => {
-                notify('')
-                setError('')
-                if (isImmediate(m)) void apply(m)
-                else setMode(m)
-              }}
-            >
-              {m === 'edit' && <Pencil />}
-              {labels[m]}
-              {m === 'result' && <ArrowRight />}
-            </Button>
-          ))}
+          .map((m) =>
+            m === 'result' || m === 'complete' ? (
+              <Button
+                key={m}
+                asChild
+                variant={m === main[a.state] ? 'default' : 'outline'}
+                disabled={transition.isPending}
+              >
+                <Link to="/plan" search={{ goalId: props.goalId, record: a.id, intent: m }}>
+                  {labels[m]}
+                  {m === 'result' && <ArrowRight />}
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                key={m}
+                variant={m === main[a.state] ? 'default' : 'outline'}
+                disabled={transition.isPending}
+                onClick={() => {
+                  notify('')
+                  setError('')
+                  if (isImmediate(m)) void apply(m)
+                  else setMode(m)
+                }}
+              >
+                {m === 'edit' && <Pencil />}
+                {labels[m]}
+              </Button>
+            ),
+          )}
       </div>
     ))
   return (
@@ -169,7 +192,7 @@ export function ActionCard(props: Props) {
             •{' '}
             {props.goalPaused && a.state !== 'completed'
               ? 'Tạm dừng mục tiêu'
-              : `Bước ${a.position}`}
+              : `Bước ${props.number ?? a.position}`}
           </span>
           {!!minutes &&
             (canEdit && !mode && !transition.isPending ? (
@@ -224,7 +247,7 @@ export function ActionCard(props: Props) {
           </summary>
           <div className="mt-4 grid gap-3">
             <span className="description">
-              Bước {a.position}, bản {a.revisionNo}
+              Bước {props.number ?? a.position}, bản {a.revisionNo}
               {minutes && `, ${minutes} phút`}
             </span>
             {details}
@@ -246,13 +269,17 @@ const editSchema = z.object({
     .trim()
     .refine((v) => !v || (/^\d+$/.test(v) && Number.isSafeInteger(+v) && +v > 0)),
 })
-function Editor({
+export function Editor({
   action,
   goalId,
-  mode,
+  mode: initialMode,
+  practice,
   refresh,
   close,
-}: Props & { mode: Mode; close: (s: string) => void }) {
+}: Props & { mode: Mode; practice?: boolean; close: (s: string) => void }) {
+  const submitMode = useRef(initialMode)
+  const mayComplete = options[action.state].includes('complete')
+  const mayRecord = options[action.state].includes('result')
   const [base, setBase] = useState(action)
   const [original] = useState(action.step)
   const [error, setError] = useState('')
@@ -270,10 +297,13 @@ function Editor({
       note: '',
       reason: '',
       evidence: '',
-      reuse: false,
+      reuse: initialMode === 'complete' && !!saved,
     },
     onSubmit: async ({ value: v }) => {
       if (stale || busy) return
+      const mode = submitMode.current
+      if (mode !== 'edit' && !options[action.state].includes(mode))
+        return setError('Trạng thái bước đã thay đổi.')
       const id = action.id,
         headers = { 'If-Match': base.etag }
       setBusy(true)
@@ -343,16 +373,28 @@ function Editor({
     },
   })
   const v = useStore(form.store, (s) => s.values)
+  const mode = initialMode
   return (
     <form
-      className="grid min-w-0 gap-3 border-t pt-3"
+      className={practice ? 'grid min-w-0 gap-4' : 'grid min-w-0 gap-3 border-t pt-3'}
       onSubmit={(e) => {
         e.preventDefault()
+        const trigger = (e.nativeEvent as SubmitEvent).submitter
+        submitMode.current = mode
+        if (practice) {
+          const complete = trigger?.getAttribute('value') === 'complete' || v.reuse
+          submitMode.current = mayComplete && complete ? 'complete' : 'result'
+        }
         void form.handleSubmit()
       }}
     >
-      <h3 className="font-semibold">{labels[mode]}</h3>
-      <fieldset disabled={busy} className="grid min-w-0 gap-3">
+      {!practice && <h3 className="font-semibold">{labels[mode]}</h3>}
+      <fieldset
+        disabled={busy}
+        className={
+          practice ? 'grid min-w-0 gap-3 md:[&_textarea]:min-h-[156px]' : 'grid min-w-0 gap-3'
+        }
+      >
         {mode === 'edit' &&
           (
             [
@@ -376,7 +418,7 @@ function Editor({
             onChange={(s) => form.setFieldValue('reason', s)}
           />
         )}
-        {mode === 'complete' && saved && (
+        {(mode === 'complete' || (practice && mayComplete)) && saved && (
           <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3 has-checked:bg-muted">
             <input
               type="checkbox"
@@ -389,22 +431,29 @@ function Editor({
         {(mode === 'complete' || mode === 'result') && !v.reuse && (
           <>
             <FormTextField
-              label="Ghi chú kết quả"
+              label={practice ? 'Kết quả của bạn' : 'Ghi chú kết quả'}
               multiline
               value={v.note}
               onChange={(s) => form.setFieldValue('note', s)}
             />
-            <SourcePicker
-              goalId={goalId}
-              value={v.evidence}
-              change={(s) => form.setFieldValue('evidence', s)}
-            />
+            <details>
+              <summary className="cursor-pointer text-[13px] text-muted-foreground hover:underline">
+                {v.evidence ? 'Đã chọn minh chứng' : 'Đính kèm minh chứng (không bắt buộc)'}
+              </summary>
+              <div className="mt-2 grid min-w-0">
+                <SourcePicker
+                  goalId={goalId}
+                  value={v.evidence}
+                  change={(s) => form.setFieldValue('evidence', s)}
+                />
+              </div>
+            </details>
           </>
         )}
         {stale ? (
           <>
             <p role="alert">Bước đã thay đổi. Kiểm tra nội dung hiện tại phía trên.</p>
-            {(mode === 'edit' || options[action.state].includes(mode)) && (
+            {(mode === 'edit' || (practice ? mayRecord : options[action.state].includes(mode))) && (
               <Button
                 type="button"
                 variant="outline"
@@ -421,14 +470,46 @@ function Editor({
         ) : (
           error && <p role="alert">{error}</p>
         )}
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={stale || busy} type="submit">
-            {submits[mode] ?? labels[mode]}
-          </Button>
-          <Button variant="outline" type="button" onClick={() => close('')}>
-            Hủy
-          </Button>
-        </div>
+        {practice ? (
+          <>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              Kết quả được ghi vào lịch sử. Nhận định chỉ thay đổi sau khi bạn rà soát minh chứng.
+            </p>
+            {mayRecord && !v.reuse && (
+              <Button
+                variant="outline"
+                disabled={stale || busy}
+                type="submit"
+                value="result"
+                className="min-h-10"
+              >
+                Lưu kết quả
+              </Button>
+            )}
+            {mayComplete && (
+              <Button
+                disabled={stale || busy}
+                type="submit"
+                value="complete"
+                className="min-h-11 bg-linear-to-b from-[#393a35] to-primary shadow-sm hover:from-primary hover:to-black"
+              >
+                Hoàn thành <Check />
+              </Button>
+            )}
+            <Button variant="ghost" disabled={busy} type="button" onClick={() => close('')}>
+              Quay lại kế hoạch <ArrowRight className="rotate-180" />
+            </Button>
+          </>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={stale || busy} type="submit">
+              {submits[mode] ?? labels[mode]}
+            </Button>
+            <Button variant="outline" type="button" onClick={() => close('')}>
+              Hủy
+            </Button>
+          </div>
+        )}
       </fieldset>
     </form>
   )

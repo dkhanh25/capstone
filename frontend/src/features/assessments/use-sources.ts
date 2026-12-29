@@ -32,6 +32,7 @@ export function useSources(goalId: string, ids: string[]) {
       count < 1 && isAxiosError(error) && (!error.response || error.response.status >= 500),
     retryDelay: 500,
     queryFn: async ({ signal }) => {
+      if (!ids.length) return {} as Record<string, Source>
       const found = new Map<string, Source>()
       const older = []
       for await (const row of pages((cursor) =>

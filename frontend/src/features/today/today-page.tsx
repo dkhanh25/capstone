@@ -214,6 +214,15 @@ function Session({
                   </span>
                 )}
               </>
+            ) : env.VITE_ENABLE_ACTION_WRITES === 'true' &&
+              action?.state === 'in_progress' &&
+              !selected ? (
+              <Button asChild>
+                <Link to="/plan" search={{ goalId: id, record: action.id }}>
+                  <Play aria-hidden fill="currentColor" />
+                  Ghi lại buổi luyện
+                </Link>
+              </Button>
             ) : env.VITE_ENABLE_ACTION_WRITES === 'true' && (action || selected) ? (
               <Sheet
                 open={!!selected}

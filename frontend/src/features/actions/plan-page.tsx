@@ -13,21 +13,31 @@ import { useGoalTransition } from '@/features/goals'
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
 import { ActionCard, states } from './action-card'
+import { PracticePage } from './practice-page'
 import { SuggestionFeedback } from './suggestion-feedback'
 
+const stepIdSchema = z.string().min(1).optional().catch(undefined)
 export const planSearch = z.object({
+  record: stepIdSchema,
+  stepId: stepIdSchema,
+  intent: z.enum(['result', 'complete']).optional().catch(undefined),
   goalId: z
     .string()
     .regex(/^[a-zA-Z0-9_-]+$/)
     .optional()
     .catch(undefined),
 })
-export function PlanPage({ goalId }: { goalId?: string }) {
+type PlanProps = z.infer<typeof planSearch>
+export function PlanPage({ goalId, ...search }: PlanProps) {
   return (
     <>
       {!goalId && <PageHeader title="Kế hoạch" />}
       {goalId ? (
-        <Plan key={goalId} goalId={goalId} />
+        <Plan
+          key={search.record ? `practice:${search.record}` : `plan:${search.stepId ?? goalId}`}
+          goalId={goalId}
+          {...search}
+        />
       ) : (
         <div className="panel">
           <a className="underline" href="/goals">
@@ -39,11 +49,11 @@ export function PlanPage({ goalId }: { goalId?: string }) {
   )
 }
 
-function Plan({ goalId }: { goalId: string }) {
+function Plan({ goalId, record, intent, stepId }: PlanProps & { goalId: string }) {
   const client = useQueryClient()
   const goal = useGetGoal(goalId, { query: { structuralSharing: false } })
   const { transition, busy, tag, submit } = useGoalTransition(goalId, goal.data, goal.isFetching)
-  const [selected, select] = useState<string>()
+  const [selected, select] = useState<string | undefined>(stepId)
   const plan = usePlan(goalId, goal.isSuccess)
   const [base, setBase] = useState<string | null>()
   const [filter, setFilter] = useState('')
@@ -59,7 +69,8 @@ function Plan({ goalId }: { goalId: string }) {
   )
     return <ErrorState retry={() => void (goal.isError ? goal : plan).refetch()} />
   if (!goal.data || !plan.data) return <LoadingState />
-  const rows = plan.data.items.filter((a) => !filter || a.state === filter)
+  const items = plan.data.items
+  const rows = items.filter((a) => !filter || a.state === filter)
   async function refresh() {
     await client.invalidateQueries({ queryKey: getListGoalActionsQueryKey(goalId) })
   }
@@ -69,6 +80,21 @@ function Plan({ goalId }: { goalId: string }) {
     rows.find((a) => a.state === 'in_progress') ??
     rows.find((a) => a.state === 'planned' || a.state === 'paused') ??
     rows[0]
+  if (record) {
+    const index = items.findIndex((a) => a.id === record)
+    return (
+      <PracticePage
+        key={record}
+        action={items[index]}
+        goalId={goalId}
+        count={items.length}
+        number={index + 1}
+        goalState={goal.data.state}
+        refresh={refresh}
+        intent={intent}
+      />
+    )
+  }
   const paused = goal.data.state === 'paused'
   return (
     <>
@@ -133,7 +159,7 @@ function Plan({ goalId }: { goalId: string }) {
                             : 'grid size-7 shrink-0 place-items-center rounded-full border bg-muted text-xs'
                       }
                     >
-                      {a.state === 'completed' ? <Check size={16} /> : a.position}
+                      {a.state === 'completed' ? <Check size={16} /> : items.indexOf(a) + 1}
                     </span>
                     <span className="min-w-0">
                       <strong className="font-semibold">{a.step.task}</strong>
@@ -189,9 +215,15 @@ function Plan({ goalId }: { goalId: string }) {
             )}
           </div>
           <div className="min-w-0">
-            {plan.data.items.map((action) => (
+            {items.map((action, index) => (
               <div key={action.id} hidden={action !== active}>
-                <ActionCard action={action} goalId={goalId} refresh={refresh} goalPaused={paused} />
+                <ActionCard
+                  number={index + 1}
+                  action={action}
+                  goalId={goalId}
+                  refresh={refresh}
+                  goalPaused={paused}
+                />
               </div>
             ))}
           </div>

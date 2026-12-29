@@ -6,5 +6,13 @@ export const Route = createFileRoute('/_app/plan')({
 })
 function PlanRoute() {
   const search = Route.useSearch()
-  return <PlanPage key={search.goalId} goalId={search.goalId} />
+  return (
+    <PlanPage
+      key={search.goalId}
+      goalId={search.goalId}
+      record={search.record}
+      intent={search.intent}
+      stepId={search.stepId}
+    />
+  )
 }
