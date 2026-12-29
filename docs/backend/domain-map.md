@@ -61,7 +61,7 @@ Sources: [BR01–BR16](../domain/behavior-contracts.md), [cross-cutting flow rul
 
 A module here is a business area used for naming and ownership. The code is [packaged by layer](conventions.md#layout).
 
-Routes are under `/api/v1`. All 66 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
+Routes are under `/api/v1`. All 69 operations have [contracts](../../contracts/README.md), including drafts. [PENDING](../../contracts/PENDING.md) tracks joint review and additional UI needs.
 
 | Module | Use cases, FR | Operations |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Routes are under `/api/v1`. All 66 operations have [contracts](../../contracts/R
 | `goal` | UC01 · FR02 | `POST /goals`, `GET /goals`, `GET /goals/{id}`, `PATCH /goals/{id}`, `POST /goals/{id}/transitions` |
 | `evidence` | UC02, UC10 · FR04, FR11 | `GET` and `POST /goals/{id}/evidence`, `GET /evidence/{id}/revisions`, `PATCH /evidence/{id}` |
 | `inference` | UC03, UC04 read · FR05–FR07 | `POST /goals/{id}/inference-runs` (assessment, mapping and plan), `GET /inference-runs/{id}`, `POST /inference-runs/{id}/cancel`, `GET /inference-runs/{id}/mapping-proposals`, `POST /mapping-proposals/{id}/decisions`, `GET /goals/{id}/assessments`, `GET /assessments/{id}/gaps`, `POST /assessments/{id}/disputes` |
-| `planning` | UC04–UC06 · FR07–FR10, FR16 | `GET`, `POST` and `PUT /goals/{id}/priorities`, `POST /goals/{id}/plan-revisions` (append one step), `GET` and `POST /goals/{id}/actions`, `PUT /goals/{id}/actions/order`, `PATCH /actions/{id}`, `POST /actions/{id}/split`, `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `GET /goals/{id}/suggestions`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume` |
+| `planning` | UC04–UC06 · FR07–FR10, FR16 | `GET`, `POST` and `PUT /goals/{id}/priorities`, `POST /goals/{id}/plan-revisions` (append one step), `GET` and `POST /goals/{id}/actions`, `PUT /goals/{id}/actions/order`, `PATCH /actions/{id}`, `POST /actions/{id}/split`, `POST /actions/{id}/transitions`, `POST /actions/{id}/results`, `GET /goals/{id}/suggestions`, `POST /suggestions/{id}/feedback`, `POST /goals/{id}/reviews`, `GET /goals/{id}/history`, `GET /goals/{id}/resume`, `GET` and `PUT /goals/{id}/drafts`, `DELETE /drafts/{id}` |
 | `lifecycle` | UC08a, UC09 · FR01, FR13 | `GET` and `PUT /goals/{id}/reminder`, `GET /checkpoints`, `GET /reminders/{id}/deliveries`, `POST /exports`, `GET /exports/{id}`, `GET /exports/{id}/download`, `POST /deletion-previews`, `POST /deletion-requests`, `GET /deletion-requests/{id}` |
 
 FR14 (automatic import) is excluded: a reference link is stored as text and never fetched.
@@ -91,7 +91,6 @@ Raise the relevant row when its slice starts. Do not settle it silently in code.
 | --- | --- |
 | ST02 lists `complete` only from `in_progress`, while its review note allows direct completion of work done off-platform | ST02, FR08-AC04 |
 | Plan runs still need a contract. Mapping has [one](../../contracts/uc03-mapping/README.md) | UC03, UC05 |
-| No operation for saving a draft response (FR16-AC02) | RP10 §3 |
 | Response when `If-Match` is absent is unspecified. The proposed contracts assume `400 invalid_request` | All `PATCH`, UC08a `PUT` |
 | Idempotency receipt retention is open. [D39](../decisions/d39.md) settles email, the deletion receipt and the marker store | RP13–RP16 handoff |
 | RP10's sample inference body omits `mappingDecisionIds`, which the assessment branch requires | The OpenAPI wins |

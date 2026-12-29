@@ -37,6 +37,7 @@ public enum ErrorCode {
     INVALID_GOAL(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid goal"),
     INVALID_PRIORITY(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid priority"),
     INVALID_PLAN_STEP(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid plan step"),
+    INVALID_REVIEW(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid review"),
     INVALID_FEEDBACK(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid feedback"),
     RESULT_REQUIRED(HttpStatus.UNPROCESSABLE_CONTENT, "Result required"),
     INVALID_DISPUTE(HttpStatus.UNPROCESSABLE_CONTENT, "Invalid dispute"),

@@ -51,13 +51,13 @@ Cập nhật 2026-12-29. "Backend" là phần API của AC, đã có test tự �
 | FR06 | AC01–AC06, AI thật đã bật trên web | — | Có |
 | FR07 | AC01–AC05 | — | Có. Chưa có màn sắp xếp ưu tiên |
 | FR08 | AC01–AC06 | — | Có phần thêm bước. Chưa có màn gợi ý bước. Phần sửa bước và đổi trạng thái đang tắt. Chưa có màn đổi thứ tự và tách bước |
-| FR09 | AC02, AC04 | AC01 (BE-26), AC03, AC06 (BE-27), AC05 (BE-25) | Đang tắt |
+| FR09 | AC01–AC04, AC06, phần bản nháp của AC05 | Phần nội dung đã xóa của AC05 (BE-38) | Đang tắt |
 | FR10 | AC01–AC04 | — | Chỉ có với dữ liệu mẫu |
 | FR11 | AC01–AC04 | — | Có |
 | FR12 | AC01–AC04, phần lưu trữ của AC05 | Phần xóa của AC05 (BE-38) | Đang tắt |
 | FR13 | — | AC01, AC02 (BE-34), AC06 (BE-35), AC03–AC05 (BE-36) | Đang tắt |
 | FR15 | AC01–AC06 | — | Đang tắt |
-| FR16 | AC03, AC06 | AC01, AC04, AC05 (BE-28), AC02 (BE-25) | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
+| FR16 | AC01–AC06 | — | Có trang Hôm nay. Phần tiếp tục công việc đang tắt |
 
 ## UC theo đặc tả RP07 (approved under D27)
 

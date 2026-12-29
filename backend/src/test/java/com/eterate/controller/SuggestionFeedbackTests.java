@@ -106,6 +106,10 @@ class SuggestionFeedbackTests {
         assertThat(listed().get("latestFeedback")).isEqualTo(withdrawn);
         assertThat(jdbc.sql("select rating from suggestion_feedback where owner_id = :owner order by id")
                 .param("owner", owner).query(String.class).list()).containsExactly("not_useful", "useful", "withdrawn");
+        assertThat(api.listAll(owner, "/api/v1/goals/" + goalId() + "/history", "uc06-reviews", "GoalHistory"))
+                .filteredOn(event -> event.get("kind").asString().equals("feedback"))
+                .extracting(event -> event.get("summary").asString()).containsExactly("Rút lại đánh giá gợi ý",
+                        "Đánh giá gợi ý là hữu ích", "Đánh giá gợi ý là chưa hữu ích");
         assertThat(jdbc.sql("""
                 select count(*) from suggestion_feedback where owner_id = :owner and reason is not null""")
                 .param("owner", owner).query(Integer.class).single()).isZero();

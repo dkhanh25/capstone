@@ -38,6 +38,7 @@ import com.eterate.repository.EvidenceRevisionRepository;
 import com.eterate.repository.GoalWorkspaceRepository;
 import com.eterate.repository.PlanRevisionRepository;
 import com.eterate.service.ActionService;
+import com.eterate.service.DraftService;
 import com.eterate.service.IdempotencyService;
 import com.eterate.service.SuggestionService;
 import com.eterate.util.EntityTag;
@@ -59,6 +60,7 @@ public class ActionServiceImpl implements ActionService {
     private final GoalWorkspaceRepository workspaces;
     private final PlanRevisionRepository plans;
     private final SuggestionService suggestions;
+    private final DraftService drafts;
     private final IdempotencyService idempotency;
     private final PlanMapper mapper;
 
@@ -198,7 +200,7 @@ public class ActionServiceImpl implements ActionService {
 
     private UUID movePlan(Action action, UnaryOperator<PlanRevision> change) {
         GoalWorkspace workspace = workspaces.findForUpdate(action.getGoalId(), action.getOwnerId()).orElseThrow();
-        workspace.moveTo(plans.save(change.apply(workspace.getCurrentPlan())));
+        workspace.moveTo(plans.save(workspace.explain(change.apply(workspace.getCurrentPlan()))));
         return workspace.getCurrentPlanId();
     }
 
@@ -227,6 +229,7 @@ public class ActionServiceImpl implements ActionService {
     private ActionResult saveResult(Action action, String note, EvidenceRevision evidence) {
         ActionResult result = results.save(new ActionResult(action, note, evidence));
         action.record(result);
+        drafts.resultSaved(action.getId());
         return result;
     }
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Eterate review, history and resume
-  version: 0.2.0-rc.1
+  version: 0.3.0
   description: Proposed for joint review. Requires the owner bearer token unless a status-only receipt is explicitly
     allowed.
 servers:
@@ -135,6 +135,128 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Resume'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /goals/{id}/drafts:
+    get:
+      operationId: listGoalDrafts
+      description: Every unfinished text of this goal, most recently written first. At most one review draft per goal and
+        one result draft per step.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - in: query
+          name: cursor
+          schema:
+            type: string
+            minLength: 1
+            pattern: \S
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          required: false
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftList'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    put:
+      operationId: saveGoalDraft
+      description: Create or replace the draft of this kind, for a result the draft of that step. The last write wins and a
+        repeated request changes nothing, so no key is needed. Never creates a review, a result or evidence.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveDraft'
+      responses:
+        '200':
+          description: Success
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '401':
+          $ref: '#/components/responses/AuthenticationRequired'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInputOrInvalidReview'
+        '500':
+          $ref: '#/components/responses/InternalError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /drafts/{id}:
+    delete:
+      operationId: discardDraft
+      description: Throw a draft away. A draft already submitted or discarded is 404.
+      security:
+        - BearerToken: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '204':
+          description: Discarded
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationId'
+            Cache-Control:
+              $ref: '#/components/headers/NoStore'
         '401':
           $ref: '#/components/responses/AuthenticationRequired'
         '404':
@@ -516,6 +638,47 @@ components:
         updatedAt:
           type: string
           format: date-time
+    SaveDraft:
+      type: object
+      additionalProperties: false
+      required:
+        - kind
+        - actionId
+        - text
+      properties:
+        kind:
+          type: string
+          enum:
+            - review
+            - result
+        actionId:
+          description: Required for a result. For a review it is the step the review is about, or null.
+          anyOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        text:
+          description: Discard the draft instead of saving an empty text.
+          type: string
+          minLength: 1
+          maxLength: 20000
+          pattern: \S
+    DraftList:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Draft'
+        nextCursor:
+          anyOf:
+            - type: string
+              minLength: 1
+              pattern: \S
+            - type: 'null'
     Resume:
       type: object
       additionalProperties: false

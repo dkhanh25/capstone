@@ -128,7 +128,7 @@ public class PlanServiceImpl implements PlanService {
                     new FieldProblem("#/actionIds", "must list every step of the plan once"));
         }
         if (!order.equals(current)) {
-            workspace.moveTo(plans.save(workspace.getCurrentPlan().reorder(order)));
+            workspace.moveTo(plans.save(workspace.explain(workspace.getCurrentPlan().reorder(order))));
         }
         return new PlanOrderResponse(goalId, workspace.getCurrentPlanId(), order);
     }

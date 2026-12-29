@@ -3,6 +3,7 @@ package com.eterate.common.enums;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import jakarta.persistence.EnumeratedValue;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -16,6 +17,7 @@ public enum GoalEvent {
     REOPEN("reopen", Set.of(GoalState.CLOSED), GoalState.ACTIVE);
 
     @JsonValue
+    @EnumeratedValue
     private final String value;
     private final Set<GoalState> sources;
     private final GoalState target;

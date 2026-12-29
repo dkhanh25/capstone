@@ -659,6 +659,179 @@
         }
       },
       "expectedEffects": "No inaccessible excerpt."
+    },
+    "saveDraft": {
+      "operationId": "saveGoalDraft",
+      "given": "The step has no result draft.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/drafts",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "kind": "result",
+          "actionId": "a1",
+          "text": "Testing boundary"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000101",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "draftId": "dr1",
+          "kind": "result",
+          "actionId": "a1",
+          "text": "Testing boundary",
+          "updatedAt": "2026-12-24T10:00:00Z"
+        }
+      },
+      "expectedEffects": "One result draft for a1. No result, transition or evidence."
+    },
+    "saveDraftWithoutStep": {
+      "operationId": "saveGoalDraft",
+      "given": "A result draft must name its step.",
+      "request": {
+        "method": "PUT",
+        "path": "/api/v1/goals/g1/drafts",
+        "headers": {
+          "Authorization": "Bearer fixture-access",
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "kind": "result",
+          "actionId": null,
+          "text": "Testing boundary"
+        }
+      },
+      "response": {
+        "status": 422,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000102",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/invalid-input",
+          "title": "Invalid input",
+          "status": 422,
+          "code": "invalid_input",
+          "correlationId": "d8000000-0000-4000-8000-000000000102"
+        }
+      },
+      "expectedEffects": "Keep the text in the form."
+    },
+    "listGoalDrafts": {
+      "operationId": "listGoalDrafts",
+      "given": "One result draft and an older review draft.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/drafts",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000103",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "items": [
+            {
+              "draftId": "dr1",
+              "kind": "result",
+              "actionId": "a1",
+              "text": "Testing boundary",
+              "updatedAt": "2026-12-24T10:00:00Z"
+            },
+            {
+              "draftId": "dr2",
+              "kind": "review",
+              "actionId": "a1",
+              "text": "Blocked by the test environment",
+              "updatedAt": "2026-12-24T09:50:00Z"
+            }
+          ],
+          "nextCursor": null
+        }
+      },
+      "expectedEffects": "Read only."
+    },
+    "listGoalDraftsforeign": {
+      "operationId": "listGoalDrafts",
+      "given": "The goal belongs to someone else.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v1/goals/g1/drafts",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000104",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000104"
+        }
+      },
+      "expectedEffects": "Read only."
+    },
+    "discardDraft": {
+      "operationId": "discardDraft",
+      "given": "The owner drops the draft.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/drafts/dr1",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 204,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000105",
+          "Cache-Control": "no-store"
+        }
+      },
+      "expectedEffects": "Draft gone. Saved reviews and results stay."
+    },
+    "discardDraftagain": {
+      "operationId": "discardDraft",
+      "given": "The draft was already submitted or discarded.",
+      "request": {
+        "method": "DELETE",
+        "path": "/api/v1/drafts/dr1",
+        "headers": {
+          "Authorization": "Bearer fixture-access"
+        }
+      },
+      "response": {
+        "status": 404,
+        "headers": {
+          "X-Correlation-ID": "d8000000-0000-4000-8000-000000000106",
+          "Cache-Control": "no-store"
+        },
+        "body": {
+          "type": "/problems/resource-not-found",
+          "title": "Resource not found",
+          "status": 404,
+          "code": "resource_not_found",
+          "correlationId": "d8000000-0000-4000-8000-000000000106"
+        }
+      },
+      "expectedEffects": "Treat as done."
     }
   }
 }

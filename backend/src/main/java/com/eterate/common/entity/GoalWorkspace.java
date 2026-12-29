@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.eterate.common.enums.NextChoice;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -39,6 +40,8 @@ public class GoalWorkspace {
     @JoinColumn(name = "current_priority_id")
     private PrioritySelection currentPriority;
 
+    private UUID revisingReviewId;
+
     @ManyToMany
     @ListIndexBase(1)
     @OrderColumn(name = "position")
@@ -55,7 +58,15 @@ public class GoalWorkspace {
     }
 
     public PlanRevision planWith(Action action) {
-        return currentPlan == null ? new PlanRevision(action) : currentPlan.append(action);
+        return explain(currentPlan == null ? new PlanRevision(action) : currentPlan.append(action));
+    }
+
+    public PlanRevision explain(PlanRevision next) {
+        return next.becauseOf(revisingReviewId);
+    }
+
+    public void follow(GoalReview review) {
+        this.revisingReviewId = review.getNextChoice() == NextChoice.REVISE_PLAN ? review.getId() : null;
     }
 
     public void moveTo(PlanRevision plan) {

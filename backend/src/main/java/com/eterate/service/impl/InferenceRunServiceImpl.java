@@ -14,6 +14,7 @@ import com.eterate.common.dto.IdempotentRequest;
 import com.eterate.common.dto.request.CreateRunRequest;
 import com.eterate.common.dto.request.PlanRunRequest;
 import com.eterate.common.dto.request.ReviewRunRequest;
+import com.eterate.common.dto.response.AssessmentRefResponse;
 import com.eterate.common.dto.response.FieldProblem;
 import com.eterate.common.dto.response.RunAcceptedResponse;
 import com.eterate.common.dto.response.RunStatusResponse;
@@ -26,6 +27,7 @@ import com.eterate.common.entity.RunFocus;
 import com.eterate.common.entity.RunMapping;
 import com.eterate.common.enums.CriterionRole;
 import com.eterate.common.enums.ErrorCode;
+import com.eterate.common.enums.RunState;
 import com.eterate.common.enums.TaskKind;
 import com.eterate.config.InferenceProperties;
 import com.eterate.exception.InvalidInputException;
@@ -135,8 +137,14 @@ public class InferenceRunServiceImpl implements InferenceRunService {
     private RunStatusResponse toStatus(InferenceRun run) {
         Instant now = clock.instant();
         return new RunStatusResponse(run.getId(), run.stateAt(now), run.reasonAt(now), run.getDeadlineAt(),
-                assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList(),
+                findResults(run),
                 run.getTaskKind() == TaskKind.ASSESSMENT ? null : run.getTaskKind());
+    }
+
+    private List<AssessmentRefResponse> findResults(InferenceRun run) {
+        return run.getState() == RunState.SUCCEEDED
+                ? assessments.findByRun(run.getId()).stream().map(assessmentMapper::toRefResponse).toList()
+                : List.of();
     }
 
     private void requireDecisionsOnlyForAssessment(ReviewRunRequest request) {

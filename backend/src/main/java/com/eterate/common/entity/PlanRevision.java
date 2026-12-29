@@ -34,6 +34,9 @@ public class PlanRevision extends ImmutableEntity {
     @Column(nullable = false, updatable = false)
     private int revisionNo;
 
+    @Column(updatable = false)
+    private UUID reviewId;
+
     @ElementCollection
     @ListIndexBase(1)
     @OrderColumn(name = "position")
@@ -74,6 +77,11 @@ public class PlanRevision extends ImmutableEntity {
     public PlanRevision reorder(List<UUID> actionIds) {
         return next(actions.stream()
                 .sorted(Comparator.comparingInt(entry -> actionIds.indexOf(entry.getActionId()))).toList());
+    }
+
+    PlanRevision becauseOf(UUID reviewId) {
+        this.reviewId = reviewId;
+        return this;
     }
 
     public List<UUID> getActionIds() {

@@ -18,9 +18,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 
 ## Còn phải chốt
 
-| Mã | Câu hỏi | Khuyến nghị | Cần trước |
-| --- | --- | --- | --- |
-| DEC-10 | Bản nháp lưu ở đâu. Khánh chưa chốt, nhưng `resume` đã trả bản nháp nên phải có dữ liệu ở server | Ở server: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp rà soát | BE-25 |
+Không còn điểm nào chặn ticket. Ba nhóm lựa chọn của trợ lý đã có trong code và chờ Nam, Khánh xem: DEC-19 (tách bước, đổi thứ tự, xếp ưu tiên), DEC-22 (tiêu chí cá nhân, đọc lại catalog) và DEC-23 (lịch sử, bản nháp, việc nên làm tiếp).
 
 ## Đã chốt
 
@@ -34,7 +32,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 | DEC-7 | Theo Khánh: giữ cả hai API |
 | DEC-8 | Giữ `observed_unmet`, AI trả thêm `unmet` kèm trích dẫn |
 | DEC-9 | Tài khoản Google cho demo, gửi qua SMTP cổng 587 |
-| DEC-10 | Rà soát không đổi trạng thái bước. Bỏ `continue`, thêm sự kiện `goal_change` và `dispute` |
+| DEC-10 | Rà soát không đổi trạng thái bước. Bỏ `continue`, thêm sự kiện `goal_change` và `dispute`. Bản nháp lưu trên máy chủ: mỗi bước một nháp kết quả, mỗi mục tiêu một nháp tổng kết (Nam chốt 29/12) |
 | DEC-11 | Theo Khánh, ẩn thêm mốc đã được rà soát. Chuông xem lùi 30 ngày |
 | DEC-12 | Theo Khánh. Biên nhận 7 ngày, dấu xóa có bản ở database riêng |
 | DEC-16 | Mọi contract có `422` đều khai báo `errors` |
@@ -57,6 +55,7 @@ Nam đã review ngày 25/12. Bản ghi đầy đủ ở [D39](../decisions/d39.m
 - [x] Bật `VITE_ENABLE_ASSESSMENTS` và `VITE_ENABLE_PLANNING` cho bản web thật. Chưa bật mapping.
 - [ ] Rà soát và công bố bốn tiêu chí còn lại bằng `python catalog/publish.py`. SWE-TST-01 bản 1.0 đã công bố.
 - [ ] Bật `VITE_ENABLE_PERSONAL_CRITERIA`: màn hiện có chạy được với backend. Thay ô nhập ID bằng danh sách `GET /personal-criteria?state=active`, thêm nút lưu trữ (DEC-22).
+- [ ] Bật `VITE_ENABLE_REVIEWS`: màn tổng kết hiện có gọi đúng ba API đã xong. Thêm tự lưu nháp (DEC-23).
 - [ ] Thay mã dài (ID) bằng tên ở phần đánh giá và khoảng trống của trang Minh chứng.
 - [ ] Bật `VITE_ENABLE_OPERATOR` nếu muốn dùng màn quản trị. BE-31, BE-32, BE-33 đã có; thêm danh sách bản nháp và lịch sử, bỏ câu nhắc không tìm lại được bản nháp.
 - [ ] Biết app chuyển từ Render sang Oracle. Báo cáo đang mô tả Render Free, cần quyết định có sửa không.

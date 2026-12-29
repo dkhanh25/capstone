@@ -18,7 +18,7 @@ File này để Nam theo dõi việc backend. Phần frontend của Khánh khôn
 
 **Cách dùng:** đổi cột "Trạng thái" trong bảng khi làm: `Chưa làm` → `Đang làm` → `Xong`. Chỉ bắt đầu ticket khi mọi mục ở cột "Chờ" đã xong. Cỡ: S nhỏ, M vừa, L lớn (nên tách nhiều PR).
 
-**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4, M5 ngày 28/12 và M7 ngày 29/12, tức 53/66 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
+**M1 và M2 đã xong phần backend ngày 26/12**, cộng BE-31, BE-32, M3, M4, M5 ngày 28/12, M6 và M7 ngày 29/12, tức 59/69 API. BE-40 bật AI thật trên web ngày 28/12. Tiến độ theo từng FR ở [ma trận truy vết](../../report/requirement-traceability.md#tiến-độ-hiện-thực). Cách làm chung ở [plan M1](m1-plan.md).
 
 ## Thứ tự làm tiếp
 
@@ -30,12 +30,11 @@ Màn hình đang hiện mã dài (ID của mục tiêu, minh chứng, tiêu chí
 
 Các màn sửa bước, quản trị tiêu chí, tiêu chí cá nhân, rà soát, nhắc lịch, xuất và xóa dữ liệu đã có ở frontend với API giả và đang tắt. Backend làm xong ticket nào thì Khánh bật cờ tương ứng.
 
-M3, M4, M5 có code ngày 28/12, M7 ngày 29/12. Nam chốt ngày 28/12: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
+M3, M4, M5 có code ngày 28/12, M6 và M7 ngày 29/12. Nam chốt ngày 28/12: làm lần lượt theo milestone, không lấy ngày bảo vệ làm rào cản. Thứ tự đề xuất:
 
 1. Khánh rà soát và công bố bốn tiêu chí còn lại ([RP18](../../report/research/rp18-catalog-criteria.md), [lệnh công bố](../../catalog/README.md#review-and-publish)).
-2. M6 (BE-25 đến BE-28).
-3. M8, M9, rồi BE-41, BE-43, BE-44.
-4. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
+2. M8, M9, rồi BE-41, BE-43, BE-44.
+3. Đổi email gửi thư sang tài khoản Google riêng của Eterate, lúc nào tiện cũng được.
 
 ## Feature và ticket tương ứng
 
@@ -74,7 +73,7 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-7 | Giữ thêm bước thủ công và ghi kết quả riêng | BE-11, BE-18 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
 | DEC-8 | `observed_unmet` chưa có nguồn tạo ra | BE-09 | Đã chốt: giữ, thêm `unmet` ([D39](../decisions/d39.md)) |
 | DEC-9 | Nhà cung cấp email và cách đối soát | BE-47 | Đã chốt: Gmail cho demo ([D39](../decisions/d39.md)) |
-| DEC-10 | Rà soát, lịch sử, `nextChoice`, bản nháp | **Chặn** BE-25 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)), trừ nơi lưu bản nháp |
+| DEC-10 | Rà soát, lịch sử, `nextChoice`, bản nháp | BE-25 đến BE-28 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)). Nháp lưu trên máy chủ, Nam chốt 29/12 |
 | DEC-11 | Khoảng thời gian và điều kiện ẩn checkpoint | BE-35 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
 | DEC-12 | Phạm vi xóa, biên nhận, nơi giữ dấu xóa | BE-38, BE-43 | Đã chốt ([D38](../decisions/d38.md), [D39](../decisions/d39.md)) |
 | DEC-13 | Ai rà soát năm tiêu chí ở RP18 để công bố | Công bố thật | Nam chốt 28/12: Khánh rà soát. Đang chờ Khánh |
@@ -86,11 +85,12 @@ Khác biệt, khuyến nghị và từng điểm nhỏ còn mở nằm ở [file
 | DEC-20 | Cách đối chiếu minh chứng, gồm chia theo câu và dữ liệu gửi cho bước nhận định | BE-21, BE-22 | Nam chốt 28/12 ([RP19](../../report/research/rp19-mapping-instruction.md)). Cần báo Khánh |
 | DEC-21 | Cách AI gợi ý bước: không cho sẵn đáp án, phạm vi, phản hồi và nguồn tài liệu | BE-23, BE-24 | Nam chốt 28/12 ([RP20](../../report/research/rp20-next-step-instruction.md#8-nam-đã-chốt-28122026)). Cần báo Khánh |
 | DEC-22 | Lưu trữ tiêu chí cá nhân không hoàn tác được, giới hạn độ dài, cách đọc lại bản nháp và lịch sử catalog | Có thể đổi BE-30, BE-33 | Trợ lý chọn theo FR12, FR15. Chờ Nam và Khánh xem |
+| DEC-23 | Nối lần sửa kế hoạch với tổng kết, cách gợi ý việc tiếp theo, cách so sánh hai lần đánh giá, nháp ghi sau đè nháp trước | Có thể đổi BE-25, BE-27, BE-28 | Trợ lý chọn theo FR09, FR16. Chờ Nam và Khánh xem |
 | DEC-18 | App chạy trên Oracle, PostgreSQL ở Neon Free | BE-06, BE-42, BE-47 | Đã chốt ([D40](../decisions/d40.md)), cần báo Khánh |
 
 ## Bảng ticket
 
-Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 66 API](../../contracts/README.md).
+Cột "Contract": `Có` đã có OpenAPI và fixture, hướng đã duyệt, `Thiếu` phải viết trước khi code, `—` không cần. Xem [danh mục 69 API](../../contracts/README.md).
 
 ### M0. Nền tảng
 
@@ -158,10 +158,10 @@ Backend xong ngày 26/12. Khánh đã làm các màn tương ứng.
 
 | Mã | Việc | Contract | Chờ | Cỡ | Trạng thái |
 | --- | --- | --- | --- | --- | --- |
-| BE-25 | Lưu và đọc bản nháp | Thiếu | BE-18, DEC-10 | S | Chưa làm |
-| BE-26 | Ghi rà soát | Có | BE-18 | M | Chưa làm |
-| BE-27 | Lịch sử mục tiêu | Có | BE-26 | M | Chưa làm |
-| BE-28 | Tiếp tục công việc | Có | BE-25, BE-26 | M | Chưa làm |
+| BE-25 | Lưu và đọc bản nháp | Có | BE-18, DEC-10 | S | Xong |
+| BE-26 | Ghi rà soát | Có | BE-18 | M | Xong |
+| BE-27 | Lịch sử mục tiêu | Có | BE-26 | M | Xong |
+| BE-28 | Tiếp tục công việc | Có | BE-25, BE-26 | M | Xong |
 
 ### M7. Tiêu chí cá nhân và catalog
 
@@ -376,7 +376,9 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 ### M6
 
-**BE-25. Bản nháp.** Phải viết contract trước. `resume` chỉ đọc nháp mới nhất, chưa có API lưu hay đọc nháp theo bước. Xem màn D04.02, D24.
+**BE-25. Bản nháp.** Contract nằm chung ở [UC06](../../contracts/uc06-reviews/README.md#drafts). Màn D04.02, D24.
+- API: `GET /goals/{id}/drafts`, `PUT /goals/{id}/drafts`, `DELETE /drafts/{id}`
+- Mỗi bước một nháp kết quả, mỗi mục tiêu một nháp tổng kết. Gửi xong thì nháp tự xóa.
 - AC: FR09-AC05, FR16-AC02
 
 **BE-26. Ghi rà soát.** [UC06](../../contracts/uc06-reviews/README.md) dùng chung với BE-27, BE-28.
@@ -386,12 +388,15 @@ Mọi ticket API đều phải qua [danh sách kiểm tra của một slice](../
 
 **BE-27. Lịch sử.**
 - API: `GET /goals/{id}/history`
+- Đọc từ view `goal_event`, gom mọi bảng có sự kiện của mục tiêu. Tạm dừng, đóng, mở lại mục tiêu chỉ có từ bản này trở đi.
+- Lần sửa kế hoạch tự nối với tổng kết gần nhất nếu tổng kết đó chọn sửa kế hoạch.
 - Khi tiêu chí hoặc phương pháp đã đổi thì cảnh báo không so sánh được, không tính chênh lệch năng lực.
 - AC: FR09-AC03, FR09-AC06
 
 **BE-28. Tiếp tục công việc.**
 - API: `GET /goals/{id}/resume`
-- Trả bước đang làm, bản nháp và rà soát gần nhất. Vẫn dùng được khi AI lỗi.
+- Trả bước đang làm, bản nháp và rà soát gần nhất. Không gọi AI.
+- Việc nên làm tiếp theo lựa chọn trong tổng kết, chỉ khi chưa có việc gì mới hơn. Còn lại thì theo trạng thái hiện tại.
 - AC: FR16-AC01, FR16-AC04, FR16-AC05
 
 ### M7

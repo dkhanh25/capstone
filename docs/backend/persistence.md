@@ -79,4 +79,5 @@ Write the marker, revoke reads and enqueue the purge in one transaction, then ac
 
 - Lists use keyset paging on `(updated_at desc, id desc)` with a matching `(owner_id, updated_at, id)` index. Fetch `limit + 1` to learn whether another page exists. Encode the cursor; a cursor that does not decode is `400`.
 - Use JPA Specifications for optional filters, JPQL or HQL for fixed queries. HQL also covers `on conflict do nothing`, see `IdempotencyReceiptRepository`. Fall back to a native `@Query` only for syntax HQL lacks.
+- `goal_event` is a view over every table that feeds the goal history. A new kind of event joins the view, not a new write. Changing a column it reads needs a migration that recreates it.
 - Check the plan with `explain (analyze, buffers)` on W1-sized data before adding or keeping an index.

@@ -100,6 +100,16 @@ class AssessmentControllerTests {
     }
 
     @Test
+    void runThatIsStillPendingNeverShowsAResult() throws Exception {
+        UUID run = record(first, revisionOf(item), partial(first, revisionOf(item)));
+
+        JsonNode status = readRun(run);
+
+        assertThat(status.get("state").asString()).isEqualTo("pending");
+        assertThat(status.get("resultRefs")).isEmpty();
+    }
+
+    @Test
     void fr06Ac01Fr06Ac04AssessmentMatchesTheContractExample() throws Exception {
         String text = ContractFixtures.read(CONTRACT).at("/setup/er8").asString();
         JsonNode example = ContractFixtures.read(CONTRACT).at("/scenarios/partial/response/body/items/0");
