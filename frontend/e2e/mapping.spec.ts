@@ -11,8 +11,8 @@ async function start(page: Page) {
   await page.goto('/evidence?goalId=g1')
   const button = page.getByRole('button', { name: 'Bắt đầu đối chiếu' })
   await expect(button).toBeDisabled()
-  await page.getByLabel('Dùng bản này để đánh giá').check()
-  await expect(page.getByRole('checkbox', { name: /Bộ chung/ })).toBeChecked()
+  await page.getByLabel('Chọn bản này để đối chiếu').check()
+  await expect(page.getByRole('checkbox', { name: /Chung · Bản/ })).toBeChecked()
   await button.click()
 }
 test('reviews both associations independently and corrects an exclusive end on mobile', async ({

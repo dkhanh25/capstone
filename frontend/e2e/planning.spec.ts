@@ -9,13 +9,16 @@ test.beforeEach(async ({ request }) => {
 })
 async function priority(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Dùng bản này để đánh giá').check()
-  await page.getByRole('checkbox', { name: /Bộ chung/ }).check()
+  await page.getByLabel('Chọn bản này để đối chiếu').check()
+  await page.getByRole('checkbox', { name: /Chung · Bản/ }).check()
   await page.getByText('Bắt đầu đánh giá').click()
-  await page.getByRole('button', { name: 'Chọn làm ưu tiên: R3' }).click()
+  await page.getByRole('link', { name: 'Xem nhận định', exact: true }).click()
+  await page.getByRole('button', { name: /^R3/ }).click()
+  await page.getByRole('button', { name: 'Chọn làm ưu tiên' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Chọn làm ưu tiên: R3' }).click()
   await page.getByLabel('Lý do ưu tiên').fill('Cần kiểm tra biên trên')
   await page.getByText('Lưu ưu tiên').click()
-  await expect(page.getByText('Đã lưu ưu tiên.')).toBeVisible()
+  await expect(page.getByRole('dialog').getByText('Đã lưu ưu tiên.')).toBeVisible()
 }
 async function fill(page: Page) {
   await page.getByLabel('Việc cần làm').fill('Kiểm tra giá trị 6')
@@ -66,7 +69,7 @@ test('preserves drafts on plan conflicts and requires an explicit new base', asy
   page,
   request,
 }) => {
-  await page.goto('/evidence?goalId=g1')
+  await page.goto('/plan?goalId=g1')
   await page.getByRole('button', { name: 'Thêm bước' }).click()
   await fill(page)
   const other = await request.post('/api/v1/goals/g1/plan-revisions', {

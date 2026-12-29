@@ -62,7 +62,7 @@ test('open a saved assessment, switch conditions and review its pinned source', 
   await page.keyboard.press('Escape')
   await expect(review).toBeFocused()
   await page.getByRole('button', { name: 'Xem chi tiết và phản biện' }).click()
-  await expect(page.getByText('Phản hồi về kết quả')).toBeVisible()
+  await expect(page.getByText('Bạn không đồng ý với kết quả?')).toBeVisible()
   await card.getByRole('link', { name: /SWE-TST-02/ }).click()
   await expect(page.getByRole('heading', { name: 'Bộ tiêu chí' })).toBeVisible()
   await page.getByRole('link', { name: 'Xem nhận định của tôi' }).click()

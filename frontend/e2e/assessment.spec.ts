@@ -9,8 +9,8 @@ test.beforeEach(async ({ request }) => {
 })
 async function choose(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Dùng bản này để đánh giá').check()
-  await page.getByRole('checkbox', { name: /Bộ chung/ }).check()
+  await page.getByLabel('Chọn bản này để đối chiếu').check()
+  await page.getByRole('checkbox', { name: /Chung · Bản/ }).check()
 }
 test('pins the reviewed link, reads exact findings and disputes without modifying support', async ({
   page,
@@ -24,7 +24,7 @@ test('pins the reviewed link, reads exact findings and disputes without modifyin
   await expect(card).toContainText('Quyết định của bạn: Xác nhận')
   await page.getByText('Bắt đầu đánh giá').click()
   await expect(page.getByText('Một phần', { exact: true })).toBeVisible({ timeout: 10000 })
-  await page.locator('summary', { hasText: 'R1.' }).click()
+  await page.locator('summary', { hasText: '(R1)' }).click()
   await expect(page.getByText(/Liên kết bạn đã duyệt/)).toBeVisible()
   await page.getByText('Bạn không đồng ý với kết quả?').click()
   await page.getByLabel('Lý do chưa đồng ý').fill('Xem lại phạm vi kiểm thử')

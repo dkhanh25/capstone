@@ -23,7 +23,7 @@ test.describe('walkthrough', () => {
       await page.getByRole('link', { name: 'Xem ví dụ' }).click()
       let previous = 0
       for (const step of ['Mục tiêu', 'Tiêu chí', 'Minh chứng', 'Kế hoạch']) {
-        const article = guide.getByRole('article').filter({ hasText: `· ${step}` })
+        const article = guide.getByRole('article').filter({ hasText: `: ${step}` })
         await article.scrollIntoViewIfNeeded()
         await expect(article).toBeInViewport()
         const top = await article.evaluate((el) => el.getBoundingClientRect().top + window.scrollY)

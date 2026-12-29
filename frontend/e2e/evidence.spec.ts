@@ -42,6 +42,7 @@ test('navigate, save a reported opinion after a lost response, edit and inspect 
   request,
 }) => {
   await page.goto('/goals')
+  await page.locator('.goal-more summary').click()
   await page.getByRole('link', { name: 'Minh chứng (1)' }).click()
   await expect(page.getByRole('heading', { name: 'Kiểm thử biên dưới' })).toBeVisible()
   await page.getByLabel('Lọc theo sử dụng').selectOption('true')
