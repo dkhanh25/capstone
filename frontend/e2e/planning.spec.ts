@@ -183,6 +183,7 @@ test('reload resumes the same pending run and cancellation leaves the plan untou
   page,
   request,
 }) => {
+  await page.setViewportSize({ width: 320, height: 660 })
   await priority(page)
   const before = await (await request.get(actions)).json()
   const configured = await request.post(`${control}/config`, {
@@ -194,18 +195,52 @@ test('reload resumes the same pending run and cancellation leaves the plan untou
   page.on('request', (req) => {
     if (req.url().endsWith('/goals/g1/inference-runs')) admissions.push(req.url())
   })
+  const waiting = page
+    .getByRole('dialog')
+    .getByRole('status')
+    .filter({ hasText: 'AI đang đề xuất bước tiếp theo…' })
+  let release!: () => void
+  const admission = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route(
+    '**/goals/g1/inference-runs',
+    async (route) => {
+      await admission
+      await route.continue()
+    },
+    { times: 1 },
+  )
   const accepted = page.waitForResponse('**/goals/g1/inference-runs')
   await generate(page).dblclick()
+  try {
+    await expect(waiting).toBeInViewport({ ratio: 1 })
+    await expect(waiting).toBeFocused()
+    await expect(manual(page)).toBeDisabled()
+    await expect(waiting.locator('svg')).toBeVisible()
+    expect(
+      await page
+        .getByRole('dialog')
+        .evaluate((element) => element.scrollWidth <= element.clientWidth),
+    ).toBe(true)
+  } finally {
+    release()
+  }
   const { id } = await (await accepted).json()
   const cancel = page.getByRole('button', { name: 'Hủy yêu cầu' })
   await expect(cancel).toBeVisible()
+  await expect(waiting).toBeInViewport({ ratio: 1 })
+  await expect(waiting).toBeFocused()
   await page.reload()
   await openGap(page)
   await expect(cancel).toBeVisible()
+  await expect(waiting).toBeInViewport({ ratio: 1 })
+  await expect(waiting).toBeFocused()
   const canceled = page.waitForResponse(`**/inference-runs/${id}/cancel`)
   await cancel.click()
   expect((await canceled).ok()).toBeTruthy()
   await expect(page.getByText('Đã hủy yêu cầu.')).toBeVisible()
+  await expect(waiting).toHaveCount(0)
   await expect(manual(page)).toBeEnabled()
   expect(admissions).toHaveLength(1)
   expect(await (await request.get(actions)).json()).toEqual(before)
