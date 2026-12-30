@@ -14,7 +14,19 @@ sources: [{"id":"RP20","resource":"/report/research/rp20-next-step-instruction.m
 
 # AI step suggestions from an existing priority or action
 
-**Ready for implementation review. No product code or design changes in this checkpoint.** Resume with [the first job](#job-1--shared-request-and-result-handling). Run one job per prompt if quota is tight.
+**Delivery plan only.** Each release ends with a usable production flow. The release instructions supersede the old per-job stops. Start from the latest origin/main, read this document from the docs branch and keep implementation on a separate feature branch.
+
+Release plan updated 2026-12-30 by Codex.
+
+## Release boundaries
+
+| Release | Ship together | User-visible result |
+| --- | --- | --- |
+| R1 | Jobs 1 + 2, Flow A tests and release checks below | Current priority → request one step → review/edit → save once → practice |
+| R2 | Job 3 and Flow B tests on top of R1 | Compare an unfinished step with a proposed change and explicitly apply or keep |
+| R3 | Job 4 on top of R2 | Rate, revise or withdraw feedback and request another version for the same focus |
+
+In R1 ship error retry and stale-result recovery. Defer feedback controls, deliberate regeneration of a successful suggestion and action adjustment to their releases. Keep manual creation working even with AI unavailable. Never expose an inert control or sample feedback in production. No stop between Jobs 1 and 2.
 
 ## Task and intended outcome
 
@@ -24,7 +36,7 @@ Enable two user-initiated requests. A learner can ask for **one new practice or 
 
 ## Current state and evidence
 
-Inspected at `d8f5644` plus local frontend work in progress. Recheck the current branch before editing. The assessment UI, mapping, mocks and browser specs may differ from the base. Preserve those edits and follow moved components.
+Initial inspection at `d8f5644`. R1 entry points and deployment workflows rechecked on main at `ff7b007`. That revision includes the evidence dialog and findings changes. Do not build from the older documentation branch or revert those improvements. Check current paths and preserve unrelated edits.
 
 - [Plan run contract](../../../contracts/assessment/README.md#plan-branch-for-be-23) and [suggestion integration rules](../../../contracts/uc05-progress/README.md#suggested-steps) cover both paths. Use the existing API. An older inventory note about a missing plan contract predates these artifacts.
 - [RunFocusServiceImpl](../../../backend/src/main/java/com/eterate/service/impl/RunFocusServiceImpl.java) binds a goal revision, minutes and a priority or action. [SuggestionTests](../../../backend/src/test/java/com/eterate/controller/SuggestionTests.java) cover admission, source validity, feedback isolation, blocked manual steps and owner-confirmed saves. Tests were read, not executed here.
@@ -52,7 +64,24 @@ Read-only MCP inspection of the [Desktop & Mobile page](https://www.figma.com/de
 | [D35.08](https://www.figma.com/design/pQ3bwMm358SdlFJS6AHuCw/Eterate--Copy-?node-id=38-150840) | [M35.08](https://www.figma.com/design/pQ3bwMm358SdlFJS6AHuCw/Eterate--Copy-?node-id=38-163322) | Confirm the saved adjustment. |
 | [D34.11](https://www.figma.com/design/pQ3bwMm358SdlFJS6AHuCw/Eterate--Copy-?node-id=38-145569) | [M34.11](https://www.figma.com/design/pQ3bwMm358SdlFJS6AHuCw/Eterate--Copy-?node-id=38-160591) | Stale input. Preserve edits and current plan. |
 
-Before building UI, inspect only the matching frames for the current job. Reuse existing dialogs, typography, buttons and spacing. The proposed request CTA, local pending/retry states and a complete old/new comparison need visual confirmation. Do not assume they are already designed. If design edits are requested later, extend desktop and mobile variants without overwriting approved frames.
+### Required design workflow
+
+Before writing visible UI, use the connected Figma MCP with the exact D and M links above. For R1 inspect both variants of all eight pairs in the R1 rows below. Use get_design_context and get_screenshot for the target frames. Prefer scoped child nodes if a response is too large. Avoid a whole-file scan. Record frame → actual component → interaction → deviations in the release report. Reuse captures within the session. Do not modify Figma.
+
+| Release / frame pairs | React surface | Trigger and expected behavior |
+| --- | --- | --- |
+| R1 · 08.15 | assessments/findings.tsx → planning/planning.tsx | Priority saved or restored. Offer one explicit request and a manual alternative. No automatic inference. |
+| R1 · 08.17, 33.06 | planning/draft.tsx and shared preview | Show the reviewed basis, reason, estimated duration and draft status. No write on open. |
+| R1 · 18.07, 18.08 | Suggestion preview → existing draft form | Match the run, review and edit fields. Keep the original version ID through edits. |
+| R1 · 18.03 | Save receipt → plan or practice | Use the returned action, prevent duplicate append. Omit the R3 feedback area for now. |
+| R1 · 08.20, 34.11 | Findings, preview and draft recovery | Refresh changed basis, retain unsaved input and block stale acceptance. |
+| R2 · 34.01, 19.10 | action-card.tsx and practice-page.tsx | Explicit action request after selection or a successful block. |
+| R2 · 35.07, 35.08, 34.11 | Comparison and edit confirmation | Show both versions, PATCH once or keep the original. |
+| R3 · 18.03, 18.01 | suggestion-feedback.tsx | Bind versioned feedback and regeneration to the correct focus. |
+
+**Visual acceptance.** Follow the frame hierarchy, type scale, spacing, alignment, icons, button order and responsive container patterns using Eterate tokens. Keep one main action per stage. Use the existing dialog or sheet shell. Avoid nested dialogs. Return focus to the trigger on close. Check both reference viewports plus 360 px width with long Vietnamese text, keyboard navigation, scrolling and unobscured actions. No clipped text, horizontal overflow, repeated goal picker, placeholder IDs or raw API errors.
+
+**Missing states.** The request CTA, local loading, retry and full comparison are proposed extensions where the references do not cover them. Follow the closest component in the same flow and record the assumption. If access fails, check another authorized connection or user-provided exports. Continue independent logic and tests. Flag any unverified visual work before release and never claim design parity without evidence.
 
 **Resolve two differences explicitly.** Some prototype examples reveal a concrete assertion. RP20 forbids giving away the answer. Keep the task and completion criteria, omit the solution from mock data and UI examples. Frame 35.07 uses a weekly context. The API accepts a maximum duration for one step. Never convert a weekly budget to a session automatically.
 
@@ -78,17 +107,17 @@ Work in [planning](../../../frontend/src/features/planning/), [existing polling]
 6. Render task, output, completion condition, estimated minutes, reason, kind and published sources. For an empty source list say “Chưa có tài liệu tham khảo phù hợp.” Show savedActionId as a link to the existing step even when the version has since become stale. For stale unsaved results preserve edits, explain what changed and disable applying the obsolete proposal.
 7. Keep errors local. On failure, cancellation, timeout or refusal retain the original step, manual draft and priority. Offer retry only when appropriate. On budget exhaustion offer manual work. No automatic retry loop or raw provider text.
 
-**Exit check** — Stateful mock tests cover success on page two, delayed prior response, superseded version, invalid scope, cancellation, timeout, duplicate click and switching goals. Verify no plan mutation before explicit save. Stop for a short test report.
+**Exit check** — Stateful mock tests cover success on page two, delayed prior response, superseded version, invalid scope, cancellation, timeout, duplicate click and switching goals. Verify no plan mutation before explicit save. Continue directly to Job 2.
 
 ## Job 2 — Priority to new step (Flow A)
 
 1. In Findings use a current gap, “Chọn làm ưu tiên”, then “Lưu ưu tiên”. Preserve the reason and refresh the latest priority after save. Keep the saved priority available even if generation is dismissed. For an existing priority reuse its current ID only after checking it against the goal. Do not use the gap ID as the priority ID.
 2. Replace immediate opening of a blank draft with a compact choice “Đề xuất bước tiếp theo” and “Tự thêm bước”. Preserve the existing manual shortcut and access to the plan. No AI call on selection alone. Give the request a short explanation of the editable result.
-3. Open a preview using Job 1. Prefill the existing editable step fields. Keep the reason and sources visible separately. Warn before replacing unsaved edits on regeneration. Ignoring or closing performs no acceptance call.
+3. Open a preview using Job 1. Prefill the existing editable step fields. Keep the reason and sources visible separately. Preserve unsaved edits during recovery. In R3 warn before replacing them on regeneration. Ignoring or closing performs no acceptance call.
 4. On “Thêm vào kế hoạch” use [UC04](../../../contracts/uc04/README.md) `POST /goals/{id}/plan-revisions` with priorityId, expectedPlanRevisionId (including null), edited step and suggestionVersionId from suggestion.versionId. Preserve that ID after edits. Never send this through appendManualAction. On conflict retain input and require review of the new basis before saving again.
-5. Refresh plan, action list, relevant goal summaries and suggestions. Link the saved action to practice and make optional feedback available. Prevent duplicate acceptance.
+5. Refresh plan, action list, relevant goal summaries and suggestions. Link the saved action to practice. Feedback ships in R3. Prevent duplicate acceptance.
 
-**Manual stop A** — Desktop and mobile. Save an actual priority, request one suggestion, edit its output, save once and reopen the plan. Repeat with dismissal and manual creation. Confirm stale assessment recovery and that choosing a priority alone never adds an action.
+**R1 owner walkthrough after deployment** — Desktop and mobile. Save an actual priority, request one suggestion, edit its output, save once and reopen the plan. Repeat with dismissal and manual creation. Confirm stale assessment recovery and that choosing a priority alone never adds an action.
 
 ## Job 3 — Existing step to proposed change (Flow B)
 
@@ -98,7 +127,7 @@ Work in [planning](../../../frontend/src/features/planning/), [existing polling]
 4. Use [UC05 actions](../../../contracts/uc05-actions/README.md) `PATCH /actions/{id}` with the reviewed ETag in If-Match, changed fields and suggestionVersionId. Never append a second action. On 412 show the revised step, retain edits and require another review. Never auto-retry against a newer tag. Save must not mark the step complete, clear a blocker implicitly or revise skill.
 5. Refresh action detail, plan, practice and suggestion queries. Check existing recorded results remain accessible.
 
-**Manual stop B** — Start with a manual step without evidence, record an obstacle, ask for a 15-minute alternative, compare and keep the original. Repeat and save. Verify the same action ID, one update, unchanged history and no assessment write. Check a concurrent edit in another tab.
+**R2 owner walkthrough after deployment** — Start with a manual step without evidence, record an obstacle, ask for a 15-minute alternative, compare and keep the original. Repeat and save. Verify the same action ID, one update, unchanged history and no assessment write. Check a concurrent edit in another tab.
 
 ## Job 4 — Feedback, regression and handoff
 
@@ -108,15 +137,19 @@ Work in [planning](../../../frontend/src/features/planning/), [existing polling]
 - From `frontend` run `pnpm typecheck`, focused `pnpm test:run src/features/planning src/features/actions src/features/assessments` and `pnpm test:e2e e2e/planning.spec.ts` after adding the two scenarios there. Run lint and relevant build checks before handoff. Report exact failures separately from skipped checks.
 - Where a configured development backend is available, verify one priority and one manual action end to end. Confirm POST → poll → matching suggestion → explicit save in network traces with sensitive values removed. Label MSW, simulated backend and real provider results separately. Do not incur paid inference without authorization.
 
-## Decisions and open questions
+## R1 verification and release procedure
 
-The four jobs are proposed implementation slices. Existing contracts cover the intended writes. No migration, contract redesign, report baseline change or new global feature flag is planned. If installed API behavior differs, record the failing request shape, response code and contract reference before widening scope. Confirm the actual comparison layout and paused-step editing policy in Jobs 2–3.
+1. **Preflight.** Fetch origin/main and the docs ref. Use a clean implementation worktree if needed. Inspect [CI](../../../.github/workflows/frontend.yml), [deployment](../../../.github/workflows/deploy-frontend.yml) and [operations](../../../deploy/README.md). Verify the target environment, the deployed backend supports BE-23 plan runs, list and linked saves, and planning is enabled. Check the configured provider mode without exposing secrets. Do not enable paid models or change deployment variables implicitly. Report unknowns separately from failures.
+2. **Automate the vertical flow now.** Extend [planning.spec.ts](../../../frontend/e2e/planning.spec.ts) and relevant findings tests with stateful MSW. Start at a current assessment gap. Save priority, request once, verify the run-specific preview, edit and save, reload and open the same practice step. Assert the exact focus, nullable minutes, expected revision and suggestion version in the writes. Assert zero writes to the plan before acceptance and one append after double click. Cover re-entry after a page reload using server state, dismiss, manual fallback, stale assessment, plan conflict, missing sources, failed run and narrow mobile layout. Protect existing mapping and assessment navigation. If the server lacks a required re-entry field, document the gap and keep a safe re-selection path.
+3. **Check the build.** Follow current CI from frontend with the pinned Node and pnpm, frozen install, generation, typecheck, lint, tests, build, Storybook build and Playwright. Run focused tests while developing and use CI for the full suite. Fix regressions. Record skipped checks. A production build under MSW does not verify the deployed backend.
+4. **Ship only the requested release.** When explicitly authorized to deploy, commit only scoped changes, push the feature branch, open a PR against main and wait for required checks and reviews. Merge through repository policy. Never bypass protections. Verify the resulting main SHA and monitor Deploy frontend through test, image and deploy. A feature branch push or a skipped deploy job is insufficient. Check DEPLOY_WEB_ENABLED and the served release identity. Do not deploy a backend change as a workaround.
+5. **Smoke test.** Use a fresh tab and an authorized disposable test account and goal. Confirm the frontend loads and a real backend request succeeds. Follow the R1 owner walkthrough above once if credentials and inference authorization permit. Verify persisted edited content, link to practice and unchanged assessment after reload. Do not use personal evidence, log tokens or mutate unrelated data. If blocked, report exactly which checks remain. Separate deployed, backend verified and live AI verified in the final status.
+6. **Recovery.** Record the previous web release before deploying. For a confirmed release-breaking regression follow the authorized rollback procedure in operations using rollback-web, verify service recovery and report the failed SHA. A web rollback cannot undo saved actions. Never delete user data. If permissions are missing, stop at the affected gate and report the required operator action.
+7. **Handoff.** Return PR, commit, workflow and verified production URL, test results, design deviations and a short owner checklist. Stop before R2. Apply the same release discipline to R2 and R3 with their respective acceptance paths.
 
 ## Next concrete action
 
-Copy this prompt into a new session with this file available on the working branch. Change the job number for each subsequent session.
-
-> Read AGENTS.md and docs/project/handoffs/rp20-ai-step-integration.md. Implement Job 1 only against the latest workspace. Reuse existing contracts and protect unrelated edits. Run focused checks once, fix failures introduced by the change and report files changed, checks, blockers and the next manual checkpoint. Stop before the next job. No repeated browser review, Figma writes, Option B or unrelated refactors.
+> Read AGENTS.md and this plan from origin/docs/rp20-ai-step-integration. Implement R1 end to end from the latest main, including the mandatory Figma workflow, both jobs, regression checks and the R1 release procedure. Use only the deployment permissions explicitly given in the current request. Stop before R2.
 
 ## Review and ownership
 
