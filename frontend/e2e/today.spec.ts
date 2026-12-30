@@ -103,6 +103,41 @@ test('today and goals retain the document, show the Eterate print and respect mo
   )
   expect(await page.evaluate(() => performance.timeOrigin)).toBe(marker)
 })
+test('long step titles stay compact in summaries and open in full', async ({ page }) => {
+  const task =
+    'Chọn một quy tắc kiểm tra có từ hai kết quả trở lên, ' +
+    'ghi lại các kết quả có thể xảy ra và viết một ca kiểm thử cho từng kết quả. ' +
+    'Mỗi ca cần có một giá trị đầu vào cụ thể và kết quả mong đợi tương ứng.'
+  await page.goto('/plan?goalId=g2')
+  await page.getByRole('button', { name: 'Thêm bước' }).click()
+  const form = page.getByRole('dialog')
+  await form.getByLabel('Việc cần làm').fill(task)
+  await form.getByLabel('Kết quả mong đợi').fill('Một bảng các ca kiểm thử.')
+  await form.getByLabel('Điều kiện hoàn thành').fill('Mỗi kết quả có ít nhất một ví dụ.')
+  await form.getByRole('button', { name: 'Lưu bước' }).click()
+  const row = page.locator('button strong').filter({ hasText: task })
+  await expect(row).toHaveText(task)
+  await expect(row).toHaveCSS('-webkit-line-clamp', '2')
+  await expect(page.getByRole('article').getByRole('heading', { name: task })).toBeVisible()
+  await page.goto('/today?goalId=g2')
+  const title = page.locator('.iteration').getByRole('heading', { name: task })
+  await expect(title).toHaveAttribute('title', task)
+  for (const width of [1920, 390, 320]) {
+    await page.setViewportSize({ width, height: 820 })
+    await expect(title).toHaveCSS('-webkit-line-clamp', '3')
+    const size = await title.evaluate((el) => ({
+      lines: el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+      clipped: el.scrollHeight > el.clientHeight,
+      overflow: document.documentElement.scrollWidth > innerWidth,
+    }))
+    expect(size.lines).toBeLessThanOrEqual(3.05)
+    expect(size.clipped).toBe(true)
+    expect(size.overflow).toBe(false)
+  }
+  await page.getByRole('button', { name: 'Mở bước luyện' }).click()
+  await expect(page.getByRole('dialog').getByRole('heading', { name: task })).toHaveText(task)
+})
+
 test('practice and finish a step from Today without leaving the goal or asking AI', async ({
   page,
 }) => {

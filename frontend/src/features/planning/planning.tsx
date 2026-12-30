@@ -1,5 +1,6 @@
 import { useForm, useStore } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { Goal } from '@/api/generated/uc01-goals'
 import { getGetGoalQueryKey, getListGoalsQueryKey } from '@/api/generated/uc01-goals'
@@ -239,8 +240,15 @@ function Workspace({
           {!plan.data.items.length && <p>Chưa có bước nào.</p>}
           <ol className="grid list-decimal gap-2 pl-5">
             {plan.data.items.map((a) => (
-              <li key={a.id}>
-                {a.step.task}
+              <li key={a.id} className="min-w-0">
+                <Link
+                  to="/plan"
+                  search={{ goalId, stepId: a.id }}
+                  title={a.step.task}
+                  className="line-clamp-2 [overflow-wrap:anywhere] hover:underline"
+                >
+                  {a.step.task}
+                </Link>
                 {a.sourcePriority && (
                   <p className="description">
                     Cho ưu tiên {a.sourcePriority.basis.conditionRef}: {a.sourcePriority.reason}

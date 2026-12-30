@@ -177,7 +177,9 @@ function Session({
                   ({ordered.indexOf(action) + 1}/{items.length})
                 </span>
               </div>
-              <h2 className="text-balance">{step.task}</h2>
+              <h2 className="line-clamp-3 max-w-full [overflow-wrap:anywhere]" title={step.task}>
+                {step.task}
+              </h2>
               {blocked && action.stateReason && <p>Trở ngại: {action.stateReason}</p>}
               <p>
                 <span className="sr-only">Kết quả mong đợi: </span>
@@ -253,7 +255,7 @@ function Session({
               </Sheet>
             ) : (
               <Button asChild>
-                <Link to="/plan" search={{ goalId: id }}>
+                <Link to="/plan" search={{ goalId: id, stepId: action?.id }}>
                   <ArrowRight aria-hidden />
                   {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
                 </Link>
@@ -263,7 +265,7 @@ function Session({
               <Link
                 className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
                 to="/plan"
-                search={{ goalId: id }}
+                search={{ goalId: id, stepId: action.id }}
               >
                 Mở kế hoạch
               </Link>
