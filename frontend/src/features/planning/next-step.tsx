@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { LoaderCircle } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useCreateAssessmentRun } from '@/api/generated/assessment'
 import { useCancelInferenceRun } from '@/api/generated/uc03-cancel'
@@ -146,9 +147,10 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
   // Freeze the reviewed version so a background refetch cannot rebind edited fields.
   if (latestSuggestion && !preview) setPreview(latestSuggestion)
   useEffect(() => {
-    if (ticket || suggestion || receipt) heading.current?.focus()
-  }, [ticket, suggestion, receipt])
+    if (suggestion || receipt) heading.current?.focus()
+  }, [suggestion, receipt])
   const saved = receipt?.id ?? latestSuggestion?.savedActionId ?? suggestion?.savedActionId
+  const showDraft = !!ticket && !!(suggestion || saved)
   const pending = run?.state === 'pending'
   const expired =
     pending &&
@@ -171,18 +173,18 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
     >
       <div
         className={
-          ticket
+          showDraft
             ? 'relative isolate overflow-hidden rounded-xl bg-foreground p-5 text-background'
             : 'rounded-xl border bg-card p-4'
         }
       >
-        {ticket && !saved && (
+        {showDraft && !saved && (
           <div className="pointer-events-none absolute right-2 bottom-1 -z-10 w-24 opacity-80">
             <Iteration />
           </div>
         )}
         <p className="font-mono text-xs uppercase">
-          {saved ? 'Đã lưu' : ticket ? `Bản nháp · ${ticket.minutes} phút` : 'Kế hoạch của bạn'}
+          {saved ? 'Đã lưu' : showDraft ? `Bản nháp · ${ticket.minutes} phút` : 'Kế hoạch của bạn'}
         </p>
         <h3 tabIndex={-1} ref={heading} className="my-2 text-lg font-bold">
           {title}
@@ -190,7 +192,7 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
         <p className="text-sm">
           <strong>Ưu tiên hiện tại:</strong> {priority.reason}
         </p>
-        {ticket && !saved && (
+        {showDraft && !saved && (
           <p className="mt-4 min-h-12 pr-24 text-xs">Chỉ bạn có thể lưu bước này.</p>
         )}
       </div>
@@ -252,9 +254,7 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
                     ? 'Đã hết thời gian chờ.'
                     : 'Chưa tạo được bước phù hợp.'}
             </p>
-          ) : ticket || requesting ? (
-            <p role="status">Đang đề xuất một bước cho ưu tiên của bạn…</p>
-          ) : issue ? (
+          ) : issue && !requesting ? (
             <p role="alert">
               {blocked
                 ? 'Đã hết lượt sử dụng AI. Bạn vẫn có thể tự thêm bước.'
@@ -281,10 +281,11 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
               <Button onClick={() => void (succeeded ? result.refetch() : status.refetch())}>
                 Kiểm tra trạng thái
               </Button>
+            ) : requesting || (ticket && !failed) ? (
+              <SuggestionProgress />
             ) : (
-              (!ticket || failed) &&
               !blocked && (
-                <Button disabled={requesting} onClick={() => void start()}>
+                <Button onClick={() => void start()}>
                   {failed || issue ? 'Thử lại' : 'Đề xuất bước tiếp theo'}
                 </Button>
               )
@@ -313,5 +314,24 @@ export function NextStep({ context, onReview, title, latest, refresh, manual, ob
         </div>
       )}
     </div>
+  )
+}
+
+export function SuggestionProgress() {
+  const progress = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    progress.current?.focus({ preventScroll: true })
+    progress.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+  return (
+    <p
+      role="status"
+      ref={progress}
+      tabIndex={-1}
+      className="col-span-full flex min-h-10 items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"
+    >
+      <LoaderCircle aria-hidden size={18} className="shrink-0 motion-safe:animate-spin" />
+      AI đang đề xuất bước tiếp theo…
+    </p>
   )
 }
