@@ -39,7 +39,10 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('button', { name: 'Đổi vai trò' }).click()
     await page.getByLabel('Vai trò').selectOption('target')
     await page.getByRole('button', { name: 'Gắn tiêu chí' }).click()
-    await page.getByRole('checkbox', { name: /Chung/ }).check()
+    // Attaching a target selects it automatically when the goal update completes.
+    const target = page.getByRole('checkbox', { name: /Chung · Bản 0\.1/ })
+    await expect(target).toBeEnabled()
+    await expect(target).toBeChecked()
     await page.getByRole('button', { name: 'Xem phạm vi' }).click()
     await expect(page.getByText(/, bản 8/)).toBeVisible()
     await expect(page.getByRole('button', { name: 'Xác nhận gửi AI để đánh giá' })).toBeEnabled()
