@@ -12,7 +12,7 @@ import { AccountPanel } from '@/features/account'
 import { GoalSwitcher } from '@/features/goals'
 import { ReminderBell } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
-import { Brand, MobileNav, Sidebar } from './navigation'
+import { Brand, BrandMark, MobileNav, Sidebar } from './navigation'
 import { WorkspaceSearch } from './workspace-search'
 
 export function Workspace({ children }: { children: ReactNode }) {
@@ -104,7 +104,7 @@ function GoalHeader({
   return (
     <div className="mr-auto flex min-w-0 items-center gap-2 pr-2 md:ml-3 md:border-l md:pl-4">
       <span className="brand md:hidden">
-        <i aria-hidden />
+        <BrandMark />
       </span>
       <Crosshair size={17} className="hidden shrink-0 md:block" />
       <GoalSwitcher path={path} goalId={id} label={goal.data?.title ?? 'Đổi mục tiêu'} />

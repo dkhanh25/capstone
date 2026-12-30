@@ -378,7 +378,8 @@
       height: 60px;
     }
     .brand img {
-      width: 25px;
+      width: 19px;
+      margin-inline: 3px;
     }
     .list button {
       padding: 10px 4px;

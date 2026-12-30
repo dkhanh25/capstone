@@ -56,10 +56,14 @@ function SettingsButton({ onClick }: { onClick: () => void }) {
   )
 }
 
+export function BrandMark() {
+  return <img src={mark} className="-skew-x-12" alt="" />
+}
+
 export function Brand() {
   return (
     <strong className="brand">
-      <img src={mark} className="mix-blend-multiply" width={33} height={31} alt="" />
+      <BrandMark />
       {env.VITE_APP_NAME}
     </strong>
   )
