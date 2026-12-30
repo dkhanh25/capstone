@@ -17,8 +17,11 @@ import { privacy } from './privacy'
 import { json, problem } from './responses'
 import { reviews } from './reviews'
 import { schedule } from './schedule'
+import { admitPlan, listSuggestions, planStatus } from './suggestions'
 
 const operations = [
+  ['GET', '/goals/:id/suggestions', 'listGoalSuggestions'],
+  ['GET', '/goals/:id/priorities', 'getPriorityOrder'],
   ['POST', '/suggestions/:id/feedback', 'recordSuggestionFeedback'],
   ['POST', '/catalog/criteria', 'createCriterion'],
   ['POST', '/catalog/criteria/:id/versions', 'createCriterionVersion'],
@@ -210,6 +213,13 @@ async function respond(db: DB, req: Request) {
   if (id && operation === 'recordSuggestionFeedback') return feedback(db, req, id)
   if (id && ['createGoalReview', 'listGoalHistory', 'getGoalResume'].includes(operation))
     return reviews(db, req, id, operation)
+  if (id && operation === 'listGoalSuggestions') return listSuggestions(db, req, id)
+  if (
+    id &&
+    db.planRuns.has(id) &&
+    (operation === 'cancelInferenceRun' || operation === 'getAssessmentRun')
+  )
+    return planStatus(db, id, operation === 'cancelInferenceRun')
   if (id && operation === 'listGoalAssessments') return assessmentHistory(db, id, req)
   if (
     id &&
@@ -228,6 +238,7 @@ async function respond(db: DB, req: Request) {
   if (
     id &&
     [
+      'getPriorityOrder',
       'listAssessmentGaps',
       'listGoalActions',
       'selectAssessmentPriority',
@@ -256,9 +267,9 @@ async function respond(db: DB, req: Request) {
     body &&
     typeof body === 'object' &&
     'taskKind' in body &&
-    body.taskKind === 'mapping'
+    (body.taskKind === 'mapping' || body.taskKind === 'plan')
   )
-    return admitMapping(db, req, id, body)
+    return body.taskKind === 'plan' ? admitPlan(db, req, id, body) : admitMapping(db, req, id, body)
   if (operation !== 'createGoal' && operation !== 'createAssessmentRun')
     return goals(db, req, id, body)
   const key = req.headers.get('idempotency-key')
