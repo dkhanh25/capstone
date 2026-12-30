@@ -121,6 +121,35 @@ test('mapped evidence leads to one edited suggestion, saved only on explicit acc
   })
 })
 
+test('recovers the saved suggestion receipt when the append response is lost', async ({
+  page,
+  request,
+}) => {
+  await priority(page)
+  const before = await (await request.get(actions)).json()
+  await generate(page).click()
+  await expect(edit(page)).toBeVisible()
+  await page.route(
+    '**/goals/g1/plan-revisions',
+    async (route) => {
+      expect((await route.fetch()).status()).toBe(201)
+      await route.abort('failed')
+    },
+    { times: 1 },
+  )
+  await page.getByText('Thêm vào kế hoạch').click()
+  await expect(page.getByRole('link', { name: 'Mở luyện tập' })).toBeVisible()
+  const after = await (await request.get(actions)).json()
+  expect(after.items).toHaveLength(before.items.length + 1)
+  await page.reload()
+  await openGap(page)
+  await expect(page.getByRole('link', { name: 'Mở luyện tập' })).toHaveAttribute(
+    'href',
+    new RegExp(`record=${after.items.at(-1).id}`),
+  )
+  await expect(page.getByRole('button', { name: 'Thêm vào kế hoạch' })).toHaveCount(0)
+})
+
 test('a dismissed preview keeps the plan and a failed request still permits manual entry', async ({
   page,
   request,

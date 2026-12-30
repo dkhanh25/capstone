@@ -94,7 +94,7 @@ export function Draft({
             checkContext({ goalId, priority, revision, base }),
             findSuggestion(goalId, priority, suggestion.runId),
           ])
-          if (current?.savedActionId) {
+          if (current?.savedActionId && current.versionId === suggestion.versionId) {
             accepted?.(current.savedActionId, current.step.task)
             await refresh()
             return
@@ -120,7 +120,18 @@ export function Draft({
         if (suggestion && 'actionId' in saved) accepted?.(saved.actionId, saved.step.task)
         else close(saved.step.task)
       } catch {
-        if (suggestion) setConflict('retry')
+        if (suggestion && priority) {
+          // A lost acknowledgement can mean the revision already advanced. Read the
+          // receipt before turning the refreshed plan into a conflict.
+          const current = await findSuggestion(goalId, priority, suggestion.runId).catch(
+            () => undefined,
+          )
+          if (current?.savedActionId && current.versionId === suggestion.versionId) {
+            accepted?.(current.savedActionId, current.step.task)
+          } else {
+            setConflict('retry')
+          }
+        }
         await refresh()
       } finally {
         setChecking(false)
