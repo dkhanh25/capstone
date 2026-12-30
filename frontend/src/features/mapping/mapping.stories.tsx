@@ -1,19 +1,36 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { createDb } from '../../../mocks/db/create-db'
-import { MappingPanel } from './index'
+import { MappingPanel, type Step } from './index'
 
 function Demo() {
+  const [open, setOpen] = useState(true)
   const [db] = useState(() => createDb())
-  const [sources, setSources] = useState(() => db.evidence.flatMap((e) => e.items.slice(0, 1)))
+  const [step, change] = useState<Step>('sources')
+  const [sources, setSources] = useState(() =>
+    db.evidence.flatMap((e) => e.items.slice(0, 1).map((r) => ({ ...r, evidenceId: e.id }))),
+  )
   const goal = db.goals[0]?.goal
   return goal ? (
     <main>
-      <MappingPanel
-        goal={goal}
-        sources={sources}
-        remove={(id) => setSources((s) => s.filter((r) => r.revisionId !== id))}
-      />
+      {!open ? (
+        <button type="button" onClick={() => setOpen(true)}>
+          Chọn phiên bản
+        </button>
+      ) : (
+        <MappingPanel
+          updateSources={setSources}
+          close={() => {
+            change('sources')
+            setOpen(false)
+          }}
+          step={step}
+          change={change}
+          goal={goal}
+          sources={sources}
+          remove={(id) => setSources((s) => s.filter((r) => r.revisionId !== id))}
+        />
+      )}
     </main>
   ) : null
 }

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 test.use({ baseURL: 'http://127.0.0.1:4180' })
 for (const width of [320, 390, 1280]) {
@@ -9,13 +10,21 @@ for (const width of [320, 390, 1280]) {
     expect(reset.ok()).toBeTruthy()
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/evidence?goalId=g1')
-    await page.getByLabel('Chọn bản này để đối chiếu').press('Space')
-    await expect(page.getByRole('checkbox', { name: /Chung · Bản/ })).toBeChecked()
-    await page.getByRole('button', { name: 'Bắt đầu đánh giá' }).press('Enter')
-    await page.getByRole('link', { name: 'Xem nhận định', exact: true }).press('Enter')
+    await selectEvidence(page)
+    await page.getByLabel('Đánh giá trực tiếp').check()
+    await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+    await page.getByRole('button', { name: 'Xác nhận gửi AI để đánh giá' }).press('Enter')
+    await expect(page.getByRole('heading', { name: 'Nhận định', exact: true })).toBeVisible({
+      timeout: 10000,
+    })
     await page.getByRole('button', { name: 'Xem chi tiết và phản biện' }).press('Enter')
-    await page.locator('summary', { hasText: '(R1)' }).press('Enter')
+    const dialog = page.getByRole('dialog', { name: 'Chi tiết và phản biện' })
+    await expect(dialog).toBeVisible()
+    await dialog.locator('summary', { hasText: '(R1)' }).press('Enter')
     await expect(page.getByText(/Trích từ Kiểm thử biên dưới/).first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Xem chi tiết và phản biện' })).toBeFocused()
     await page.getByRole('button', { name: /^R3/ }).press('Enter')
     await page
       .getByRole('region', { name: 'Nhận định theo tiêu chí' })

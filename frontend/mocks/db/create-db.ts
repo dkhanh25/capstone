@@ -78,7 +78,11 @@ export function seed(dataset: Config['dataset']) {
                 }))
               : [],
     } as Goal
-    return { goal, version: goal.revisionNo, evidenceCount: i ? 0 : setup.evidenceIds.length }
+    return {
+      goal: structuredClone(goal),
+      version: goal.revisionNo,
+      evidenceCount: i ? 0 : setup.evidenceIds.length,
+    }
   })
 }
 export type EvidenceRow = {

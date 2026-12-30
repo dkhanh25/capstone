@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 const control = 'http://127.0.0.1:4100/__mock'
 const headers = { 'X-Mock-Control': '1' }
@@ -9,10 +10,11 @@ test.beforeEach(async ({ request }) => {
 })
 async function start(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  const button = page.getByRole('button', { name: 'Bắt đầu đối chiếu' })
-  await expect(button).toBeDisabled()
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
+  const button = page.getByRole('button', { name: 'Xác nhận gửi AI để đối chiếu' })
+  await expect(page.getByRole('button', { name: 'Chọn tiêu chí', exact: true })).toHaveCount(0)
+  await selectEvidence(page)
   await expect(page.getByRole('checkbox', { name: /Chung · Bản/ })).toBeChecked()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
   await button.click()
 }
 test('reviews both associations independently and corrects an exclusive end on mobile', async ({
@@ -22,14 +24,14 @@ test('reviews both associations independently and corrects an exclusive end on m
   await start(page)
   const cards = page.getByRole('article')
   await expect(cards).toHaveCount(2, { timeout: 10000 })
-  await cards.first().getByLabel('Xác nhận').check()
+  await cards.first().getByText('Xác nhận liên kết', { exact: true }).click()
   await cards.first().getByText('Lưu quyết định').click()
   await expect(cards.first()).toContainText('Quyết định của bạn: Xác nhận')
   const second = cards.nth(1)
-  await second.getByLabel('Từ chối').check()
+  await second.getByText('Từ chối', { exact: true }).click()
   await second.getByText('Lưu quyết định').click()
   await expect(second).toContainText('Quyết định của bạn: Từ chối')
-  await second.getByLabel('Điều chỉnh').check()
+  await second.getByText('Điều chỉnh', { exact: true }).click()
   await second.getByText('Nhập vị trí bằng số').click()
   await second.getByLabel('Kết thúc').fill('5000')
   await expect(second.getByText('Lưu quyết định')).toBeDisabled()
@@ -54,11 +56,12 @@ test('cancels a pending mapping and keeps inputs for a deliberate rerun', async 
 }) => {
   await request.post(`${control}/config`, { headers, data: { outcome: 'pending' } })
   await start(page)
-  await page.getByText('Hủy đối chiếu').click()
+  await page.getByText('Dừng lượt').click()
   await expect(page.getByText('Đã hủy đối chiếu.')).toBeVisible()
-  await page.getByText('Chọn lại phạm vi').click()
+  await page.getByRole('button', { name: 'Thử lại' }).click()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
   await request.post(`${control}/config`, { headers, data: { outcome: 'historical' } })
-  await page.getByText('Bắt đầu đối chiếu').click()
+  await page.getByText('Xác nhận gửi AI để đối chiếu').click()
   await expect(page.getByText(/Kết quả lịch sử/)).toBeVisible({ timeout: 10000 })
   await expect(page.getByRole('radio')).toHaveCount(0)
 })
@@ -81,9 +84,9 @@ test('replays lost admission and decision responses without creating a second ru
   }
   await start(page)
   await expect(page.getByText(/Không thể bắt đầu/)).toBeVisible()
-  await page.getByText('Bắt đầu đối chiếu').click()
+  await page.getByText('Xác nhận gửi AI để đối chiếu').click()
   const card = page.getByRole('article').first()
-  await card.getByLabel('Xác nhận').check()
+  await card.getByText('Xác nhận liên kết', { exact: true }).click()
   await card.getByText('Lưu quyết định').click()
   await expect(card.getByRole('alert')).toContainText('Chưa xác nhận')
   await card.getByText('Lưu quyết định').click()

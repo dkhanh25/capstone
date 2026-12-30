@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 const control = 'http://127.0.0.1:4100/__mock'
 const headers = { 'X-Mock-Control': '1' }
@@ -9,10 +10,11 @@ test.beforeEach(async ({ request }) => {
 })
 async function priority(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung · Bản/ }).check()
-  await page.getByText('Bắt đầu đánh giá').click()
-  await page.getByRole('link', { name: 'Xem nhận định', exact: true }).click()
+  await selectEvidence(page)
+  await page.getByLabel('Đánh giá trực tiếp').check()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+  await page.getByText('Xác nhận gửi AI để đánh giá').click()
+  await expect(page).toHaveURL(/assessments\?.*assessmentId=/, { timeout: 15000 })
   await page.getByRole('button', { name: /^R3/ }).click()
   await page.getByRole('button', { name: 'Chọn làm ưu tiên' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Chọn làm ưu tiên: R3' }).click()

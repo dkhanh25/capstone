@@ -18,7 +18,15 @@ const support = {
   conflicting: 'Mâu thuẫn',
 }
 const examples = { sufficient: 'Đầy đủ', missing: 'Còn thiếu', conflicting: 'Mâu thuẫn' }
-export function Catalog({ goal, initialVersion }: { goal?: Goal; initialVersion?: string }) {
+export function Catalog({
+  goal,
+  initialVersion,
+  onAttached,
+}: {
+  goal?: Goal
+  initialVersion?: string
+  onAttached?: (version: string) => void
+}) {
   const [term, setTerm] = useState('')
   const [version, select] = useState(initialVersion ?? '')
   const query = usePublishedCatalog()
@@ -134,6 +142,7 @@ export function Catalog({ goal, initialVersion }: { goal?: Goal; initialVersion?
               ))}
             </details>
             <Attach
+              onAttached={onAttached}
               goal={goal}
               scope="shared"
               id={current.criterionId}

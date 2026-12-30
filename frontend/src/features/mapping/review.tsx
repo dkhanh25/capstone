@@ -15,7 +15,7 @@ import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { condition, passage, type Scope, useIntent, valid } from './scope'
 
-export function Review({ scope }: { scope: Scope }) {
+export function Review({ scope, children }: { scope: Scope; children?: React.ReactNode }) {
   const [cursor, setCursor] = useState<string>()
   const [notice, setNotice] = useState('')
   const query = useListMappingProposals(
@@ -51,6 +51,12 @@ export function Review({ scope }: { scope: Scope }) {
     return <p role="alert">Đề xuất không khớp dữ liệu đã gửi.</p>
   return (
     <>
+      {!historical && page.items.some((p) => !p.latestDecision) && (
+        <div className="rounded-lg bg-[#fce9dd] p-4 text-ring">
+          <strong>Chờ xác nhận</strong>
+          <p>Đây là đề xuất liên kết. Bạn có thể xem và từ chối trước khi sử dụng.</p>
+        </div>
+      )}
       {notice && <p role="status">{notice}</p>}
       {historical && (
         <p role="status">Kết quả lịch sử, chỉ xem. Chọn phiên bản mới nhất để đối chiếu lại.</p>
@@ -59,17 +65,20 @@ export function Review({ scope }: { scope: Scope }) {
       {scope.conditions.map((c) => {
         const group = page.items.filter((p) => condition(scope, p.original) === c)
         return group.length ? (
-          <section className="grid min-w-0 gap-3" key={`${c.criterionVersionId}:${c.conditionRef}`}>
-            <h3 className="text-base font-semibold">
+          <details
+            open
+            className="min-w-0 rounded-lg border open:border-[#ee9d76]"
+            key={`${c.criterionVersionId}:${c.conditionRef}`}
+          >
+            <summary className="cursor-pointer p-4 font-semibold">
               {c.conditionRef}. {c.title}
-            </h3>
+            </summary>
             {group.map((p) => (
               <article
                 id={`proposal-${p.proposalId}`}
                 key={p.proposalId}
-                className="grid min-w-0 gap-3 rounded-xl border p-4"
+                className="grid min-w-0 gap-3 border-t bg-background p-4"
               >
-                <strong>AI đề xuất</strong>
                 <Quote scope={scope} link={p.original} />
                 <p>{p.reason}</p>
                 {p.latestDecision ? (
@@ -83,9 +92,7 @@ export function Review({ scope }: { scope: Scope }) {
                     )}
                     {p.latestDecision.reason && <p>{p.latestDecision.reason}</p>}
                   </div>
-                ) : (
-                  <p className="text-muted-foreground">Chưa duyệt</p>
-                )}
+                ) : null}
                 {!historical && (
                   <DecisionForm
                     key={p.latestDecision?.decisionId ?? 'new'}
@@ -96,9 +103,10 @@ export function Review({ scope }: { scope: Scope }) {
                 )}
               </article>
             ))}
-          </section>
+          </details>
         ) : null
       })}
+      {!historical && !!page.items.length && children}
       <div className="flex flex-wrap gap-2">
         {cursor && (
           <Button variant="outline" onClick={() => setCursor(undefined)}>
@@ -243,17 +251,21 @@ function DecisionForm({
       }}
     >
       <fieldset disabled={save.isPending} className="grid min-w-0 gap-3">
-        <legend className="mb-2">Duyệt đề xuất</legend>
-        <div className="flex flex-wrap gap-4">
-          {(['confirm', 'correct', 'reject'] as const).map((choice) => (
-            <label key={choice} className="flex items-center gap-2">
+        <legend className="sr-only">Duyệt đề xuất</legend>
+        <div className="flex flex-wrap gap-2">
+          {(['confirm', 'reject', 'correct'] as const).map((choice) => (
+            <label
+              key={choice}
+              className="flex min-h-10 cursor-pointer items-center rounded-lg border bg-card px-3 font-medium shadow-xs has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-ring"
+            >
               <input
+                className="sr-only"
                 name="choice"
                 type="radio"
                 checked={v.choice === choice}
                 onChange={() => form.setFieldValue('choice', choice)}
               />
-              {labels[choice]}
+              {choice === 'confirm' ? 'Xác nhận liên kết' : labels[choice]}
             </label>
           ))}
         </div>

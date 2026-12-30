@@ -1,11 +1,12 @@
 import { useForm, useStore } from '@tanstack/react-form'
+import { Dialog } from 'radix-ui'
 import type { Assessment } from '@/api/generated/uc03-assessments'
 import { type CreateDispute, useRecordAssessmentDispute } from '@/api/generated/uc03-dispute'
 import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
 
-export function Dispute({ item, goalId }: { item: Assessment; goalId?: string }) {
+export function useDispute(item: Assessment, goalId?: string) {
   const mutation = useRecordAssessmentDispute()
   const intent = useIntent()
   const form = useForm({
@@ -29,24 +30,27 @@ export function Dispute({ item, goalId }: { item: Assessment; goalId?: string })
         ? `proposal-${review.mappingProposalIds[0]}`
         : `source-${review.evidenceRevisionIds[0]}`
     const available = typeof document !== 'undefined' && !!document.getElementById(link)
+    const sourceLink = (
+      <a
+        className="underline"
+        href={
+          available
+            ? `#${link}`
+            : goalId
+              ? `/evidence?goalId=${encodeURIComponent(goalId)}`
+              : '#evidence-workspace'
+        }
+      >
+        {available ? 'Xem lại nguồn' : 'Về minh chứng'}
+      </a>
+    )
     return (
       <div>
         <p role="status">Đã ghi nhận phản hồi. Kết quả được giữ nguyên.</p>
         {!available && (
           <p>Phiên bản gốc chưa mở trên trang này. Hãy kiểm tra lại lịch sử minh chứng.</p>
         )}
-        <a
-          className="underline"
-          href={
-            available
-              ? `#${link}`
-              : goalId
-                ? `/evidence?goalId=${encodeURIComponent(goalId)}`
-                : '#evidence-workspace'
-          }
-        >
-          {available ? 'Xem lại nguồn' : 'Về minh chứng'}
-        </a>
+        {goalId && available ? <Dialog.Close asChild>{sourceLink}</Dialog.Close> : sourceLink}
       </div>
     )
   }

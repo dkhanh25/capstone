@@ -8,7 +8,7 @@ import {
   type SourceKind,
 } from '@/api/generated/uc02-evidence'
 
-export type Source = EvidenceRevision & { kind: SourceKind }
+export type Source = EvidenceRevision & { kind: SourceKind; evidenceId?: string }
 type Page<T> = { items: T[]; nextCursor: string | null }
 async function* pages<T>(load: (cursor?: string) => Promise<Page<T>>) {
   const seen = new Set<string>()
@@ -42,7 +42,8 @@ export function useSources(goalId: string, ids: string[]) {
         if (!ids.includes(row.revisionId)) continue
         const page = await listEvidenceRevisions(row.id, { limit: 100 }, undefined, signal)
         for (const r of page.items)
-          if (ids.includes(r.revisionId)) found.set(r.revisionId, { ...r, kind: row.sourceKind })
+          if (ids.includes(r.revisionId))
+            found.set(r.revisionId, { ...r, kind: row.sourceKind, evidenceId: row.id })
         if (found.size === ids.length) break
       }
       for (const row of older) {
@@ -50,7 +51,8 @@ export function useSources(goalId: string, ids: string[]) {
         for await (const r of pages((cursor) =>
           listEvidenceRevisions(row.id, { cursor, limit: 100 }, undefined, signal),
         )) {
-          if (ids.includes(r.revisionId)) found.set(r.revisionId, { ...r, kind: row.sourceKind })
+          if (ids.includes(r.revisionId))
+            found.set(r.revisionId, { ...r, kind: row.sourceKind, evidenceId: row.id })
           if (found.size === ids.length) break
         }
       }

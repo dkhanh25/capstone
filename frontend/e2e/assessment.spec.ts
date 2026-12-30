@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 const control = 'http://127.0.0.1:4100/__mock'
 const headers = { 'X-Mock-Control': '1' }
@@ -9,20 +10,21 @@ test.beforeEach(async ({ request }) => {
 })
 async function choose(page: Page) {
   await page.goto('/evidence?goalId=g1')
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung · Bản/ }).check()
+  await selectEvidence(page)
 }
 test('pins the reviewed link, reads exact findings and disputes without modifying support', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await choose(page)
-  await page.getByText('Bắt đầu đối chiếu').click()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+  await page.getByText('Xác nhận gửi AI để đối chiếu').click()
   const card = page.getByRole('article').first()
-  await card.getByLabel('Xác nhận').check()
+  await card.getByText('Xác nhận liên kết', { exact: true }).click()
   await card.getByText('Lưu quyết định').click()
   await expect(card).toContainText('Quyết định của bạn: Xác nhận')
-  await page.getByText('Bắt đầu đánh giá').click()
+  await page.getByText('Xác nhận gửi AI để đánh giá').click()
+  await page.getByRole('button', { name: 'Xem chi tiết và phản biện' }).click()
   await expect(page.getByText('Một phần', { exact: true })).toBeVisible({ timeout: 10000 })
   await page.locator('summary', { hasText: '(R1)' }).click()
   await expect(page.getByText(/Liên kết bạn đã duyệt/)).toBeVisible()
@@ -46,7 +48,9 @@ test('cancels, retries ambiguous submission and reopens insufficient results aft
 }) => {
   await request.post(`${control}/config`, { headers, data: { outcome: 'pending' } })
   await choose(page)
-  await page.getByText('Bắt đầu đánh giá').click()
+  await page.getByLabel('Đánh giá trực tiếp').check()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+  await page.getByText('Xác nhận gửi AI để đánh giá').click()
   await page.getByText('Hủy đánh giá').click()
   await expect(page.getByText('Đã hủy đánh giá.')).toBeVisible()
   await request.post(`${control}/config`, { headers, data: { outcome: 'insufficient' } })
@@ -61,10 +65,20 @@ test('cancels, retries ambiguous submission and reopens insufficient results aft
   await page.getByText('Đánh giá lại').click()
   await expect(page.getByText(/Chưa thể xác nhận yêu cầu/)).toBeVisible()
   await page.getByText('Đánh giá lại').click()
-  await expect(page.getByText('Chưa đủ minh chứng', { exact: true })).toBeVisible({
+  await expect(
+    page
+      .getByRole('region', { name: 'Nhận định theo tiêu chí' })
+      .getByText(/Chưa đủ minh chứng/)
+      .first(),
+  ).toBeVisible({
     timeout: 10000,
   })
   await page.reload()
-  await expect(page.getByText('Chưa đủ minh chứng', { exact: true })).toBeVisible()
+  await expect(
+    page
+      .getByRole('region', { name: 'Nhận định theo tiêu chí' })
+      .getByText(/Chưa đủ minh chứng/)
+      .first(),
+  ).toBeVisible()
   expect((await (await request.get(`${control}/state`)).json()).runs).toBe(2)
 })

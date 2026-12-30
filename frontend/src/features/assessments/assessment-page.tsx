@@ -5,10 +5,23 @@ import { ErrorState, LoadingState } from '@/components/feedback'
 import { Button } from '@/components/ui'
 import { useWorkspace } from '@/stores'
 import { History } from './history'
+import { MappingResult, type MappingTarget } from './mapping-result'
 import './findings.css'
 
-type Props = { goalId?: string; assessmentId?: string; criterionVersionId?: string }
-export function AssessmentPage({ goalId, assessmentId, criterionVersionId }: Props) {
+type Props = {
+  mapping?: MappingTarget
+  goalId?: string
+  assessmentId?: string
+  evidenceRevisionId?: string
+  criterionVersionId?: string
+}
+export function AssessmentPage({
+  mapping,
+  evidenceRevisionId,
+  goalId,
+  assessmentId,
+  criterionVersionId,
+}: Props) {
   const goal = useGetGoal(goalId ?? '', { query: { enabled: !!goalId } })
   const select = useWorkspace((s) => s.select)
   useEffect(() => {
@@ -40,12 +53,15 @@ export function AssessmentPage({ goalId, assessmentId, criterionVersionId }: Pro
         />
       ) : goal.isPending ? (
         <LoadingState />
+      ) : mapping ? (
+        <MappingResult key={mapping.runId} goal={goal.data} target={mapping} />
       ) : (
         <History
-          key={JSON.stringify([goalId, assessmentId, criterionVersionId])}
+          key={JSON.stringify([goalId, assessmentId, criterionVersionId, evidenceRevisionId])}
           standalone
           goal={goal.data}
           target={assessmentId}
+          evidenceRevisionId={evidenceRevisionId}
           criterionVersionId={criterionVersionId}
         />
       )}

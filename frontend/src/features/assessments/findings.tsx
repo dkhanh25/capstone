@@ -55,15 +55,14 @@ function Popup({
   )
 }
 
-type Props = { item: Assessment; goal: Goal; details: ReactNode; criterionVersionId?: string }
-export function Findings({ item, goal, details, criterionVersionId }: Props) {
+type Props = { item: Assessment; goal: Goal; criterionVersionId?: string }
+export function Findings({ item, goal, criterionVersionId }: Props) {
   const [version, setVersion] = useState(criterionVersionId)
   const result = item.criteria.find((c) => c.criterionVersionId === version) ?? item.criteria[0]
   const sources = useSources(goal.id, item.evidenceRevisionIds)
   const catalog = usePublishedCatalog()
   const [open, setOpen] = useState<string | null>()
   const [priority, setPriority] = useState<string>()
-  const [expanded, setExpanded] = useState(false)
   if (!result) return <p>Không có tiêu chí trong kết quả này.</p>
   const id = result.criterionVersionId
   const pin = goal.criteria.find((c) => c.criterionVersionId === id)
@@ -301,20 +300,12 @@ export function Findings({ item, goal, details, criterionVersionId }: Props) {
               </Button>
             </Popup>
           </div>
+          <Dialog.Trigger asChild>
+            <Button variant="outline" className="w-full">
+              Xem chi tiết và phản biện
+            </Button>
+          </Dialog.Trigger>
         </section>
-      </div>
-      <div className={gap ? 'order-[-1] grid gap-4' : 'grid gap-4'}>
-        <Button
-          variant="outline"
-          className="w-full max-w-[370px]"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          Xem chi tiết và phản biện
-        </Button>
-        <div hidden={!expanded}>
-          <div className="panel grid gap-4">{details}</div>
-        </div>
       </div>
       {priority && (
         <Dialog.Root

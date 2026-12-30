@@ -1,6 +1,7 @@
+import { useNavigate } from '@tanstack/react-router'
 import { isAxiosError } from 'axios'
 import { LoaderCircle } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { type CreateAssessmentRun, useCreateAssessmentRun } from '@/api/generated/assessment'
 import type { Goal } from '@/api/generated/uc01-goals'
 import type { EvidenceRevision } from '@/api/generated/uc02-evidence'
@@ -8,7 +9,7 @@ import { useCancelInferenceRun } from '@/api/generated/uc03-cancel'
 import { listMappingProposals } from '@/api/generated/uc03-mapping'
 import { Button } from '@/components/ui'
 import { useIntent } from '@/lib/use-intent'
-import { History } from './history'
+
 import { useAssessmentRun } from './hooks/use-assessment-run'
 
 async function decisions(id: string, revision: string) {
@@ -32,16 +33,23 @@ export function AssessmentPanel({
   sources,
   pins,
   mappingId,
+  requestIntent,
+  validate,
+  onBusyChange,
 }: {
   goal: Goal
   sources: EvidenceRevision[]
   pins: string[]
   mappingId?: string
+  requestIntent?: ReturnType<typeof useIntent>
+  validate?: () => Promise<string | undefined>
+  onBusyChange?: (busy: boolean) => void
 }) {
   const [id, setId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const intent = useIntent()
+  const localIntent = useIntent()
+  const intent = requestIntent ?? localIntent
   const pending = useRef<{ selection: string; data: CreateAssessmentRun } | null>(null)
   const create = useCreateAssessmentRun()
   const run = useAssessmentRun(id)
@@ -54,6 +62,12 @@ export function AssessmentPanel({
     status.resultRefs.length === 1
       ? status.resultRefs[0]
       : undefined
+  const navigate = useNavigate()
+  const assessmentId = result?.assessmentId
+  useEffect(() => {
+    if (assessmentId)
+      void navigate({ to: '/assessments', search: { goalId: goal.id, assessmentId } })
+  }, [assessmentId, goal.id, navigate])
   const targets = pins.filter((id) =>
     goal.criteria.some((c) => c.role === 'target' && c.criterionVersionId === id),
   )
@@ -67,10 +81,15 @@ export function AssessmentPanel({
           : sources.reduce((total, source) => total + Array.from(source.text).length, 0) > 20000
             ? 'Tổng độ dài minh chứng vượt quá 20.000 ký tự. Hãy bỏ bớt minh chứng.'
             : ''
+  const submitting = useRef(false)
   async function start() {
+    if (submitting.current) return
+    submitting.current = true
+    onBusyChange?.(true)
     setBusy(true)
     setError('')
     try {
+      if (await validate?.()) return
       const basis = {
         goalRevisionId: goal.revisionId,
         evidenceRevisionIds: sources.map((s) => s.revisionId).sort(),
@@ -139,7 +158,7 @@ export function AssessmentPanel({
       }
       if (isAxiosError(err) && err.response?.status === 422) {
         setError(
-          'Phạm vi đánh giá đã thay đổi hoặc vượt giới hạn. Tải lại trang và chọn lại minh chứng, tiêu chí mục tiêu.',
+          'Phạm vi đã thay đổi hoặc vượt giới hạn. Quay lại để kiểm tra minh chứng và tiêu chí.',
         )
         return
       }
@@ -147,6 +166,8 @@ export function AssessmentPanel({
         'Chưa thể xác nhận yêu cầu. Kiểm tra phiên bản và chờ đối chiếu hoàn tất nếu đang chạy, rồi thử lại.',
       )
     } finally {
+      submitting.current = false
+      onBusyChange?.(false)
       setBusy(false)
     }
   }
@@ -205,12 +226,13 @@ export function AssessmentPanel({
       {(!id || (status && status.state !== 'pending')) && (
         <>
           <Button
+            variant={mappingId ? 'outline' : 'default'}
             className="justify-self-start"
             disabled={busy || !sources.length || !targets.length || !!limitError}
             aria-describedby="assessment-hint"
             onClick={start}
           >
-            {busy ? 'Đang gửi đánh giá…' : id ? 'Đánh giá lại' : 'Bắt đầu đánh giá'}
+            {busy ? 'Đang gửi đánh giá…' : id ? 'Đánh giá lại' : 'Xác nhận gửi AI để đánh giá'}
           </Button>
           <p id="assessment-hint" className="text-sm text-muted-foreground">
             {!sources.length
@@ -221,7 +243,6 @@ export function AssessmentPanel({
           </p>
         </>
       )}
-      <History key={result?.assessmentId ?? 'browse'} goal={goal} target={result?.assessmentId} />
     </section>
   )
 }

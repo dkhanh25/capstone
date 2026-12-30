@@ -20,8 +20,8 @@ import { FormTextField } from '@/components/forms'
 import { Button } from '@/components/ui'
 import { ModalBody, ModalContent, ModalFooter } from '@/components/ui/modal'
 import { Sheet } from '@/components/ui/sheet'
-import { cn } from '@/lib/utils'
 import { kinds } from '../../model'
+import { evidenceModal } from './evidence-modal'
 
 const schema = z.object({
   title: z.string().trim().min(1, 'Nhập tiêu đề.'),
@@ -49,9 +49,9 @@ const schema = z.object({
     ),
 })
 const fields = [
-  ['title', 'Tiêu đề'],
-  ['text', 'Nội dung'],
-  ['contribution', 'Phần bạn đóng góp'],
+  ['title', 'Tên minh chứng'],
+  ['text', 'Nội dung hoặc đoạn trích'],
+  ['contribution', 'Đóng góp của bạn (tùy chọn)'],
   ['sourceRef', 'Nguồn hoặc người nhận xét'],
   ['observedAt', 'Ngày thực hiện'],
   ['referenceUrl', 'Liên kết tham khảo'],
@@ -77,6 +77,7 @@ export function EvidenceEditor({
 }) {
   const client = useQueryClient()
   const [kind, setKind] = useState<SourceKind>(initial?.sourceKind ?? 'project')
+  const [references, showReferences] = useState(!!initial)
   const [base, setBase] = useState(initial)
   const [latest, setLatest] = useState<Evidence>()
   const intent = useRef<{ body: string; key: string } | null>(null)
@@ -187,11 +188,9 @@ export function EvidenceEditor({
       <ModalContent
         title={base ? 'Chỉnh sửa minh chứng' : 'Thêm minh chứng'}
         description={
-          base
-            ? 'Lưu thành phiên bản mới. Đánh giá dùng bản trước sẽ cần xem lại.'
-            : 'Chỉ cần tiêu đề và nội dung. Phần còn lại có thể bổ sung sau.'
+          base ? 'Lưu thành phiên bản mới. Đánh giá dùng bản trước sẽ cần xem lại.' : undefined
         }
-        className="max-w-2xl"
+        className={evidenceModal}
         onOpenAutoFocus={() => {
           if (document.activeElement instanceof HTMLElement) opener.current = document.activeElement
         }}
@@ -217,68 +216,86 @@ export function EvidenceEditor({
               if (!form.state.isSubmitting) void form.handleSubmit()
             }}
           >
-            <ModalBody>
-              <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2" disabled={pending}>
-                <label className="grid content-start gap-2 font-medium">
-                  Loại nguồn
-                  <select
-                    className="filter"
-                    disabled={!!base}
-                    value={kind}
-                    onChange={(e) => {
-                      setKind(e.target.value as SourceKind)
-                      create.reset()
-                    }}
-                  >
-                    {Object.values(SourceKind).map((k) => (
-                      <option value={k} key={k}>
-                        {kinds[k]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {kind === 'reported_opinion' && (
-                  <p className="rounded-lg bg-muted p-3 sm:col-span-2">
-                    Ý kiến do bạn thuật lại, chưa xác minh với người nhận xét. Không gửi thông báo
-                    cho họ.
-                  </p>
-                )}
+            <ModalBody className="gap-[18px] pt-[18px] pb-3 max-sm:px-[18px]">
+              <fieldset
+                className="grid min-w-0 gap-[18px] text-[13px] [&_input]:h-11 [&_input]:border-border [&_label]:text-[13px] [&_textarea]:h-[118px] [&_textarea]:border-border"
+                disabled={pending}
+              >
                 {fields.map(([key, label]) => (
                   <form.Field key={key} name={key}>
                     {(field) => (
-                      <div
-                        className={cn(
-                          'grid min-w-0 content-start gap-1.5',
-                          ['title', 'text', 'referenceUrl'].includes(key) && 'sm:col-span-2',
-                        )}
-                      >
-                        <FormTextField
-                          label={label}
-                          type={key === 'observedAt' ? 'date' : 'text'}
-                          multiline={key === 'text'}
-                          value={field.state.value}
-                          onChange={(v) => {
-                            if (mutation.isError && !conflict) mutation.reset()
-                            field.handleChange(v)
-                          }}
-                          onBlur={field.handleBlur}
-                          error={field.state.meta.errors[0]?.message ?? errors[key]}
-                        />
+                      <>
                         {key === 'text' && (
-                          <p className="text-right text-xs text-muted-foreground">
-                            {Array.from(field.state.value).length} / 20.000 ký tự
-                          </p>
+                          <>
+                            <label className="grid content-start gap-2 font-medium">
+                              Loại nguồn
+                              <select
+                                className="filter h-11 w-full"
+                                disabled={!!base}
+                                value={kind}
+                                onChange={(e) => {
+                                  setKind(e.target.value as SourceKind)
+                                  if (e.target.value === 'reported_opinion') showReferences(true)
+                                  create.reset()
+                                }}
+                              >
+                                {Object.values(SourceKind).map((k) => (
+                                  <option value={k} key={k}>
+                                    {kinds[k]}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            {kind === 'reported_opinion' && (
+                              <p className="rounded-lg bg-muted p-3">
+                                Ý kiến do bạn thuật lại, chưa xác minh với người nhận xét. Không gửi
+                                thông báo cho họ.
+                              </p>
+                            )}
+                          </>
                         )}
-                        {key === 'referenceUrl' && (
-                          <p className="text-xs text-muted-foreground">
-                            Bắt đầu bằng https://. Liên kết chỉ được lưu lại, AI không mở ra đọc.
-                          </p>
-                        )}
-                      </div>
+                        <div
+                          hidden={
+                            ['sourceRef', 'observedAt', 'referenceUrl'].includes(key) &&
+                            !references &&
+                            !field.state.meta.errors.length &&
+                            !errors[key]
+                          }
+                        >
+                          <FormTextField
+                            name={key}
+                            label={label}
+                            type={key === 'observedAt' ? 'date' : 'text'}
+                            multiline={key === 'text'}
+                            value={field.state.value}
+                            onChange={(v) => {
+                              if (mutation.isError && !conflict) mutation.reset()
+                              field.handleChange(v)
+                            }}
+                            onBlur={field.handleBlur}
+                            error={field.state.meta.errors[0]?.message ?? errors[key]}
+                          />
+                          {key === 'text' && Array.from(field.state.value).length >= 18000 && (
+                            <p className="text-right text-xs text-muted-foreground">
+                              {Array.from(field.state.value).length} / 20.000 ký tự
+                            </p>
+                          )}
+                          {key === 'referenceUrl' && (
+                            <p className="text-xs text-muted-foreground">
+                              Bắt đầu bằng https://. Liên kết chỉ được lưu lại, AI không mở ra đọc.
+                            </p>
+                          )}
+                        </div>
+                      </>
                     )}
                   </form.Field>
                 ))}
               </fieldset>
+              {!base && (
+                <p className="text-[13px] text-muted-foreground">
+                  Bản thảo chỉ lưu trong phiên này. Bạn tự chọn phiên bản để phân tích.
+                </p>
+              )}
               {conflict ? (
                 <div className="grid gap-3 rounded-lg bg-muted p-4 [overflow-wrap:anywhere]">
                   <p role="alert">Đã có thay đổi ở phiên khác. Bản nháp của bạn vẫn ở trên.</p>
@@ -324,7 +341,7 @@ export function EvidenceEditor({
                 )
               )}
             </ModalBody>
-            <ModalFooter>
+            <ModalFooter className="border-0 pt-2 max-sm:px-[18px]">
               <Button type="button" variant="outline" disabled={pending} onClick={dismiss}>
                 Hủy
               </Button>
@@ -339,6 +356,42 @@ export function EvidenceEditor({
               >
                 {pending ? 'Đang lưu…' : 'Lưu minh chứng'}
               </Button>
+              {!base && (
+                <div className="mt-2 grid w-full gap-4 sm:justify-items-start">
+                  <Button
+                    className="h-11 sm:w-[330px]"
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => {
+                      setKind('reported_opinion')
+                      showReferences(true)
+                      create.reset()
+                      element.current?.querySelector('select')?.focus()
+                    }}
+                  >
+                    Ghi ý kiến được thuật lại
+                  </Button>
+                  <Button
+                    className="h-11 sm:w-[370px]"
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    aria-expanded={references}
+                    onClick={() => {
+                      showReferences(!references)
+                      if (!references)
+                        requestAnimationFrame(() =>
+                          element.current
+                            ?.querySelector<HTMLInputElement>('input[name="sourceRef"]')
+                            ?.focus(),
+                        )
+                    }}
+                  >
+                    Loại nguồn và tham chiếu
+                  </Button>
+                </div>
+              )}
             </ModalFooter>
           </form>
         )}

@@ -1,1 +1,5 @@
 export { MappingPanel } from './mapping-panel'
+export { Review } from './review'
+export { conditionsFor } from './scope'
+export type { SelectedSource, Step } from './selection'
+export { checkSelection } from './selection'

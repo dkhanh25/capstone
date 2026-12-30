@@ -7,6 +7,8 @@ import {
 import { listGoalAssessments } from '@/api/generated/uc03-assessments'
 import { cancelInferenceRun } from '@/api/generated/uc03-cancel'
 import { recordAssessmentDispute } from '@/api/generated/uc03-dispute'
+import { createDemoDb } from '../../../mocks/db/demo'
+import { results } from '../../../mocks/handlers/assessments'
 import { db } from '../../../mocks/node'
 import { assessmentSource } from './model-origin'
 
@@ -103,4 +105,14 @@ it('keeps the recorded sources of older and mixed assessments after provider cha
   expect(assessmentSource('fake-adapter')).toBe('Giả lập')
   expect(assessmentSource('fixture-adapter')).toBe('Giả lập')
   expect(assessmentSource('primary-v1, backup-v3')).toBe('AI trong Eterate')
+})
+
+it('seeds a current finding in the interactive mock only', () => {
+  const demo = createDemoDb()
+  expect(results(demo, 'g1')[0]).toMatchObject({
+    evidenceRevisionIds: ['er8'],
+    criteria: [{ criterionVersionId: 'cv1', currentness: 'current' }],
+  })
+  expect(results(demo, 'g2')).toEqual([])
+  expect(createDemoDb({ dataset: 'empty' }).runs.size).toBe(0)
 })

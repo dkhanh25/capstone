@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 test.beforeEach(async ({ request }) => {
   expect(
@@ -32,16 +33,16 @@ for (const width of [320, 390, 1280]) {
     await page.getByRole('button', { name: 'Gắn tiêu chí' }).click()
     await expect(page.getByText('Đã gắn vào mục tiêu (khám phá)')).toBeVisible()
     await page.goto('/evidence?goalId=g1')
-    const source = page.getByLabel('Chọn bản này để đánh giá')
-    await source.check()
+    await selectEvidence(page)
     await page.getByRole('button', { name: 'Chọn từ bộ tiêu chí chung' }).click()
     await page.getByRole('button', { name: /phiên bản 0\.1/ }).click()
     await page.getByRole('button', { name: 'Đổi vai trò' }).click()
     await page.getByLabel('Vai trò').selectOption('target')
     await page.getByRole('button', { name: 'Gắn tiêu chí' }).click()
     await page.getByRole('checkbox', { name: /Chung/ }).check()
-    await expect(source).toBeChecked()
-    await expect(page.getByRole('button', { name: 'Bắt đầu đánh giá' })).toBeEnabled()
+    await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+    await expect(page.getByText(/, bản 8/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Xác nhận gửi AI để đánh giá' })).toBeEnabled()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       width,
     )
