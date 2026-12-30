@@ -7,8 +7,9 @@ import {
   FolderOpen,
   History,
   ListChecks,
+  PanelsTopLeft,
   ScanLine,
-  Sun,
+  SlidersHorizontal,
   Target,
   X,
 } from 'lucide-react'
@@ -22,9 +23,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet'
+import { ThisWeek } from '@/features/schedule'
+import mark from './eterate-mark.svg'
 
 const primary = [
-  ['Hôm nay', Sun, '/today'],
+  ['Hôm nay', PanelsTopLeft, '/today'],
   ['Mục tiêu', Target, '/goals'],
   ['Kế hoạch', ListChecks, '/plan'],
   ['Minh chứng', FolderOpen, '/evidence'],
@@ -38,12 +41,25 @@ const secondary = [
   ['Hướng dẫn', CircleHelp, '/guide'],
 ] as const
 type Item = typeof assessment | (typeof primary)[number] | (typeof secondary)[number]
-type Props = { pathname: string; goalId?: string }
+type Props = { pathname: string; goalId?: string; onSettings?: () => void }
+
+function SettingsButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3.5 text-muted-foreground hover:bg-background"
+    >
+      <SlidersHorizontal size={17} aria-hidden />
+      Cài đặt
+    </button>
+  )
+}
 
 export function Brand() {
   return (
     <strong className="brand">
-      <i aria-hidden />
+      <img src={mark} className="mix-blend-multiply" width={33} height={31} alt="" />
       {env.VITE_APP_NAME}
     </strong>
   )
@@ -62,7 +78,7 @@ function itemLink(
     <Link
       key={path}
       onClick={close}
-      className={mobile ? 'mobile-tab' : 'min-h-11 rounded-lg hover:bg-background'}
+      className={mobile ? 'mobile-tab' : 'rounded-lg hover:bg-background'}
       to={path}
       search={scoped ? { goalId } : {}}
       activeOptions={{ exact: true, includeSearch: false }}
@@ -76,17 +92,31 @@ function itemLink(
 }
 export function Sidebar(props: Props) {
   return (
-    <aside className="hidden md:block">
+    <aside className="hidden md:flex md:flex-col">
       <Brand />
-      <nav aria-label="Không gian">
-        <small>Không gian</small>
-        {[primary[0], primary[2], primary[3]].map((item) => itemLink(item, props))}
-        {enabled && itemLink(assessment, props)}
-        {itemLink(secondary[2], props)}
-        <small>Quản lý</small>
-        {[primary[1], secondary[1], secondary[0], secondary[3]].map((item) =>
-          itemLink(item, props),
-        )}
+      <nav aria-label="Không gian" className="sidebar-nav">
+        <div className="sidebar-scroll">
+          <div className="sidebar-links">
+            <small>Không gian</small>
+            {[primary[0], primary[2], primary[3]].map((item) => itemLink(item, props))}
+            {enabled && itemLink(assessment, props)}
+            {itemLink(secondary[2], props)}
+            <small>Quản lý</small>
+            {[primary[1], secondary[1], secondary[0]].map((item) => itemLink(item, props))}
+          </div>
+          <ThisWeek goalId={props.goalId} />
+        </div>
+        <div className="sidebar-footer">
+          {props.onSettings && <SettingsButton onClick={props.onSettings} />}
+          <Link
+            className="sidebar-help"
+            to="/guide"
+            aria-label={secondary[3][0]}
+            title={secondary[3][0]}
+          >
+            <CircleHelp size={17} aria-hidden />
+          </Link>
+        </div>
       </nav>
     </aside>
   )
@@ -119,9 +149,18 @@ export function MobileNav(props: Props) {
             </SheetClose>
           </div>
           <SheetDescription className="sr-only">Các trang khác trong Eterate</SheetDescription>
-          <nav aria-label="Trang khác">
+          <nav aria-label="Trang khác" className="[&>a]:min-h-11">
             {extras.map((item) => itemLink(item, props, false, () => setOpen(false)))}
+            {props.onSettings && (
+              <SettingsButton
+                onClick={() => {
+                  setOpen(false)
+                  props.onSettings?.()
+                }}
+              />
+            )}
           </nav>
+          {open && <ThisWeek goalId={props.goalId} onNavigate={() => setOpen(false)} />}
         </SheetContent>
       </Sheet>
     </nav>

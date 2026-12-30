@@ -1,0 +1,313 @@
+/* Theme tokens are inherited through the workspace and Radix portals. */
+@layer base {
+  :root {
+    --scroll-thumb: #a8a89f;
+    --scroll-hover: #83847a;
+    --scroll-track: transparent;
+    --scroll-width: 8px;
+    --sidebar-surface: #f0f0ea;
+    --sidebar-thumb: #abaea1;
+    --sidebar-hover: #797b70;
+    --dialog-thumb: #c3c4c1;
+    --dialog-hover: #939590;
+    --week-selected: #232421;
+    --week-on-selected: #fff;
+    --week-marker: #818277;
+    --week-accent: #ff6235;
+  }
+
+  :where([role="dialog"], [role="alertdialog"]) {
+    --scroll-thumb: var(--dialog-thumb);
+    --scroll-hover: var(--dialog-hover);
+    overscroll-behavior: contain;
+  }
+  :where(
+    .sidebar-scroll,
+    [role="dialog"].overflow-auto,
+    [role="dialog"].overflow-y-auto,
+    [data-slot="modal-body"]
+  ) {
+    scrollbar-gutter: stable;
+  }
+
+  @media not (forced-colors: active) {
+    @supports selector(::-webkit-scrollbar) {
+      ::-webkit-scrollbar {
+        width: var(--scroll-width);
+        height: var(--scroll-width);
+      }
+      ::-webkit-scrollbar-track,
+      ::-webkit-scrollbar-corner {
+        background: var(--scroll-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scroll-thumb);
+        border: 2px solid transparent;
+        background-clip: padding-box;
+        border-radius: 999px;
+        min-height: 30px;
+      }
+      ::-webkit-scrollbar-thumb:hover,
+      ::-webkit-scrollbar-thumb:active {
+        background-color: var(--scroll-hover);
+        border-width: 1px;
+      }
+      ::-webkit-scrollbar-button {
+        display: none;
+      }
+      :where(
+        [role="dialog"],
+        [role="alertdialog"],
+        [data-slot="modal-body"],
+        .sidebar-scroll
+      )::-webkit-scrollbar-track {
+        margin-block: 12px;
+      }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      }
+    }
+  }
+}
+
+@layer components {
+  .workspace > aside {
+    --row: 41px;
+    --section-gap: 25px;
+    --brand-height: 73px;
+    position: sticky;
+    inset-block-start: 0;
+    align-self: flex-start;
+    height: 100dvh;
+    width: 236px;
+    flex-shrink: 0;
+    padding: 0;
+    background: var(--sidebar-surface);
+    border-color: var(--color-border);
+  }
+  .workspace > aside .brand {
+    flex: none;
+    height: var(--brand-height);
+    gap: 9px;
+    padding-left: 26px;
+    font-size: 26px;
+    letter-spacing: -0.05em;
+  }
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .sidebar-scroll {
+    --scroll-thumb: var(--sidebar-thumb);
+    --scroll-hover: var(--sidebar-hover);
+    display: flex;
+    flex-direction: column;
+    gap: var(--section-gap);
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--section-gap) 8px var(--section-gap) 16px;
+  }
+  .workspace aside .sidebar-links {
+    display: grid;
+    flex: none;
+    gap: 3px;
+  }
+  .workspace aside .sidebar-links small {
+    color: var(--color-muted-foreground);
+    font: 500 11px / 16px var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0 11px 6px;
+  }
+  .workspace aside .sidebar-links small:not(:first-child) {
+    margin-top: calc(var(--section-gap) - 3px);
+  }
+  .workspace aside .sidebar-links a {
+    min-height: var(--row);
+    padding: 6px 13px;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: #505149;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .workspace aside .sidebar-links a[aria-current] {
+    color: var(--color-foreground);
+    border-color: #d8d8ce;
+    background: var(--sidebar-surface);
+    box-shadow: 0 1px 2px #32291617;
+    font-weight: 600;
+  }
+  .workspace aside :focus-visible {
+    outline-offset: -2px;
+  }
+  .sidebar-footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    margin: 0 16px 12px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 10px;
+  }
+  .workspace aside .sidebar-footer > .sidebar-help {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    color: var(--color-muted-foreground);
+  }
+  .workspace aside .sidebar-links a:hover,
+  .sidebar-footer :is(a, button):hover {
+    background: var(--color-card);
+  }
+  .workspace aside .sidebar-links a:hover,
+  .sidebar-footer :is(a, button):hover {
+    background: var(--color-card);
+  }
+  @media (max-height: 799px) {
+    .workspace > aside {
+      --brand-height: 60px;
+      --section-gap: 14px;
+      --row: 36px;
+    }
+    .sidebar-footer {
+      padding-top: 4px;
+      margin-bottom: 4px;
+    }
+  }
+  @media (max-height: 719px) {
+    .workspace > aside {
+      --brand-height: 54px;
+      --section-gap: 9px;
+      --row: 33px;
+    }
+  }
+  .workspace-week {
+    font-variant-numeric: tabular-nums;
+    display: grid;
+    min-width: 0;
+    flex-shrink: 0;
+    margin-top: auto;
+    gap: 11px;
+  }
+  .week-header {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    gap: 2px;
+  }
+  .week-header h2 {
+    font: 700 15px / 1.26 var(--font-heading, "Manrope Variable", sans-serif);
+    letter-spacing: -0.02em;
+    margin-right: auto;
+  }
+  .week-header button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    color: var(--color-muted-foreground);
+  }
+  .week-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+  .week-days label {
+    position: relative;
+    cursor: pointer;
+  }
+  .week-days time {
+    display: grid;
+    justify-items: center;
+    grid-template-rows: 15px 22px 5px;
+    align-content: center;
+    align-items: center;
+    height: 56px;
+    font-size: 11px;
+    color: var(--color-muted-foreground);
+    border-radius: 5px;
+  }
+  .week-days b {
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--color-foreground);
+  }
+  .week-days i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--week-marker);
+  }
+  .week-days input:focus-visible + time {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+  .week-days time[aria-current] b {
+    font-weight: 700;
+  }
+  .week-action,
+  .week-details p {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    min-height: 55px;
+    padding: 8px 8px 8px 13px;
+    border-radius: 5px;
+    font-size: 12px;
+    color: var(--color-muted-foreground);
+  }
+  .week-action strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-foreground);
+    margin-bottom: 3px;
+  }
+  .week-action svg {
+    flex: none;
+  }
+  .week-header button:focus-visible {
+    outline-offset: -2px;
+  }
+  .week-header button:hover,
+  .week-days label:hover time,
+  .week-action:hover {
+    background: var(--color-card);
+  }
+  .week-days input:checked + time {
+    background: var(--week-selected);
+    color: var(--week-on-selected);
+    box-shadow: 0 1px 2px #32291624;
+  }
+  .week-days input:checked + time b {
+    color: inherit;
+  }
+  .week-days input:checked + time i {
+    background: var(--week-accent);
+  }
+  .week-details {
+    min-width: 0;
+  }
+  @media (pointer: coarse) {
+    .week-header button {
+      width: 44px;
+      height: 44px;
+    }
+  }
+}

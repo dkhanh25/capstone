@@ -20,7 +20,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: env.VITE_APP_NAME },
     ],
-    links: [{ rel: 'stylesheet', href: css }],
+    links: [
+      { rel: 'icon', type: 'image/svg+xml', href: '/eterate.svg' },
+      { rel: 'stylesheet', href: css },
+    ],
   }),
   shellComponent: ({ children }) => (
     <html lang="vi">

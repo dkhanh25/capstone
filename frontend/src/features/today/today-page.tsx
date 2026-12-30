@@ -19,19 +19,10 @@ import {
   SheetTrigger,
 } from '@/components/ui'
 import { ActionCard, DurationButton } from '@/features/actions'
-
+import { nextAction } from '@/features/actions/next-action'
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
 import { RecentWork } from './recent-work'
-
-export function nextAction<T extends Pick<Action, 'state' | 'position'>>(items: T[]) {
-  for (const state of ['in_progress', 'planned', 'paused', 'blocked']) {
-    const candidate = items
-      .filter((item) => item.state === state)
-      .sort((a, b) => a.position - b.position)[0]
-    if (candidate) return candidate
-  }
-}
 
 export function TodayPage({ goalId }: { goalId?: string }) {
   const active = useListGoals({ state: 'active', limit: 1 }, { query: { enabled: !goalId } })

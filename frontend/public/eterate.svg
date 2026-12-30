@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Eterate</title>
+  <g fill="#f34f1d" transform="translate(6 3) skewX(-14) scale(.94 .92)">
+    <path id="bar" d="M7 0h20q0 8-7 8H0q0-8 7-8Z"/>
+    <use href="#bar" y="10"/>
+    <use href="#bar" y="20"/>
+  </g>
+</svg>

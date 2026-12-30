@@ -35,13 +35,13 @@ const delivery = {
 const stamp = (date: string, zone?: string) =>
   new Date(date).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: zone })
 
-export function SchedulePage({ goalId }: { goalId?: string }) {
+export function SchedulePage({ goalId, day }: { goalId?: string; day?: string }) {
   return (
     <>
       <PageHeader title="Lịch rà soát" />
       <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
         {goalId ? (
-          <Settings id={goalId} />
+          <Settings id={goalId} day={day} />
         ) : (
           <div className="panel">
             <a className="underline" href="/goals">
@@ -55,7 +55,8 @@ export function SchedulePage({ goalId }: { goalId?: string }) {
   )
 }
 
-function Settings({ id }: { id: string }) {
+function Settings({ id, day }: { id: string; day?: string }) {
+  const [prefill, setPrefill] = useState(day)
   const goal = useGetGoal(id)
   const reminder = useGetReminder(id, {
     query: { enabled: goal.isSuccess, structuralSharing: false },
@@ -87,6 +88,8 @@ function Settings({ id }: { id: string }) {
       {goal.data.state === 'active' ? (
         <Editor
           key={r.scheduleVersion}
+          day={prefill}
+          clearPrefill={() => setPrefill(undefined)}
           value={r}
           notify={setNotice}
           reload={() => void reminder.refetch()}
@@ -102,15 +105,22 @@ function Settings({ id }: { id: string }) {
 }
 
 function Editor({
+  clearPrefill,
+  day,
   value,
   notify,
   reload,
 }: {
+  clearPrefill: () => void
+  day?: string
   value: Reminder
   notify: (s: string) => void
   reload: () => void
 }) {
-  const [time, setTime] = useState(value.localDueAt?.slice(0, 16) ?? '')
+  const [time, setTime] = useState(() => {
+    if (!day) return value.localDueAt?.slice(0, 16) ?? ''
+    return `${day}T${value.localDueAt?.slice(11, 16) ?? '20:00'}`
+  })
   const [zone, setZone] = useState(
     value.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
   )
@@ -152,6 +162,7 @@ function Editor({
       { id: value.goalId, data, headers: { 'If-Match': tag } },
       {
         onSuccess: async () => {
+          clearPrefill()
           notify(
             state === 'enabled'
               ? 'Đã lưu lịch.'

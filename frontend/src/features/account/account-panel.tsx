@@ -29,9 +29,17 @@ function Avatar({ name }: { name: string }) {
   )
 }
 
-export function AccountPanel({ session }: { session: Session }) {
+export function AccountPanel({
+  session,
+  open,
+  onOpenChange,
+}: {
+  session: Session
+  open?: boolean
+  onOpenChange?: (next: boolean) => void
+}) {
+  const [localOpen, setLocalOpen] = useState(false)
   const goalId = useWorkspace((s) => s.goalId)
-  const [open, setOpen] = useState(false)
   const update = useUpdateCurrentAccount()
   const logout = useEndCurrentSession()
   const busy = update.isPending || logout.isPending
@@ -39,7 +47,8 @@ export function AccountPanel({ session }: { session: Session }) {
     if (busy) return
     update.reset()
     logout.reset()
-    setOpen(next)
+    if (onOpenChange) onOpenChange(next)
+    else setLocalOpen(next)
   }
   function signOut() {
     const token = localStorage.getItem(sessionKey)
@@ -50,7 +59,7 @@ export function AccountPanel({ session }: { session: Session }) {
     })
   }
   return (
-    <Sheet open={open} onOpenChange={changeOpen}>
+    <Sheet open={open ?? localOpen} onOpenChange={changeOpen}>
       <SheetTrigger
         className="flex min-h-11 min-w-11 max-w-44 items-center gap-2 rounded-full px-2 hover:bg-muted data-[state=open]:bg-muted"
         aria-label={`Tài khoản, ${session.displayName}`}

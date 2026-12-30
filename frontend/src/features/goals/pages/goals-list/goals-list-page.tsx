@@ -54,26 +54,22 @@ export function GoalsPage({ search, change }: { search: Search; change: (value: 
           select={(goalId) => change({ ...search, goalId })}
           edit={setEditing}
         />
+      ) : search.state || search.cursor ? (
+        <EmptyState>Chưa có mục tiêu phù hợp.</EmptyState>
       ) : (
-        <div className={!search.state && !search.cursor ? 'iteration goal-empty' : undefined}>
-          {!search.state && !search.cursor && <Iteration />}
-          <EmptyState>
-            {search.state || search.cursor ? (
-              'Chưa có mục tiêu phù hợp.'
-            ) : (
-              <div className="iteration-copy">
-                <h2>Chưa có mục tiêu nào.</h2>
-                <p>
-                  Chọn “Thêm mục tiêu” ở trên và ghi kỹ năng bạn muốn luyện, ví dụ “Viết ca kiểm thử
-                  cho giá trị biên”.
-                </p>
-                <a className="w-fit underline underline-offset-4" href="/guide">
-                  Xem ví dụ từng bước
-                </a>
-              </div>
-            )}
-          </EmptyState>
-        </div>
+        <section className="iteration goal-empty">
+          <Iteration />
+          <div className="iteration-copy">
+            <h2>Chưa có mục tiêu nào.</h2>
+            <p>
+              Chọn “Thêm mục tiêu” ở trên và ghi kỹ năng bạn muốn luyện, ví dụ “Viết ca kiểm thử cho
+              giá trị biên”.
+            </p>
+            <a className="w-fit underline underline-offset-4" href="/guide">
+              Xem ví dụ từng bước
+            </a>
+          </div>
+        </section>
       )}
       {editing && (
         <EditGoalSheet

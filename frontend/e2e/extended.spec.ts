@@ -99,6 +99,52 @@ const headers = { 'X-Mock-Control': '1' }
 test.beforeEach(async ({ request }) => {
   expect((await request.post(`${mock}/reset`, { headers })).ok()).toBe(true)
 })
+test('week selection follows local dates and only prepares a reminder', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 10))
+  const writes: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'PUT' && request.url().includes('/reminders'))
+      writes.push(request.url())
+  })
+  await page.route('**/checkpoints?**', async (route) => {
+    const d = new Date(2026, 11, 31, 20)
+    const params = new URL(route.request().url()).searchParams
+    const inWeek = new Date(params.get('from') ?? '') <= d && d < new Date(params.get('to') ?? '')
+    await route.fulfill({
+      json: {
+        items: inWeek
+          ? [
+              {
+                reminderId: 'r1',
+                goalId: 'g1',
+                scheduleVersion: 1,
+                dueAt: d.toISOString(),
+                timezone: 'Asia/Ho_Chi_Minh',
+                state: 'upcoming',
+              },
+            ]
+          : [],
+        nextCursor: null,
+      },
+    })
+  })
+  await page.goto(`${site}/goals?goalId=g1`)
+  const week = page.getByRole('region', { name: 'Tuần này' })
+  const today = week.locator('time[aria-current="date"]')
+  await expect(today).toHaveAttribute('datetime', '2026-12-31')
+  await expect(today.locator('i')).toHaveCount(1)
+  await expect(week.getByRole('link', { name: /20:00/ })).toHaveAttribute('href', '/plan?goalId=g1')
+  await week.getByRole('button', { name: 'Tuần sau' }).click()
+  await expect(week.locator('time').first()).toHaveAttribute('datetime', '2027-01-04')
+  await week.getByRole('button', { name: 'Tuần trước' }).click()
+  await week.getByRole('radio', { checked: true }).press('ArrowRight')
+  await expect(week.getByRole('radio', { checked: true })).toHaveAccessibleName(/01\/01\/2027/)
+  await week.getByRole('link', { name: /Đặt lịch/ }).click()
+  await expect(page.locator('#due')).toHaveValue(/^2027-01-01T/)
+  expect(writes).toEqual([])
+})
+
 test('schedule validates zones, guards stale writes and requires explicit email confirmation', async ({
   page,
   request,

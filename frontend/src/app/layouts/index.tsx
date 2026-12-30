@@ -13,12 +13,15 @@ import { GoalSwitcher } from '@/features/goals'
 import { ReminderBell } from '@/features/schedule'
 import { useWorkspace } from '@/stores'
 import { Brand, MobileNav, Sidebar } from './navigation'
+import { WorkspaceSearch } from './workspace-search'
 
 export function Workspace({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
   const goalId = useWorkspace((s) => s.goalId)
   const client = useQueryClient()
   const [collapsed, toggle] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const openSettings = () => setAccountOpen(true)
 
   const session = useGetCurrentSession({ query: { refetchOnWindowFocus: false } })
   useEffect(() => {
@@ -51,7 +54,7 @@ export function Workspace({ children }: { children: ReactNode }) {
     )
   return (
     <div className="workspace flex min-h-screen">
-      {!collapsed && <Sidebar pathname={pathname} goalId={goalId} />}
+      {!collapsed && <Sidebar pathname={pathname} goalId={goalId} onSettings={openSettings} />}
       <div className="min-w-0 flex-1">
         <header>
           <button
@@ -75,15 +78,16 @@ export function Workspace({ children }: { children: ReactNode }) {
               <Brand />
             </div>
           )}
-          <div className="ml-auto flex max-w-[60%] shrink-0 items-center gap-1 md:gap-3">
+          <div className="ml-auto flex shrink-0 items-center md:gap-2">
+            <WorkspaceSearch />
             {env.VITE_ENABLE_REMINDERS === 'true' && <ReminderBell goalId={goalId} />}
-            <AccountPanel session={session.data} />
+            <AccountPanel session={session.data} open={accountOpen} onOpenChange={setAccountOpen} />
           </div>
         </header>
         <main key={pathname} className="workspace-content">
           {children}
         </main>
-        <MobileNav pathname={pathname} goalId={goalId} />
+        <MobileNav pathname={pathname} goalId={goalId} onSettings={openSettings} />
       </div>
     </div>
   )

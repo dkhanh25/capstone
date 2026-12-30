@@ -30,6 +30,23 @@ for (const width of [320, 390, 1280]) {
       .getByRole('region', { name: 'Nhận định theo tiêu chí' })
       .getByRole('button', { name: 'Chọn làm ưu tiên' })
       .press('Enter')
+    const priority = page.getByRole('dialog', { name: 'Chọn làm ưu tiên' })
+    await expect(priority).toBeVisible()
+    const layout = () =>
+      priority.evaluate((element) => ({
+        width: element.getBoundingClientRect().width,
+        content: element.clientWidth,
+        gutter: getComputedStyle(element).scrollbarGutter,
+        overflows: element.scrollHeight > element.clientHeight,
+      }))
+    const before = await layout()
+    expect(before.gutter).toContain('stable')
+    await page.setViewportSize({ width, height: 400 })
+    const short = await layout()
+    expect(short.overflows).toBe(true)
+    expect(short.width).toBe(before.width)
+    expect(short.content).toBe(before.content)
+    await page.setViewportSize({ width, height: 800 })
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Chọn làm ưu tiên: R3' })
