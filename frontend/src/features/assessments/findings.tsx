@@ -318,7 +318,7 @@ export function Findings({ item, goal, criterionVersionId }: Props) {
             <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm" />
             <Dialog.Content
               aria-describedby={undefined}
-              className="fixed top-1/2 left-1/2 z-50 max-h-[88dvh] w-[calc(100%-28px)] max-w-xl -translate-1/2 overflow-auto rounded-xl bg-card p-5"
+              className="fixed top-1/2 left-1/2 z-50 max-h-[88dvh] w-[calc(100%-28px)] max-w-xl -translate-1/2 overflow-auto rounded-xl bg-card p-4 [overflow-wrap:anywhere] md:p-6 md:has-[[data-priority-step]]:max-w-4xl"
             >
               <div className="flex items-center justify-between pb-3">
                 <Dialog.Title>Chọn làm ưu tiên</Dialog.Title>

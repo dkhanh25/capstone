@@ -16,6 +16,7 @@ const select = z.strictObject({ gapId: id, expectedPriorityId: id.nullable(), re
 const draft = z.strictObject({
   priorityId: id.nullable(),
   expectedPlanRevisionId: id.nullable(),
+  suggestionVersionId: id.nullable().optional(),
   step: z.strictObject({
     task: text,
     expectedOutput: text,
@@ -35,7 +36,7 @@ export function getPlan(db: DB, goalId: string): Plan {
   db.plans.set(goalId, plan)
   return plan
 }
-function gaps(db: DB, goalId: string, assessmentId?: string) {
+export function gaps(db: DB, goalId: string, assessmentId?: string) {
   return results(db, goalId)
     .filter((a) => !assessmentId || a.assessmentId === assessmentId)
     .flatMap((a) =>
@@ -102,6 +103,15 @@ export async function planning(db: DB, req: Request, resource: string, op: strin
       items: gaps(db, goalId, resource),
     })
   }
+  if (op === 'getPriorityOrder') {
+    const priority = plan.priorities.at(-1)
+    const gap = priority && gaps(db, goalId).find((row) => row.basis.gapId === priority.basis.gapId)
+    return json({
+      goalId,
+      items: priority ? [{ ...priority, currentness: gap?.currentness ?? 'stale' }] : [],
+      basePlanRevisionId: plan.revision,
+    })
+  }
   if (op === 'listGoalActions') {
     const params = new URL(req.url).searchParams
     const rows = plan.items.filter(
@@ -142,11 +152,14 @@ export async function planning(db: DB, req: Request, resource: string, op: strin
     })
   }
   const manual = op === 'appendManualAction'
-  if (manual && !draft.omit({ priorityId: true }).safeParse(body).success)
+  if (
+    manual &&
+    !draft.omit({ priorityId: true, suggestionVersionId: true }).safeParse(body).success
+  )
     return problem(422, 'invalid_plan_step')
   const parsed = draft.safeParse(manual ? { ...(body as object), priorityId: null } : body)
   if (!parsed.success) return problem(422, 'invalid_plan_step')
-  const { priorityId, expectedPlanRevisionId, step } = parsed.data
+  const { priorityId, expectedPlanRevisionId, step, suggestionVersionId } = parsed.data
   const sourcePriority = plan.priorities.find((p) => p.id === priorityId) ?? null
   const gap =
     sourcePriority && gaps(db, goalId).find((g) => g.basis.gapId === sourcePriority.basis.gapId)
@@ -156,8 +169,22 @@ export async function planning(db: DB, req: Request, resource: string, op: strin
     if (priorityId && plan.priorities.at(-1)?.id !== priorityId)
       return problem(409, 'priority_changed')
     if (plan.revision !== expectedPlanRevisionId) return problem(409, 'plan_changed')
+    const suggestion = suggestionVersionId
+      ? [...db.planRuns.values()].find(
+          (run) => run.goalId === goalId && run.suggestion?.versionId === suggestionVersionId,
+        )?.suggestion
+      : null
+    if (
+      suggestionVersionId &&
+      (!suggestion ||
+        suggestion.basis?.gapId !== gap?.basis.gapId ||
+        suggestion.savedActionId ||
+        suggestion.currentness !== 'current')
+    )
+      return problem(422, 'invalid_plan_step')
     const previousPlanRevisionId = plan.revision
     const actionId = `act${++db.next}`
+    if (suggestion) suggestion.savedActionId = actionId
     plan.revision = `plan-r${db.next}`
     logEvent(db, goalId, 'plan_revision', plan.revision, 'Thêm bước vào kế hoạch')
     plan.items.push({

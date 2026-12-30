@@ -20,7 +20,7 @@ const status = () => ({
   settings: db.settings,
   goals: db.goals.length,
   // Count requests made during this session, excluding the saved demo result.
-  runs: db.runs.size + db.mappings.size - Number(db.runs.has('demo-assessment')),
+  runs: db.runs.size + db.mappings.size + db.planRuns.size - Number(db.runs.has('demo-assessment')),
   history,
 })
 function publish() {

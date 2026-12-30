@@ -149,6 +149,7 @@ export function createDb(config: Partial<Config> = {}) {
       string,
       { state: import('../../src/api/generated/uc05-actions').ActionState; reason: string | null }
     >(),
+    planRuns: new Map<string, import('../handlers/suggestions').PlanRun>(),
     plans: new Map<string, import('../handlers/planning').Plan>(),
     disputes: new Map<string, import('../../src/api/generated/uc03-dispute').DisputeRecorded>(),
     mappings: new Map<string, import('../handlers/mapping').MappingJob>(),

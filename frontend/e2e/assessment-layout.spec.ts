@@ -39,9 +39,11 @@ for (const width of [320, 390, 1280]) {
     await page.keyboard.press('Tab')
     await expect(page.getByRole('button', { name: 'Lưu ưu tiên' })).toBeFocused()
     await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: 'Đề xuất bước tiếp theo' })).toBeVisible()
+    await page.getByRole('button', { name: 'Tự thêm bước' }).press('Enter')
     await expect(page.getByLabel('Việc cần làm')).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     await page.getByRole('button', { name: 'Bỏ bản nháp' }).press('Enter')
-    await expect(page.getByRole('button', { name: 'Soạn từ ưu tiên' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Tự thêm bước' })).toBeVisible()
   })
 }
