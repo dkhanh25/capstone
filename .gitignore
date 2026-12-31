@@ -32,3 +32,15 @@ node_modules/
 *.key
 *.key.pub
 *.pem
+
+# Beamer build files for the defense slides; slides.pdf stays tracked.
+HCMUT_Slide/*.aux
+HCMUT_Slide/*.log
+HCMUT_Slide/*.nav
+HCMUT_Slide/*.out
+HCMUT_Slide/*.snm
+HCMUT_Slide/*.toc
+HCMUT_Slide/*.vrb
+HCMUT_Slide/*.fls
+HCMUT_Slide/*.fdb_latexmk
+HCMUT_Slide/*.synctex.gz

@@ -1,0 +1,577 @@
+% Slide bảo vệ Đồ án chuyên ngành CO4029 -- Eterate
+% Biên dịch: latexmk -xelatex slides.tex   (cần XeLaTeX vì có tiếng Việt và font Arial)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usefonttheme{structurebold}
+\usefonttheme[onlymath]{serif}
+
+\definecolor{BKTemplate}{rgb}{0.11765, 0.30588, 0.47451}
+\definecolor{BKAccent}{RGB}{200, 80, 30}
+\definecolor{BKLight}{RGB}{232, 240, 248}
+\usecolortheme[named=BKTemplate]{structure}
+\setbeamercolor{title}{fg=BKTemplate,bg=}
+\setbeamercolor{block title}{bg=BKTemplate,fg=white}
+\setbeamercolor{block body}{bg=BKLight}
+\setbeamertemplate{caption}[numbered]
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage{fontspec}
+\setsansfont{Arial}
+\setmainfont{Arial}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\hl}[1]{\textcolor{BKAccent}{\textbf{#1}}}
+\newcommand{\ok}{\tikz[baseline=-0.6ex]\draw[green!50!black,line width=1.4pt] (0,0) -- (0.08,-0.1) -- (0.24,0.12);}
+\newcommand{\no}{\tikz[baseline=-0.6ex]\draw[red!70!black,line width=1.4pt] (0,-0.1) -- (0.2,0.1) (0,0.1) -- (0.2,-0.1);}
+\renewcommand{\arraystretch}{1.15}
+
+%------------------------------------------------------------
+\title[Eterate -- Đồ án chuyên ngành CO4029]
+{\vspace*{1cm}\\\textbf{ĐỒ ÁN CHUYÊN NGÀNH}\\[2pt]
+\textbf{\large Khung hệ thống hỗ trợ phát triển năng lực\\trong lĩnh vực kỹ thuật phần mềm}}
+\subtitle{Eterate -- Mã đề tài HK261-DAGD1-362}
+
+\author[Đại Khánh -- Hoàng Nam]
+{GVHD: TS. Trương Tuấn Anh\\
+SVTH: Trần Võ Đại Khánh -- 2352536 \quad Phạm Hoàng Nam -- 2352784}
+
+\institute[HCMUT]
+{Khoa Khoa học và Kỹ thuật Máy tính\\
+Trường Đại học Bách khoa -- ĐHQG TP.HCM}
+
+\date[05/01/2027]{Hội đồng 2A -- 05/01/2027}
+
+% Bỏ trang mục lục đầu mỗi phần: 15 phút không đủ cho 7 trang chuyển tiếp.
+%------------------------------------------------------------
+
+\begin{document}
+
+\setbeamertemplate{background canvas}{
+	\includegraphics[width=\paperwidth,height=\paperheight]{images/FrontBackground.pdf}
+}
+\begin{frame}[plain]
+\titlepage
+\end{frame}
+
+\setbeamertemplate{background canvas}{
+	\includegraphics[width=\paperwidth,height=\paperheight]{images/Background.pdf}
+}
+
+\begin{frame}
+\frametitle{Nội dung}
+\tableofcontents
+\end{frame}
+
+%=========================================================
+\section{Giới thiệu}
+%=========================================================
+
+\begin{frame}
+\frametitle{Bối cảnh và vấn đề}
+\begin{itemize}
+  \item Phát triển kỹ năng SWE là một \hl{chu trình}: đặt mục tiêu, thực hành, nhận phản hồi, điều chỉnh kế hoạch.
+  \item Công cụ hiện có chỉ hỗ trợ từng phần:
+  \begin{itemize}
+    \item lộ trình tĩnh (roadmap.sh), bài tập tách rời công việc thật (Exercism);
+    \item trợ lý AI tổng quát (ChatGPT Projects) không giữ căn cứ của từng nhận định.
+  \end{itemize}
+  \item Thiếu \hl{liên kết truy vết được} giữa mục tiêu, minh chứng, nhận định và các lần đổi kế hoạch.
+\end{itemize}
+\vspace{0.3cm}
+\begin{block}{Câu hỏi trung tâm}
+Làm thế nào để một nền tảng giúp người học biến mục tiêu kỹ năng SWE thành hành động vừa bối cảnh,
+nhận phản hồi dựa trên minh chứng và tiếp tục điều chỉnh kế hoạch, kể cả sau gián đoạn?
+\end{block}
+\end{frame}
+
+\begin{frame}
+\frametitle{Mục tiêu và phạm vi}
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\textbf{Mục tiêu:} xây dựng \hl{Eterate}, khung hệ thống hỗ trợ phát triển năng lực SWE có căn cứ.
+\begin{enumerate}
+  \small
+  \item \textbf{Cá nhân hóa quan sát được:} khác thời gian, trở ngại thì ra bước khác.
+  \item \textbf{Khép kín phản hồi:} truy được lý do, kết quả, lần sửa kế hoạch; phản biện được.
+  \item \textbf{Tiếp tục sau gián đoạn:} khôi phục đúng việc đang dở.
+\end{enumerate}
+\pause
+\textbf{Phạm vi:}
+\begin{itemize}
+  \small
+  \item[\ok] Catalog có nguồn, minh chứng có phiên bản, AI nhận định có trích dẫn, kế hoạch, nhắc rà soát.
+  \item[\no] Không huấn luyện mô hình, không chứng nhận năng lực, không import tự động.
+\end{itemize}
+\end{column}
+\begin{column}{0.40\textwidth}
+\centering
+\begin{tikzpicture}[
+  n/.style={draw=BKTemplate,fill=BKLight,rounded corners=3pt,thick,align=center,font=\scriptsize\bfseries,minimum width=1.9cm,minimum height=0.75cm},
+  a/.style={-{Stealth[length=2mm]},thick,BKTemplate}]
+  \foreach \t/\ang [count=\i] in {Mục tiêu/90, Minh chứng/18, Nhận định/-54, Hành động/-126, Rà soát/162}
+    \node[n] (c\i) at (\ang:2.0) {\t};
+  \draw[a] (c1) -- (c2); \draw[a] (c2) -- (c3); \draw[a] (c3) -- (c4);
+  \draw[a] (c4) -- (c5); \draw[a] (c5) -- (c1);
+  \node[font=\scriptsize,align=center,text=BKAccent] at (0,0) {Chu trình\\khép kín};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+%=========================================================
+\section{Nghiên cứu tổng quan}
+%=========================================================
+
+\begin{frame}
+\frametitle{Ba vấn đề nghiên cứu nền}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.1cm}L{4.6cm}Y@{}}
+\toprule
+\textbf{Vấn đề} & \textbf{Nghiên cứu liên quan} & \textbf{Hệ quả cho thiết kế}\\
+\midrule
+1. Tự điều chỉnh việc học & Panadero (2017), tổng quan 6 mô hình SRL; chu kỳ Zimmerman: lập kế hoạch, thực hiện, phản tư & Lưu mục tiêu, hành động và phản tư trong \textbf{cùng một lịch sử}\\
+\midrule
+2. Theo dõi tiến độ và kế hoạch theo tình huống & Harkin et al. (2016), meta-analysis về theo dõi tiến độ; Gollwitzer (1999), implementation intentions & Mỗi bước có \textbf{đầu ra quan sát được} và vừa quỹ thời gian người dùng khai\\
+\midrule
+3. Độ tin cậy của mô hình sinh & NIST AI 600-1 (2024), hồ sơ rủi ro GenAI; Ribeiro et al. (2020), CheckList & \textbf{Trích dẫn đoạn căn cứ}, nêu giới hạn, kiểm thử hành vi trên tập tách riêng\\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\normalsize
+Catalog kỹ năng tham chiếu \textbf{SWEBOK v4} (18 knowledge area); nhóm viết tiêu chí quan sát được, không biến SWEBOK thành thang điểm nghề nghiệp.
+\end{frame}
+
+\begin{frame}
+\frametitle{Giải pháp hiện có và khoảng trống}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.8cm}L{5.0cm}Y@{}}
+\toprule
+\textbf{Giải pháp} & \textbf{Hỗ trợ được} & \textbf{Còn thiếu so với bài toán}\\
+\midrule
+roadmap.sh & AI tạo lộ trình theo thông tin người dùng, gợi ý dự án & Không nối minh chứng và kết quả với lần đổi kế hoạch\\
+Exercism & Phản hồi tự động theo iteration, mentoring & Chỉ ghi nhận hoạt động trong bài tập của nền tảng\\
+ChatGPT Projects & Trợ lý có ngữ cảnh: chats, files, memory & Tốn công tự tổ chức, khó truy lại căn cứ từng kết luận\\
+Duolingo & Giảm rào cản quay lại (streak freeze), nghiên cứu nội dung nhắc (Yancey \& Settles, 2020) & Engagement không phải bằng chứng năng lực\\
+\bottomrule
+\end{tabularx}
+\vspace{0.4cm}
+
+\normalsize
+\begin{block}{Hướng của đề tài}
+AI, roadmap hay nhắc việc riêng lẻ không tạo khác biệt. Eterate tập trung vào \textbf{liên kết kiểm tra được}:
+mục tiêu $\rightarrow$ căn cứ $\rightarrow$ hành động $\rightarrow$ kết quả $\rightarrow$ lần điều chỉnh.
+\end{block}
+\end{frame}
+
+%=========================================================
+\section{Phát biểu yêu cầu}
+%=========================================================
+
+\begin{frame}
+\frametitle{Tác nhân và ca sử dụng}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\small
+\textbf{Bốn tác nhân}
+\begin{itemize}
+  \item \textbf{A01 Người dùng:} quản lý mục tiêu, minh chứng, kế hoạch; chỉ thấy hồ sơ của mình.
+  \item \textbf{A02 Vận hành catalog:} soạn, rà soát, công bố tiêu chí; không đọc minh chứng riêng.
+  \item \textbf{A03 Dịch vụ mô hình:} chỉ đề xuất, không quyết định năng lực.
+  \item \textbf{A04 Dịch vụ email:} chỉ nhận dữ liệu cần để gửi nhắc.
+\end{itemize}
+\vspace{0.2cm}
+\textbf{12 nhóm ca sử dụng} UC00--UC11\\
+(UC08b import tự động: ngoài phạm vi)
+\end{column}
+\begin{column}{0.50\textwidth}
+\centering
+\includegraphics[height=0.78\textheight,keepaspectratio]{images/ucd00-overview.png}\\
+{\scriptsize UCD00 -- Tổng quan ca sử dụng}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Yêu cầu chức năng: 15 FR, 82 điều kiện chấp nhận}
+\footnotesize
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\begin{tabular}{@{}lL{4.9cm}c@{}}
+\toprule
+\textbf{Mã} & \textbf{Chức năng} & \textbf{AC}\\
+\midrule
+FR01 & Không gian cá nhân, vòng đời tài khoản & 5\\
+FR02 & Mục tiêu và bối cảnh cá nhân & 7\\
+FR03 & Tra cứu tiêu chí và nguồn & 5\\
+FR04 & Minh chứng có phiên bản & 6\\
+FR05 & Đối sánh minh chứng--tiêu chí & 5\\
+FR06 & Nhận định có căn cứ & 6\\
+FR07 & Khoảng trống và chọn ưu tiên & 5\\
+FR08 & Kế hoạch theo bối cảnh & 6\\
+\bottomrule
+\end{tabular}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{tabular}{@{}lL{4.9cm}c@{}}
+\toprule
+\textbf{Mã} & \textbf{Chức năng} & \textbf{AC}\\
+\midrule
+FR09 & Rà soát kết quả, nhận định lại & 6\\
+FR10 & Phản hồi mức hữu ích của gợi ý & 4\\
+FR11 & Tự phản ánh, ý kiến bên ngoài & 4\\
+FR12 & Tiêu chí cá nhân & 5\\
+FR13 & Nhắc rà soát do người dùng bật & 6\\
+FR15 & Quản lý, công bố catalog & 6\\
+FR16 & Tiếp tục sau gián đoạn & 6\\
+\textcolor{gray}{FR14} & \textcolor{gray}{Import tự động (ngoài phạm vi)} & \textcolor{gray}{--}\\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+\vspace{0.3cm}
+
+\small
+Mỗi AC viết theo trigger, input, output quan sát được và ánh xạ tới bước trong đặc tả UC (truy vết 100\%).
+\end{frame}
+
+\begin{frame}
+\frametitle{Yêu cầu phi chức năng: 9 NFR, 42 điều kiện chấp nhận}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lL{4.0cm}Y@{}}
+\toprule
+\textbf{Mã} & \textbf{Thuộc tính} & \textbf{Ngưỡng hoặc bất biến kiểm chứng}\\
+\midrule
+NFR01 & Riêng tư, cô lập truy cập & Truy cập chéo chủ sở hữu trả cùng mã \texttt{404}\\
+NFR02/04 & Truy vết, độ mới & Nhận định ghim phiên bản đầu vào; kết quả trả muộn không ghi đè dữ liệu mới\\
+NFR03 & Khôi phục lỗi & Mỗi lượt suy luận có hạn \textbf{120 giây}, thử lại có giới hạn\\
+NFR05 & Dễ sử dụng & 4/5 người dùng mới xong vòng chính trong 15 phút; WCAG 2.2\\
+NFR06 & Độ trễ, tải & W1: p95 $\leq$ \textbf{2 giây}, thành công $\geq$ 99\% ở 80 thao tác/phút\\
+NFR07 & Xuất, xóa, phục hồi & Dọn dữ liệu $\leq$ 24 giờ; RPO $\leq$ 24 giờ; RTO $\leq$ 4 giờ\\
+NFR08 & Bảo trì & Đổi model hoặc catalog qua hợp đồng, không sửa quy tắc nghiệp vụ\\
+NFR09 & Chất lượng AI & Mapping precision $\geq$ 0,85, recall $\geq$ 0,70; macro-F1 $\geq$ 0,75\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+%=========================================================
+\section{Giải pháp đề xuất}
+%=========================================================
+
+\begin{frame}
+\frametitle{Phương án kiến trúc và lựa chọn}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}YYY@{}}
+\toprule
+\textbf{Tiêu chí} & \cellcolor{BKLight}\textbf{Web 3 tầng, modular monolith} & \textbf{Web--Queue--Worker} & \textbf{Microservices}\\
+\midrule
+Quyền, phiên bản, dấu xóa trong một giao dịch & \cellcolor{BKLight}Có, cùng một DB & Phải đồng bộ qua broker & Điều phối xuyên dịch vụ\\
+Gọi model chậm không chặn UI & \cellcolor{BKLight}Job nền trong cùng tiến trình & Worker riêng & Dịch vụ riêng\\
+Số thành phần vận hành & \cellcolor{BKLight}\textbf{2} (app, PostgreSQL) & 3--4 & Nhiều\\
+Phù hợp nhóm 2 người & \cellcolor{BKLight}Cao & Trung bình & Thấp\\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\normalsize
+\begin{itemize}
+  \item Chọn theo \textbf{Attribute-Driven Design} (SEI): thuộc tính chi phối là NFR01/04/07 (quyền, độ mới, xóa) và NFR03/06 (độ trễ).
+  \item \textbf{Điều kiện xem lại:} tách worker khi đo W1 + W2 vượt p95; thêm broker khi nhận job qua DB là nút nghẽn.
+\end{itemize}
+\end{frame}
+
+\begin{frame}
+\frametitle{Kiến trúc tổng thể}
+\begin{columns}[c]
+\begin{column}{0.56\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.78, transform shape,
+  service/.style={draw=BKTemplate, fill=white, thick, rounded corners=2pt, align=center, minimum height=9mm, text width=31mm, font=\small},
+  call/.style={-{Stealth[length=2mm]}, thick}, lab/.style={font=\scriptsize, fill=white, inner sep=1pt}]
+  \node[service] (web) at (0,2.6) {Trình duyệt\\Eterate SPA};
+  \node[service] (api) at (0,0) {Spring Boot API\\Mô-đun nghiệp vụ};
+  \node[service] (job) at (4.6,0) {Bộ xử lý nền\\Hai slot suy luận};
+  \node[service] (db) at (2.3,-2.4) {PostgreSQL\\Dữ liệu và job};
+  \node[service] (provider) at (4.6,2.6) {Provider ngoài\\LLM và email};
+  \draw[dashed, rounded corners, BKAccent] (-1.9,-.75) rectangle (6.5,.85);
+  \node[lab, text=BKAccent] at (2.3,.85) {Một tiến trình Spring Boot};
+  \draw[call] (web) -- node[lab] {HTTPS /api/v1} (api);
+  \draw[call] (api) -- node[lab] {Ghi yêu cầu + job} (db);
+  \draw[call] (job) -- node[lab] {Claim, lease} (db);
+  \draw[call] (job) -- node[lab] {Adapter} (provider);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\small
+\begin{enumerate}
+  \item API ghi yêu cầu, lượt chạy, job trong \textbf{một giao dịch}, trả \texttt{202} kèm mã theo dõi.
+  \item Worker nhận job bằng \texttt{SKIP LOCKED}, có lease, đóng giao dịch trước khi gọi model.
+  \item Trước khi lưu kết quả: kiểm tra lease, hạn, quyền, dấu xóa và phiên bản đầu vào.
+  \item UI polling đến trạng thái cuối.
+\end{enumerate}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Các quyết định xử lý suy luận}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.4cm}L{3.6cm}L{3.6cm}Y@{}}
+\toprule
+\textbf{Vấn đề} & \textbf{Phương án A} & \textbf{Phương án B} & \textbf{Chọn và lý do}\\
+\midrule
+Gọi model mất 15--120 giây & Gọi đồng bộ trong request HTTP & \cellcolor{BKLight}Ghi job, trả \texttt{202}, polling & \textbf{B}: UI không bị treo; hủy và hạn được kiểm soát\\
+Hàng đợi job & Redis hoặc RabbitMQ + worker riêng & \cellcolor{BKLight}Bảng job trong PostgreSQL, \texttt{SKIP LOCKED} & \textbf{B}: job và dữ liệu nghiệp vụ chung giao dịch ACID; bớt một hạ tầng\\
+Chuẩn bị ngữ cảnh & RAG, vector search & \cellcolor{BKLight}Truy xuất theo phiên bản người dùng đã chọn & \textbf{B}: biết chính xác đoạn nào được dùng; RAG chỉ thêm khi catalog lớn\\
+Nguồn mô hình & Tự huấn luyện, fine-tune & \cellcolor{BKLight}LLM có sẵn sau adapter & \textbf{B}: không cần GPU, dữ liệu gán nhãn lớn; đổi model qua cấu hình\\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\small
+\textbf{Đánh đổi đã chấp nhận:} W1 và hàng đợi dùng chung pool kết nối; nếu tiến trình chết giữa lúc gọi model, job được gọi lại sau khi lease hết hạn (at-least-once ở biên ngoài, mỗi job tối đa một kết quả).
+\end{frame}
+
+\begin{frame}
+\frametitle{Nhận định có căn cứ theo rubric}
+\centering
+\begin{tikzpicture}[
+  st/.style={draw=BKTemplate,fill=BKLight,thick,rounded corners=2pt,align=center,text width=2.35cm,minimum height=1.35cm,font=\scriptsize},
+  a/.style={-{Stealth[length=2mm]},thick,BKTemplate}]
+  \node[st] (s1) {\textbf{Ghim đầu vào}\\phiên bản mục tiêu, minh chứng, tiêu chí};
+  \node[st,right=0.35cm of s1] (s2) {\textbf{Cấp mã đoạn}\\S1, S2, \dots theo từng câu};
+  \node[st,right=0.35cm of s2] (s3) {\textbf{LLM xét từng điều kiện}\\R1, R2, R3 $\rightarrow$ JSON Schema};
+  \node[st,right=0.35cm of s3] (s4) {\textbf{Backend kiểm tra}\\mã đoạn có thật, tự tính mức};
+  \node[st,right=0.35cm of s4] (s5) {\textbf{Lưu nếu còn hiện hành}\\quyền, dấu xóa, phiên bản};
+  \foreach \x/\y in {s1/s2,s2/s3,s3/s4,s4/s5} \draw[a] (\x) -- (\y);
+\end{tikzpicture}
+\vspace{0.35cm}
+
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\small
+\textbf{Bốn mức hỗ trợ} (backend tính, không để model tự kết luận)
+\begin{itemize}
+  \item \texttt{supported}: đủ mọi điều kiện bắt buộc
+  \item \texttt{partial}: thiếu ít nhất một điều kiện
+  \item \texttt{insufficient}: chưa có căn cứ dùng được
+  \item \texttt{conflicting}: hai đoạn trái nhau
+\end{itemize}
+\end{column}
+\begin{column}{0.52\textwidth}
+\small
+\textbf{Ví dụ SWE-TST-02} (giải thích khả năng phát hiện lỗi)\\
+Người học nêu ca kiểm thử từ chối đầu vào \texttt{0} (R1) và lỗi biên dưới bị assertion bắt (R2), nhưng chưa nêu giới hạn của test (R3)
+$\Rightarrow$ \texttt{partial}, kèm câu hỏi cụ thể về R3.\\[3pt]
+Nội dung minh chứng là \textbf{dữ liệu, không phải chỉ thị} (chống prompt injection).
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Lựa chọn mô hình ngôn ngữ}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y L{2.6cm}@{}}
+\toprule
+\textbf{Model (nơi chạy)} & \textbf{Kết quả trên ca tổng hợp RP17, RP18} & \textbf{Thời gian một ca}\\
+\midrule
+\rowcolor{BKLight}\textbf{DeepSeek V4.1 Flash} (AMD Token Lab) & 91/93 ca có trả lời, đúng 270/273 điều kiện, \textbf{0 ca đạt oan}, qua 9/9 ca chèn lệnh & trung vị $\approx$ 48 s, 90\% dưới 108 s\\
+Gemini 3.5 Flash-Lite (Google) & Đúng 98\% nhưng còn đạt oan ở ca đòi thử giá trị & $\approx$ 14 s\\
+Gemini 4 Hydrogen (Google) & 16/16 ca đúng & $\approx$ 90 s, hay quá 120 s\\
+\rowcolor{BKLight}\textbf{Gemini Helium} (Google) & 4 ca khó ở hai mức, đúng 8/8 lần & 24--164 s\\
+Qwen4-35B-A3B (AMD) & 2/8 ca hỏng JSON & 18--69 s\\
+GLM-5.4 (FPT) & 21/21 điều kiện đúng nhưng hay báo hết chỗ (HTTP 529) & 197--383 s\\
+\bottomrule
+\end{tabularx}
+\vspace{0.3cm}
+
+\small
+\textbf{Quyết định:} DeepSeek V4.1 Flash làm chính, Gemini Helium dự phòng. Dự phòng phải ở \textbf{nhà cung cấp khác}, vì Qwen4 cùng máy chủ AMD sẽ hỏng cùng lúc.
+Loại Flash-Lite vì đạt oan là lỗi nghiêm trọng nhất.
+\end{frame}
+
+\begin{frame}
+\frametitle{ERD -- Lượt suy luận và căn cứ đánh giá}
+\centering
+\vspace*{-0.25cm}
+\includegraphics[width=1.04\textwidth,height=0.84\textheight,keepaspectratio]{images/erd-02.png}\\[-2pt]
+{\scriptsize Đề xuất của model (\texttt{MAPPING\_PROPOSAL}) tách khỏi quyết định người dùng (\texttt{MAPPING\_DECISION}).}
+\end{frame}
+
+\begin{frame}
+\frametitle{ERD -- Mục tiêu, minh chứng và tiêu chí}
+\centering
+\vspace*{-0.25cm}
+\includegraphics[width=1.04\textwidth,height=0.84\textheight,keepaspectratio]{images/erd-01.png}\\[-2pt]
+{\scriptsize Thực thể yếu (viền kép) lưu phiên bản của mục tiêu, minh chứng và tiêu chí; đường kép là tham gia toàn phần.}
+\end{frame}
+
+\begin{frame}
+\frametitle{Lựa chọn công nghệ}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}L{4.0cm}Y@{}}
+\toprule
+\textbf{Hạng mục} & \textbf{Đã cân nhắc} & \textbf{Chọn và lý do}\\
+\midrule
+Frontend & SSR; MUI, Ant Design, Mantine & \textbf{React, TypeScript, TanStack Start (SPA, Vite), shadcn/ui}: app sau đăng nhập không cần SEO; sở hữu mã thành phần, ánh xạ trực tiếp token Figma\\
+Backend & Microservices & \textbf{Spring Boot 3, modular monolith}: một ranh giới giao dịch cho quyền và dấu xóa\\
+Hợp đồng API & Viết kiểu thủ công & \textbf{OpenAPI 3.1 + Orval} sinh client TypeScript: lệch trường bị bắt lúc biên dịch\\
+Cơ sở dữ liệu & NoSQL, Redis & \textbf{PostgreSQL + Flyway}: ACID, khóa ngoại ghép, \texttt{SKIP LOCKED}\\
+Triển khai & Render Free (ngủ khi nhàn rỗi) & \textbf{VM Oracle A1 (2 OCPU, 12 GB) + Neon Free}: job nền và lịch nhắc không bị dừng\\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+%=========================================================
+\section{Kết quả đạt được}
+%=========================================================
+
+\begin{frame}
+\frametitle{Kết quả hiện thực}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\small
+\begin{itemize}
+  \item \textbf{Đang chạy:} \url{https://eterate.dpdns.org}, AI thật đã bật cho nhận định.
+  \item \textbf{Backend:} 42/48 ticket xong; 28 migration Flyway; \textbf{535} test (JUnit, Testcontainers).
+  \item \textbf{Frontend:} 15 nhóm tính năng; 75 unit test (Vitest), 60 test E2E (Playwright).
+  \item \textbf{Hợp đồng:} 18 gói OpenAPI 3.1 kèm fixture dùng chung.
+  \item \textbf{Catalog:} 5 tiêu chí soạn đủ nguồn và ca thử.
+  \item \textbf{Mô hình:} 0 ca đạt oan, 9/9 ca chèn lệnh bị chặn.
+\end{itemize}
+\end{column}
+\begin{column}{0.51\textwidth}
+\centering
+\includegraphics[width=\textwidth,height=0.62\textheight,keepaspectratio]{images/desktop-today.png}\\
+{\scriptsize Màn \emph{Hôm nay}: điểm quay lại việc đang dở}
+\end{column}
+\end{columns}
+\end{frame}
+
+%=========================================================
+\section{Kế hoạch giai đoạn tiếp theo}
+%=========================================================
+
+\begin{frame}
+\frametitle{Kế hoạch giai đoạn Đồ án tốt nghiệp}
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}L{1.25cm}L{2.2cm}YL{3.6cm}@{}}
+\toprule
+\textbf{Tuần} & \textbf{Phụ trách} & \textbf{Nội dung} & \textbf{Kết quả mong đợi}\\
+\midrule
+1--3 & Nam: backend\newline Khánh: frontend & Xuất, xóa, dọn dữ liệu (BE-37--39); bật các màn đang tắt: đối chiếu, rà soát, tiêu chí cá nhân, operator & FR01, FR09, FR12, FR13, FR15 chạy trên web\\
+4--7 & Cả hai & Công bố đủ 5 tiêu chí; bộ $\geq$ 96 ca held-out, 2 người gán nhãn độc lập; đánh giá model (BE-41) & Precision, recall, macro-F1 so với ngưỡng NFR09\\
+8--10 & Nam: đo tải, phục hồi\newline Khánh: tiếp cận & Đo W1 + W2 (BE-44); sao lưu, diễn tập phục hồi (BE-43); kiểm tra WCAG 2.2 & p95, tỷ lệ thành công, RPO/RTO đo thật\\
+11--13 & Khánh: thử người dùng\newline Nam: so sánh RAG & Thử khả dụng với 5 người dùng mới; so sánh RAG và tái sử dụng đầu vào & Số đo NFR05; quyết định RAG có căn cứ\\
+14--15 & Cả hai & Sửa lỗi, hoàn thiện báo cáo và demo & Báo cáo tốt nghiệp, bản build có thể chạy lại\\
+\bottomrule
+\end{tabularx}
+\vspace{0.2cm}
+
+\small Tuần tính từ đầu học kỳ Đồ án tốt nghiệp. Hai thành viên rà soát chéo mỗi tuần trên cùng fixture.
+\end{frame}
+
+%=========================================================
+\section{Kết luận}
+%=========================================================
+
+\begin{frame}
+\frametitle{Đóng góp và hạn chế}
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\textbf{Đóng góp}
+\begin{enumerate}
+  \small
+  \item Mô hình miền: minh chứng có phiên bản, nhận định có giới hạn căn cứ, người dùng giữ quyền quyết định.
+  \item Kiến trúc modular monolith + hàng đợi PostgreSQL, kiểm soát quyền, độ mới, dấu xóa tại giao dịch hoàn tất.
+  \item Hệ thống chạy thật với AI có trích dẫn, 18 hợp đồng API, hơn 600 test tự động.
+\end{enumerate}
+\end{column}
+\begin{column}{0.49\textwidth}
+\textbf{Hạn chế}
+\begin{enumerate}
+  \small
+  \item Ca thử model do trợ lý gán nhãn, chưa có tập held-out độc lập.
+  \item Chưa đo tải W1/W2 và chưa diễn tập phục hồi.
+  \item Catalog còn nhỏ: một tiêu chí đã công bố trên production.
+\end{enumerate}
+\end{column}
+\end{columns}
+\vspace{0.4cm}
+\begin{block}{Thông điệp chính}
+Eterate không chấm điểm con người. Hệ thống chỉ ra minh chứng đã nộp hỗ trợ điều kiện nào, thiếu gì và bước tiếp theo vừa với thời gian người học có.
+\end{block}
+\end{frame}
+
+\setbeamertemplate{footline}{}
+\begin{frame}
+    \centering
+    \vspace{1cm}
+    \textbf{\Huge{Cảm ơn quý thầy cô đã lắng nghe}}\\
+    \vspace{0.4cm}
+    \textit{\Large{Rất mong nhận được câu hỏi và góp ý}}\\
+    \vspace{20pt}
+    Chúng em cảm ơn TS. Trương Tuấn Anh đã hướng dẫn trong suốt quá trình thực hiện đồ án.\\
+    \vspace{15pt}
+    Demo: \url{https://eterate.dpdns.org}
+\end{frame}
+
+%=========================================================
+\appendix
+\section*{Phụ lục}
+%=========================================================
+
+\begin{frame}
+\frametitle{Phụ lục -- ERD kế hoạch, rà soát và vòng đời}
+\centering
+\vspace*{-0.25cm}
+\includegraphics[width=1.04\textwidth,height=0.88\textheight,keepaspectratio]{images/erd-03.png}
+\end{frame}
+
+\begin{frame}
+\frametitle{Phụ lục -- Giao diện mobile}
+\begin{columns}[c]
+\begin{column}{0.35\textwidth}
+\centering
+\includegraphics[height=0.75\textheight,keepaspectratio]{images/mobile-plan-draft.png}
+\end{column}
+\begin{column}{0.60\textwidth}
+\small
+\begin{itemize}
+  \item Bước nháp tách khỏi bước đã lưu; người dùng chọn, sửa hoặc bỏ gợi ý.
+  \item Mỗi bước gắn với khoảng trống minh chứng (\texttt{gapId} $\rightarrow$ \texttt{priorityId} $\rightarrow$ bước).
+  \item Lỗi kỹ thuật hiển thị khác với kết quả hợp lệ nhưng chưa đủ căn cứ.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}
+\frametitle{Tài liệu tham khảo chính}
+\scriptsize
+\begin{enumerate}
+  \item Panadero, E. (2017). A review of self-regulated learning: Six models and four directions for research. \textit{Frontiers in Psychology}, 8, 422.
+  \item Harkin, B., et al. (2016). Does monitoring goal progress promote goal attainment? \textit{Psychological Bulletin}, 142(2), 198--229.
+  \item Gollwitzer, P. M. (1999). Implementation intentions: Strong effects of simple plans. \textit{American Psychologist}, 54(7), 493--503.
+  \item Autio, C., et al. (2024). \textit{AI RMF: Generative AI Profile} (NIST AI 600-1).
+  \item Ribeiro, M. T., et al. (2020). Beyond accuracy: Behavioral testing of NLP models with CheckList. \textit{ACL}, 4902--4912.
+  \item Yancey, K. P., \& Settles, B. (2020). A sleeping, recovering bandit algorithm for optimizing recurring notifications. \textit{KDD}.
+  \item IEEE Computer Society. \textit{Guide to the Software Engineering Body of Knowledge (SWEBOK) v4}.
+  \item Wojcik, R., et al. (2006). \textit{Attribute-Driven Design (ADD), Version 2.0} (CMU/SEI-2006-TR-023).
+  \item Microsoft. \textit{Asynchronous Request-Reply pattern}; \textit{Web-Queue-Worker}; \textit{Microservices architecture style}. Azure Architecture Center.
+  \item Chen, P. P. (1976). The Entity-Relationship Model: Toward a Unified View of Data. \textit{ACM TODS}, 1(1), 9--36.
+\end{enumerate}
+\end{frame}
+
+\end{document}
