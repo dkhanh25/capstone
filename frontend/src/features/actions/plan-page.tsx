@@ -162,7 +162,12 @@ function Plan({ goalId, record, intent, stepId }: PlanProps & { goalId: string }
                       {a.state === 'completed' ? <Check size={16} /> : items.indexOf(a) + 1}
                     </span>
                     <span className="min-w-0">
-                      <strong className="font-semibold">{a.step.task}</strong>
+                      <strong
+                        className="line-clamp-2 font-semibold [overflow-wrap:anywhere]"
+                        title={a.step.task}
+                      >
+                        {a.step.task}
+                      </strong>
                       <span className="description">
                         {paused && a.state !== 'completed'
                           ? 'Mục tiêu tạm dừng'

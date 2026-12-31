@@ -17,9 +17,11 @@ function normalize(s: string) {
 export function SearchGoals({
   state,
   choose,
+  inline = false,
 }: {
   state: Search['state']
   choose: (id: string) => void
+  inline?: boolean
 }) {
   const [value, update] = useState('')
   const needle = normalize(value)
@@ -43,27 +45,36 @@ export function SearchGoals({
   const hits = all.data?.filter((g) => normalize(g.title).includes(needle)) ?? []
   return (
     <search
-      className="goal-search"
+      className={inline ? 'grid gap-2' : 'goal-search'}
       onKeyDown={(e) => {
         if (e.key === 'Escape') update('')
       }}
     >
-      <SearchIcon
-        aria-hidden
-        size={17}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        type="search"
-        className="pl-9"
-        aria-label="Tìm mục tiêu"
-        placeholder="Tìm mục tiêu"
-        autoComplete="off"
-        value={value}
-        onChange={(e) => update(e.target.value)}
-      />
+      <div className="relative">
+        <SearchIcon
+          aria-hidden
+          size={17}
+          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          type="search"
+          className="pl-9"
+          aria-label="Tìm mục tiêu"
+          placeholder="Tìm mục tiêu"
+          autoComplete="off"
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+            if (!needle || !all.isSuccess || !hits[0]) return
+            event.preventDefault()
+            choose(hits[0].id)
+            update('')
+          }}
+          value={value}
+          onChange={(e) => update(e.target.value)}
+        />
+      </div>
       {needle && (
-        <div className="search-results">
+        <div className={inline ? 'max-h-[50dvh] overflow-y-auto' : 'search-results'}>
           {all.isError ? (
             <ErrorState retry={() => void all.refetch()} />
           ) : all.isPending ? (

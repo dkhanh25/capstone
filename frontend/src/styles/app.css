@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./workspace-navigation.css";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/manrope";
 
@@ -61,12 +62,6 @@
   h2 {
     font-size: 20px;
   }
-  aside {
-    background: #efefe9;
-    border-right: 1px solid #dddcd6;
-    width: 236px;
-    padding: 0 16px;
-  }
   .brand {
     display: flex;
     align-items: center;
@@ -74,20 +69,7 @@
     height: 72px;
     font-size: 26px;
   }
-  aside .brand {
-    padding-left: 12px;
-  }
-  .brand i {
-    display: block;
-    width: 26px;
-    height: 8px;
-    background: #f34f1d;
-    border-radius: 7px 0;
-    transform: skew(-14deg);
-    box-shadow:
-      0 -9px #f34f1d,
-      0 9px #f34f1d;
-  }
+
   nav small {
     display: block;
     font-size: 12px;
@@ -95,8 +77,8 @@
     color: #62635b;
     padding: 28px 14px 8px;
   }
-  nav a,
-  nav span {
+  nav a:not(:where(.workspace-week *, .sidebar-footer *)),
+  nav span:not(:where(.workspace-week *)) {
     display: flex;
     gap: 12px;
     padding: 11px 14px;
@@ -104,17 +86,17 @@
     margin-bottom: 4px;
     color: #62635b;
   }
-  nav svg {
+  nav svg:not(:where(.workspace-week *)) {
     width: 17px;
     height: 17px;
   }
-  nav a[aria-current] {
+  nav a[aria-current]:not(:where(.workspace-week *, .sidebar-footer *)) {
     font-weight: 600;
     border: 1px solid #d8d8d0;
     border-radius: 8px;
     color: #232421;
   }
-  nav a[aria-current] svg {
+  nav a[aria-current]:not(:where(.workspace-week *)) svg {
     color: #ce4115;
   }
   @media (width < 48rem) {
@@ -395,12 +377,9 @@
       font-size: 20px;
       height: 60px;
     }
-    .brand i {
-      width: 20px;
-      height: 6px;
-      box-shadow:
-        0 -7px #f34f1d,
-        0 7px #f34f1d;
+    .brand img {
+      width: 19px;
+      margin-inline: 3px;
     }
     .list button {
       padding: 10px 4px;
@@ -419,7 +398,13 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  .workspace header {
+  html:has(.workspace) {
+    scroll-padding-top: 80px;
+  }
+  .workspace > div > header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
     background: #fbfaf6;
   }
   .sidebar-toggle {
@@ -431,9 +416,6 @@
   }
   .sidebar-toggle:hover {
     background: #ebeae3;
-  }
-  .workspace aside {
-    background: #f1f0e9;
   }
   .today-date {
     margin-right: auto;
@@ -758,6 +740,7 @@
   .goal-choices .description {
     font-size: 13px;
     line-height: 1.5;
+    color: #51524a;
   }
   .goal-choices button[aria-pressed="true"] .description {
     color: #773418;
@@ -816,25 +799,38 @@
     background: #f0efe9;
     color: #a9320b;
   }
-  .goal-empty .panel {
-    display: contents;
-  }
   [data-slot="button"] svg,
   .goal-choices svg,
   .workspace nav svg {
     transition: transform 170ms ease;
   }
-  .goal-empty .panel > svg {
-    display: none;
+  .iteration.goal-empty {
+    background: #fffefa;
+    border: 1px solid #dcdcd4;
+    color: #20211e;
+  }
+  .goal-empty .iteration-copy h2 {
+    color: inherit;
+  }
+  .goal-empty .iteration-copy p {
+    color: #494a43;
+  }
+  .goal-empty .iteration-print {
+    background:
+      #20211e radial-gradient(circle, #ffffff20 0.85px, transparent 1px) center / 16px 16px;
+    mask-image: none;
   }
   .goal-empty a {
-    color: #ffac8e;
+    color: #a9320b;
     min-height: 42px;
     display: flex;
     align-items: center;
   }
   .goal-empty .iteration-copy {
     grid-column: 1;
+  }
+  .goal-empty a:focus-visible {
+    outline-color: currentColor;
   }
 
   .iteration-link:hover,
@@ -974,7 +970,7 @@
     transition-duration: 70ms;
     box-shadow: none;
   }
-  .workspace :where(aside nav) a[aria-current] svg {
+  .workspace :where(.sidebar-links) a[aria-current] svg {
     color: #cc3a08;
   }
   .goal-choices button:hover > svg,
@@ -987,11 +983,9 @@
   }
   @keyframes enter-work {
     from {
-      opacity: 0.85;
       transform: translateY(6px);
     }
     to {
-      opacity: 1;
       transform: translateY(0);
     }
   }
@@ -1035,14 +1029,6 @@
     .workspace nav button:active {
       transform: none;
     }
-  }
-  .workspace aside nav a[aria-current] {
-    background: #fffef9;
-    box-shadow: 0 1px 2px #2725210c;
-  }
-  .workspace aside nav a:hover {
-    color: #1f201b;
-    background: #fffef9;
   }
 }
 

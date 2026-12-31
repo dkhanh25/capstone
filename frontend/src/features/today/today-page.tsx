@@ -19,19 +19,10 @@ import {
   SheetTrigger,
 } from '@/components/ui'
 import { ActionCard, DurationButton } from '@/features/actions'
-
+import { nextAction } from '@/features/actions/next-action'
 import { Draft, usePlan } from '@/features/planning'
 import { useWorkspace } from '@/stores'
 import { RecentWork } from './recent-work'
-
-export function nextAction<T extends Pick<Action, 'state' | 'position'>>(items: T[]) {
-  for (const state of ['in_progress', 'planned', 'paused', 'blocked']) {
-    const candidate = items
-      .filter((item) => item.state === state)
-      .sort((a, b) => a.position - b.position)[0]
-    if (candidate) return candidate
-  }
-}
 
 export function TodayPage({ goalId }: { goalId?: string }) {
   const active = useListGoals({ state: 'active', limit: 1 }, { query: { enabled: !goalId } })
@@ -186,7 +177,9 @@ function Session({
                   ({ordered.indexOf(action) + 1}/{items.length})
                 </span>
               </div>
-              <h2 className="text-balance">{step.task}</h2>
+              <h2 className="line-clamp-3 max-w-full [overflow-wrap:anywhere]" title={step.task}>
+                {step.task}
+              </h2>
               {blocked && action.stateReason && <p>Trở ngại: {action.stateReason}</p>}
               <p>
                 <span className="sr-only">Kết quả mong đợi: </span>
@@ -262,7 +255,7 @@ function Session({
               </Sheet>
             ) : (
               <Button asChild>
-                <Link to="/plan" search={{ goalId: id }}>
+                <Link to="/plan" search={{ goalId: id, stepId: action?.id }}>
                   <ArrowRight aria-hidden />
                   {action ? 'Mở kế hoạch' : 'Lên kế hoạch'}
                 </Link>
@@ -272,7 +265,7 @@ function Session({
               <Link
                 className="inline-flex min-h-11 items-center gap-2 underline underline-offset-4"
                 to="/plan"
-                search={{ goalId: id }}
+                search={{ goalId: id, stepId: action.id }}
               >
                 Mở kế hoạch
               </Link>

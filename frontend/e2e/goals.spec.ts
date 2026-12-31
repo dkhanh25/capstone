@@ -9,6 +9,63 @@ const headers = { 'X-Mock-Control': '1' }
 test.beforeEach(async ({ request }) => {
   expect((await request.post(`${mock}/reset`, { headers })).ok()).toBe(true)
 })
+test('empty goals have readable instructions and a guide at phone and desktop widths', async ({
+  page,
+  request,
+}) => {
+  await request.post(`${mock}/config`, { headers, data: { dataset: 'empty' } })
+  await page.goto('/goals')
+  const empty = page.locator('.goal-empty')
+  await expect(empty.getByRole('heading')).toBeVisible()
+  await expect(empty.getByRole('link')).toHaveAttribute('href', '/guide')
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const result = await new AxeBuilder({ page })
+      .include('.goal-empty')
+      .withRules(['color-contrast'])
+      .analyze()
+    expect(result.violations).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    )
+  }
+})
+
+test('workspace shortcuts stay reachable on a long goal list', async ({ page, request }) => {
+  await request.post(`${mock}/config`, { headers, data: { dataset: 'large' } })
+  await page.setViewportSize({ width: 1280, height: 440 })
+  await page.goto('/goals')
+  const sidebar = page.getByRole('complementary')
+  const week = sidebar.getByRole('region', { name: 'Tuần này' })
+  await expect(week.locator('time[aria-current="date"]')).toHaveCount(1)
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/eterate.svg')
+  const scroll = sidebar.locator('.sidebar-scroll')
+  await expect
+    .poll(() => scroll.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBeGreaterThan(0)
+  await expect(sidebar.getByRole('button', { name: 'Cài đặt' })).toBeInViewport()
+  await scroll.evaluate((el) => el.scrollTo(0, el.scrollHeight))
+  await expect(week).toBeInViewport()
+  await expect(scroll).toHaveCSS('scrollbar-gutter', 'stable')
+  await expect(page).toHaveURL(/\/goals/)
+  await page.keyboard.press('Control+k')
+  const search = page.getByRole('dialog')
+  const field = search.getByRole('searchbox')
+  await expect(field).toBeFocused()
+  await field.fill('REST')
+  await expect(search.getByRole('button', { name: 'Thiết kế REST API' })).toBeVisible()
+  await field.press('Enter')
+  await expect(page).toHaveURL(/goalId=/)
+  await expect(page.getByRole('heading', { name: 'Thiết kế REST API' })).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, 300))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  for (const element of [sidebar, page.getByRole('banner')]) {
+    await expect.poll(async () => (await element.boundingBox())?.y).toBe(0)
+  }
+  await sidebar.getByRole('button', { name: 'Cài đặt' }).click()
+  await expect(page.getByRole('dialog', { name: 'Tài khoản' })).toBeVisible()
+})
+
 test('navigation, filters and pagination', async ({ page, request, browser }) => {
   console.log(browser.browserType().name(), browser.version())
   await request.post(`${mock}/config`, { headers, data: { dataset: 'large' } })

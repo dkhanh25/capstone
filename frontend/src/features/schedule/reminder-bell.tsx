@@ -1,21 +1,15 @@
 import { addDays, startOfDay } from 'date-fns'
 import { Bell, CalendarCheck, CalendarDays } from 'lucide-react'
 import { Popover } from 'radix-ui'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useGetGoal } from '@/api/generated/uc01-goals'
 import { type Checkpoint, useListCheckpoints } from '@/api/generated/uc08a-checkpoints'
 import { ErrorState, LoadingState } from '@/components/feedback'
+import { useLocalDay } from './use-local-day'
 
 export function ReminderBell({ goalId }: { goalId?: string }) {
   const [open, setOpen] = useState(false)
-  const [day, setDay] = useState(() => startOfDay(new Date()))
-  useEffect(() => {
-    const timer = window.setTimeout(
-      () => setDay(startOfDay(new Date())),
-      addDays(day, 1).getTime() - Date.now(),
-    )
-    return () => window.clearTimeout(timer)
-  }, [day])
+  const [day, setDay] = useLocalDay()
   const list = useListCheckpoints(
     { from: addDays(day, -30).toISOString(), to: addDays(day, 31).toISOString(), limit: 5 },
     { query: { refetchOnWindowFocus: true, refetchInterval: 60000 } },

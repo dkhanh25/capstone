@@ -71,6 +71,7 @@ export function ModalContent({
 export function ModalBody({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
+      data-slot="modal-body"
       className={cn(
         'grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-6 pt-1 pb-6',
         className,

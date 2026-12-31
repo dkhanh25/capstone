@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ActionState } from '@/api/generated/uc05-actions'
-import { nextAction } from './today-page'
+import { nextAction } from '@/features/actions/next-action'
 
 const item = (state: ActionState, position: number) => ({ state, position })
 it('resumes work first and uses plan order within a state', () => {

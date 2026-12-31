@@ -88,7 +88,7 @@ for (const width of [390, 1280]) {
       await page.reload()
       await expect(page.getByRole('article')).toContainText(task)
       await review('plan')
-      await nav.getByRole('link', { name: 'Hôm nay' }).click()
+      await nav.getByRole('link', { name: 'Hôm nay', exact: true }).click()
       await expect(page.getByRole('heading', { name: task })).toBeVisible()
       await expect(page.getByText('15 phút')).toBeVisible()
       await expect(page.getByText('Chạy thành công cả bốn ca')).toBeVisible()
