@@ -328,7 +328,7 @@ export function SuggestionProgress() {
       role="status"
       ref={progress}
       tabIndex={-1}
-      className="col-span-full flex min-h-10 items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"
+      className="col-span-full flex min-h-10 scroll-my-2 items-center gap-2 rounded-lg bg-muted px-3 py-2 text-sm font-semibold"
     >
       <LoaderCircle aria-hidden size={18} className="shrink-0 motion-safe:animate-spin" />
       AI đang đề xuất bước tiếp theo…

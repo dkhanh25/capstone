@@ -63,7 +63,9 @@ test('cancels a pending mapping and keeps inputs for a deliberate rerun', async 
   await request.post(`${control}/config`, { headers, data: { outcome: 'historical' } })
   await page.getByText('Xác nhận gửi AI để đối chiếu').click()
   await expect(page.getByText(/Kết quả lịch sử/)).toBeVisible({ timeout: 10000 })
-  await expect(page.getByRole('radio')).toHaveCount(0)
+  const proposals = page.getByRole('article')
+  await expect(proposals.first()).toBeVisible()
+  await expect(proposals.getByRole('radio')).toHaveCount(0)
 })
 test('replays lost admission and decision responses without creating a second run or decision', async ({
   page,
