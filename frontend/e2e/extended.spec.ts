@@ -145,6 +145,39 @@ test('week selection follows local dates and only prepares a reminder', async ({
   expect(writes).toEqual([])
 })
 
+test.describe('weekly reminder presets', () => {
+  test.use({ timezoneId: 'UTC' })
+
+  test('a different saved zone cannot move the marker to the previous day', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 840 })
+    await page.clock.setFixedTime(new Date('2098-12-31T10:00:00Z'))
+    await page.goto(`${site}/schedule?goalId=g1`)
+    const time = page.locator('#due')
+    const zone = page.locator('#zone')
+    const save = page.getByRole('button', { name: 'Lưu lịch', exact: true })
+    await time.fill('2099-01-07T00:30')
+    await zone.fill('Asia/Ho_Chi_Minh')
+    await save.click()
+    await expect(page.getByText('Đã lưu lịch.')).toBeVisible()
+    await page.reload()
+    await expect(zone).toHaveValue('Asia/Ho_Chi_Minh')
+    await expect(time).toHaveValue('2099-01-07T00:30')
+
+    const week = page.getByRole('region', { name: 'Tuần này' })
+    const selected = week.locator('time[datetime="2099-01-01"]')
+    await selected.click()
+    await week.getByRole('link', { name: /Đặt lịch/ }).click()
+    await expect(time).toHaveValue('2099-01-01T00:30')
+    await expect(zone).toHaveValue('UTC')
+    await save.click()
+    await expect(page.getByText('Đã lưu lịch.')).toBeVisible()
+    await page.reload()
+    await expect(time).toHaveValue('2099-01-01T00:30')
+    await expect(selected.locator('i')).toHaveCount(1)
+    await expect(week.locator('time[datetime="2098-12-31"] i')).toHaveCount(0)
+  })
+})
+
 test('schedule validates zones, guards stale writes and requires explicit email confirmation', async ({
   page,
   request,

@@ -121,9 +121,11 @@ function Editor({
     if (!day) return value.localDueAt?.slice(0, 16) ?? ''
     return `${day}T${value.localDueAt?.slice(11, 16) ?? '20:00'}`
   })
-  const [zone, setZone] = useState(
-    value.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone,
-  )
+  const [zone, setZone] = useState(() => {
+    // Calendar dates are local to the browser. Direct edits keep the saved zone.
+    if (!day && value.timezone) return value.timezone
+    return Intl.DateTimeFormat().resolvedOptions().timeZone
+  })
   const [email, setEmail] = useState(value.emailOptIn)
   const [confirm, ask] = useState(false)
   const client = useQueryClient()
