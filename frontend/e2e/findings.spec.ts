@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 test.use({ baseURL: 'http://127.0.0.1:4180' })
 test('open a saved assessment, switch conditions and review its pinned source', async ({
@@ -13,14 +14,17 @@ test('open a saved assessment, switch conditions and review its pinned source', 
       })
     ).ok(),
   ).toBeTruthy()
-  await page.goto('/assessments?goalId=g1')
+  await page.goto('/assessments?goalId=g2')
   await expect(page.getByText('Chưa có đánh giá nào cho mục tiêu này.')).toBeVisible({
     timeout: 20000,
   })
+  await page.goto('/assessments?goalId=g1')
+  await expect(page.locator('#source-er8')).toBeVisible()
   await page.getByRole('link', { name: 'Chọn minh chứng' }).click()
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung/ }).check()
-  await page.getByText('Bắt đầu đánh giá').click()
+  await selectEvidence(page)
+  await page.getByLabel('Đánh giá trực tiếp').check()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+  await page.getByText('Xác nhận gửi AI để đánh giá').click()
   let failedOnce = false
   await page.route(
     '**/goals/g1/evidence?limit=100',
@@ -30,7 +34,7 @@ test('open a saved assessment, switch conditions and review its pinned source', 
     },
     { times: 1 },
   )
-  await page.getByRole('link', { name: 'Xem nhận định', exact: true }).click()
+  await expect(page).toHaveURL(/assessments\?.*assessmentId=/, { timeout: 15000 })
   const source = page.locator('#source-er8')
   await expect(source).toContainText('Kiểm thử biên dưới', { timeout: 20000 })
   expect(failedOnce).toBe(true)
@@ -62,7 +66,9 @@ test('open a saved assessment, switch conditions and review its pinned source', 
   await page.keyboard.press('Escape')
   await expect(review).toBeFocused()
   await page.getByRole('button', { name: 'Xem chi tiết và phản biện' }).click()
-  await expect(page.getByText('Bạn không đồng ý với kết quả?')).toBeVisible()
+  const feedback = page.getByRole('dialog', { name: 'Chi tiết và phản biện' })
+  await expect(feedback.getByText('Bạn không đồng ý với kết quả?')).toBeVisible()
+  await feedback.getByRole('button', { name: 'Đóng', exact: true }).click()
   await card.getByRole('link', { name: /SWE-TST-02/ }).click()
   await expect(page.getByRole('heading', { name: 'Bộ tiêu chí' })).toBeVisible()
   await page.getByRole('link', { name: 'Xem nhận định của tôi' }).click()

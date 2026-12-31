@@ -53,9 +53,11 @@ function Root() {
       </ClientOnly>
       <Toaster />
       {Devtools && (
-        <Suspense fallback={null}>
-          <Devtools />
-        </Suspense>
+        <ClientOnly>
+          <Suspense fallback={null}>
+            <Devtools />
+          </Suspense>
+        </ClientOnly>
       )}
     </QueryClientProvider>
   )

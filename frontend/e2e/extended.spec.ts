@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { selectEvidence } from './select-evidence'
 
 const site = 'http://127.0.0.1:4180'
 test('optional feedback can be changed and withdrawn without changing the plan', async ({
@@ -37,14 +38,16 @@ test('search across pages without accents and keep the right goal on reload', as
 test('compare direct assessments and select a gap without mapping', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 820 })
   await page.goto(`${site}/evidence?goalId=g1`)
-  await page.getByLabel('Chọn bản này để đối chiếu').check()
-  await page.getByRole('checkbox', { name: /Chung · Bản/ }).check()
-  await page.getByRole('button', { name: 'Bắt đầu đánh giá' }).click()
-  await page.getByRole('button', { name: 'Đánh giá lại' }).click()
+  await selectEvidence(page)
+  await page.getByLabel('Đánh giá trực tiếp').check()
+  await page.getByRole('button', { name: 'Xem phạm vi' }).click()
+  await page.getByRole('button', { name: 'Xác nhận gửi AI để đánh giá' }).click()
+  await expect(page).toHaveURL(/assessments\?.*assessmentId=/, { timeout: 15000 })
+  await page.getByRole('button', { name: 'Xem chi tiết và phản biện' }).click()
   const pick = page.getByRole('combobox', { name: 'So sánh với lần đánh giá khác' })
   await pick.selectOption({ index: 1 })
   await expect(page.getByText(/Cùng phạm vi và phương pháp/)).toBeVisible()
-  await page.getByRole('link', { name: 'Xem nhận định', exact: true }).click()
+  await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /^R3/ }).click()
   await expect(page.getByRole('button', { name: 'Chọn làm ưu tiên', exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)

@@ -12,6 +12,16 @@ export const Route = createFileRoute('/_app/assessments')({
       .optional()
       .catch(undefined),
     assessmentId: id,
+    evidenceRevisionId: id,
+    mapping: z
+      .object({
+        runId: z.string().min(1),
+        revision: z.string().min(1),
+        sources: z.array(z.string().min(1)).min(1).max(5),
+        pins: z.array(z.string().min(1)).min(1).max(6),
+      })
+      .optional()
+      .catch(undefined),
     criterionVersionId: id,
   }),
   component: Page,

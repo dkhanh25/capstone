@@ -3,7 +3,8 @@ import { createServer, type ServerResponse } from 'node:http'
 import { getResponse } from 'msw'
 import pino from 'pino'
 import { setup } from '../../../contracts/assessment/fixture.json'
-import { configSchema, createDb } from '../db/create-db'
+import { configSchema } from '../db/create-db'
+import { createDemoDb } from '../db/demo'
 import { handlers, identify } from '../handlers'
 
 const port = Number(process.env.MOCK_PORT ?? 4000)
@@ -14,11 +15,12 @@ const logger = pino(
 )
 const clients = new Set<ServerResponse>()
 const history: object[] = []
-let db = createDb()
+let db = createDemoDb()
 const status = () => ({
   settings: db.settings,
   goals: db.goals.length,
-  runs: db.runs.size + db.mappings.size,
+  // Count requests made during this session, excluding the saved demo result.
+  runs: db.runs.size + db.mappings.size + db.planRuns.size - Number(db.runs.has('demo-assessment')),
   history,
 })
 function publish() {
@@ -57,11 +59,11 @@ const server = createServer(async (req, res) => {
           .end(JSON.stringify(status()))
       if (req.method !== 'POST' || req.headers['x-mock-control'] !== '1')
         return res.writeHead(403).end()
-      if (url.pathname === '/__mock/reset') db = createDb()
+      if (url.pathname === '/__mock/reset') db = createDemoDb()
       else if (url.pathname === '/__mock/clear') history.length = 0
       else if (url.pathname === '/__mock/config') {
         const config = configSchema.parse({ ...db.settings, ...JSON.parse(body.toString()) })
-        if (config.dataset !== db.settings.dataset) db = createDb(config)
+        if (config.dataset !== db.settings.dataset) db = createDemoDb(config)
         else db.settings = config
       } else if (url.pathname === '/__mock/assess') {
         const result = await fetch(url.origin + setup.post.path, {

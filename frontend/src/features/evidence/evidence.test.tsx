@@ -15,19 +15,20 @@ import { EvidencePage } from './index'
 async function open(name: string) {
   const user = userEvent.setup()
   renderWithProviders(<EvidencePage search={{ goalId: 'g1' }} change={vi.fn()} />)
+  if (name === 'Chỉnh sửa') await user.click(await screen.findByRole('button', { name: /v8/ }))
   await user.click(await screen.findByRole('button', { name }))
   const dialog = within(screen.getByRole('dialog'))
   return {
     user,
     dialog,
     save: dialog.getByRole('button', { name: 'Lưu minh chứng' }),
-    text: dialog.getByLabelText('Nội dung'),
+    text: dialog.getByLabelText('Nội dung hoặc đoạn trích'),
   }
 }
 it('validates Unicode length and provenance without truncation, saves an attributed opinion', async () => {
   const { user, dialog, save, text } = await open('Thêm minh chứng')
   await user.selectOptions(dialog.getByLabelText('Loại nguồn'), 'reported_opinion')
-  await user.type(dialog.getByLabelText('Tiêu đề'), 'Nhận xét')
+  await user.type(dialog.getByLabelText('Tên minh chứng'), 'Nhận xét')
   await user.click(text)
   await user.paste('🙂'.repeat(20001))
   const url = dialog.getByLabelText('Liên kết tham khảo')
@@ -40,7 +41,7 @@ it('validates Unicode length and provenance without truncation, saves an attribu
   await user.clear(text)
   await user.paste('  Ý kiến\n🙂  ')
   await user.click(save)
-  expect(await screen.findByRole('heading', { name: 'Nhận xét' })).toBeVisible()
+  expect(await screen.findByRole('heading', { name: /Nhận xét/ })).toBeVisible()
   expect(db.evidence[0]?.items[0]).toMatchObject({
     text: '  Ý kiến\n🙂  ',
     sourceRef: null,
@@ -62,7 +63,8 @@ it('merges changes only after comparison and keeps the original version', async 
   expect(save).toBeDisabled()
   await user.click(dialog.getByRole('button', { name: 'Giữ phần tôi đã sửa' }))
   await user.click(save)
-  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await user.click(await screen.findByRole('button', { name: 'Chọn phiên bản' }))
+  expect(await screen.findByRole('radio', { name: /Remote.*v10/ })).toBeChecked()
   const history = await listEvidenceRevisions('e1')
   expect(history.items[0]).toMatchObject({ title: 'Remote', text: 'Local', revisionNo: 10 })
   expect(history.items[2]).toEqual(setup.evidence.current)
@@ -83,4 +85,16 @@ it('replays creates, rejects a changed key and isolates goals and owners', async
   await expect(createEvidence('g2', body, headers)).rejects.toMatchObject({
     response: { status: 404 },
   })
+})
+
+it('resets pagination when switching evidence filters', async () => {
+  const change = vi.fn()
+  const user = userEvent.setup()
+  renderWithProviders(<EvidencePage search={{ goalId: 'g1', cursor: 'next' }} change={change} />)
+  await user.click(await screen.findByRole('button', { name: 'Đang dùng' }))
+  expect(change).toHaveBeenLastCalledWith({ goalId: 'g1', inUse: true })
+  await user.click(screen.getByRole('button', { name: 'Tự phản ánh' }))
+  expect(change).toHaveBeenLastCalledWith({ goalId: 'g1', sourceKind: 'reflection' })
+  await user.click(screen.getByRole('button', { name: 'Tất cả' }))
+  expect(change).toHaveBeenLastCalledWith({ goalId: 'g1' })
 })

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { Dialog } from 'radix-ui'
+import { type ReactNode, useState } from 'react'
 import type { Goal } from '@/api/generated/uc01-goals'
 import {
   type Assessment,
@@ -9,11 +10,12 @@ import {
 import { env } from '@/app/config'
 import { Status, type Tone } from '@/components/common'
 import { Button } from '@/components/ui'
+import { ModalBody, ModalContent } from '@/components/ui/modal'
 import { useConditionNames } from '@/features/criteria/condition-names'
 import { useRevisionNames } from '@/features/evidence/revision-names'
 import { Planning } from '@/features/planning'
 import { formatDateTime } from '@/lib/date'
-import { Dispute } from './dispute'
+import { useDispute } from './dispute'
 import { Findings } from './findings'
 import { assessmentSource } from './model-origin'
 
@@ -60,11 +62,13 @@ export function History({
   goal,
   target,
   standalone,
+  evidenceRevisionId,
   criterionVersionId,
 }: {
   goal: Goal
   target?: string
   standalone?: boolean
+  evidenceRevisionId?: string
   criterionVersionId?: string
 }) {
   const [selected, select] = useState(target)
@@ -110,9 +114,15 @@ export function History({
     )
   const item = selected
     ? query.data.find((a) => a.assessmentId === selected)
-    : criterionVersionId
-      ? query.data.find((a) => a.criteria.some((c) => c.criterionVersionId === criterionVersionId))
-      : query.data[0]
+    : evidenceRevisionId
+      ? query.data.find((a) => a.evidenceRevisionIds.includes(evidenceRevisionId))
+      : criterionVersionId
+        ? query.data.find((a) =>
+            a.criteria.some((c) => c.criterionVersionId === criterionVersionId),
+          )
+        : query.data[0]
+  if (!item && evidenceRevisionId)
+    return <p role="status">Chưa có nhận định cho phiên bản minh chứng này.</p>
   const picker = (
     <label className="grid min-w-0 gap-2">
       Lịch sử đánh giá
@@ -132,21 +142,27 @@ export function History({
   )
   if (standalone && item)
     return (
-      <Findings
-        key={item.assessmentId}
-        item={item}
-        goal={goal}
-        criterionVersionId={criterionVersionId}
-        details={
-          <>
-            {picker}
-            {query.data.length > 1 && (
-              <Comparison current={item} options={query.data} goal={goal} />
-            )}
-            <Results item={item} goal={goal} standalone />
-          </>
-        }
-      />
+      <Dialog.Root>
+        <Findings
+          key={item.assessmentId}
+          item={item}
+          goal={goal}
+          criterionVersionId={criterionVersionId}
+        />
+        <Results
+          key={`details-${item.assessmentId}`}
+          item={item}
+          goal={goal}
+          historyControls={
+            <>
+              {picker}
+              {query.data.length > 1 && (
+                <Comparison current={item} options={query.data} goal={goal} />
+              )}
+            </>
+          }
+        />
+      </Dialog.Root>
     )
   return (
     <>
@@ -284,15 +300,17 @@ function criterionTitle(goal: Goal, versionId: string) {
 function Results({
   item,
   goal,
-  standalone,
+  historyControls,
 }: {
   item: Assessment
   goal: Goal
-  standalone?: boolean
+  historyControls?: ReactNode
 }) {
   const evidenceName = useRevisionNames(goal.id, item.evidenceRevisionIds)
   const nameOf = useConditionNames(goal)
-  return (
+  // Keep the draft and submission state alive when the dialog closes.
+  const dispute = useDispute(item, historyControls ? goal.id : undefined)
+  const content = (
     <>
       <div className="grid gap-1 text-sm text-muted-foreground">
         <p>
@@ -357,10 +375,26 @@ function Results({
           </div>
         </section>
       ))}
-      <Dispute item={item} goalId={standalone ? goal.id : undefined} />
-      {!standalone && env.VITE_ENABLE_PLANNING === 'true' && (
-        <Planning goalId={goal.id} item={item} goal={goal} />
-      )}
+      {dispute}
+    </>
+  )
+  if (historyControls)
+    return (
+      <ModalContent
+        title="Chi tiết và phản biện"
+        className="findings max-w-2xl bg-card [&>div:first-child]:border-b"
+        focusField={false}
+      >
+        <ModalBody className="gap-4 pt-5">
+          {historyControls}
+          {content}
+        </ModalBody>
+      </ModalContent>
+    )
+  return (
+    <>
+      {content}
+      {env.VITE_ENABLE_PLANNING === 'true' && <Planning goalId={goal.id} item={item} goal={goal} />}
     </>
   )
 }

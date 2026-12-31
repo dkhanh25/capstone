@@ -63,7 +63,8 @@ export function Workspace({ children }: { children: ReactNode }) {
           >
             <PanelLeft size={18} />
           </button>
-          {(pathname === '/assessments' ||
+          {(pathname === '/evidence' ||
+            pathname === '/assessments' ||
             pathname === '/goals' ||
             pathname === '/plan' ||
             pathname === '/today') &&
@@ -93,7 +94,7 @@ function GoalHeader({
   path,
 }: {
   id: string
-  path: '/assessments' | '/goals' | '/today' | '/plan'
+  path: '/evidence' | '/assessments' | '/goals' | '/today' | '/plan'
 }) {
   const goal = useGetGoal(id, { query: { structuralSharing: false, refetchOnMount: false } })
   return (

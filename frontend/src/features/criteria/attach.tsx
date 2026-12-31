@@ -15,12 +15,14 @@ export function Attach({
   id,
   version,
   label,
+  onAttached,
 }: {
   goal?: Goal
   scope: 'shared' | 'personal'
   id: string
   version: string
   label: string
+  onAttached?: (version: string) => void
 }) {
   const [role, setRole] = useState<GoalCriterionRole>()
   const [baseline, setBaseline] = useState<string>()
@@ -47,6 +49,7 @@ export function Attach({
           client.setQueryData(key, updated)
           void client.invalidateQueries({ queryKey: getListGoalsQueryKey() })
           setRole(undefined)
+          onAttached?.(version)
         },
       },
     )
